@@ -19,6 +19,11 @@ from app.core.logging import request_id_var
 
 INTERNAL_ERROR = "Something went wrong on our side. Please try again in a moment."
 
+# Pydantic's message for a bad email is written for developers ("value is not a valid email address:
+# The part after the @-sign is a special-use or reserved name…") and the page shows it as it is.
+# Players get one plain sentence instead (#107).
+INVALID_EMAIL = "Enter a valid email address."
+
 
 def error_body(detail, request_id: str | None = None) -> dict:
     return {"detail": detail, "request_id": request_id or request_id_var.get()}
@@ -27,10 +32,16 @@ def error_body(detail, request_id: str | None = None) -> dict:
 async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
     """Return validation errors without echoing submitted values (they may contain passwords)."""
     errors = [
-        {"loc": error["loc"], "msg": error["msg"], "type": error["type"]}
+        {"loc": error["loc"], "msg": _player_message(error), "type": error["type"]}
         for error in exc.errors()
     ]
     return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, content=error_body(errors))
+
+
+def _player_message(error: dict) -> str:
+    if error["msg"].startswith("value is not a valid email address"):
+        return INVALID_EMAIL
+    return error["msg"]
 
 
 async def http_error_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:

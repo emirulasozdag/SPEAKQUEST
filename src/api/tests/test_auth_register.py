@@ -1,3 +1,4 @@
+import pytest
 from sqlalchemy import select
 
 from app.core.security import verify_password
@@ -35,10 +36,15 @@ def test_register_rejects_duplicate_email(client):
     assert response.status_code == 409
 
 
-def test_register_rejects_invalid_email(client):
-    response = client.post(REGISTER_URL, json={"email": "not-an-email", "password": "secret-pass"})
+@pytest.mark.parametrize("email", ["not-an-email", "player@example.test", "player@"])
+def test_register_rejects_invalid_email_with_one_plain_sentence(client, email):
+    response = client.post(REGISTER_URL, json={"email": email, "password": "secret-pass"})
 
     assert response.status_code == 422
+    # Not pydantic's developer message, which the page used to show as it was (#107)
+    [error] = response.json()["detail"]
+    assert error["loc"] == ["body", "email"]
+    assert error["msg"] == "Enter a valid email address."
 
 
 def test_register_rejects_short_password_without_echoing_it(client):

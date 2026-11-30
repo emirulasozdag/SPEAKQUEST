@@ -47,9 +47,35 @@ export function clampRate(rate) {
   return Math.min(MAX_RATE, Math.max(MIN_RATE, value));
 }
 
-/** Only English voices make sense for an English learning game. */
+// macOS ships sound-effect voices (singing, whispering, robots) that report en-US like real ones.
+// The browser gives nothing else to tell them apart, so they are known by name; macOS translates
+// some names into the system language, so the Turkish names of Good News and Bad News are here too.
+const NOVELTY_VOICES = new Set([
+  "albert", "bad news", "bahh", "bells", "boing", "bubbles", "cellos", "good news", "jester",
+  "organ", "org", "superstar", "trinoids", "whisper", "wobble", "zarvox", "iyi haber", "kotu haber",
+]);
+
+// Lower case without accents, so "İyi Haber" and "Kötü Haber" match "iyi haber" and "kotu haber"
+function plainName(voice) {
+  return voice.name.toLowerCase().normalize("NFKD").replace(/\p{Diacritic}/gu, "");
+}
+
+function isNovelty(voice) {
+  return NOVELTY_VOICES.has(plainName(voice));
+}
+
+const isBritish = (voice) => voice.lang.replace("_", "-").toLowerCase() === "en-gb";
+
+/**
+ * Only English voices make sense for an English learning game, and not the sound effects (#107).
+ * The game is set in London, so British voices come first; the rest keep the browser's order.
+ */
 export function englishVoices(voices) {
-  return voices.filter((voice) => /^en([-_]|$)/i.test(voice.lang));
+  const english = voices.filter((voice) => /^en([-_]|$)/i.test(voice.lang));
+  const real = english.filter((voice) => !isNovelty(voice));
+  // A browser with nothing but sound effects still gets a voice
+  const offered = real.length ? real : english;
+  return [...offered.filter(isBritish), ...offered.filter((voice) => !isBritish(voice))];
 }
 
 /**

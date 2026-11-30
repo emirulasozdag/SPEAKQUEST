@@ -86,8 +86,33 @@ test("the speed stays within its limits", () => {
 const voice = (name, lang, localService = true) => ({ name, lang, localService, voiceURI: `${name}-${lang}` });
 const VOICES = [voice("Anna", "de-DE"), voice("Remote US", "en-US", false), voice("Kate", "en-GB"), voice("Ali", "tr-TR")];
 
-test("only English voices are offered", () => {
-  assert.deepEqual(englishVoices(VOICES).map((item) => item.name), ["Remote US", "Kate"]);
+test("only English voices are offered, British ones first", () => {
+  assert.deepEqual(englishVoices(VOICES).map((item) => item.name), ["Kate", "Remote US"]);
+});
+
+test("the sound-effect voices of macOS are not offered, also with Turkish names (#107)", () => {
+  const voices = [
+    voice("Samantha", "en-US"),
+    voice("Bahh", "en-US"),
+    voice("Zarvox", "en-US"),
+    voice("Whisper", "en-US"),
+    voice("İyi Haber", "en-US"),
+    voice("Kötü Haber", "en-US"),
+    voice("Bad News", "en-US"),
+    voice("Daniel (İngilizce (Birleşik Krallık))", "en-GB"),
+  ];
+  assert.deepEqual(
+    englishVoices(voices).map((item) => item.name),
+    ["Daniel (İngilizce (Birleşik Krallık))", "Samantha"],
+  );
+});
+
+test("a browser with only sound-effect voices still gets one", () => {
+  assert.deepEqual(englishVoices([voice("Boing", "en-US")]).map((item) => item.name), ["Boing"]);
+});
+
+test("a sound effect is never picked as the default voice", () => {
+  assert.equal(pickVoice([voice("Bells", "en-US"), voice("Fred", "en-US")]).name, "Fred");
 });
 
 test("the saved voice is used when it still exists", () => {

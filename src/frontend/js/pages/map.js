@@ -55,10 +55,12 @@ function drawList() {
     button.type = "button";
     button.className = `sq-panel sq-line-tag sq-place-button sq-${place.slug}`;
     button.dataset.location = place.slug;
-    button.innerHTML = '<h3 class="mb-1"></h3><p class="mb-0 small text-secondary"></p>';
-    button.querySelector("h3").textContent = place.name;
+    // Only phrasing content inside a button: a heading or a paragraph there is invalid HTML and some
+    // screen readers then cannot name the button (#107). The classes keep the old look.
+    button.innerHTML = '<span class="sq-place-name sq-display d-block mb-1"></span><span class="d-block small text-secondary"></span>';
+    button.querySelector(".sq-place-name").textContent = place.name;
     const people = place.npcs.map((npc) => npc.name).join(", ");
-    button.querySelector("p").textContent = [people, placeState(place).text].filter(Boolean).join(" · ");
+    button.querySelector(".small").textContent = [people, placeState(place).text].filter(Boolean).join(" · ");
     list.append(button);
   }
 }
