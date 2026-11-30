@@ -108,7 +108,7 @@ function showPlace(slug) {
   const place = places.get(slug);
   if (!place) return;
 
-  detail.className = `sq-panel sq-line-tag mb-4 sq-${place.slug}`;
+  detail.className = `sq-panel sq-index-card sq-line-tag mb-4 sq-${place.slug}`;
   detail.innerHTML = `
     <div id="place-alert" role="alert" hidden></div>
     <h2 class="h4 mb-2"></h2>

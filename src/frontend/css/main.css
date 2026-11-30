@@ -41,9 +41,27 @@
   /* Only for shapes and borders, never for text (below 4.5:1) */
   --sq-locked: #a3abbd;
 
+  /* ---------- London notebook (notebook.css) ---------- */
+  /* The game as the player's own notebook of the move to London: a page on a sage desk, ruled
+     lines, the teacher's red pencil for corrections and a highlighter for hints and new words */
+  --sq-desk: #e8ecdf;
+  --sq-page: #fcfbf6;
+  --sq-page-edge: #d5dbc8;
+  --sq-rule: #cdd7e6;
+  /* Only for corrections: London bus red, 5.6:1 on the page */
+  --sq-pencil: #c8102e;
+  /* Background only, never text: hints and new words */
+  --sq-highlight: #f2d64b;
+  --sq-highlight-soft: #faf0b8;
+  /* What the player writes: fountain-pen blue, 9:1 on the page */
+  --sq-pen: #24408e;
+
   /* ---------- Typography ---------- */
   --sq-font-display: "Bricolage Grotesque", system-ui, sans-serif;
   --sq-font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  /* Notebook titles and the teacher's handwriting (short notes only, never long text) */
+  --sq-font-book: "Young Serif", Georgia, serif;
+  --sq-font-hand: "Kalam", "Segoe Print", cursive;
   --sq-text-sm: 0.9rem;
   --sq-text-base: 1.0625rem;
   --sq-text-lg: 1.2rem;
