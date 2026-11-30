@@ -80,6 +80,8 @@ class DialogueTurn:
     # Every objective of the quest with its state after this message; empty when the AI was unavailable
     objectives: tuple["ObjectiveState", ...] = ()
     newly_met: tuple[str, ...] = ()
+    # Why the AI was unavailable (an AiError reason such as "timeout" or "auth"); None when it answered
+    ai_reason: str | None = None
     # Badges this message earned (#93)
     badges_earned: tuple[Badge, ...] = ()
 
@@ -189,7 +191,9 @@ def send_message(db: Session, user_id: int, text: str, client: AiClient | None) 
     db.rollback()
     result = analyze_message(client, context, text, budget_seconds=get_settings().ai_message_budget_seconds)
     if not result.ok:
-        return DialogueTurn(status="ai_unavailable", quest_id=quest.id, npc_reply=result.npc_reply)
+        return DialogueTurn(
+            status="ai_unavailable", quest_id=quest.id, npc_reply=result.npc_reply, ai_reason=result.reason
+        )
 
     analysis = result.analysis
     progress = _lock_active_progress(db, progress_id)

@@ -19,6 +19,7 @@ from app.schemas.dialogue import (
 )
 from app.services import dialogue as dialogue_service
 from app.services.ai.client import AiClient, get_ai_client
+from app.services.ai.status import is_setup_problem
 
 router = APIRouter(prefix="/dialogue", tags=["dialogue"])
 
@@ -61,7 +62,8 @@ def send_message(
         raise HTTPException(status_code=_REFUSAL_STATUS[refused.reason], detail=refused.message) from None
 
     if turn.status != "ok":
-        return DialogueTurnOut(status=turn.status, quest_id=turn.quest_id, npc_reply=turn.npc_reply)
+        problem = "setup" if is_setup_problem(turn.ai_reason) else "temporary"
+        return DialogueTurnOut(status=turn.status, ai_problem=problem, quest_id=turn.quest_id, npc_reply=turn.npc_reply)
     analysis = turn.analysis
     return DialogueTurnOut(
         status="ok",

@@ -24,6 +24,7 @@ from typing import Any
 import anthropic
 
 from app.services.ai.client import MIN_ATTEMPT_SECONDS, AiError
+from app.services.ai.status import ai_status_tracker
 
 logger = logging.getLogger("speakquest.ai")
 
@@ -117,6 +118,7 @@ class AnthropicClient:
             raise _error_for(exc) from None
 
     def _log(self, started: float, outcome: str) -> None:
+        ai_status_tracker.record(outcome)
         # Only metadata: never the prompt, the player's text or the key
         logger.info(
             "ai call provider=anthropic model=%s outcome=%s ms=%d",

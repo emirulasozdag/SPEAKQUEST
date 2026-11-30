@@ -19,6 +19,7 @@ from collections.abc import Callable
 from typing import Protocol
 
 from app.core.config import Settings, get_settings
+from app.services.ai.status import ai_status_tracker
 
 logger = logging.getLogger("speakquest.ai")
 
@@ -139,6 +140,7 @@ class GeminiClient:
         return text
 
     def _log(self, attempt: int, started: float, outcome: str) -> None:
+        ai_status_tracker.record(outcome)
         # Only metadata: never the prompt, the player's text or the key
         logger.info(
             "ai call provider=gemini model=%s attempt=%d outcome=%s ms=%d",
@@ -201,6 +203,14 @@ def get_ai_client() -> AiClient | None:
         return build_client(get_settings())
     except AiError:
         return None
+
+
+SUPPORTED_PROVIDERS = frozenset({"gemini", "anthropic"})
+
+
+def is_configured(settings: Settings) -> bool:
+    """Whether the settings name a supported provider and a key; says nothing about the key's validity."""
+    return settings.ai_provider.strip().lower() in SUPPORTED_PROVIDERS and bool(settings.ai_api_key)
 
 
 def build_client(settings: Settings) -> AiClient:

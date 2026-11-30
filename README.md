@@ -302,7 +302,7 @@ docker compose up --build
 |---|---|
 | http://localhost:8000 | Uygulama (frontend) |
 | http://localhost:8000/api/docs | Otomatik API dokümantasyonu (Swagger) |
-| http://localhost:8000/api/health | API ve veritabanı durumu |
+| http://localhost:8000/api/health | API, veritabanı ve AI durumu |
 
 `.env` dosyası olmadan da geliştirme varsayılanlarıyla çalışır. Değerleri değiştirmek için
 `.env.example` dosyasını `.env` olarak kopyalayın. `.env` dosyası `.gitignore` içindedir ve asla
@@ -315,6 +315,13 @@ yedek cevap verir ve oyunda hiçbir şey değişmez. Bir oyuncu mesajı için ya
 düzeltme denemesi dahil) toplam `AI_MESSAGE_BUDGET_SECONDS` (varsayılan 30) saniyede biter; sağlayıcı daha yavaşsa
 oyuncu yine yedek cevabı görür. Model adı `AI_MODEL` ile değiştirilebilir; seçim gerekçesi
 [docs/decisions/0001-ai-provider.md](docs/decisions/0001-ai-provider.md) içindedir.
+
+**AI çalışıyor mu?** `/api/health` cevabındaki `ai` alanı son AI çağrısının sonucunu söyler; sağlık kontrolü
+sağlayıcıyı kendisi çağırmaz. `not_configured`: `AI_PROVIDER` ya da `AI_API_KEY` boş. `unknown`: API başladığından
+beri hiç AI çağrısı yapılmadı. `ok`: son çağrı çalıştı. `auth`: anahtar reddedildi. `model_not_found`: `AI_MODEL`
+yanlış. `auth` ve `model_not_found`, bir çağrı yeniden çalışana kadar sürer; zaman aşımı gibi geçici hatalar durumu
+değiştirmez. Bu iki durumda ve `not_configured`'da üst menüde _"Server online, AI
+offline"_ görünür ve diyalog ekranı oyuncuya tekrar denemenin işe yaramayacağını söyler.
 
 Claude ile çalıştırmak için `AI_PROVIDER=anthropic` ve Anthropic Console'dan aldığınız API anahtarını yazın
 (Claude.ai aboneliği API anahtarı değildir). Varsayılan model `claude-opus-5-5`'tir; daha hızlı ve ucuz seçenekler
