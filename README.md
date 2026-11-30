@@ -490,6 +490,15 @@ görev sayısı, en zayıf beceri (`weakest_skill`: Learning Engine puanı en d�
 henüz pratik yoksa `null`) ve son aktivite zamanını (`last_activity_at`) tek cevapta döner. Cevap XP çubuğu için `xp_into_level` (bu seviyede kazanılan XP) ve
 `xp_needed_for_next` (sonraki seviye için gereken XP; en yüksek seviyede `null`) alanlarını da içerir.
 
+**Hatırlatma:** Oyuncu 3 gün (`REMINDER_AFTER_DAYS`) ya da daha uzun süredir görev başlatmadıysa,
+tamamlamadıysa veya mesaj yazmadıysa `GET /api/player/progress` cevabındaki `reminder` alanı dolar
+(`days_away`, `npc_name`, `quest_title`, `message`); aksi halde ve hiç oynamamış oyuncuda `null` döner.
+Gün farkı UTC takvim günleriyle hesaplanır; sayfayı açmak aktivite sayılmaz. Mesaj, bekleyen görevin
+NPC'sinin ağzından yazılır: önce aktif görev, yoksa Adaptive Quest Engine'in önerdiği görev, ikisi de
+yoksa genel bir metin kullanılır. Kural `app/engines/reminder.py` içindedir. Dashboard'un en
+üstünde kapatılabilir bir uyarı olarak gösterilir; kapatılınca o UTC günü için tarayıcıda
+(`localStorage`) hatırlanır.
+
 Tüm endpointler kimlik doğrulama, yetkilendirme ve girdi doğrulaması içerir. Her kullanıcı yalnızca
 kendi verisine erişebilir. Görev tamamlama gibi kritik işlemler istemciden gelen değerlere güvenilerek
 değil, backend kurallarıyla doğrulanarak yapılır.

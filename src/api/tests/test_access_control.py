@@ -169,6 +169,7 @@ def test_progress_of_a_new_player(client):
         "total_quests": 8,
         "last_activity_at": None,
         "weakest_skill": None,
+        "reminder": None,
     }
 
 

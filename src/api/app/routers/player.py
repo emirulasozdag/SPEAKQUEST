@@ -1,3 +1,5 @@
+from dataclasses import asdict
+
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
@@ -5,10 +7,11 @@ from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.models.user import User
 from app.schemas.badges import BadgesResponse
-from app.schemas.player import ProfileResponse, ProfileUpdateRequest, ProgressResponse, WeakestSkillOut
+from app.schemas.player import ProfileResponse, ProfileUpdateRequest, ProgressResponse, ReminderOut, WeakestSkillOut
 from app.services.badges import badge_overview
 from app.services.players import get_profile as find_profile
 from app.services.players import get_progress, reset_progress, save_profile
+from app.services.reminder import get_reminder
 
 router = APIRouter(prefix="/player", tags=["player"])
 
@@ -71,6 +74,7 @@ def player_progress(
     if progress is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Create your character first.")
     level = ProfileResponse.model_validate(progress.profile)
+    reminder = get_reminder(db, current_user.id, progress.last_activity_at)
     return ProgressResponse(
         level=level.level,
         xp=level.xp,
@@ -84,6 +88,7 @@ def player_progress(
             if (weak := progress.weakest_skill)
             else None
         ),
+        reminder=ReminderOut(**asdict(reminder)) if reminder else None,
     )
 
 

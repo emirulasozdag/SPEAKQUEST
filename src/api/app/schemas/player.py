@@ -57,6 +57,15 @@ class WeakestSkillOut(BaseModel):
     status: SkillStatus
 
 
+class ReminderOut(BaseModel):
+    """A nudge for a player who has not played for a few days, in the waiting NPC's voice."""
+
+    days_away: int
+    npc_name: str | None
+    quest_title: str | None
+    message: str
+
+
 class ProgressResponse(BaseModel):
     """A short summary of the player's progress, for the dashboard and the progress page."""
 
@@ -71,3 +80,5 @@ class ProgressResponse(BaseModel):
     last_activity_at: datetime | None
     # The practised skill with the lowest score; None until the player has practised one
     weakest_skill: WeakestSkillOut | None
+    # Set when the last activity is REMINDER_AFTER_DAYS or more UTC days ago; None otherwise
+    reminder: ReminderOut | None

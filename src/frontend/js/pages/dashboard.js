@@ -7,6 +7,7 @@ import {
   getBadges,
   getLocations,
   getProfile,
+  getProgress,
   getQuests,
   getStoryEnding,
   handleApiError,
@@ -22,6 +23,7 @@ import {
   dialogueUrl,
   portraitUrl,
 } from "../components/quests.js";
+import { showReminder } from "../components/reminder.js";
 import { CHARACTER_PAGE } from "../session.js";
 
 const loading = document.querySelector("#dashboard-loading");
@@ -139,6 +141,16 @@ function showCompleted(quests, places) {
   }
 }
 
+// The reminder is a bonus: when it cannot be loaded, the dashboard works without it
+async function loadReminder(activeQuest) {
+  try {
+    const { reminder } = await getProgress();
+    showReminder(reminder, activeQuest ? dialogueUrl(activeQuest.id) : MAP_PAGE);
+  } catch {
+    // Ignored on purpose
+  }
+}
+
 async function loadDashboard() {
   try {
     const [profile, activeQuest, quests, locations, badges] = await Promise.all([
@@ -159,6 +171,7 @@ async function loadDashboard() {
     showBadges(document.querySelector("#badge-list"), badges.badges);
     document.querySelector("#badge-count").textContent = `${badges.earned_count} of ${badges.badges.length} badges earned`;
     content.hidden = false;
+    await loadReminder(activeQuest);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       // No character yet: creating one is the first step of the game

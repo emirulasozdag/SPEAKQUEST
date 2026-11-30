@@ -110,6 +110,10 @@ export function getProfile() {
   return authRequest("/player/profile");
 }
 
+export function getProgress() {
+  return authRequest("/player/progress");
+}
+
 export function saveProfile(profile) {
   return authRequest("/player/profile", { method: "PUT", body: profile });
 }
