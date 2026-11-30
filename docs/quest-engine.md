@@ -83,9 +83,9 @@ aktifken ya da hikâye bittiğinde hiçbir görev önerilmez.
 Kilitli görevlerde `locked_reason` oyuncuya neyin eksik olduğunu söyler. Metin Story Engine'in
 `unmet_conditions()` sonucundan üretilir, böylece `is_unlocked()` ile hep aynı kararı verir:
 
-- Tamamlanmamış görevler: _"Complete Meet Your Neighbor first."_
+- Tamamlanmamış görevler: _"Complete Meet Your Neighbour first."_
 - Eksik bir bayrak (flag): yalnızca hangi görevdeki seçimin açtığı söylenir, hangi seçenek olduğu
-  söylenmez: _"Opens through a choice you make in Meet Your Neighbor."_
+  söylenmez: _"Opens through a choice you make in Meet Your Neighbour."_
 - O seçim zaten diğer yönde yapıldıysa görev kalıcı olarak kapalıdır: _"Your choice in Meet Your
   Neighbor took the story another way, so this quest stays closed."_
 - Eksik güven: _"Alex needs to trust you more (10 of 30)."_ (şu anki içerikte kullanılmıyor)

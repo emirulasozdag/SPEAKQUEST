@@ -7,8 +7,13 @@
   "target_skills": ["past_simple"],
   "min_level": "A2",
   "max_level": "B1",
-  "summary": "Bright Path Travel needs a new customer assistant. Olivia, the hiring manager, wants to hear about you and your experience.",
+  "summary": "Bright Path Travel, near London Bridge station, needs a new customer assistant. Olivia, the hiring manager, wants to hear about you and your experience.",
   "locked_summary": "Bright Path Travel is looking for a new customer assistant.",
+  "culture_notes": [
+    { "phrase": "CV", "note": "The document with your jobs and education. Americans call it a résumé." },
+    { "phrase": "half nine", "note": "A British way to say 9:30. It means half past nine, not half past eight." },
+    { "phrase": "brilliant", "note": "Brits often say 'brilliant' or 'lovely' where Americans say 'great'." }
+  ],
   "npc_opening": "Hello, thank you for coming in. Please, have a seat. To start, can you tell me a little about yourself?",
   "objectives": [
     { "id": "introduce_yourself", "description": "Introduce yourself to Olivia." },

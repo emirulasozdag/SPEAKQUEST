@@ -32,7 +32,7 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   submitButton.disabled = false;
-  submitButton.textContent = "Move to the city";
+  submitButton.textContent = "Move to London";
 });
 
 clearErrorsOnEdit(form);

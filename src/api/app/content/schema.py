@@ -9,9 +9,11 @@ import json
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, model_validator
 
+from app.engines.badges import CriterionType
 from app.engines.categories import SkillCategory
+from app.engines.trust import TRUST_MAX
 from app.models.player import EnglishLevel
 
 CONTENT_DIR = Path(__file__).resolve().parent
@@ -70,6 +72,16 @@ class Objective(_ContentModel):
     description: Text
 
 
+class CultureNote(_ContentModel):
+    """A short note about London life or British English that the player sees during the quest."""
+
+    phrase: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+    note: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
+MAX_CULTURE_NOTES = 3
+
+
 class DecisionOption(_ContentModel):
     id: Slug
     label: Text
@@ -109,6 +121,9 @@ class QuestTemplate(_ContentModel):
     # What the quest's NPC knows only during this quest, on top of the NPC's own knows: story events
     # that have not happened before it, so the NPC cannot talk about them in earlier quests.
     npc_knows: list[Text] = []
+    # Short notes on London life and British English (#27). The player sees them next to the
+    # conversation and the NPC is asked to use the phrases when they fit the scene.
+    culture_notes: list[CultureNote] = Field(default=[], max_length=MAX_CULTURE_NOTES)
 
     @model_validator(mode="after")
     def check_quest(self) -> "QuestTemplate":
@@ -117,6 +132,7 @@ class QuestTemplate(_ContentModel):
             raise ValueError(f"quest {self.slug!r}: min_level is above max_level")
         _require_unique([objective.id for objective in self.objectives], f"objective in quest {self.slug!r}")
         _require_unique([point.id for point in self.decision_points], f"decision in quest {self.slug!r}")
+        _require_unique([note.phrase.lower() for note in self.culture_notes], f"culture note in quest {self.slug!r}")
         if self.locked_summary is None and not self.prerequisites.is_empty():
             raise ValueError(f"quest {self.slug!r}: a quest with prerequisites needs a locked_summary")
         return self
@@ -319,3 +335,41 @@ class PlacementTest(_ContentModel):
 def load_placement(content_dir: Path = CONTENT_DIR) -> PlacementTest:
     """Read and validate placement.json. Raises pydantic.ValidationError when it is wrong."""
     return PlacementTest.model_validate(json.loads((content_dir / "placement.json").read_text(encoding="utf-8")))
+
+# --- badges (#93) -------------------------------------------------------------------------------
+
+BadgeSlug = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$", max_length=40)]
+
+
+class BadgeCriterion(_ContentModel):
+    type: CriterionType
+    threshold: int = Field(ge=1)
+
+
+class Badge(_ContentModel):
+    """One badge of badges.json. The criterion is checked by the backend (engines/badges.py)."""
+
+    slug: BadgeSlug
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+    description: Text
+    # A single emoji shown next to the title; decorative, so the page hides it from screen readers
+    icon: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8)]
+    criterion: BadgeCriterion
+
+    @model_validator(mode="after")
+    def check_badge(self) -> "Badge":
+        if self.criterion.type == CriterionType.ENDING_REACHED and self.criterion.threshold != 1:
+            raise ValueError(f"badge {self.slug!r}: an ending_reached badge needs threshold 1")
+        if self.criterion.type == CriterionType.NPC_TRUST and self.criterion.threshold > TRUST_MAX:
+            raise ValueError(f"badge {self.slug!r}: trust never goes above {TRUST_MAX}")
+        return self
+
+
+_BADGE_LIST = TypeAdapter(list[Badge])
+
+
+def load_badges(content_dir: Path = CONTENT_DIR) -> tuple[Badge, ...]:
+    """Read and validate badges.json. Raises pydantic.ValidationError or ValueError when it is wrong."""
+    badges = _BADGE_LIST.validate_python(json.loads((content_dir / "badges.json").read_text(encoding="utf-8")))
+    _require_unique([badge.slug for badge in badges], "badge")
+    return tuple(badges)

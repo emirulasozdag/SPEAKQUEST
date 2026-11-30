@@ -1,14 +1,19 @@
 {
   "slug": "meet_your_neighbor",
-  "title": "Meet Your Neighbor",
+  "title": "Meet Your Neighbour",
   "chapter": 1,
   "location": "apartment",
   "npc": "alex",
   "target_skills": ["present_simple"],
   "min_level": "A2",
   "max_level": "B1",
-  "summary": "You arrive at Linden House with two suitcases. Your neighbour Alex is carrying boxes up the stairs. Introduce yourself and tell Alex a little about your life.",
-  "npc_opening": "Oh, hi! You must be the new neighbour. I'm Alex, I live in 3B. Welcome to Linden House! Where are you from?",
+  "summary": "You have just moved to London and arrive at Linden House with two suitcases. Your neighbour Alex is carrying boxes up the stairs. Introduce yourself and tell Alex a little about your life.",
+  "culture_notes": [
+    { "phrase": "flat", "note": "British English for an apartment. Alex lives in flat 3B; an American would say apartment 3B." },
+    { "phrase": "neighbour", "note": "British spelling ends in -our: neighbour, colour, favourite. American English writes neighbor." },
+    { "phrase": "Cheers!", "note": "In London people often say 'cheers' to mean 'thanks', not only when they lift a glass." }
+  ],
+  "npc_opening": "Oh, hi! You must be the new neighbour. I'm Alex, I live in flat 3B. Welcome to Linden House, and welcome to London! Where are you from?",
   "objectives": [
     { "id": "greet", "description": "Greet Alex." },
     { "id": "introduce_yourself", "description": "Say your name and where you are from." },

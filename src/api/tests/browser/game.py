@@ -8,7 +8,7 @@ from tests.ai_fakes import reply_json
 
 PASSWORD = "a-long-secret"
 
-# Meet Your Neighbor in two messages: the first has one present simple mistake and meets two goals,
+# Meet Your Neighbour in two messages: the first has one present simple mistake and meets two goals,
 # the second meets the last goal without mistakes
 FIRST_MESSAGE = "Hi Alex, my name are Deniz. I am from Izmir."
 FIRST_REPLY = reply_json(

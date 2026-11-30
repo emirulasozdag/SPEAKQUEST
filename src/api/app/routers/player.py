@@ -4,7 +4,9 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.models.user import User
+from app.schemas.badges import BadgesResponse
 from app.schemas.player import ProfileResponse, ProfileUpdateRequest, ProgressResponse, WeakestSkillOut
+from app.services.badges import badge_overview
 from app.services.players import get_profile as find_profile
 from app.services.players import get_progress, reset_progress, save_profile
 
@@ -83,3 +85,16 @@ def player_progress(
             else None
         ),
     )
+
+
+@router.get("/badges", response_model=BadgesResponse)
+def player_badges(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> BadgesResponse:
+    """Every badge with whether the player has earned it and how far they are, and the daily streak.
+
+    A practice day is a UTC day with at least one message to an NPC. Badges the player has earned
+    but not received yet are stored first, so this page is always up to date.
+    """
+    return BadgesResponse.from_overview(badge_overview(db, current_user.id))
