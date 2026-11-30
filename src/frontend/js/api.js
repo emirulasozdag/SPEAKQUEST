@@ -189,6 +189,15 @@ export function getRecommendations() {
   return authRequest("/learning/recommendations");
 }
 
+// The level test (#95): questions without answers, and the scored suggestion
+export function getPlacementTest() {
+  return authRequest("/placement/test");
+}
+
+export function submitPlacementTest(answers, writing) {
+  return authRequest("/placement/result", { method: "POST", body: { answers, writing } });
+}
+
 export function getHealth() {
   return apiRequest("/health");
 }

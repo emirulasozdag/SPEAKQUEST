@@ -27,6 +27,7 @@ kullanmayı gerektiren yeni bir görev açılır.
 - [Klasör Yapısı](#klasör-yapısı)
 - [Kurulum ve Çalıştırma](#kurulum-ve-çalıştırma)
 - [Kullanım](#kullanım)
+- [Seviye testi](#seviye-testi)
 - [Sesli giriş ve NPC seslendirmesi](#sesli-giriş-ve-npc-seslendirmesi)
 - [Verilerimi nasıl silerim?](#verilerimi-nasıl-silerim)
 - [API Özeti](#api-özeti)
@@ -389,6 +390,15 @@ içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
 8. Oynanabilecek görev kalmadığında hikâye biter. **Ending** ekranı (`/pages/ending.html`) ulaştığınız
    sonu, sizi oraya götüren kararları, kazandığınız XP'yi ve en çok gelişen becerinizi gösterir.
 
+## Seviye testi
+
+Seviyesinden emin olmayan oyuncu, karakter ya da profil formundaki **"Not sure? Take a 3-minute level
+test"** bağlantısıyla kısa bir test yapar: beş beceri için 10 çoktan seçmeli soru ve isteğe bağlı kısa bir
+yazma görevi. Sorular ve doğru cevaplar backend'dedir; doğru cevaplar tarayıcıya hiç gönderilmez. Yazıyı
+AI değerlendirir (CEFR tahmini, yorum ve en fazla üç düzeltme); AI yoksa öneri yalnızca sorulardan çıkar.
+Sonuç A2 ya da B1 **önerisidir**: **Use B1** oyuncuyu forma seviye seçili olarak döndürür, son karar
+oyuncunundur. Puanlama kuralı ve ayrıntılar: [docs/placement-test.md](docs/placement-test.md).
+
 ## Sesli giriş ve NPC seslendirmesi
 
 Diyalog ekranında oyuncu **Speak** düğmesiyle cevabını konuşarak girebilir. Tarayıcının Web Speech API'si
@@ -436,6 +446,7 @@ artık çalışmaz (`401`).
 | Quests | `GET /quests`, `GET /quests/active`, `POST /quests/{id}/start`, `POST /quests/{id}/complete` |
 | Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}` |
 | Learning | `GET /learning/errors`, `GET /learning/skills`, `GET /learning/recommendations`, `GET /learning/timeline` |
+| Placement | `GET /placement/test`, `POST /placement/result` (seviye testi, [docs/placement-test.md](docs/placement-test.md)) |
 | Story | `GET /story/state`, `GET /story/decisions/{quest_id}`, `POST /story/decision`, `GET /story/ending` |
 
 **Oyuncu profili:** `PUT /api/player/profile` gövdesi `character_name` (1–30 karakter), `avatar`

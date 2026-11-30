@@ -836,6 +836,16 @@ circle.sq-chart-series { fill: var(--sq-surface); stroke-width: 2.5; }
 
 .sq-goal.is-met { color: var(--sq-fix); font-weight: 700; }
 
+/* ---------- Level test (#95) ---------- */
+.sq-placement-question {
+  padding: var(--sq-space-3) 0;
+  border-bottom: 1px solid var(--sq-line);
+}
+
+.sq-placement-question.is-unanswered legend { color: var(--sq-error); }
+
+.sq-placement-writing { padding-top: var(--sq-space-3); }
+
 .sq-result {
   padding: var(--sq-space-3);
   border-radius: var(--sq-radius-lg);

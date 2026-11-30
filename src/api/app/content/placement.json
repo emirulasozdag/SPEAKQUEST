@@ -1,0 +1,94 @@
+{
+  "writing_task": {
+    "prompt": "Write two to four sentences about your last weekend or your plans for next week.",
+    "min_words": 12,
+    "max_chars": 600
+  },
+  "questions": [
+    {
+      "id": "ps_a2",
+      "skill": "present_simple",
+      "level": "A2",
+      "prompt": "My sister ___ in a bank in the city centre.",
+      "options": ["work", "works", "working", "is work"],
+      "answer": 1
+    },
+    {
+      "id": "past_a2",
+      "skill": "past_simple",
+      "level": "A2",
+      "prompt": "Yesterday I ___ a sandwich at the café on the corner.",
+      "options": ["eat", "eated", "ate", "eaten"],
+      "answer": 2
+    },
+    {
+      "id": "question_a2",
+      "skill": "question_formation",
+      "level": "A2",
+      "prompt": "___ you like milk in your tea?",
+      "options": ["Do", "Does", "Are", "Is"],
+      "answer": 0
+    },
+    {
+      "id": "prep_a2",
+      "skill": "prepositions",
+      "level": "A2",
+      "prompt": "The bus stop is ___ front of the market.",
+      "options": ["on", "in", "at", "of"],
+      "answer": 1
+    },
+    {
+      "id": "vocab_a2",
+      "skill": "vocabulary_usage",
+      "level": "A2",
+      "prompt": "Can I ___ a photo of the river?",
+      "options": ["make", "do", "take", "get"],
+      "answer": 2
+    },
+    {
+      "id": "ps_b1",
+      "skill": "present_simple",
+      "level": "B1",
+      "prompt": "How often ___ your landlord check the heating?",
+      "options": ["does", "do", "is", "has"],
+      "answer": 0
+    },
+    {
+      "id": "past_b1",
+      "skill": "past_simple",
+      "level": "B1",
+      "prompt": "I ___ my keys at work, so I couldn't get into my flat last night.",
+      "options": ["forget", "have forgotten", "was forgetting", "forgot"],
+      "answer": 3
+    },
+    {
+      "id": "question_b1",
+      "skill": "question_formation",
+      "level": "B1",
+      "prompt": "Which question is correct?",
+      "options": [
+        "Where you did leave your backpack?",
+        "Where did you left your backpack?",
+        "Where you left your backpack?",
+        "Where did you leave your backpack?"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "prep_b1",
+      "skill": "prepositions",
+      "level": "B1",
+      "prompt": "I've been waiting ___ the bus for twenty minutes.",
+      "options": ["to", "on", "at", "for"],
+      "answer": 3
+    },
+    {
+      "id": "vocab_b1",
+      "skill": "vocabulary_usage",
+      "level": "B1",
+      "prompt": "Could you ___ me to call the landlord tomorrow morning?",
+      "options": ["recall", "memorise", "remind", "remember"],
+      "answer": 2
+    }
+  ]
+}

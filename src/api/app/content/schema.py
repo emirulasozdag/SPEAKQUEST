@@ -272,3 +272,50 @@ def read_content_files(content_dir: Path = CONTENT_DIR) -> dict:
 def load_content(content_dir: Path = CONTENT_DIR) -> Content:
     """Read and validate all content. Raises pydantic.ValidationError when something is wrong."""
     return Content.model_validate(read_content_files(content_dir))
+
+
+# --- level test (#95) ---------------------------------------------------------------------------
+
+Option = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+
+
+class PlacementQuestion(_ContentModel):
+    id: Slug
+    skill: SkillCategory
+    level: EnglishLevel
+    prompt: Text
+    options: list[Option] = Field(min_length=3, max_length=4)
+    # Index of the right option; it never leaves the server
+    answer: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def check_question(self) -> "PlacementQuestion":
+        if self.answer >= len(self.options):
+            raise ValueError(f"question {self.id!r}: answer {self.answer} is not one of its options")
+        _require_unique([option.casefold() for option in self.options], f"option in question {self.id!r}")
+        return self
+
+
+class WritingTask(_ContentModel):
+    prompt: Text
+    min_words: int = Field(ge=1)
+    max_chars: int = Field(ge=100, le=1000)
+
+
+class PlacementTest(_ContentModel):
+    writing_task: WritingTask
+    questions: list[PlacementQuestion] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def check_test(self) -> "PlacementTest":
+        _require_unique([question.id for question in self.questions], "placement question")
+        for skill in SkillCategory:
+            levels = {question.level for question in self.questions if question.skill == skill}
+            if levels != set(EnglishLevel):
+                raise ValueError(f"skill {skill.value!r} needs one A2 and one B1 question at least")
+        return self
+
+
+def load_placement(content_dir: Path = CONTENT_DIR) -> PlacementTest:
+    """Read and validate placement.json. Raises pydantic.ValidationError when it is wrong."""
+    return PlacementTest.model_validate(json.loads((content_dir / "placement.json").read_text(encoding="utf-8")))
