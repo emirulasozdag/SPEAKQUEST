@@ -6,6 +6,11 @@ from app.engines.categories import SkillCategory
 from app.services.quests import CompletedQuest, PlayerQuest, QuestStatus, visible_summary
 
 
+class CultureNoteOut(BaseModel):
+    phrase: str
+    note: str
+
+
 class QuestSummaryOut(BaseModel):
     """A quest as the player sees it in lists. Story data (NPC opening line, prerequisites,
     decisions) stays on the server."""
@@ -22,6 +27,8 @@ class QuestSummaryOut(BaseModel):
     reward_xp: int
     started_at: datetime | None
     completed_at: datetime | None
+    # London and British English notes; language tips only, so they are safe on locked quests too
+    culture_notes: list[CultureNoteOut] = []
 
     @classmethod
     def from_player_quest(cls, item: PlayerQuest) -> "QuestSummaryOut":
@@ -39,6 +46,7 @@ class QuestSummaryOut(BaseModel):
             reward_xp=quest.rewards["xp"],
             started_at=progress.started_at if progress else None,
             completed_at=progress.completed_at if progress else None,
+            culture_notes=[CultureNoteOut(**note) for note in quest.culture_notes or []],
         )
 
 

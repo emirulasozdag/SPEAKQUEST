@@ -116,6 +116,7 @@ Mekânın kilitli olup olmadığı saklanmaz. Story Engine bunu oyuncunun durumu
 | decision_points | JSON | oyuncu kararları ve seçenekleri |
 | locked_summary | text, null | kilitliyken gösterilen tarafsız özet; başlangıç görevinde boş |
 | npc_knows | JSON | NPC'nin yalnızca bu görevde bildikleri; yalnızca prompt'a girer |
+| culture_notes | JSON | `[{phrase, note}]` Londra ve İngiliz İngilizcesi notları (#27); oyuncuya gösterilir, ifadeler prompt'a girer |
 
 Şablonların içeriği `src/api/app/content/` altındaki JSON dosyalarıdır (`locations.json`,
 `npcs.json`, `quests/<slug>.json`); format ve hikâye [story-bible.md](story-bible.md) içindedir.

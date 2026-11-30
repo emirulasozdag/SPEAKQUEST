@@ -12,7 +12,12 @@
   "npc_knows": [
     "The player got the customer assistant job after the interview. Today is their first day.",
     "The front desk opens at nine and closes at six. Every morning the assistant checks emails, prints the day's tickets and answers the phone.",
-    "The most popular trips this month are a weekend in Lisbon (two nights, 320 per person) and a train tour of the mountains (five days, 590 per person)."
+    "The most popular trips this month are a weekend in Lisbon (two nights, £320 per person) and a train tour of the Scottish Highlands (five days, £590 per person)."
+  ],
+  "culture_notes": [
+    { "phrase": "return ticket", "note": "A ticket there and back. Americans say round-trip ticket." },
+    { "phrase": "timetable", "note": "The list of times when trains or buses leave. Americans say schedule." },
+    { "phrase": "bank holiday", "note": "A public holiday in Britain when banks and most offices are closed." }
   ],
   "npc_opening": "Good morning, and welcome to the team! I'm so glad you said yes. Let me show you the front desk. First, tell me: what do you usually do in the morning before work?",
   "objectives": [
@@ -26,7 +31,7 @@
   "decision_points": [
     {
       "id": "late_customer",
-      "prompt": "It is five to six and Olivia is closing the office. A tired traveller runs in: their train was cancelled and they need a new ticket for tonight.",
+      "prompt": "It is five to six and Olivia is closing the office. A tired traveller runs in: their train from King's Cross was cancelled and they need a new ticket for tonight.",
       "options": [
         {
           "id": "stay_and_help",
