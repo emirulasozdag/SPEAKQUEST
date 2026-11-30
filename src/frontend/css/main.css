@@ -81,6 +81,13 @@
   --bs-secondary-rgb: 74, 86, 114;
 }
 
+/* `hidden` always hides. Bootstrap's display utilities (d-flex, d-block, …) are !important and
+   would otherwise win over the browser's [hidden] rule, so a hidden element with one of them stayed
+   on screen (#104: the empty reminder on the dashboard). */
+[hidden] {
+  display: none !important;
+}
+
 /* Bootstrap buttons read their own variables, so they are mapped to the tokens here */
 .btn-primary {
   --bs-btn-bg: var(--sq-office);
