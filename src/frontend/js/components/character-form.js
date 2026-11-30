@@ -42,6 +42,17 @@ export function fillCharacterForm(form, profile) {
   form.querySelector("#learning-goal").value = profile.learning_goal;
 }
 
+// Preselects the level the level test suggested (?level=A2 or B1, #95) and says where it came from.
+// The player can still change it before saving.
+export function applySuggestedLevel(form) {
+  const level = new URLSearchParams(window.location.search).get("level");
+  const select = form.querySelector("#english-level");
+  if (![...select.options].some((option) => option.value === level)) return;
+  select.value = level;
+  const note = form.querySelector("#level-test-note");
+  note.textContent = `${level} was suggested by your level test. You can still change it.`;
+}
+
 // Checks and saves the form. Returns the saved profile, or null when the player has to fix
 // something first; the problems are already shown next to the fields or in alertBox.
 export async function saveCharacterForm(form, alertBox) {
