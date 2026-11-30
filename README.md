@@ -635,3 +635,5 @@ paketleri, gelişmiş öğrenme analizi, eğitim kurumlarına özel kullanım.
 ---
 
 Bu proje **SENG461 – Web Programming with Python and Git** dersi kapsamında geliştirilmektedir.
+
+Kod [MIT lisansı](LICENSE) ile paylaşılır.
