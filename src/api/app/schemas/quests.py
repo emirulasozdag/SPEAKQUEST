@@ -3,6 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel
 
 from app.engines.categories import SkillCategory
+from app.schemas.badges import EarnedBadgeOut
 from app.services.quests import CompletedQuest, PlayerQuest, QuestStatus, visible_summary
 
 
@@ -99,6 +100,8 @@ class QuestCompletedOut(BaseModel):
     ending: EndingOut | None = None
     # Quests that finishing this one has just unlocked (prerequisites and decisions now met)
     unlocked_quests: list["UnlockedQuestOut"] = []
+    # Badges finishing this quest earned (#93)
+    badges_earned: list[EarnedBadgeOut] = []
 
     @classmethod
     def from_completed(cls, completed: CompletedQuest) -> "QuestCompletedOut":
@@ -115,4 +118,5 @@ class QuestCompletedOut(BaseModel):
                 else None
             ),
             unlocked_quests=[UnlockedQuestOut(id=q.id, slug=q.slug, title=q.title) for q in completed.unlocked],
+            badges_earned=[EarnedBadgeOut.from_badge(badge) for badge in completed.badges],
         )

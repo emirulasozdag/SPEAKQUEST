@@ -5,6 +5,7 @@ and must be imported below, so Alembic can detect it when generating migrations.
 """
 
 from app.core.database import Base
+from app.models.badge import PlayerBadge
 from app.models.content import Location, Npc, QuestTemplate
 from app.models.dialogue import DialogueMessage
 from app.models.learning import LanguageError, SkillObservation
@@ -20,6 +21,7 @@ __all__ = [
     "Location",
     "Npc",
     "NpcRelationship",
+    "PlayerBadge",
     "PlayerProfile",
     "QuestProgress",
     "QuestTemplate",

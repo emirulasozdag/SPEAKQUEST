@@ -9,9 +9,11 @@ import json
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, model_validator
 
+from app.engines.badges import CriterionType
 from app.engines.categories import SkillCategory
+from app.engines.trust import TRUST_MAX
 from app.models.player import EnglishLevel
 
 CONTENT_DIR = Path(__file__).resolve().parent
@@ -272,3 +274,42 @@ def read_content_files(content_dir: Path = CONTENT_DIR) -> dict:
 def load_content(content_dir: Path = CONTENT_DIR) -> Content:
     """Read and validate all content. Raises pydantic.ValidationError when something is wrong."""
     return Content.model_validate(read_content_files(content_dir))
+
+
+# --- badges (#93) -------------------------------------------------------------------------------
+
+BadgeSlug = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$", max_length=40)]
+
+
+class BadgeCriterion(_ContentModel):
+    type: CriterionType
+    threshold: int = Field(ge=1)
+
+
+class Badge(_ContentModel):
+    """One badge of badges.json. The criterion is checked by the backend (engines/badges.py)."""
+
+    slug: BadgeSlug
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+    description: Text
+    # A single emoji shown next to the title; decorative, so the page hides it from screen readers
+    icon: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8)]
+    criterion: BadgeCriterion
+
+    @model_validator(mode="after")
+    def check_badge(self) -> "Badge":
+        if self.criterion.type == CriterionType.ENDING_REACHED and self.criterion.threshold != 1:
+            raise ValueError(f"badge {self.slug!r}: an ending_reached badge needs threshold 1")
+        if self.criterion.type == CriterionType.NPC_TRUST and self.criterion.threshold > TRUST_MAX:
+            raise ValueError(f"badge {self.slug!r}: trust never goes above {TRUST_MAX}")
+        return self
+
+
+_BADGE_LIST = TypeAdapter(list[Badge])
+
+
+def load_badges(content_dir: Path = CONTENT_DIR) -> tuple[Badge, ...]:
+    """Read and validate badges.json. Raises pydantic.ValidationError or ValueError when it is wrong."""
+    badges = _BADGE_LIST.validate_python(json.loads((content_dir / "badges.json").read_text(encoding="utf-8")))
+    _require_unique([badge.slug for badge in badges], "badge")
+    return tuple(badges)

@@ -836,6 +836,41 @@ circle.sq-chart-series { fill: var(--sq-surface); stroke-width: 2.5; }
 
 .sq-goal.is-met { color: var(--sq-fix); font-weight: 700; }
 
+/* ---------- Streak and badges (#93) ---------- */
+.sq-streak-count {
+  font-family: var(--sq-font-display);
+  font-size: 1.6rem;
+  color: var(--sq-ink);
+}
+
+.sq-badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--sq-space-3);
+}
+
+.sq-badge {
+  display: flex;
+  gap: var(--sq-space-3);
+  align-items: flex-start;
+  padding: var(--sq-space-3);
+  border: 1px solid var(--sq-line);
+  border-radius: var(--sq-radius-md);
+  background: var(--sq-surface);
+}
+
+.sq-badge-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.sq-badge-title { font-weight: 700; }
+
+.sq-badge.is-earned { border-color: var(--sq-fix); }
+
+/* A locked badge is greyed out, but its text keeps full contrast */
+.sq-badge.is-locked .sq-badge-icon { filter: grayscale(1); opacity: 0.55; }
+
 .sq-result {
   padding: var(--sq-space-3);
   border-radius: var(--sq-radius-lg);

@@ -28,6 +28,7 @@ kullanmayı gerektiren yeni bir görev açılır.
 - [Kurulum ve Çalıştırma](#kurulum-ve-çalıştırma)
 - [Kullanım](#kullanım)
 - [Sesli giriş ve NPC seslendirmesi](#sesli-giriş-ve-npc-seslendirmesi)
+- [Rozetler ve günlük seri](#rozetler-ve-günlük-seri)
 - [Verilerimi nasıl silerim?](#verilerimi-nasıl-silerim)
 - [API Özeti](#api-özeti)
 - [Test](#test)
@@ -168,6 +169,7 @@ doğru kategori bulunur. Yöntem, önce/sonra karşılaştırması ve sınırlar
 - Ana dashboard (profil, seviye, XP, aktif görev, gelişim)
 - 2D şehir haritası ve 3 mekân: **Café, Apartment, Office**
 - 3 NPC ve 5 temel görev (hikâye, görevler ve sonlar: [docs/story-bible.md](docs/story-bible.md))
+- MVP'den sonra eklenen: **rozetler ve günlük seri** (aşağıda "Rozetler ve günlük seri")
 - MVP'den sonra eklenen: 4. mekân **Riverside Market**, yeni NPC **Rosa**, 3 yeni görev ve
   toplam 4 farklı son
 - Yapay zekâ destekli yazılı diyalog ve İngilizce hata analizi
@@ -366,8 +368,8 @@ docker compose restart api
 ```
 
 Mevcut tablolar: `users`, `player_profiles`, `locations`, `npcs`, `quest_templates`, `quest_progress`,
-`dialogue_messages`, `language_errors`, `skill_observations`, `story_states`, `npc_relationships` ve
-`story_decisions`. Şifreler yalnızca bcrypt hash'i olarak saklanır.
+`dialogue_messages`, `language_errors`, `skill_observations`, `story_states`, `npc_relationships`,
+`story_decisions` ve `player_badges`. Şifreler yalnızca bcrypt hash'i olarak saklanır.
 Tüm MVP tabloları, ilişkileri ve hangi iş paketine ait oldukları [docs/data-model.md](docs/data-model.md)
 içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
 
@@ -401,6 +403,24 @@ NPC cevapları `speechSynthesis` ile sesli okunabilir: her satırda **Listen** d
 **Voice** bölümünden "Read replies aloud" (varsayılan kapalı), İngilizce ses ve hız seçilir. Bu ayarlar
 yalnızca tarayıcıda (`localStorage`) tutulur. Kod `src/frontend/js/components/voice.js` içindedir.
 
+## Rozetler ve günlük seri
+
+Dashboard'daki **Streak and badges** paneli oyuncunun kaç gündür art arda İngilizce pratik yaptığını ve
+dokuz rozeti gösterir. Bir gün, oyuncunun bir NPC'ye en az bir mesaj yazdığı UTC günüdür; yalnızca giriş
+yapmak seriyi artırmaz. Bugün henüz yazılmadıysa seri gece yarısına kadar korunur.
+
+Rozetler `src/api/app/content/badges.json` dosyasında tanımlıdır (ad, açıklama, simge ve koşul) ve
+yüklenirken şemayla doğrulanır. Koşullar backend'de, oyunun zaten tuttuğu veriden hesaplanır: gönderilen
+mesaj, hatasız ve anlaşılan mesaj, tamamlanan görev, en uzun seri, bir NPC'nin güveni ve hikâye sonu
+(`app/engines/badges.py`). Kazanılan rozet `player_badges` tablosuna bir kez yazılır; aynı anda gelen iki
+istek bile onu iki kez yazamaz. Rozet XP vermez, seviyeler yalnızca görevlerden gelir.
+
+Yeni rozet kazanılınca mesajın ya da görevin cevabı onu `badges_earned` alanında döner ve diyalog
+ekranında bir bildirim çıkar. `GET /api/player/badges` her rozeti, kazanılma zamanını ve ilerlemeyi
+(ör. 2 / 10) döner. Oyunu sıfırlamak ya da hesabı silmek rozetleri de siler.
+
+![Dashboard'da seri ve rozetler](docs/screenshots/badges/dashboard.jpg)
+
 ## Verilerimi nasıl silerim?
 
 Oyunun hangi verileri sakladığı, mesajların hangi AI servisine gönderildiği ve silme yolları oyun içindeki
@@ -410,7 +430,7 @@ kutusunun altında "gerçek kişisel bilgi yazma" uyarısı vardır.
 
 **Profile** sayfasında _Delete account_ butonuna basın, mevcut şifrenizi girin ve onay kutusunu
 işaretleyin. Hesabınız, karakteriniz ve size ait tüm oyun ve öğrenme verisi (görev ilerlemesi,
-diyaloglar, dil hataları, beceri puanları, hikâye durumu ve kararlar) kalıcı olarak silinir; oturumunuz
+diyaloglar, dil hataları, beceri puanları, hikâye durumu, kararlar ve rozetler) kalıcı olarak silinir; oturumunuz
 kapanır ve landing page'e yönlendirilirsiniz. Bu işlem geri alınamaz.
 
 **Şifre değiştirme:** `POST /api/auth/change-password` mevcut şifreyi doğrular ve yeni bir token döner;
@@ -419,8 +439,8 @@ işlemlerde (şifre değiştirme, hesap silme) hesap başına deneme sınırı v
 döner (`PASSWORD_CHECK_RATE_LIMIT`, `.env.example`).
 
 Hesabı silmeden yalnızca oyunu baştan başlatmak için Profile sayfasındaki _Reset game progress_
-(`POST /api/player/reset`) kullanılır: görevler, diyaloglar, hatalar, beceri puanları, hikâye durumu ve
-kararlar silinir, XP ve seviye sıfırlanır; hesap ve karakter kalır.
+(`POST /api/player/reset`) kullanılır: görevler, diyaloglar, hatalar, beceri puanları, hikâye durumu,
+kararlar ve rozetler silinir, XP ve seviye sıfırlanır; hesap ve karakter kalır.
 
 Aynı işlem API ile de yapılabilir: `DELETE /api/auth/me` gövdesinde `{"password": "..."}` ister.
 Şifre doğruysa `204` döner, yanlışsa `403` döner ve hiçbir şey silinmez. Silinen hesabın token'ı
@@ -431,7 +451,7 @@ artık çalışmaz (`401`).
 | Alan | Endpoint |
 |---|---|
 | Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `DELETE /auth/me`, `POST /auth/change-password` |
-| Player | `GET /player/profile`, `PUT /player/profile`, `GET /player/progress`, `POST /player/reset` |
+| Player | `GET /player/profile`, `PUT /player/profile`, `GET /player/progress`, `GET /player/badges`, `POST /player/reset` |
 | Locations | `GET /locations`, `GET /locations/{id}` |
 | Quests | `GET /quests`, `GET /quests/active`, `POST /quests/{id}/start`, `POST /quests/{id}/complete` |
 | Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}` |
