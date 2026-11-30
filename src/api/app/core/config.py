@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     ai_model: str = ""
     # One call may take longer than this only if the provider hangs; one retry follows a timeout
     ai_timeout_seconds: float = 20.0
+    # All AI calls for one player message together (retries and the correction attempt included)
+    # finish within this time; what does not fit becomes the safe fallback reply
+    ai_message_budget_seconds: float = 30.0
     # Anthropic only: how much Claude thinks before answering (low, medium, high, xhigh, max).
     # Every dialogue turn makes the player wait, so the default is low (#101)
     ai_effort: str = "low"

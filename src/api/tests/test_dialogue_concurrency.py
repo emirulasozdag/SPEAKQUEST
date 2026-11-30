@@ -44,10 +44,10 @@ def while_ai_answers(monkeypatch):
     real = dialogue_service.analyze_message
     pending = []
 
-    def hooked(client, context, text):
+    def hooked(client, context, text, **options):
         if pending:
             pending.pop()()
-        return real(client, context, text)
+        return real(client, context, text, **options)
 
     monkeypatch.setattr(dialogue_service, "analyze_message", hooked)
     return pending.append
@@ -147,7 +147,7 @@ def test_two_real_requests_at_the_same_time_on_postgresql(client, headers, inter
         def __init__(self, objective: str) -> None:
             self.reply = reply_json(objectives_met=[objective])
 
-        def complete(self, system: str, user: str) -> str:
+        def complete(self, system: str, user: str, deadline: float | None = None) -> str:
             barrier.wait(timeout=5)  # both requests are inside the AI call together
             time.sleep(0.2)
             return self.reply

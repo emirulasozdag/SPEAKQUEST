@@ -9,7 +9,7 @@ from app.services.ai import analysis as analysis_module
 from app.services.ai.analysis import FALLBACK_NPC_REPLY, analyze_message
 from app.services.ai.client import AiError
 from app.services.ai.schemas import DialogueAnalysis
-from tests.ai_fakes import FakeAiClient, job_interview_context, reply_json
+from tests.ai_fakes import FakeAiClient, FakeClock, job_interview_context, reply_json
 
 CONTEXT = job_interview_context()
 
@@ -97,6 +97,40 @@ def test_a_provider_failure_during_the_correction_attempt_is_still_a_clean_fallb
     result = analyze_message(client, CONTEXT, "Hello")
 
     assert result.status == "ai_unavailable" and result.reason == "timeout"
+
+
+
+# --- the time budget of one message ----------------------------------------------------------
+
+
+def test_without_a_budget_the_client_gets_no_deadline():
+    client = FakeAiClient(reply_json())
+
+    analyze_message(client, CONTEXT, "Hello")
+
+    assert client.deadlines == [None]
+
+
+def test_the_budget_becomes_one_deadline_shared_by_the_correction_attempt():
+    clock = FakeClock(now=500.0)
+    client = FakeAiClient("not json", reply_json())
+
+    result = analyze_message(client, CONTEXT, "Hello", budget_seconds=30.0, clock=clock)
+
+    assert result.ok
+    # Both calls must finish by the same moment: the correction attempt gets no fresh 30 s
+    assert client.deadlines == [530.0, 530.0]
+
+
+def test_running_out_of_time_during_the_correction_attempt_is_a_clean_fallback():
+    clock = FakeClock()
+    client = FakeAiClient("not json", AiError("timeout", "no time left for this message"))
+
+    result = analyze_message(client, CONTEXT, "Hello", budget_seconds=30.0, clock=clock)
+
+    assert result.status == "ai_unavailable"
+    assert result.reason == "timeout"
+    assert result.npc_reply == FALLBACK_NPC_REPLY
 
 
 def test_the_fallback_reply_says_nothing_about_the_game():

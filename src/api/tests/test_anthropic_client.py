@@ -21,7 +21,7 @@ from app.services.ai.anthropic_client import (
     AnthropicClient,
 )
 from app.services.ai.client import AiError, build_client
-from tests.ai_fakes import job_interview_context, reply_json
+from tests.ai_fakes import FakeClock, job_interview_context, reply_json
 
 KEY = "sk-ant-SECRET-TEST-KEY"
 SYSTEM = "You play Olivia. SYSTEM-PROMPT-MARKER"
@@ -44,7 +44,11 @@ class FakeMessages:
 
     def create(self, **request):
         self.calls.append(request)
+        assert self._outcomes, "the fake SDK was called more often than the test expected"
         outcome = self._outcomes.pop(0)
+        if callable(outcome):
+            # A step that needs the request, e.g. a slow provider that uses up its whole timeout
+            outcome = outcome(request)
         if isinstance(outcome, Exception):
             raise outcome
         return outcome
@@ -56,6 +60,12 @@ class FakeSdk:
     def __init__(self, *outcomes):
         self.messages = FakeMessages(outcomes)
         self.beta = SimpleNamespace(messages=FakeMessages(outcomes))
+        self.options: list[dict] = []
+
+    def with_options(self, **options):
+        # The real SDK returns a copy with other settings; the fake records them and stays itself
+        self.options.append(options)
+        return self
 
 
 def client_for(model: str, *outcomes) -> tuple[AnthropicClient, FakeSdk]:
@@ -232,3 +242,110 @@ def test_an_unknown_effort_is_a_configuration_error():
 
     assert caught.value.reason == "not_configured"
     assert "AI_EFFORT" in str(caught.value)
+
+
+# --- the per-message time budget (#24) ------------------------------------------------------------
+
+BUDGET_CLIENT_MODEL = "claude-haiku-5-5"
+
+
+def budget_client(
+    *outcomes, timeout: float = 20.0, clock: FakeClock | None = None
+) -> tuple[AnthropicClient, FakeSdk, FakeClock, list[float]]:
+    sdk, clock, sleeps = FakeSdk(*outcomes), clock or FakeClock(), []
+
+    def sleep(seconds: float) -> None:
+        # The pause before the retry uses up budget like a real one
+        sleeps.append(seconds)
+        clock.advance(seconds)
+
+    client = AnthropicClient(api_key=KEY, model=BUDGET_CLIENT_MODEL, timeout=timeout, sdk=sdk, clock=clock, sleep=sleep)
+    return client, sdk, clock, sleeps
+
+
+def times_out_after(clock: FakeClock):
+    """A provider that never answers: the attempt uses up its whole timeout, then the SDK gives up."""
+
+    def step(request):
+        clock.advance(request["timeout"])
+        return anthropic.APITimeoutError(request=REQUEST)
+
+    return step
+
+
+def test_without_a_deadline_the_request_is_unchanged_and_the_sdk_retries_itself():
+    client, sdk, _, _ = budget_client(response(text_block("hi")))
+
+    assert client.complete(SYSTEM, USER) == "hi"
+    assert sdk.options == [] and "timeout" not in sdk.messages.calls[0]
+
+
+def test_with_a_deadline_the_attempt_gets_only_the_time_that_is_left_and_no_sdk_retry():
+    client, sdk, clock, _ = budget_client(response(text_block("hi")))
+
+    assert client.complete(SYSTEM, USER, deadline=clock() + 7.5) == "hi"
+    assert sdk.options == [{"max_retries": 0}]
+    assert sdk.messages.calls[0]["timeout"] == 7.5
+
+
+def test_the_configured_timeout_still_caps_an_attempt_with_a_long_budget():
+    client, sdk, clock, _ = budget_client(response(text_block("hi")), timeout=20.0)
+
+    client.complete(SYSTEM, USER, deadline=clock() + 60)
+
+    assert sdk.messages.calls[0]["timeout"] == 20.0
+
+
+def test_a_transient_failure_is_retried_once_when_the_retry_still_fits():
+    client, sdk, clock, sleeps = budget_client(status_error(anthropic.OverloadedError, 529), response(text_block("hi")))
+
+    assert client.complete(SYSTEM, USER, deadline=clock() + 30) == "hi"
+    assert len(sdk.messages.calls) == 2 and sleeps == [1.0]
+
+
+def test_a_provider_that_never_answers_is_given_up_within_the_budget():
+    clock = FakeClock()
+    client, sdk, _, _ = budget_client(times_out_after(clock), times_out_after(clock), clock=clock)
+    started = clock()
+
+    with pytest.raises(AiError) as caught:
+        client.complete(SYSTEM, USER, deadline=started + 30)
+
+    assert caught.value.reason == "timeout"
+    # First attempt: the configured 20 s; the retry only gets the 9 s left after the 1 s pause
+    assert [call["timeout"] for call in sdk.messages.calls] == [20.0, 9.0]
+    assert clock() - started <= 30
+
+
+def test_no_retry_is_started_when_it_could_not_finish_in_time():
+    clock = FakeClock()
+    client, sdk, _, sleeps = budget_client(times_out_after(clock), clock=clock)
+
+    with pytest.raises(AiError) as caught:
+        client.complete(SYSTEM, USER, deadline=clock() + 21)
+
+    assert caught.value.reason == "timeout"
+    assert len(sdk.messages.calls) == 1 and sleeps == []
+
+
+def test_a_spent_budget_does_not_call_the_provider_at_all():
+    client, sdk, clock, _ = budget_client()
+
+    with pytest.raises(AiError) as caught:
+        client.complete(SYSTEM, USER, deadline=clock() + 1)
+
+    assert caught.value.reason == "timeout" and sdk.messages.calls == []
+
+
+def test_a_message_budget_reaches_claude_without_breaking_the_analysis():
+    # Regression: the analysis passes deadline=...; a Claude client without it raised TypeError
+    client, sdk, clock, _ = budget_client(response(text_block(reply_json())))
+
+    # One clock for both sides: with the real one, the deadline depends on how long the machine has
+    # been up and can fall before the fake clock's start (it did on a fresh CI runner)
+    result = analyze_message(
+        client, job_interview_context(), "I has a interview today.", budget_seconds=30, clock=clock
+    )
+
+    assert result.ok
+    assert sdk.messages.calls[0]["timeout"] <= 30

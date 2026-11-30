@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.content.schema import Badge
-
+from app.core.config import get_settings
 from app.engines.categories import SkillCategory
 from app.engines.learning import DetectedMistake, PracticeFocus, choose_practice_focus, record_message_analysis
 from app.engines.objectives import apply_objectives
@@ -187,7 +187,7 @@ def send_message(db: Session, user_id: int, text: str, client: AiClient | None) 
     context = _dialogue_context(db, user_id, quest, active.progress, EnglishLevel(profile.english_level))
     # Read-only so far: end the transaction so the connection goes back to the pool during the call
     db.rollback()
-    result = analyze_message(client, context, text)
+    result = analyze_message(client, context, text, budget_seconds=get_settings().ai_message_budget_seconds)
     if not result.ok:
         return DialogueTurn(status="ai_unavailable", quest_id=quest.id, npc_reply=result.npc_reply)
 

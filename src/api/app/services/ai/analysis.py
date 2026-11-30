@@ -11,6 +11,7 @@ If the AI is missing, down or answers with something unusable, the result has st
 
 import logging
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
@@ -40,18 +41,29 @@ class AnalysisResult:
         return self.status == "ok"
 
 
-def analyze_message(client: AiClient | None, context: DialogueContext, player_message: str) -> AnalysisResult:
-    """Ask the AI once, and once more if its reply does not fit the schema. Never raises."""
+def analyze_message(
+    client: AiClient | None,
+    context: DialogueContext,
+    player_message: str,
+    budget_seconds: float | None = None,
+    clock: Callable[[], float] = time.monotonic,
+) -> AnalysisResult:
+    """Ask the AI once, and once more if its reply does not fit the schema. Never raises.
+
+    With `budget_seconds`, all calls for this message together (retries and the correction attempt
+    included) must finish within that time; what does not fit becomes the safe fallback.
+    """
     if client is None:
         return _unavailable("not_configured")
 
     prompt = build_prompt(context, player_message)
+    deadline = clock() + budget_seconds if budget_seconds is not None else None
     started = time.perf_counter()
     try:
-        outcome = _validated_reply(client, prompt)
+        outcome = _validated_reply(client, prompt, deadline)
         if isinstance(outcome, AnalysisFailure):
             # One correction attempt, repeating only our own validation message (not the bad reply)
-            outcome = _validated_reply(client, build_repair_prompt(prompt, outcome))
+            outcome = _validated_reply(client, build_repair_prompt(prompt, outcome), deadline)
     except AiError as exc:
         _log_duration(started, "error")
         return _unavailable(exc.reason)
@@ -68,8 +80,8 @@ def _log_duration(started: float, outcome: str) -> None:
     logger.info("ai analysis outcome=%s ms=%d", outcome, (time.perf_counter() - started) * 1000)
 
 
-def _validated_reply(client: AiClient, prompt: Prompt) -> DialogueAnalysis | AnalysisFailure:
-    return parse_analysis(client.complete(prompt.system, prompt.user))
+def _validated_reply(client: AiClient, prompt: Prompt, deadline: float | None) -> DialogueAnalysis | AnalysisFailure:
+    return parse_analysis(client.complete(prompt.system, prompt.user, deadline=deadline))
 
 
 def _unavailable(reason: str, detail: str = "") -> AnalysisResult:

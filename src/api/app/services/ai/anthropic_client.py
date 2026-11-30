@@ -10,16 +10,20 @@ Claude may decline a request for safety reasons (stop_reason "refusal"); that is
 show the player, so it becomes AiError("refused") and the game answers with its safe fallback line.
 On the models that support it, the request also asks the API to retry a declined request on a
 fallback model by itself (server-side fallbacks), so a false positive rarely reaches the player.
+
+With a deadline (#24) the SDK's own retry is switched off for that call: each attempt gets only the
+time that is left, and the one retry is made here, only if it can still finish in time, exactly
+like the Gemini client.
 """
 
 import logging
 import time
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import Any
 
 import anthropic
 
-from app.services.ai.client import AiError
+from app.services.ai.client import MIN_ATTEMPT_SECONDS, AiError
 
 logger = logging.getLogger("speakquest.ai")
 
@@ -44,11 +48,18 @@ class AnthropicClient:
         timeout: float = 20.0,
         effort: str = DEFAULT_EFFORT,
         sdk: Any | None = None,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+        retry_delay: float = 1.0,
     ) -> None:
         if effort not in EFFORT_LEVELS:
             raise AiError("not_configured", f"AI_EFFORT must be one of {sorted(EFFORT_LEVELS)}")
         self._model = model
         self._effort = effort
+        self._timeout = timeout
+        self._clock = clock
+        self._sleep = sleep
+        self._retry_delay = retry_delay
         # The key is passed explicitly, so a local `ant` login or another key can never be used
         # instead; tests pass a fake SDK object and never reach the network.
         self._sdk = sdk or anthropic.Anthropic(api_key=api_key, timeout=timeout, max_retries=1)
@@ -57,10 +68,24 @@ class AnthropicClient:
     def uses_server_fallbacks(self) -> bool:
         return self._model.startswith(MODELS_WITH_SERVER_FALLBACKS)
 
-    def complete(self, system: str, user: str) -> str:
+    def complete(self, system: str, user: str, deadline: float | None = None) -> str:
+        if deadline is None:
+            return self._attempt(system, user, deadline=None)
+        try:
+            return self._attempt(system, user, deadline=deadline)
+        except AiError as first:
+            if not first.retryable or not self._has_time_for_retry(deadline):
+                raise
+            self._sleep(self._retry_delay)
+            return self._attempt(system, user, deadline=deadline)
+
+    def _has_time_for_retry(self, deadline: float) -> bool:
+        return deadline - self._clock() - self._retry_delay >= MIN_ATTEMPT_SECONDS
+
+    def _attempt(self, system: str, user: str, deadline: float | None) -> str:
         started = time.perf_counter()
         try:
-            response = self._send(system, user)
+            response = self._send(system, user, deadline)
             text = _answer_text(response)
         except AiError as exc:
             self._log(started, exc.reason)
@@ -68,18 +93,26 @@ class AnthropicClient:
         self._log(started, "ok")
         return text
 
-    def _send(self, system: str, user: str) -> Any:
-        request = {
+    def _send(self, system: str, user: str, deadline: float | None) -> Any:
+        sdk = self._sdk
+        request: dict[str, Any] = {
             "model": self._model,
             "max_tokens": MAX_TOKENS,
             "system": system,
             "messages": [{"role": "user", "content": user}],
             "output_config": {"effort": self._effort},
         }
+        if deadline is not None:
+            remaining = deadline - self._clock()
+            if remaining < MIN_ATTEMPT_SECONDS:
+                raise AiError("timeout", "no time left for this message")
+            # The retry is ours (complete), so the SDK must not add a second one inside this attempt
+            sdk = sdk.with_options(max_retries=0)
+            request["timeout"] = min(self._timeout, remaining)
         try:
             if self.uses_server_fallbacks:
-                return self._sdk.beta.messages.create(**request, betas=[FALLBACK_BETA], fallbacks="default")
-            return self._sdk.messages.create(**request)
+                return sdk.beta.messages.create(**request, betas=[FALLBACK_BETA], fallbacks="default")
+            return sdk.messages.create(**request)
         except anthropic.APIError as exc:
             raise _error_for(exc) from None
 

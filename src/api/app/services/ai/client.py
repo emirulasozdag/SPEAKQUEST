@@ -3,6 +3,10 @@
 The rest of the app only knows AiClient.complete(system, user) -> text. A provider failure
 becomes an AiError with a short machine-readable reason; messages and logs never contain the API
 key, the prompt or the player's text. Only transient failures are retried, and only once.
+
+A caller may pass a deadline (a time.monotonic() value): every attempt then gets only the time that
+is left, and a retry that could not finish in time is not tried. One player message thus never waits
+longer than its budget, however slow the provider is.
 """
 
 import json
@@ -24,6 +28,9 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:ge
 # Reasons that are worth one more try: the provider or the network hiccuped
 RETRYABLE_REASONS = frozenset({"timeout", "network", "rate_limited", "unavailable"})
 
+# An attempt with less time than this left before the deadline is not started: it would only time out
+MIN_ATTEMPT_SECONDS = 2.0
+
 
 class AiError(Exception):
     """The AI provider could not give a usable answer. `reason` is stable and safe to log."""
@@ -38,8 +45,11 @@ class AiError(Exception):
 
 
 class AiClient(Protocol):
-    def complete(self, system: str, user: str) -> str:
-        """Send one prompt and return the model's raw text. Raises AiError."""
+    def complete(self, system: str, user: str, deadline: float | None = None) -> str:
+        """Send one prompt and return the model's raw text. Raises AiError.
+
+        `deadline` is a time.monotonic() value the answer must arrive by; None means no limit.
+        """
         ...
 
 
@@ -69,6 +79,7 @@ class GeminiClient:
         transport: Transport = urllib_transport,
         sleep: Callable[[float], None] = time.sleep,
         retry_delay: float = 1.0,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._api_key = api_key
         self._model = model
@@ -76,17 +87,32 @@ class GeminiClient:
         self._transport = transport
         self._sleep = sleep
         self._retry_delay = retry_delay
+        self._clock = clock
 
-    def complete(self, system: str, user: str) -> str:
+    def complete(self, system: str, user: str, deadline: float | None = None) -> str:
         try:
-            return self._attempt(system, user, attempt=1)
+            return self._attempt(system, user, attempt=1, deadline=deadline)
         except AiError as first:
-            if not first.retryable:
+            if not first.retryable or not self._has_time_for_retry(deadline):
                 raise
             self._sleep(self._retry_delay)
-            return self._attempt(system, user, attempt=2)
+            return self._attempt(system, user, attempt=2, deadline=deadline)
 
-    def _attempt(self, system: str, user: str, attempt: int) -> str:
+    def _has_time_for_retry(self, deadline: float | None) -> bool:
+        if deadline is None:
+            return True
+        return deadline - self._clock() - self._retry_delay >= MIN_ATTEMPT_SECONDS
+
+    def _attempt_timeout(self, deadline: float | None) -> float:
+        """The configured timeout, cut down to the time left before the deadline."""
+        if deadline is None:
+            return self._timeout
+        remaining = deadline - self._clock()
+        if remaining < MIN_ATTEMPT_SECONDS:
+            raise AiError("timeout", "no time left for this message")
+        return min(self._timeout, remaining)
+
+    def _attempt(self, system: str, user: str, attempt: int, deadline: float | None) -> str:
         body = json.dumps(
             {
                 "systemInstruction": {"parts": [{"text": system}]},
@@ -98,8 +124,9 @@ class GeminiClient:
         headers = {"Content-Type": "application/json", "x-goog-api-key": self._api_key}
         started = time.perf_counter()
         try:
+            timeout = self._attempt_timeout(deadline)
             try:
-                status, payload = self._transport(GEMINI_URL.format(model=self._model), headers, body, self._timeout)
+                status, payload = self._transport(GEMINI_URL.format(model=self._model), headers, body, timeout)
             except TimeoutError:
                 raise AiError("timeout") from None
             if status != 200:
