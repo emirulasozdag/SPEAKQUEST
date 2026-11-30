@@ -386,6 +386,10 @@ içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
    birlikte gösterilir.
 7. **Learning Progress** ekranında hata kategorilerinizi, sık yaptığınız hataları ve zaman içindeki
    gelişiminizi takip edin.
+   Sayfadaki _Learning report_ bağlantısı, `/pages/report.html` adresindeki yazdırılabilir **öğrenme
+   raporunu** açar: karakter, seviye ve XP, tamamlanan görevler, beceri puanları, son hatalar ve önerilen
+   çalışma odağı. Puanlar API'den geldiği gibi gösterilir. _Print or save as PDF_ düğmesi tarayıcının
+   yazdırma penceresini açar; menü, düğmeler ve bağlantılar çıktıda gizlenir.
 8. Oynanabilecek görev kalmadığında hikâye biter. **Ending** ekranı (`/pages/ending.html`) ulaştığınız
    sonu, sizi oraya götüren kararları, kazandığınız XP'yi ve en çok gelişen becerinizi gösterir.
 
