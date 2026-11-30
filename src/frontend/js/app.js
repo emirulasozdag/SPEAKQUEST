@@ -4,6 +4,7 @@
 import { getHealth, redirectToLogin } from "./api.js";
 import { renderFooter } from "./components/footer.js";
 import { renderNavbar } from "./components/navbar.js";
+import { apiStatus } from "./components/status.js";
 import { showToast } from "./components/toast.js";
 import { clearSession, hasValidSession } from "./state.js";
 
@@ -52,16 +53,13 @@ async function showApiStatus() {
   const badges = document.querySelectorAll("[data-api-status]");
   if (!badges.length) return;
 
-  let state = "down";
-  let label = "Server offline";
+  let health = null;
   try {
-    const health = await getHealth();
-    const dbOk = health.database === "ok";
-    state = dbOk ? "ok" : "down";
-    label = dbOk ? "Server online" : "Server online, database offline";
+    health = await getHealth();
   } catch {
-    // Keep the offline label.
+    // apiStatus(null) gives the offline label
   }
+  const { state, label } = apiStatus(health);
 
   badges.forEach((badge) => {
     badge.dataset.state = state;

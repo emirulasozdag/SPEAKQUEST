@@ -71,6 +71,10 @@ class ObjectiveStateOut(BaseModel):
 class DialogueTurnOut(BaseModel):
     # "ai_unavailable": the NPC answered with a fallback line, nothing was saved, try again
     status: Literal["ok", "ai_unavailable"]
+    # Only with "ai_unavailable": "temporary" when sending again may work (timeout, busy provider),
+    # "setup" when it cannot until the server's AI settings are fixed (no key, key rejected, wrong
+    # model). The provider's own reason is not passed on (#105).
+    ai_problem: Literal["temporary", "setup"] | None = None
     quest_id: int
     npc_reply: str
     # Whether the NPC understood the player; judged apart from grammar. Null when AI was unavailable.

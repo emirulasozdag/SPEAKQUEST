@@ -17,6 +17,7 @@ import { showDecisions } from "../components/decisions.js";
 import { createDictation, createSpeaker } from "../components/voice.js";
 import { showAlert } from "../components/form.js";
 import { ENDING_PAGE, portraitUrl } from "../components/quests.js";
+import { aiUnavailableText } from "../components/status.js";
 
 const loading = document.querySelector("#dialogue-loading");
 const alertBox = document.querySelector("#dialogue-alert");
@@ -288,8 +289,9 @@ async function sendCurrentMessage() {
     const turn = await sendDialogueMessage(message);
     if (turn.status === "ai_unavailable") {
       // Nothing was saved, so the text stays in the box and can be sent again
-      document.querySelector("#retry-text").textContent =
-        "The AI helper is not available right now, so your message was not sent. Your text is still in the box. Try again in a moment.";
+      document.querySelector("#retry-text").textContent = aiUnavailableText(turn.ai_problem);
+      // Sending again cannot help while the server's AI settings are wrong (#105)
+      document.querySelector("#retry-button").hidden = turn.ai_problem === "setup";
       retryBox.hidden = false;
       return;
     }

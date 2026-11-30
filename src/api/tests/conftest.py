@@ -12,6 +12,7 @@ from app.routers.auth import login_limiter, password_check_limiter, register_lim
 from app.routers.dialogue import message_limiter
 from app.models import Base
 from app.services.ai.client import get_ai_client
+from app.services.ai.status import ai_status_tracker
 
 
 @pytest.fixture(autouse=True)
@@ -22,6 +23,14 @@ def reset_rate_limits():
     yield
     for limiter in (login_limiter, register_limiter, message_limiter, password_check_limiter):
         limiter.clear()
+
+
+@pytest.fixture(autouse=True)
+def reset_ai_status():
+    """The last AI outcome is process-wide too (#105): one test's provider errors must not leak."""
+    ai_status_tracker.reset()
+    yield
+    ai_status_tracker.reset()
 
 
 # Set to a PostgreSQL URL (an empty database used only for tests) to run the tests there instead of

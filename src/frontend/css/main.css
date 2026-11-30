@@ -222,6 +222,8 @@ h3 { font-size: 1.25rem; }
 
 .sq-status[data-state="ok"]::before { background: var(--sq-ok); }
 .sq-status[data-state="down"]::before { background: var(--sq-error); }
+/* The server works but the AI does not (#105): amber, between online and offline */
+.sq-status[data-state="warn"]::before { background: var(--sq-cafe); }
 
 /* ---------- Footer ---------- */
 

@@ -74,6 +74,7 @@ def test_the_readme_example_gets_a_reply_a_correction_and_counts_as_understood(c
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "ok"
+    assert body["ai_problem"] is None
     assert body["quest_id"] == interview.id
     assert body["npc_reply"] == VALID_REPLY["npc_reply"]
     assert body["communication_success"] is True
@@ -263,16 +264,19 @@ def assert_nothing_changed(db_session, messages_before: int) -> None:
 
 
 @pytest.mark.parametrize(
-    "replies",
+    ("replies", "problem"),
     [
-        (AiError("timeout"),),
-        (AiError("auth"),),
-        ("not json at all", "still not json"),
-        (reply_json(communication_success="yes"), reply_json(communication_success="yes")),
+        ((AiError("timeout"),), "temporary"),
+        ((AiError("auth"),), "setup"),
+        ((AiError("model_not_found"),), "setup"),
+        (("not json at all", "still not json"), "temporary"),
+        ((reply_json(communication_success="yes"), reply_json(communication_success="yes")), "temporary"),
     ],
-    ids=["timeout", "auth", "invalid_json", "invalid_schema"],
+    ids=["timeout", "auth", "model_not_found", "invalid_json", "invalid_schema"],
 )
-def test_an_ai_failure_gives_the_fallback_reply_and_stores_nothing(client, headers, interview, db_session, replies):
+def test_an_ai_failure_gives_the_fallback_reply_and_stores_nothing(
+    client, headers, interview, db_session, replies, problem
+):
     use_ai(*replies)
     before = count(db_session, DialogueMessage)
 
@@ -281,6 +285,9 @@ def test_an_ai_failure_gives_the_fallback_reply_and_stores_nothing(client, heade
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "ai_unavailable"
+    # Whether sending again can help (#105); the provider's own reason is not passed on
+    assert body["ai_problem"] == problem
+    assert "auth" not in response.text and "model_not_found" not in response.text
     assert body["npc_reply"] == FALLBACK_NPC_REPLY
     assert body["communication_success"] is None
     assert body["corrections"] == []
@@ -295,6 +302,7 @@ def test_without_a_configured_provider_the_game_still_answers(client, headers, i
     body = send(client, headers, README_EXAMPLE).json()
 
     assert body["status"] == "ai_unavailable"
+    assert body["ai_problem"] == "setup"
     assert body["npc_reply"] == FALLBACK_NPC_REPLY
     assert_nothing_changed(db_session, before)
 
