@@ -314,6 +314,11 @@ commitlenmez. Kod ve sayfa değişiklikleri container yeniden başlatılmadan ya
 yedek cevap verir ve oyunda hiçbir şey değişmez. Model adı `AI_MODEL` ile değiştirilebilir; seçim gerekçesi
 [docs/decisions/0001-ai-provider.md](docs/decisions/0001-ai-provider.md) içindedir.
 
+Claude ile çalıştırmak için `AI_PROVIDER=anthropic` ve Anthropic Console'dan aldığınız API anahtarını yazın
+(Claude.ai aboneliği API anahtarı değildir). Varsayılan model `claude-opus-5-5`'tir; daha hızlı ve ucuz seçenekler
+için `AI_MODEL=claude-sonnet-5-5` ya da `claude-haiku-5-5`. `AI_EFFORT` (varsayılan `low`) Claude'un cevaptan önce
+ne kadar düşüneceğini belirler; oyuncu her mesajda beklediği için düşük tutulur.
+
 PostgreSQL bilgisayarınızda **5433** portundan erişilebilir (yerel bir PostgreSQL ile çakışmaması
 için). Gerekirse `.env` içindeki `POSTGRES_PORT` ile değiştirilebilir.
 

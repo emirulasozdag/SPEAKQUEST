@@ -187,4 +187,14 @@ def build_client(settings: Settings) -> AiClient:
             model=settings.ai_model or DEFAULT_GEMINI_MODEL,
             timeout=settings.ai_timeout_seconds,
         )
+    if provider == "anthropic":
+        # Imported here: the Anthropic SDK is only loaded when Claude is the configured provider
+        from app.services.ai.anthropic_client import DEFAULT_ANTHROPIC_MODEL, AnthropicClient
+
+        return AnthropicClient(
+            api_key=settings.ai_api_key,
+            model=settings.ai_model or DEFAULT_ANTHROPIC_MODEL,
+            timeout=settings.ai_timeout_seconds,
+            effort=settings.ai_effort,
+        )
     raise AiError("not_configured", f"provider {provider!r} is not supported yet")
