@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 from sqlalchemy import update
 
-from app.content.schema import CONTENT_DIR
+from app.content.schema import CONTENT_DIR, load_content
 from app.content.seed import seed_content
 from app.engines.reminder import REMINDER_AFTER_DAYS, build_reminder, day_count_text, days_away
 from app.models.dialogue import DialogueMessage
@@ -128,11 +128,13 @@ def test_an_active_quest_speaks_through_its_npc(client, headers, db_session):
     start_first_quest(client, headers)
     make_old(db_session, 4)
     reminder = reminder_of(client, headers)
+    # The title comes from the content files, so the test does not break when a quest is renamed
+    title = next(quest.title for quest in load_content().quests if quest.slug == "meet_your_neighbor")
     assert reminder == {
         "days_away": 4,
         "npc_name": "Alex",
-        "quest_title": "Meet Your Neighbor",
-        "message": "Alex hasn't seen you for 4 days. Meet Your Neighbor is waiting for you.",
+        "quest_title": title,
+        "message": f"Alex hasn't seen you for 4 days. {title} is waiting for you.",
     }
 
 
