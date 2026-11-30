@@ -339,9 +339,13 @@ def test_a_spent_budget_does_not_call_the_provider_at_all():
 
 def test_a_message_budget_reaches_claude_without_breaking_the_analysis():
     # Regression: the analysis passes deadline=...; a Claude client without it raised TypeError
-    client, sdk, _, _ = budget_client(response(text_block(reply_json())))
+    client, sdk, clock, _ = budget_client(response(text_block(reply_json())))
 
-    result = analyze_message(client, job_interview_context(), "I has a interview today.", budget_seconds=30)
+    # One clock for both sides: with the real one, the deadline depends on how long the machine has
+    # been up and can fall before the fake clock's start (it did on a fresh CI runner)
+    result = analyze_message(
+        client, job_interview_context(), "I has a interview today.", budget_seconds=30, clock=clock
+    )
 
     assert result.ok
     assert sdk.messages.calls[0]["timeout"] <= 30
