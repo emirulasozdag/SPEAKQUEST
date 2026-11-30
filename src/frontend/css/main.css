@@ -624,6 +624,11 @@ span.sq-avatar {
   box-shadow: var(--sq-shadow-md);
 }
 
+/* The place's name looks like an h3 but is a span: a button may only hold phrasing content (#107) */
+.sq-place-name {
+  font-size: 1.25rem;
+}
+
 /* Quest status: a word, with a matching tint */
 .sq-quest-status {
   flex-shrink: 0;
