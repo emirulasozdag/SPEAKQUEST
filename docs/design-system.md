@@ -78,6 +78,9 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
   `.sq-bubble-player`. Düzeltmeler `.sq-wrong` / `.sq-right` ile gösterilir.
 - **Dil geri bildirimi:** `.sq-turn-feedback` içindeki `.sq-correction-badge` butonu düzeltmeleri açıp
   kapatır. Varsayılan olarak kapalıdır; `aria-expanded` ve `aria-controls` ile durumunu duyurur.
+- **Yazdırma:** `@media print` kuralları `main.css` sonundadır. Çıktıda görünmemesi gereken öğeye
+  `.sq-no-print` verilir (navbar, footer, düğmeler); paneller gölgesiz, beyaz zeminli ve sayfa sonunda
+  bölünmez (`break-inside: avoid`), linkler düz metindir.
 - **Avatar ve portre:** `.sq-avatar`, `.sq-portrait`, küçük sürümü `.sq-portrait-sm`.
 
 ## Erişilebilirlik

@@ -930,3 +930,35 @@ circle.sq-chart-series { fill: var(--sq-surface); stroke-width: 2.5; }
 .sq-correction-badge[aria-expanded="true"]::after {
   content: " ▴";
 }
+
+/* ---------- Print (learning report) ---------- */
+
+@media print {
+  .sq-no-print,
+  .navbar,
+  .sq-footer {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .sq-panel {
+    background: #fff !important;
+    border-color: #999 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  a,
+  a:visited {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  .text-secondary {
+    color: #333 !important;
+  }
+}
