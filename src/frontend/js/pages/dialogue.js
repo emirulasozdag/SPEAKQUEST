@@ -12,6 +12,7 @@ import {
   handleApiError,
   sendDialogueMessage,
 } from "../api.js";
+import { announceBadges } from "../components/badges.js";
 import { showDecisions } from "../components/decisions.js";
 import { createDictation, createSpeaker } from "../components/voice.js";
 import { showAlert } from "../components/form.js";
@@ -228,6 +229,20 @@ function showObjectives(objectives) {
   document.querySelector("#decision-note").hidden = !allDone || state.openDecisions === 0;
 }
 
+// London and British English notes of the quest (#27); the panel stays hidden when there are none
+function showCultureNotes(notes) {
+  const list = document.querySelector("#culture-list");
+  list.replaceChildren();
+  for (const note of notes) {
+    const phrase = document.createElement("dt");
+    phrase.textContent = note.phrase;
+    const text = document.createElement("dd");
+    text.textContent = note.note;
+    list.append(phrase, text);
+  }
+  document.querySelector("#culture-panel").hidden = notes.length === 0;
+}
+
 // Goals are verified by the backend, so they are fetched again after each message.
 async function refreshObjectives() {
   try {
@@ -283,6 +298,7 @@ async function sendCurrentMessage() {
     addTurn(turn);
     // The reply already carries every goal with its state, so no second request is needed
     showObjectives(turn.objectives);
+    announceBadges(turn.badges_earned);
   } catch (error) {
     if (error instanceof ApiError && error.status !== 0 && error.status !== 401) {
       showAlert(alertBox, error.message, "danger");
@@ -379,8 +395,15 @@ async function finishQuest() {
       unlocked.textContent = `New quest unlocked: ${done.unlocked_quests.map((quest) => quest.title).join(", ")}.`;
       resultBox.append(unlocked);
     }
+    if (done.badges_earned?.length) {
+      const badges = document.createElement("p");
+      badges.className = "small mb-2";
+      badges.textContent = `New badge: ${done.badges_earned.map((badge) => badge.title).join(", ")}.`;
+      resultBox.append(badges);
+    }
     resultBox.append(link);
     resultBox.hidden = false;
+    announceBadges(done.badges_earned);
     await showSummary();
   } catch (error) {
     completeButton.disabled = false;
@@ -422,6 +445,7 @@ async function loadDialogue() {
 
     document.title = `${summary.title} – SpeakQuest`;
     document.querySelector("#quest-title").textContent = summary.title;
+    showCultureNotes(summary.culture_notes ?? []);
     document.querySelector("#quest-panel").classList.add(`sq-${summary.location_slug}`);
     document.querySelector("#scene-bg").src = `/assets/scenes/${summary.location_slug}.svg`;
     document.querySelector("#scene").classList.add(`sq-${summary.location_slug}`);

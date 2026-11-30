@@ -1,7 +1,7 @@
 // Character creation: the step after registering. Saves the character and opens the dashboard.
 
 import { ApiError, getProfile, handleApiError } from "../api.js";
-import { saveCharacterForm } from "../components/character-form.js";
+import { applySuggestedLevel, saveCharacterForm } from "../components/character-form.js";
 import { clearErrorsOnEdit } from "../components/form.js";
 import { DASHBOARD_PAGE } from "../session.js";
 
@@ -32,8 +32,9 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   submitButton.disabled = false;
-  submitButton.textContent = "Move to the city";
+  submitButton.textContent = "Move to London";
 });
 
 clearErrorsOnEdit(form);
+applySuggestedLevel(form);
 skipIfCharacterExists();

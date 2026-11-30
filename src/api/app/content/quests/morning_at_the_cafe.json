@@ -7,8 +7,13 @@
   "target_skills": ["vocabulary_usage", "prepositions"],
   "min_level": "A2",
   "max_level": "B1",
-  "summary": "Your first morning in the city. Mia runs the Corner Café next to your building. Order breakfast and chat about the neighbourhood.",
+  "summary": "Your first morning in London. Mia runs the Corner Café next to your building. Join the queue, order breakfast and chat about the neighbourhood.",
   "locked_summary": "Mia runs the Corner Café next to Linden House. Order breakfast and chat about the neighbourhood.",
+  "culture_notes": [
+    { "phrase": "queue", "note": "A line of people waiting. In Britain people wait for their turn in the queue and never push in." },
+    { "phrase": "to take away", "note": "Food or a drink you take with you. Americans say 'to go'." },
+    { "phrase": "builder's tea", "note": "Strong black tea with milk, often with sugar. A very British way to start the day." }
+  ],
   "npc_opening": "Good morning and welcome to the Corner Café! I haven't seen you before. What can I get you today?",
   "objectives": [
     { "id": "greet", "description": "Greet Mia." },

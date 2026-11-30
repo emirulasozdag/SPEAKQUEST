@@ -4,6 +4,7 @@
 import {
   ApiError,
   getActiveQuest,
+  getBadges,
   getLocations,
   getProfile,
   getProgress,
@@ -11,6 +12,7 @@ import {
   getStoryEnding,
   handleApiError,
 } from "../api.js";
+import { showBadges, showStreak } from "../components/badges.js";
 import { showAlert } from "../components/form.js";
 import {
   ENDING_PAGE,
@@ -151,11 +153,12 @@ async function loadReminder(activeQuest) {
 
 async function loadDashboard() {
   try {
-    const [profile, activeQuest, quests, locations] = await Promise.all([
+    const [profile, activeQuest, quests, locations, badges] = await Promise.all([
       getProfile(),
       getActiveQuest(),
       getQuests(),
       getLocations(),
+      getBadges(),
     ]);
     const places = new Map(locations.map((place) => [place.slug, place]));
     showProfile(profile);
@@ -164,6 +167,9 @@ async function loadDashboard() {
     const ending = activeQuest || recommended ? null : await getStoryEnding();
     showActiveQuest(activeQuest, places, recommended, ending);
     showCompleted(quests, places);
+    showStreak(document.querySelector("#streak"), badges.streak);
+    showBadges(document.querySelector("#badge-list"), badges.badges);
+    document.querySelector("#badge-count").textContent = `${badges.earned_count} of ${badges.badges.length} badges earned`;
     content.hidden = false;
     await loadReminder(activeQuest);
   } catch (error) {

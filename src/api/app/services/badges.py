@@ -1,0 +1,164 @@
+"""Badges and the daily streak (#93): reads the player's numbers and stores newly earned badges.
+
+Everything is worked out from data the game already keeps (messages, mistakes, quests, trust,
+the story's ending), so nothing can fall out of sync and resetting the game resets the streak too.
+A practice day is a UTC day on which the player sent at least one message to an NPC; logging in
+alone does not count.
+"""
+
+import logging
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
+from functools import lru_cache
+
+from sqlalchemy import exists, func, select
+from sqlalchemy.dialects.postgresql import insert as postgresql_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.content.schema import Badge, load_badges
+from app.engines.badges import PlayerStats, Streak, is_earned, progress_towards, streak_of
+from app.models.badge import PlayerBadge
+from app.models.dialogue import DialogueMessage, MessageRole
+from app.models.learning import LanguageError
+from app.models.quest_progress import QuestProgress, QuestProgressStatus
+from app.models.story import NpcRelationship, StoryState
+
+logger = logging.getLogger("speakquest.badges")
+
+
+@lru_cache(maxsize=1)
+def badge_catalog() -> tuple[Badge, ...]:
+    """The badges of app/content/badges.json, read and validated once per process."""
+    return load_badges()
+
+
+@dataclass(frozen=True)
+class BadgeState:
+    badge: Badge
+    earned_at: datetime | None
+    progress: int
+
+    @property
+    def earned(self) -> bool:
+        return self.earned_at is not None
+
+
+@dataclass(frozen=True)
+class BadgeOverview:
+    streak: Streak
+    badges: tuple[BadgeState, ...]
+
+
+def today_utc() -> date:
+    return datetime.now(timezone.utc).date()
+
+
+def player_stats(db: Session, user_id: int, today: date) -> PlayerStats:
+    mine = QuestProgress.user_id == user_id
+    player_messages = (
+        select(DialogueMessage)
+        .join(QuestProgress, QuestProgress.id == DialogueMessage.quest_progress_id)
+        .where(mine, DialogueMessage.role == MessageRole.PLAYER)
+    ).subquery()
+
+    sent_at = db.scalars(select(player_messages.c.created_at)).all()
+    clean = db.scalar(
+        select(func.count())
+        .select_from(player_messages)
+        .where(
+            player_messages.c.communication_success.is_(True),
+            ~exists().where(LanguageError.message_id == player_messages.c.id),
+        )
+    )
+    completed = db.scalar(
+        select(func.count()).select_from(QuestProgress).where(mine, QuestProgress.status == QuestProgressStatus.COMPLETED)
+    )
+    best_trust = db.scalar(select(func.max(NpcRelationship.trust)).where(NpcRelationship.user_id == user_id))
+    ending = db.scalar(select(StoryState.ending).where(StoryState.user_id == user_id))
+    return PlayerStats(
+        messages_sent=len(sent_at),
+        clean_messages=clean or 0,
+        quests_completed=completed or 0,
+        streak=streak_of((_utc_day(moment) for moment in sent_at), today),
+        best_npc_trust=best_trust or 0,
+        ending_reached=ending is not None,
+    )
+
+
+def award_new_badges(db: Session, user_id: int, today: date | None = None) -> tuple[Badge, ...]:
+    """Store every badge the player has earned but does not have yet, and return those.
+
+    Called after a message or a completed quest has been committed. A badge is never taken away.
+    Two requests that finish together may both find the same new badge: the insert skips a row
+    that already exists, so only the request that really stored it reports it.
+    """
+    stats = player_stats(db, user_id, today or today_utc())
+    owned = set(db.scalars(select(PlayerBadge.badge_slug).where(PlayerBadge.user_id == user_id)))
+    stored = []
+    for badge in badge_catalog():
+        if badge.slug in owned or not is_earned(stats, badge.criterion.type, badge.criterion.threshold):
+            continue
+        if _insert_once(db, user_id, badge.slug):
+            stored.append(badge)
+    db.commit()
+    return tuple(stored)
+
+
+def award_after(db: Session, user_id: int) -> tuple[Badge, ...]:
+    """award_new_badges for the end of a request whose own change is already committed.
+
+    A badge is a bonus: if storing it fails, the message or the quest must still succeed. Nothing
+    is lost, because the next message, quest or badge page awards whatever is still missing.
+    """
+    try:
+        return award_new_badges(db, user_id)
+    except SQLAlchemyError:
+        db.rollback()
+        logger.warning("badges could not be awarded user=%s", user_id, exc_info=True)
+        return ()
+
+
+def badge_overview(db: Session, user_id: int, today: date | None = None) -> BadgeOverview:
+    """Every badge with its state and progress, and the streak. Catches up on missing badges first
+    (for example ones earned before badges existed)."""
+    today = today or today_utc()
+    award_new_badges(db, user_id, today)
+    stats = player_stats(db, user_id, today)
+    earned = dict(
+        db.execute(select(PlayerBadge.badge_slug, PlayerBadge.earned_at).where(PlayerBadge.user_id == user_id)).all()
+    )
+    return BadgeOverview(
+        streak=stats.streak,
+        badges=tuple(
+            BadgeState(
+                badge=badge,
+                earned_at=_as_aware(earned[badge.slug]) if badge.slug in earned else None,
+                progress=progress_towards(stats, badge.criterion.type, badge.criterion.threshold),
+            )
+            for badge in badge_catalog()
+        ),
+    )
+
+
+def _insert_once(db: Session, user_id: int, slug: str) -> bool:
+    insert = postgresql_insert if db.get_bind().dialect.name == "postgresql" else sqlite_insert
+    statement = (
+        insert(PlayerBadge)
+        .values(user_id=user_id, badge_slug=slug, earned_at=datetime.now(timezone.utc))
+        .on_conflict_do_nothing(index_elements=["user_id", "badge_slug"])
+        # RETURNING gives the new id, or nothing when the row already existed. rowcount is not
+        # reliable here: through the ORM it was -1 on PostgreSQL even for a stored row.
+        .returning(PlayerBadge.id)
+    )
+    return db.execute(statement).scalar_one_or_none() is not None
+
+
+def _utc_day(moment: datetime) -> date:
+    return _as_aware(moment).astimezone(timezone.utc).date()
+
+
+def _as_aware(value: datetime) -> datetime:
+    # SQLite returns naive datetimes; PostgreSQL returns them with a time zone (both are UTC)
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)

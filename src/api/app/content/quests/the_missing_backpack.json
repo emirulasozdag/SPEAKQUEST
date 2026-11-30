@@ -13,6 +13,11 @@
     "Her blue backpack with her notebook and keys disappeared yesterday afternoon from behind the counter.",
     "A delivery driver with a very similar blue bag came in yesterday around three o'clock. She only remembers this if the player asks good questions about yesterday."
   ],
+  "culture_notes": [
+    { "phrase": "rucksack", "note": "Another British word for a backpack." },
+    { "phrase": "lost property", "note": "The place where found things are kept, for example at a Tube station. Americans say 'lost and found'." },
+    { "phrase": "CCTV", "note": "Security cameras. Many London shops, cafés and stations have them." }
+  ],
   "npc_opening": "Oh, thank goodness you're here! My backpack is gone. My keys and my notebook were in it. You were here yesterday, right? What did you see?",
   "objectives": [
     { "id": "describe_yesterday", "description": "Tell Mia what you did and saw at the café yesterday." },
