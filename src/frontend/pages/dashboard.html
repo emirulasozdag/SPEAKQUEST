@@ -7,20 +7,22 @@
   <title>Dashboard – SpeakQuest</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Kalam:wght@400;700&amp;family=Young+Serif&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/notebook.css">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
   <script type="module" src="/js/app.js"></script>
   <script type="module" src="/js/pages/dashboard.js"></script>
 </head>
-<body data-auth="required">
+<body data-auth="required" class="sq-notebook">
   <header data-component="navbar" data-variant="game"></header>
 
-  <main class="container py-5">
-    <div id="reminder" class="alert alert-info d-flex flex-wrap align-items-center gap-2" role="status" hidden>
+  <main class="container py-4 sq-desk">
+    <!-- A note stuck on the book for a player who has been away -->
+    <div id="reminder" class="sq-sticky-note d-flex flex-wrap align-items-center gap-2" role="status" hidden>
       <span id="reminder-text" class="me-auto"></span>
-      <a id="reminder-continue" class="alert-link text-nowrap" href="/pages/map.html">Continue</a>
+      <a id="reminder-continue" class="text-nowrap" href="/pages/map.html">Continue</a>
       <button id="reminder-close" type="button" class="btn-close position-static" aria-label="Dismiss reminder"></button>
     </div>
 
@@ -30,48 +32,44 @@
       <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading your adventure…
     </p>
 
-    <div id="dashboard-content" hidden>
-      <section class="d-flex flex-wrap align-items-center gap-4 mb-5" aria-labelledby="player-name">
-        <img id="player-avatar" class="sq-avatar" src="/assets/avatars/avatar-1.svg" alt="">
-        <div class="flex-grow-1">
-          <h1 id="player-name" class="h2 mb-1"></h1>
-          <p id="player-level" class="mb-2 text-secondary"></p>
-          <div id="xp-bar" class="progress sq-xp" role="progressbar" aria-label="XP to next level" aria-valuemin="0">
-            <div class="progress-bar"></div>
-          </div>
-          <p id="xp-text" class="small text-secondary mt-1 mb-0"></p>
-        </div>
-        <a id="continue-button" class="btn btn-lg btn-primary" href="/pages/map.html">Continue adventure</a>
-      </section>
-
-      <div class="row g-4">
-        <section class="col-lg-7" aria-labelledby="active-quest-title">
-          <div id="active-quest" class="sq-panel sq-line-tag h-100">
-            <h2 id="active-quest-title" class="sq-panel-title">Active quest</h2>
-            <div id="active-quest-body"></div>
+    <div id="dashboard-content" class="sq-book" hidden>
+      <!-- Left page: the player, and where the story is now -->
+      <div class="sq-book-page sq-book-left">
+        <section class="sq-owner" aria-labelledby="player-name">
+          <img id="player-avatar" class="sq-avatar sq-owner-photo" src="/assets/avatars/avatar-1.svg" alt="">
+          <div class="sq-owner-text">
+            <h1 id="player-name" class="sq-chapter-title"></h1>
+            <p id="player-level" class="mb-2 text-secondary"></p>
+            <div id="xp-bar" class="progress sq-ink-bar" role="progressbar" aria-label="XP to next level" aria-valuemin="0">
+              <div class="progress-bar"></div>
+            </div>
+            <p id="xp-text" class="small text-secondary mt-1 mb-3"></p>
+            <a id="continue-button" class="btn btn-primary" href="/pages/map.html">Continue adventure</a>
           </div>
         </section>
 
-        <section class="col-lg-5" aria-labelledby="completed-title">
-          <div class="sq-panel h-100">
-            <h2 id="completed-title" class="sq-panel-title">Completed quests</h2>
-            <ul id="completed-list" class="list-unstyled mb-0"></ul>
+        <section class="sq-bookmark-page" aria-labelledby="active-quest-title">
+          <div id="active-quest" class="sq-bookmark">
+            <h2 id="active-quest-title" class="sq-page-heading">Active quest</h2>
+            <div id="active-quest-body"></div>
           </div>
         </section>
       </div>
 
-      <section class="sq-panel mt-4" aria-labelledby="badges-title">
-        <div class="row g-4">
-          <div class="col-lg-4">
-            <h2 id="badges-title" class="sq-panel-title">Streak and badges</h2>
-            <div id="streak"></div>
-            <p id="badge-count" class="small text-secondary mt-3 mb-0"></p>
-          </div>
-          <div class="col-lg-8">
-            <ul id="badge-list" class="sq-badges list-unstyled mb-0"></ul>
-          </div>
-        </div>
-      </section>
+      <!-- Right page: the chapters already written, and the stamps collected on the way -->
+      <div class="sq-book-page sq-book-right">
+        <section class="sq-page-section" aria-labelledby="completed-title">
+          <h2 id="completed-title" class="sq-page-heading">Completed quests</h2>
+          <ul id="completed-list" class="sq-contents list-unstyled mb-0"></ul>
+        </section>
+
+        <section class="sq-page-section sq-passport" aria-labelledby="badges-title">
+          <h2 id="badges-title" class="sq-page-heading">Streak and badges</h2>
+          <div id="streak"></div>
+          <p id="badge-count" class="small text-secondary mt-2 mb-3"></p>
+          <ul id="badge-list" class="sq-stamps list-unstyled mb-0"></ul>
+        </section>
+      </div>
     </div>
   </main>
 

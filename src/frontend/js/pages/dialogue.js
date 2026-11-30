@@ -17,6 +17,7 @@ import { showDecisions } from "../components/decisions.js";
 import { createDictation, createSpeaker } from "../components/voice.js";
 import { showAlert } from "../components/form.js";
 import { ENDING_PAGE, portraitUrl } from "../components/quests.js";
+import { correctedSentence, markMistakes, nextGoal, sentenceStarters, starterText } from "../components/notebook.js";
 import { aiUnavailableText } from "../components/status.js";
 
 const loading = document.querySelector("#dialogue-loading");
@@ -92,12 +93,30 @@ function npcBubble(text) {
   return row;
 }
 
-function playerBubble(text) {
+// The player's own line, written in pen. Each mistake the AI found is underlined in red pencil;
+// its correction is written above it when the player opens the corrections (feedbackBlock).
+function playerBubble(text, corrections = []) {
   const bubble = document.createElement("div");
   bubble.className = "sq-bubble sq-bubble-player";
   const line = document.createElement("p");
   line.className = "mb-0";
-  line.textContent = text;
+  for (const part of markMistakes(text, corrections)) {
+    if (!part.fix) {
+      line.append(part.text);
+      continue;
+    }
+    const mark = document.createElement("span");
+    mark.className = "sq-pencil";
+    mark.textContent = part.text;
+    // Screen readers get the correction from the list, not twice
+    const fix = document.createElement("span");
+    fix.className = "sq-pencil-fix";
+    fix.setAttribute("aria-hidden", "true");
+    fix.textContent = part.fix.corrected;
+    mark.append(fix);
+    line.append(mark);
+    bubble.classList.add("has-marks");
+  }
   bubble.append(line);
   return bubble;
 }
@@ -148,7 +167,7 @@ let feedbackCount = 0;
 
 // A badge next to the communication note opens the corrections. They are closed by default so
 // the story is not interrupted; the button is keyboard operable and announces its state.
-function feedbackBlock(success, corrections) {
+function feedbackBlock(success, corrections, line = null) {
   const box = document.createElement("div");
   box.className = "sq-turn-feedback";
   box.append(communicationNote(success));
@@ -165,20 +184,48 @@ function feedbackBlock(success, corrections) {
   toggle.textContent = label;
   const panel = document.createElement("div");
   panel.id = panelId;
+  panel.className = "sq-margin-note";
   panel.hidden = true;
   panel.append(correctionList(corrections, label));
+
+  // Practice: the whole line, corrected, goes back into the reply box to be written again
+  const corrected = line ? correctedSentence(line.dataset.text, corrections) : null;
+  if (corrected && !state.finished) {
+    const rewrite = document.createElement("button");
+    rewrite.type = "button";
+    rewrite.className = "sq-rewrite";
+    // The visible words are the button's name; the sentence lands in the reply box, which is focused
+    rewrite.textContent = "Write it correctly";
+    rewrite.addEventListener("click", () => {
+      input.value = corrected;
+      updateCounter();
+      input.focus();
+    });
+    panel.append(rewrite);
+  }
+
   toggle.addEventListener("click", () => {
     const open = toggle.getAttribute("aria-expanded") !== "true";
     toggle.setAttribute("aria-expanded", String(open));
     panel.hidden = !open;
+    // The red pencil writes the corrections above the player's own words
+    line?.classList.toggle("is-revealed", open);
   });
   box.append(toggle, panel);
   return box;
 }
 
+function playerLine(text, corrections) {
+  const bubble = playerBubble(text, corrections);
+  // The plain text, for the corrected sentence (the bubble's own text also holds the corrections)
+  bubble.dataset.text = text;
+  return bubble;
+}
+
 function addTurn(turn) {
-  conversation.append(playerBubble(turn.player_message.text));
-  conversation.append(feedbackBlock(turn.communication_success, turn.corrections));
+  const line = playerLine(turn.player_message.text, turn.corrections);
+  conversation.append(line);
+  conversation.append(feedbackBlock(turn.communication_success, turn.corrections, line));
   conversation.append(npcBubble(turn.npc_reply));
   scrollToLatest();
   if (voice.settings.autoRead) voice.speak(turn.npc_reply);
@@ -190,20 +237,22 @@ function showHistory(messages) {
       conversation.append(npcBubble(message.text));
       continue;
     }
-    conversation.append(playerBubble(message.text));
+    const line = playerLine(message.text, message.corrections ?? []);
+    conversation.append(line);
     if (message.communication_success !== null) {
-      conversation.append(feedbackBlock(message.communication_success, message.corrections));
+      conversation.append(feedbackBlock(message.communication_success, message.corrections, line));
     }
   }
   scrollToLatest();
 }
 
-function showObjectives(objectives) {
+// newlyMet: the goals the last message met for the first time; their tick is drawn in once
+function showObjectives(objectives, newlyMet = []) {
   const list = document.querySelector("#objective-list");
   list.replaceChildren();
   for (const objective of objectives) {
     const item = document.createElement("li");
-    item.className = `sq-goal ${objective.met ? "is-met" : ""}`;
+    item.className = `sq-goal ${objective.met ? "is-met" : ""} ${newlyMet.includes(objective.id) ? "is-new" : ""}`;
     const mark = document.createElement("span");
     mark.className = "sq-goal-mark";
     mark.setAttribute("aria-hidden", "true");
@@ -228,21 +277,95 @@ function showObjectives(objectives) {
   // A quest cannot be completed with a decision left open, so point to the choice instead
   completeBox.hidden = !allDone || state.openDecisions > 0;
   document.querySelector("#decision-note").hidden = !allDone || state.openDecisions === 0;
+  updateHint();
 }
 
-// London and British English notes of the quest (#27); the panel stays hidden when there are none
+// London and British English notes of the quest (#27) as word cards: the phrase on the front,
+// its meaning on the back. The panel stays hidden when the quest has no notes.
+function wordCard(note) {
+  const item = document.createElement("li");
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "sq-word-card";
+  card.setAttribute("aria-expanded", "false");
+  const phrase = document.createElement("span");
+  phrase.className = "sq-word-phrase";
+  phrase.textContent = note.phrase;
+  const turn = document.createElement("span");
+  turn.className = "sq-word-turn";
+  turn.textContent = "Turn to read";
+  const meaning = document.createElement("span");
+  meaning.className = "sq-word-meaning";
+  meaning.textContent = note.note;
+  meaning.hidden = true;
+  card.append(phrase, turn, meaning);
+  card.addEventListener("click", () => {
+    const open = card.getAttribute("aria-expanded") !== "true";
+    card.classList.remove("is-turning");
+    // Restart the half-turn, then swap the sides in its middle
+    void card.offsetWidth;
+    card.classList.add("is-turning");
+    window.setTimeout(() => {
+      // The back keeps the phrase as its title, so word and meaning are learned together
+      card.setAttribute("aria-expanded", String(open));
+      turn.hidden = open;
+      meaning.hidden = !open;
+    }, reducedMotion() ? 0 : 130);
+  });
+  card.addEventListener("animationend", () => card.classList.remove("is-turning"));
+  item.append(card);
+  return item;
+}
+
+function reducedMotion() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+}
+
 function showCultureNotes(notes) {
   const list = document.querySelector("#culture-list");
-  list.replaceChildren();
-  for (const note of notes) {
-    const phrase = document.createElement("dt");
-    phrase.textContent = note.phrase;
-    const text = document.createElement("dd");
-    text.textContent = note.note;
-    list.append(phrase, text);
-  }
+  list.replaceChildren(...notes.map(wordCard));
   document.querySelector("#culture-panel").hidden = notes.length === 0;
 }
+
+// ---------- Hints: the next goal and a few ways to start a sentence ----------
+
+const hintButton = document.querySelector("#hint-button");
+const hintPanel = document.querySelector("#hint-panel");
+
+function updateHint() {
+  const goal = nextGoal(state.objectives);
+  document.querySelector("#hint-goal").textContent = goal
+    ? `Next goal: ${goal.description}`
+    : "Every goal is done. Say goodbye, or finish the quest.";
+}
+
+function showHintStarters(skills) {
+  const box = document.querySelector("#hint-starters");
+  box.replaceChildren(
+    ...sentenceStarters(skills).map((starter) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sq-starter";
+      button.textContent = starter;
+      button.addEventListener("click", () => {
+        // Start the reply with it, keeping what the player already wrote after it
+        const start = starterText(starter);
+        input.value = input.value.trim() ? `${input.value.trimEnd()} ${start}` : start;
+        updateCounter();
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      });
+      return button;
+    }),
+  );
+}
+
+hintButton.addEventListener("click", () => {
+  const open = hintButton.getAttribute("aria-expanded") !== "true";
+  hintButton.setAttribute("aria-expanded", String(open));
+  hintPanel.hidden = !open;
+  hintButton.textContent = open ? "Hide the hint" : "Stuck? Get a hint";
+});
 
 // Goals are verified by the backend, so they are fetched again after each message.
 async function refreshObjectives() {
@@ -261,6 +384,10 @@ function lockConversation(note) {
   document.querySelector("#voice-button").disabled = true;
   input.placeholder = note;
   completeBox.hidden = true;
+  hintButton.hidden = true;
+  hintPanel.hidden = true;
+  // A finished page cannot be written on again
+  document.querySelectorAll(".sq-rewrite").forEach((button) => button.remove());
 }
 
 function setSending(sending) {
@@ -299,7 +426,7 @@ async function sendCurrentMessage() {
     updateCounter();
     addTurn(turn);
     // The reply already carries every goal with its state, so no second request is needed
-    showObjectives(turn.objectives);
+    showObjectives(turn.objectives, turn.newly_met);
     announceBadges(turn.badges_earned);
   } catch (error) {
     if (error instanceof ApiError && error.status !== 0 && error.status !== 401) {
@@ -447,6 +574,10 @@ async function loadDialogue() {
 
     document.title = `${summary.title} – SpeakQuest`;
     document.querySelector("#quest-title").textContent = summary.title;
+    document.querySelector("#quest-chapter").textContent = `Chapter ${summary.chapter}`;
+    // The place's colour runs through the whole book: lines, cards, the scene's frame
+    content.classList.add(`sq-${summary.location_slug}`);
+    showHintStarters(summary.target_skills ?? []);
     showCultureNotes(summary.culture_notes ?? []);
     document.querySelector("#quest-panel").classList.add(`sq-${summary.location_slug}`);
     document.querySelector("#scene-bg").src = `/assets/scenes/${summary.location_slug}.svg`;

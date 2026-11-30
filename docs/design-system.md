@@ -83,6 +83,50 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
   bölünmez (`break-inside: avoid`), linkler düz metindir.
 - **Avatar ve portre:** `.sq-avatar`, `.sq-portrait`, küçük sürümü `.sq-portrait-sm`.
 
+## Londra defteri
+
+Oyunun ana ekranları (dashboard, harita, diyalog) oyuncunun Londra'ya taşınırken tuttuğu bir **defter**
+gibi görünür. Her görev bir bölümdür, diyalog defterin bir sayfasıdır ve dil düzeltmeleri öğretmenin
+**kırmızı kalemle** oyuncunun kendi kelimelerinin üstüne yazdığı notlardır. Tek gösterişli öğe bu kırmızı
+kalemdir; çevresindeki her şey sakin kalır.
+
+Bir sayfa `<body class="sq-notebook">` ile ve `main.css`'ten sonra `css/notebook.css` yükleyerek bu dili
+kullanır. Fontlar: başlıklarda **Young Serif**, öğretmen notlarında ve ipuçlarında **Kalam** (yalnızca kısa
+metinler), gövdede yine Atkinson Hyperlegible.
+
+| Token | Değer | Kullanım |
+|---|---|---|
+| `--sq-desk` | `#e8ecdf` | Defterin durduğu masa (sayfa zemini) |
+| `--sq-page`, `--sq-page-edge` | `#fcfbf6`, `#d5dbc8` | Defter sayfası ve kenarı |
+| `--sq-rule` | `#cdd7e6` | Defter çizgileri, hedef listesi ayraçları |
+| `--sq-pencil` | `#c8102e` | **Yalnızca düzeltmeler** (sayfada 5.7:1) |
+| `--sq-highlight`, `--sq-highlight-soft` | `#f2d64b`, `#faf0b8` | Yalnızca zemin: ipucu, yeni tamamlanan hedef, çevrilmiş kelime kartı |
+| `--sq-pen` | `#24408e` | Oyuncunun yazdıkları (sayfada 9.2:1) |
+| `--sq-font-book`, `--sq-font-hand` | Young Serif, Kalam | Başlıklar; öğretmenin el yazısı |
+
+| Ekran | Defterdeki karşılığı |
+|---|---|
+| Diyalog | Açık defter: solda sahne fotoğrafı, bölüm başlığı, hedefler, London notes kartları; sağda sohbet ve çizgili cevap kâğıdı |
+| Dashboard | İlk sayfa: oyuncunun fotoğrafı ve seviyesi, kurdele ayraçlı aktif bölüm; sağda içindekiler (tamamlanan görevler) ve pasaport damgası rozetler |
+| Harita | Katlanmış kâğıt harita; mekânlar kartpostal, seçilen mekân fiş kartı. Hatırlatma, deftere yapıştırılmış sarı not |
+
+**Öğretici bileşenler** (`js/components/notebook.js`, testleri `tests/notebook.test.mjs`):
+
+- **Kırmızı kalem:** yanlış ifadenin altı her zaman dalgalı kırmızı çizgilidir. "N corrections" açılınca
+  üstü çizilir ve doğrusu el yazısıyla üstüne yazılır; kenar notu kuralı gösterir. Düzeltmeler kapalı
+  başlar (#32), ekran okuyucu düzeltmeyi listeden bir kez okur (üstteki yazı `aria-hidden`).
+- **Write it correctly:** düzeltilmiş cümlenin tamamını cevap kutusuna koyar; oyuncu doğrusunu bir kez de yazar.
+- **Stuck? Get a hint:** sıradaki hedefi ve görevin hedef becerilerine uygun cümle başlangıçlarını gösterir.
+- **Kelime kartları:** London notes çevrilebilir kartlardır; arka yüzde ifade ve anlamı birliktedir.
+- **Hedef tiki:** mesajın yeni tamamladığı hedef bir kez kalemle işaretlenir ve fosforlu kalemle boyanır.
+
+Hareket yalnızca oyuncunun bir eylemine cevaptır (tik, kart çevirme, düzeltmeyi açma) ve
+`prefers-reduced-motion` açıkken kapanır.
+
+| Diyalog | Dashboard | Harita |
+|---|---|---|
+| ![Londra defteri: diyalog](screenshots/notebook/dialogue.png) | ![Londra defteri: dashboard](screenshots/notebook/dashboard.png) | ![Londra defteri: harita](screenshots/notebook/map.png) |
+
 ## Erişilebilirlik
 
 - Metin renk çiftleri WCAG AA'yı (normal metin için 4.5:1) karşılar. En düşük metin çifti `--sq-error`

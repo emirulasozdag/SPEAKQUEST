@@ -7,17 +7,18 @@
   <title>Conversation – SpeakQuest</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Kalam:wght@400;700&amp;family=Young+Serif&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/notebook.css">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
   <script type="module" src="/js/app.js"></script>
   <script type="module" src="/js/pages/dialogue.js"></script>
 </head>
-<body data-auth="required">
+<body data-auth="required" class="sq-notebook">
   <header data-component="navbar" data-variant="game"></header>
 
-  <main class="container py-4">
+  <main class="container py-4 sq-desk">
     <p id="dialogue-loading" class="text-secondary" role="status">
       <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading your conversation…
     </p>
@@ -29,97 +30,106 @@
       <a class="btn btn-primary" href="/pages/map.html">Open the city map</a>
     </div>
 
-    <div id="dialogue-content" hidden>
-      <section id="scene" class="sq-scene mb-4" aria-label="Scene">
-        <img id="scene-bg" class="sq-scene-bg" src="" alt="">
-        <div class="sq-scene-npc">
-          <img id="scene-portrait" class="sq-portrait" src="" alt="">
-          <div>
-            <p id="scene-name" class="sq-npc-name"></p>
-            <p id="scene-role" class="sq-npc-role"></p>
+    <div id="dialogue-content" class="sq-book" hidden>
+      <!-- Left page: the scene, the chapter's goals and the words to keep -->
+      <aside class="sq-book-page sq-book-left" aria-label="Quest details">
+        <section id="scene" class="sq-plate" aria-label="Scene">
+          <img id="scene-bg" class="sq-plate-img" src="" alt="">
+          <div class="sq-scene-npc sq-plate-caption">
+            <img id="scene-portrait" class="sq-portrait" src="" alt="">
+            <div>
+              <p id="scene-name" class="sq-npc-name"></p>
+              <p id="scene-role" class="sq-npc-role"></p>
+            </div>
           </div>
-        </div>
-      </section>
-
-      <div class="row g-4">
-        <aside class="col-lg-4 order-lg-2 d-flex flex-column gap-4" aria-label="Quest details">
-          <section id="quest-panel" class="sq-panel sq-line-tag" aria-labelledby="quest-title">
-            <h1 id="quest-title" class="h4 mb-3"></h1>
-            <h2 class="sq-panel-title mb-2">Your goals</h2>
-            <ul id="objective-list" class="list-unstyled mb-3"></ul>
-            <div id="objective-bar" class="progress sq-xp mb-1" role="progressbar" aria-label="Quest progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="1">
-              <div class="progress-bar"></div>
-            </div>
-            <p id="objective-text" class="small text-secondary mb-3"></p>
-            <div id="complete-box" hidden>
-              <p class="small mb-2">All goals are done. Finish the quest to collect your XP.</p>
-              <button id="complete-button" type="button" class="btn btn-primary w-100">Complete quest</button>
-            </div>
-            <p id="decision-note" class="sq-decision-note small mb-0" role="status" hidden>All goals are done. Make your choice in "Your choice" to finish this quest.</p>
-            <div id="result-box" class="sq-result" role="status" hidden></div>
-          </section>
-
-          <section id="culture-panel" class="sq-panel sq-culture" aria-labelledby="culture-title" hidden>
-            <h2 id="culture-title" class="sq-panel-title mb-1">London notes</h2>
-            <p class="small text-secondary mb-3">British English words and local tips for this quest.</p>
-            <dl id="culture-list" class="mb-0"></dl>
-          </section>
-
-          <section id="voice-panel" class="sq-panel" aria-labelledby="voice-title" hidden>
-            <h2 id="voice-title" class="sq-panel-title mb-2">Voice</h2>
-            <div class="form-check form-switch mb-3">
-              <input class="form-check-input" type="checkbox" role="switch" id="voice-auto">
-              <label class="form-check-label" for="voice-auto">Read replies aloud</label>
-            </div>
-            <label for="voice-select" class="form-label small mb-1">Voice</label>
-            <select id="voice-select" class="form-select form-select-sm mb-3"></select>
-            <label for="voice-rate" class="form-label small mb-1">Speed: <span id="voice-rate-value">1.0×</span></label>
-            <input type="range" class="form-range mb-2" id="voice-rate" min="0.7" max="1.3" step="0.1">
-            <button id="voice-test" type="button" class="btn btn-sm btn-outline-secondary">Test the voice</button>
-          </section>
-
-          <section id="decision-panel" class="sq-panel" aria-labelledby="decision-title" hidden>
-            <h2 id="decision-title" class="sq-panel-title mb-2">Your choice</h2>
-            <div data-decision-alert role="status" hidden></div>
-            <div data-decision-list></div>
-          </section>
-
-          <section id="summary-panel" class="sq-panel" aria-labelledby="summary-title" hidden>
-            <h2 id="summary-title" class="sq-panel-title mb-2">Quest summary</h2>
-            <div id="summary-body"></div>
-          </section>
-        </aside>
-
-        <section class="col-lg-8 order-lg-1" aria-labelledby="conversation-title">
-          <h2 id="conversation-title" class="visually-hidden">Conversation</h2>
-          <div id="conversation" class="d-flex flex-column gap-3 mb-4" role="log" aria-live="polite" aria-relevant="additions"></div>
-
-          <div id="retry-box" class="alert alert-warning" role="alert" hidden>
-            <p id="retry-text" class="mb-2"></p>
-            <button id="retry-button" type="button" class="btn btn-sm btn-outline-dark">Try again</button>
-          </div>
-
-          <form id="message-form" class="sq-panel p-3" novalidate>
-            <label for="player-message" class="form-label">Your reply</label>
-            <textarea class="form-control mb-1" id="player-message" name="message" rows="2" maxlength="500" aria-describedby="message-privacy" placeholder="Write your answer in English. Enter sends, Shift+Enter adds a new line."></textarea>
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-              <p id="message-privacy" class="sq-privacy-note small mb-0">Sent to an AI service. Don't type real personal information. <a href="/pages/privacy.html">Privacy</a></p>
-              <p id="message-count" class="small text-secondary text-end text-nowrap mb-0">0 / 500</p>
-            </div>
-            <p id="voice-status" class="sq-voice-status small mb-2" role="status" hidden></p>
-            <div class="d-flex justify-content-between gap-2">
-              <a class="btn btn-outline-secondary" href="/pages/map.html">Back to map</a>
-              <div class="d-flex gap-2">
-                <!-- Shown only where the browser can turn speech into text -->
-                <button id="voice-button" type="button" class="btn btn-outline-primary sq-voice-button" aria-pressed="false" aria-describedby="voice-status" hidden>
-                  <span aria-hidden="true">🎤</span> <span data-voice-label>Speak</span>
-                </button>
-                <button id="send-button" type="submit" class="btn btn-primary">Send</button>
-              </div>
-            </div>
-          </form>
         </section>
-      </div>
+
+        <section id="quest-panel" class="sq-chapter" aria-labelledby="quest-title">
+          <p id="quest-chapter" class="sq-chapter-number"></p>
+          <h1 id="quest-title" class="sq-chapter-title"></h1>
+          <h2 class="sq-page-heading">Your goals</h2>
+          <ul id="objective-list" class="list-unstyled sq-goals"></ul>
+          <div id="objective-bar" class="progress sq-ink-bar mb-1" role="progressbar" aria-label="Quest progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="1">
+            <div class="progress-bar"></div>
+          </div>
+          <p id="objective-text" class="small text-secondary mb-3"></p>
+          <div id="complete-box" hidden>
+            <p class="small mb-2">All goals are done. Finish the quest to collect your XP.</p>
+            <button id="complete-button" type="button" class="btn btn-primary w-100">Complete quest</button>
+          </div>
+          <p id="decision-note" class="sq-decision-note small mb-0" role="status" hidden>All goals are done. Make your choice in "Your choice" to finish this quest.</p>
+          <div id="result-box" class="sq-result" role="status" hidden></div>
+        </section>
+
+        <section id="decision-panel" class="sq-page-section" aria-labelledby="decision-title" hidden>
+          <h2 id="decision-title" class="sq-page-heading">Your choice</h2>
+          <div data-decision-alert role="status" hidden></div>
+          <div data-decision-list></div>
+        </section>
+
+        <section id="summary-panel" class="sq-page-section" aria-labelledby="summary-title" hidden>
+          <h2 id="summary-title" class="sq-page-heading">Quest summary</h2>
+          <div id="summary-body"></div>
+        </section>
+
+        <section id="culture-panel" class="sq-page-section sq-culture" aria-labelledby="culture-title" hidden>
+          <h2 id="culture-title" class="sq-page-heading">London notes</h2>
+          <p class="small text-secondary mb-3">British English words and local tips for this quest. Turn a card to read it.</p>
+          <ul id="culture-list" class="sq-word-cards list-unstyled mb-0"></ul>
+        </section>
+
+        <section id="voice-panel" class="sq-page-section" aria-labelledby="voice-title" hidden>
+          <h2 id="voice-title" class="sq-page-heading">Voice</h2>
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" role="switch" id="voice-auto">
+            <label class="form-check-label" for="voice-auto">Read replies aloud</label>
+          </div>
+          <label for="voice-select" class="form-label small mb-1">Voice</label>
+          <select id="voice-select" class="form-select form-select-sm mb-3"></select>
+          <label for="voice-rate" class="form-label small mb-1">Speed: <span id="voice-rate-value">1.0×</span></label>
+          <input type="range" class="form-range mb-2" id="voice-rate" min="0.7" max="1.3" step="0.1">
+          <button id="voice-test" type="button" class="btn btn-sm btn-outline-secondary">Test the voice</button>
+        </section>
+      </aside>
+
+      <!-- Right page: the conversation, written on the page -->
+      <section class="sq-book-page sq-book-right" aria-labelledby="conversation-title">
+        <h2 id="conversation-title" class="visually-hidden">Conversation</h2>
+        <div id="conversation" class="sq-conversation" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+        <div id="retry-box" class="alert alert-warning" role="alert" hidden>
+          <p id="retry-text" class="mb-2"></p>
+          <button id="retry-button" type="button" class="btn btn-sm btn-outline-dark">Try again</button>
+        </div>
+
+        <form id="message-form" class="sq-writing" novalidate>
+          <div class="d-flex justify-content-between align-items-baseline gap-2">
+            <label for="player-message" class="form-label sq-page-heading mb-1">Your reply</label>
+            <button id="hint-button" type="button" class="sq-hint-button" aria-expanded="false" aria-controls="hint-panel">Stuck? Get a hint</button>
+          </div>
+          <div id="hint-panel" class="sq-hint" hidden>
+            <p id="hint-goal" class="mb-2"></p>
+            <p class="small mb-1" id="starters-label">Start your sentence with:</p>
+            <div id="hint-starters" class="sq-starters" role="group" aria-labelledby="starters-label"></div>
+          </div>
+          <textarea class="form-control sq-lined mb-1" id="player-message" name="message" rows="3" maxlength="500" aria-describedby="message-privacy" placeholder="Write your answer in English. Enter sends, Shift+Enter adds a new line."></textarea>
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <p id="message-privacy" class="sq-privacy-note small mb-0">Sent to an AI service. Don't type real personal information. <a href="/pages/privacy.html">Privacy</a></p>
+            <p id="message-count" class="small text-secondary text-end text-nowrap mb-0">0 / 500</p>
+          </div>
+          <p id="voice-status" class="sq-voice-status small mb-2" role="status" hidden></p>
+          <div class="d-flex justify-content-between gap-2">
+            <a class="btn btn-outline-secondary" href="/pages/map.html">Back to map</a>
+            <div class="d-flex gap-2">
+              <!-- Shown only where the browser can turn speech into text -->
+              <button id="voice-button" type="button" class="btn btn-outline-primary sq-voice-button" aria-pressed="false" aria-describedby="voice-status" hidden>
+                <span aria-hidden="true">🎤</span> <span data-voice-label>Speak</span>
+              </button>
+              <button id="send-button" type="submit" class="btn btn-primary">Send</button>
+            </div>
+          </div>
+        </form>
+      </section>
     </div>
   </main>
 

@@ -1,0 +1,740 @@
+/* The London notebook: the player's own notebook of the move to London.
+   Pages use it with <body class="sq-notebook"> and load this file after main.css. Tokens
+   (--sq-desk, --sq-page, --sq-pencil, --sq-font-book, …) are in main.css; docs/design-system.md
+   describes the idea. One thing is loud on purpose: the teacher's red pencil on the player's own
+   words. Everything around it stays quiet. */
+
+body.sq-notebook {
+  background: var(--sq-desk);
+}
+
+/* ---------- The open book ---------- */
+
+.sq-book {
+  --sq-left-share: 41%;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sq-left-share) minmax(0, 1fr);
+  background: var(--sq-page);
+  border: 1px solid var(--sq-page-edge);
+  border-radius: 0.35rem;
+  /* A stack of pages under the open spread */
+  box-shadow:
+    0 2px 0 -1px var(--sq-page),
+    0 3px 0 -1px var(--sq-page-edge),
+    0 5px 0 -2px var(--sq-page),
+    0 6px 0 -2px var(--sq-page-edge),
+    0 22px 40px -18px rgba(27, 42, 74, 0.35);
+}
+
+/* The fold between the pages */
+.sq-book::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--sq-left-share);
+  width: 3.5rem;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    rgba(27, 42, 74, 0) 0%,
+    rgba(27, 42, 74, 0.07) 40%,
+    rgba(27, 42, 74, 0.16) 50%,
+    rgba(27, 42, 74, 0.07) 60%,
+    rgba(27, 42, 74, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.sq-book-page {
+  min-width: 0;
+  padding: var(--sq-space-5) var(--sq-space-5) var(--sq-space-5);
+}
+
+.sq-book-left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sq-space-4);
+  padding-right: var(--sq-space-6);
+}
+
+.sq-book-right {
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--sq-space-6);
+}
+
+@media (max-width: 991.98px) {
+  .sq-book {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sq-book::before {
+    display: none;
+  }
+
+  .sq-book-page,
+  .sq-book-left,
+  .sq-book-right {
+    padding: var(--sq-space-4) var(--sq-space-3);
+  }
+
+  /* On a phone the chapter page comes first, as before; a torn edge separates the pages */
+  .sq-book-left {
+    border-bottom: 1px dashed var(--sq-page-edge);
+  }
+}
+
+.sq-page-heading {
+  font-family: var(--sq-font-book);
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: var(--sq-ink);
+  margin-bottom: var(--sq-space-2);
+}
+
+.sq-page-section + .sq-page-section,
+.sq-chapter + .sq-page-section {
+  padding-top: var(--sq-space-4);
+  border-top: 1px solid var(--sq-page-edge);
+}
+
+/* ---------- The scene, pasted in like a picture ---------- */
+
+.sq-plate {
+  position: relative;
+  margin: 0;
+}
+
+.sq-plate-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 2;
+  object-fit: cover;
+  background: var(--sq-tint, var(--sq-line));
+  border: 0.4rem solid #fff;
+  box-shadow: 0 1px 3px rgba(27, 42, 74, 0.25);
+  transform: rotate(-1.2deg);
+}
+
+.sq-plate-caption {
+  margin-top: calc(-1 * var(--sq-space-4));
+  margin-left: var(--sq-space-3);
+  width: fit-content;
+}
+
+/* ---------- The chapter: title and goals ---------- */
+
+.sq-chapter-number {
+  margin: 0;
+  font-size: var(--sq-text-sm);
+  color: var(--sq-ink-soft);
+}
+
+.sq-chapter-title {
+  font-family: var(--sq-font-book);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.2rem);
+  line-height: 1.1;
+  margin: 0 0 var(--sq-space-3);
+}
+
+.sq-goals {
+  margin-bottom: var(--sq-space-3);
+}
+
+.sq-book .sq-goal {
+  align-items: flex-start;
+  gap: var(--sq-space-3);
+  padding: var(--sq-space-2) 0;
+  border-bottom: 1px solid var(--sq-rule);
+  color: var(--sq-ink);
+  font-weight: 400;
+}
+
+/* A box drawn on the page; a done goal gets a pencil tick */
+.sq-book .sq-goal-mark {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-top: 0.15rem;
+  border: 2px solid var(--sq-ink-soft);
+  border-radius: 0.2rem;
+  font-family: var(--sq-font-hand);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  color: transparent;
+}
+
+.sq-book .sq-goal.is-met .sq-goal-mark {
+  color: var(--sq-fix);
+  border-color: var(--sq-fix);
+}
+
+.sq-book .sq-goal.is-met > span:nth-child(2) {
+  color: var(--sq-ink-soft);
+}
+
+/* The goal this message has just met: the tick is drawn in, once */
+.sq-goal.is-new .sq-goal-mark {
+  animation: sq-tick 520ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.sq-goal.is-new > span:nth-child(2) {
+  background: linear-gradient(var(--sq-highlight-soft), var(--sq-highlight-soft)) no-repeat left / 0% 100%;
+  animation: sq-highlight 700ms 180ms ease-out forwards;
+}
+
+@keyframes sq-tick {
+  from { transform: scale(0.2) rotate(-25deg); }
+  to { transform: scale(1) rotate(0); }
+}
+
+@keyframes sq-highlight {
+  to { background-size: 100% 100%; }
+}
+
+/* Progress as an ink line, not a widget */
+.sq-ink-bar {
+  height: 0.4rem;
+  background: var(--sq-rule);
+  border-radius: var(--sq-radius-pill);
+}
+
+.sq-ink-bar .progress-bar {
+  background: var(--sq-ink);
+}
+
+.sq-book .sq-result {
+  border: 2px solid var(--sq-fix);
+  border-radius: var(--sq-radius-sm);
+  background: var(--sq-page);
+}
+
+/* ---------- London notes as word cards ---------- */
+
+.sq-word-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--sq-space-3);
+}
+
+.sq-word-card {
+  width: 100%;
+  min-height: 6rem;
+  padding: var(--sq-space-3);
+  text-align: left;
+  color: var(--sq-ink);
+  background: var(--sq-page);
+  border: 1px solid var(--sq-page-edge);
+  border-left: 0.35rem solid var(--sq-line-color, var(--sq-ink));
+  border-radius: 0.3rem;
+  box-shadow: 0 1px 2px rgba(27, 42, 74, 0.12);
+  cursor: pointer;
+}
+
+.sq-word-card:hover {
+  box-shadow: 0 3px 8px rgba(27, 42, 74, 0.16);
+}
+
+.sq-word-phrase {
+  display: block;
+  font-family: var(--sq-font-book);
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.sq-word-turn {
+  display: block;
+  margin-top: var(--sq-space-1);
+  font-size: 0.8rem;
+  color: var(--sq-ink-soft);
+}
+
+.sq-word-meaning {
+  display: block;
+  font-size: var(--sq-text-sm);
+  line-height: 1.45;
+  color: var(--sq-ink);
+}
+
+.sq-word-card[aria-expanded="true"] {
+  background: var(--sq-highlight-soft);
+}
+
+.sq-word-card[aria-expanded="true"] .sq-word-phrase {
+  font-size: 1rem;
+  margin-bottom: var(--sq-space-1);
+}
+
+/* Turning a card: a short half-turn, then the other side */
+.sq-word-card.is-turning {
+  animation: sq-turn 260ms ease-in-out;
+}
+
+@keyframes sq-turn {
+  50% { transform: rotateY(90deg); }
+}
+
+/* ---------- The conversation ---------- */
+
+.sq-conversation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sq-space-3);
+  margin-bottom: var(--sq-space-4);
+}
+
+/* The other person's lines: printed, with the speaker's name in the book face */
+.sq-book .sq-bubble {
+  max-width: 36rem;
+  border-radius: 0.4rem;
+  box-shadow: none;
+}
+
+.sq-book .sq-bubble-npc {
+  background: #fff;
+  border: 1px solid var(--sq-page-edge);
+  border-left: 0.3rem solid var(--sq-line-color, var(--sq-ink));
+}
+
+.sq-book .sq-speaker {
+  font-family: var(--sq-font-book);
+  font-weight: 400;
+  font-size: 0.95rem;
+  color: var(--sq-ink);
+}
+
+/* The player's own lines: written in pen, straight on the page */
+.sq-book .sq-bubble-player {
+  max-width: 36rem;
+  margin-left: auto;
+  padding: var(--sq-space-2) var(--sq-space-1) var(--sq-space-2) var(--sq-space-4);
+  background: transparent;
+  border: 0;
+  border-left: 2px solid var(--sq-rule);
+  color: var(--sq-pen);
+  font-size: 1.1rem;
+}
+
+/* Room above the line for the teacher's handwriting */
+.sq-book .sq-bubble-player.has-marks {
+  line-height: 2.5;
+}
+
+/* ---------- The red pencil ---------- */
+
+/* A mistake is always marked with a wavy pencil line; what it should be appears above it only
+   when the player opens the corrections, so the story is not interrupted (#32) */
+.sq-pencil {
+  position: relative;
+  text-decoration: underline wavy var(--sq-pencil);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+}
+
+.sq-pencil-fix {
+  position: absolute;
+  left: 0;
+  bottom: 1.15em;
+  white-space: nowrap;
+  font-family: var(--sq-font-hand);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--sq-pencil);
+  transform: rotate(-2deg);
+  transform-origin: left bottom;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.is-revealed .sq-pencil {
+  text-decoration: line-through var(--sq-pencil);
+  text-decoration-thickness: 2px;
+}
+
+.is-revealed .sq-pencil-fix {
+  opacity: 1;
+  transition: opacity 240ms ease-out;
+}
+
+/* Feedback under the player's line, in the margin */
+.sq-book .sq-turn-feedback {
+  max-width: 36rem;
+  margin-left: auto;
+  margin-top: calc(-1 * var(--sq-space-2));
+  padding: var(--sq-space-1) 0 0 var(--sq-space-4);
+  background: transparent;
+  border: 0;
+  border-left: 2px solid var(--sq-rule);
+  border-radius: 0;
+  font-size: 0.95rem;
+}
+
+.sq-book .sq-correction-badge {
+  border-color: var(--sq-pencil);
+  background: transparent;
+  color: var(--sq-pencil);
+}
+
+/* The margin note: what was wrong, why, and a chance to write it again */
+.sq-margin-note {
+  margin-top: var(--sq-space-2);
+  padding: var(--sq-space-3);
+  background: #fff;
+  border: 1px solid var(--sq-page-edge);
+  border-left: 0.3rem solid var(--sq-pencil);
+  border-radius: 0.3rem;
+}
+
+.sq-book .sq-fix-item {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.sq-book .sq-fix-item + .sq-fix-item {
+  margin-top: var(--sq-space-3);
+  padding-top: var(--sq-space-3);
+  border-top: 1px dashed var(--sq-page-edge);
+}
+
+.sq-book .sq-wrong {
+  color: var(--sq-ink-soft);
+  text-decoration-color: var(--sq-pencil);
+}
+
+.sq-book .sq-right {
+  font-family: var(--sq-font-hand);
+  font-size: 1.15rem;
+  color: var(--sq-pencil);
+}
+
+.sq-rewrite {
+  margin-top: var(--sq-space-3);
+  padding: 0.2rem var(--sq-space-3);
+  border: 1px solid var(--sq-ink);
+  border-radius: var(--sq-radius-pill);
+  background: var(--sq-highlight-soft);
+  color: var(--sq-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.sq-rewrite:hover {
+  background: var(--sq-highlight);
+}
+
+/* ---------- Writing the reply ---------- */
+
+.sq-writing {
+  margin-top: auto;
+  padding-top: var(--sq-space-3);
+  border-top: 1px solid var(--sq-page-edge);
+}
+
+/* The reply box is a piece of ruled paper */
+.sq-lined.form-control {
+  --sq-line-height: 2rem;
+  min-height: calc(var(--sq-line-height) * 3 + 0.75rem);
+  padding: 0.4rem 0.75rem;
+  line-height: var(--sq-line-height);
+  font-size: 1.1rem;
+  color: var(--sq-pen);
+  background-color: #fff;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--sq-line-height) - 1px),
+    var(--sq-rule) calc(var(--sq-line-height) - 1px),
+    var(--sq-rule) var(--sq-line-height)
+  );
+  background-position: 0 0.4rem;
+  background-attachment: local;
+  border-color: var(--sq-page-edge);
+  border-radius: 0.3rem;
+}
+
+/* ---------- Hints ---------- */
+
+.sq-hint-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--sq-font-hand);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--sq-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--sq-highlight);
+  text-decoration-thickness: 0.35em;
+  text-underline-offset: -0.15em;
+  text-decoration-skip-ink: none;
+}
+
+.sq-hint {
+  margin-bottom: var(--sq-space-3);
+  padding: var(--sq-space-3);
+  background: var(--sq-highlight-soft);
+  border-radius: 0.3rem;
+}
+
+.sq-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sq-space-2);
+}
+
+.sq-starter {
+  padding: 0.15rem var(--sq-space-3);
+  border: 1px dashed var(--sq-ink-soft);
+  border-radius: var(--sq-radius-pill);
+  background: var(--sq-page);
+  color: var(--sq-pen);
+  font-size: 0.95rem;
+}
+
+.sq-starter:hover {
+  border-style: solid;
+}
+
+/* ---------- Dashboard: the first page of the notebook ---------- */
+
+/* The owner of the notebook, with their picture pasted in */
+.sq-owner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sq-space-4);
+}
+
+.sq-owner-photo {
+  width: 6rem;
+  height: 6rem;
+  border: 0.35rem solid #fff;
+  border-radius: 0.2rem;
+  box-shadow: 0 1px 3px rgba(27, 42, 74, 0.25);
+  transform: rotate(-3deg);
+}
+
+.sq-owner-text {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+/* The chapter being played, marked with a ribbon in its place's colour */
+.sq-bookmark-page {
+  padding-top: var(--sq-space-4);
+  border-top: 1px solid var(--sq-page-edge);
+}
+
+.sq-bookmark {
+  position: relative;
+  padding-right: var(--sq-space-5);
+}
+
+.sq-bookmark::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--sq-space-4) - 1px);
+  right: 0;
+  width: 1.1rem;
+  height: 4.5rem;
+  background: var(--sq-line-color, var(--sq-pencil));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+}
+
+.sq-bookmark h3 {
+  font-family: var(--sq-font-book);
+  font-weight: 400;
+  font-size: 1.5rem;
+  margin-bottom: var(--sq-space-2);
+}
+
+.sq-bookmark .sq-recommended {
+  padding: var(--sq-space-3);
+  background: var(--sq-highlight-soft);
+  border-radius: 0.3rem;
+}
+
+/* Completed quests as a table of contents: title, dotted leader, XP */
+.sq-contents li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sq-space-2);
+  padding: var(--sq-space-2) 0;
+  border: 0;
+}
+
+.sq-contents li > span:first-child {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.sq-contents li > span:first-child::after {
+  content: "";
+  flex: 1;
+  min-width: 1.5rem;
+  margin: 0 0 0.3em var(--sq-space-2);
+  border-bottom: 2px dotted var(--sq-page-edge);
+}
+
+/* The streak and the badges, stamped into a passport */
+.sq-passport .sq-streak-count {
+  font-family: var(--sq-font-book);
+  font-size: 1.5rem;
+}
+
+.sq-stamps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--sq-space-3) var(--sq-space-4);
+}
+
+.sq-book .sq-stamps .sq-badge {
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* The stamp itself: an inked double ring, each one pressed at its own angle */
+.sq-book .sq-stamps .sq-badge-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  font-size: 1.6rem;
+  border: 3px double var(--sq-page-edge);
+}
+
+.sq-book .sq-stamps .sq-badge.is-earned .sq-badge-icon {
+  border: 3px double var(--sq-stamp, var(--sq-pen));
+  box-shadow: inset 0 0 0 0.2rem var(--sq-page), inset 0 0 0 0.3rem var(--sq-stamp, var(--sq-pen));
+  background: color-mix(in srgb, var(--sq-stamp, var(--sq-pen)) 10%, var(--sq-page));
+  transform: rotate(var(--sq-stamp-angle, -8deg));
+}
+
+.sq-stamps .sq-badge:nth-child(4n + 1) { --sq-stamp: var(--sq-pen); --sq-stamp-angle: -8deg; }
+.sq-stamps .sq-badge:nth-child(4n + 2) { --sq-stamp: var(--sq-apartment); --sq-stamp-angle: 6deg; }
+.sq-stamps .sq-badge:nth-child(4n + 3) { --sq-stamp: var(--sq-market); --sq-stamp-angle: -4deg; }
+.sq-stamps .sq-badge:nth-child(4n + 4) { --sq-stamp: var(--sq-cafe); --sq-stamp-angle: 10deg; }
+
+/* A stamp still to collect: an empty dashed space, the text at full contrast */
+.sq-book .sq-stamps .sq-badge.is-locked .sq-badge-icon {
+  border: 2px dashed var(--sq-page-edge);
+}
+
+.sq-book .sq-stamps .sq-badge.is-earned .sq-badge-title {
+  font-family: var(--sq-font-book);
+  font-weight: 400;
+}
+
+/* ---------- City map: a paper map, unfolded ---------- */
+
+.sq-fold-map {
+  position: relative;
+  padding: var(--sq-space-2);
+  background: var(--sq-page);
+  border: 1px solid var(--sq-page-edge);
+  border-radius: 0.2rem;
+  box-shadow: 0 18px 32px -20px rgba(27, 42, 74, 0.45);
+}
+
+/* Where the map was folded: two creases across, one down */
+.sq-fold-map::after {
+  content: "";
+  position: absolute;
+  inset: var(--sq-space-2);
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent calc(33.3% - 1px), rgba(27, 42, 74, 0.1) 33.3%, rgba(255, 255, 255, 0.5) calc(33.3% + 1px), transparent calc(33.3% + 2px)),
+    linear-gradient(90deg, transparent calc(66.6% - 1px), rgba(27, 42, 74, 0.1) 66.6%, rgba(255, 255, 255, 0.5) calc(66.6% + 1px), transparent calc(66.6% + 2px)),
+    linear-gradient(180deg, transparent calc(50% - 1px), rgba(27, 42, 74, 0.1) 50%, rgba(255, 255, 255, 0.5) calc(50% + 1px), transparent calc(50% + 2px));
+}
+
+/* The places next to the map are postcards, each laid down a little crooked */
+.sq-postcards .sq-place-button {
+  background: var(--sq-page);
+  border: 1px solid var(--sq-page-edge);
+  border-radius: 0.2rem;
+  box-shadow: 0 2px 4px rgba(27, 42, 74, 0.12);
+  transform: rotate(-0.6deg);
+  transition: transform var(--sq-transition), box-shadow var(--sq-transition);
+}
+
+.sq-postcards .sq-place-button:nth-child(even) {
+  transform: rotate(0.5deg);
+}
+
+/* Picked up: straightened, lifted */
+.sq-postcards .sq-place-button:is(:hover, :focus-visible) {
+  transform: none;
+  box-shadow: 0 8px 18px -8px rgba(27, 42, 74, 0.35);
+}
+
+.sq-postcards .sq-place-name {
+  font-family: var(--sq-font-book);
+  font-weight: 400;
+}
+
+/* The chosen place: an index card */
+body.sq-notebook .sq-index-card {
+  background: #fff;
+  border: 1px solid var(--sq-page-edge);
+  border-top: 0.35rem solid var(--sq-line-color, var(--sq-ink));
+  border-radius: 0.2rem;
+}
+
+body.sq-notebook .sq-index-card h2,
+body.sq-notebook .sq-index-card h3 {
+  font-family: var(--sq-font-book);
+  font-weight: 400;
+}
+
+/* ---------- The reminder, a note stuck on the book ---------- */
+
+.sq-sticky-note {
+  max-width: 32rem;
+  margin: 0 0 var(--sq-space-4) auto;
+  padding: var(--sq-space-3) var(--sq-space-4);
+  background: var(--sq-highlight);
+  color: var(--sq-ink);
+  box-shadow: 0 6px 12px -6px rgba(27, 42, 74, 0.4);
+  transform: rotate(1deg);
+}
+
+.sq-sticky-note a {
+  color: var(--sq-ink);
+  font-weight: 700;
+}
+
+/* ---------- Focus and motion ---------- */
+
+.sq-book :is(button, a, textarea, select, input):focus-visible {
+  outline: 3px solid var(--sq-pen);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-plate-img,
+  .sq-pencil-fix,
+  .sq-owner-photo,
+  .sq-sticky-note,
+  .sq-postcards .sq-place-button {
+    transform: none;
+  }
+
+  .sq-goal.is-new > span:nth-child(2) {
+    background-size: 100% 100%;
+  }
+}
