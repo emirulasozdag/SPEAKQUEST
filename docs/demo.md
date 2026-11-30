@@ -13,6 +13,10 @@ birebir aynı çıktı (bkz. [Gerçek AI ile oynanış](#gerçek-ai-ile-oynanı�
 > **First Day at Work** de çıkar; hikâye bunlar da oynandıktan sonra biter. Ayşe bu görevlerde
 > "hayır" derse yine **Home at Last**'a, Burak yalnızca işte yardım ederse **A Place in the
 > City**'ye ulaşır. Sonların kuralları: [story-bible.md](story-bible.md#sonlar).
+>
+> Kayıtlar Londra temasından (#27) önce alındı. O sürümde şehrin adı geçmiyordu, ilk görevin adı
+> _Meet Your Neighbor_ idi ve diyalog ekranında **London notes** paneli yoktu. Görevler, kararlar ve
+> sonlar aynı kaldı; değişen yalnızca metinlerdir (Londra, İngiliz İngilizcesi, sterlin).
 
 ## Hazırlık
 

@@ -1,5 +1,5 @@
 # Local development stack: PostgreSQL + FastAPI (which also serves the frontend).
-# Start with: docker compose up --build   ->  http://localhost:8000
+# Start with: docker compose up --build   ->  http://localhost:8000 (API_PORT in .env changes the host port)
 # Values come from .env when present, otherwise the development defaults below are used.
 
 services:
@@ -42,7 +42,7 @@ services:
       PASSWORD_CHECK_RATE_LIMIT: ${PASSWORD_CHECK_RATE_LIMIT:-5}
       PASSWORD_CHECK_RATE_WINDOW_SECONDS: ${PASSWORD_CHECK_RATE_WINDOW_SECONDS:-900}
     ports:
-      - "8000:8000"
+      - "${API_PORT:-8000}:8000"
     depends_on:
       db:
         condition: service_healthy

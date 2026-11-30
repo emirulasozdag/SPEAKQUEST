@@ -3,7 +3,13 @@ from datetime import datetime
 from pydantic import BaseModel
 
 from app.engines.categories import SkillCategory
+from app.schemas.badges import EarnedBadgeOut
 from app.services.quests import CompletedQuest, PlayerQuest, QuestStatus, visible_summary
+
+
+class CultureNoteOut(BaseModel):
+    phrase: str
+    note: str
 
 
 class QuestSummaryOut(BaseModel):
@@ -22,6 +28,8 @@ class QuestSummaryOut(BaseModel):
     reward_xp: int
     started_at: datetime | None
     completed_at: datetime | None
+    # London and British English notes; language tips only, so they are safe on locked quests too
+    culture_notes: list[CultureNoteOut] = []
 
     @classmethod
     def from_player_quest(cls, item: PlayerQuest) -> "QuestSummaryOut":
@@ -39,6 +47,7 @@ class QuestSummaryOut(BaseModel):
             reward_xp=quest.rewards["xp"],
             started_at=progress.started_at if progress else None,
             completed_at=progress.completed_at if progress else None,
+            culture_notes=[CultureNoteOut(**note) for note in quest.culture_notes or []],
         )
 
 
@@ -99,6 +108,8 @@ class QuestCompletedOut(BaseModel):
     ending: EndingOut | None = None
     # Quests that finishing this one has just unlocked (prerequisites and decisions now met)
     unlocked_quests: list["UnlockedQuestOut"] = []
+    # Badges finishing this quest earned (#93)
+    badges_earned: list[EarnedBadgeOut] = []
 
     @classmethod
     def from_completed(cls, completed: CompletedQuest) -> "QuestCompletedOut":
@@ -115,4 +126,5 @@ class QuestCompletedOut(BaseModel):
                 else None
             ),
             unlocked_quests=[UnlockedQuestOut(id=q.id, slug=q.slug, title=q.title) for q in completed.unlocked],
+            badges_earned=[EarnedBadgeOut.from_badge(badge) for badge in completed.badges],
         )

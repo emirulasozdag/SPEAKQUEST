@@ -10,10 +10,15 @@
   "summary": "Alex remembers your help with the boxes and tells you that the bigger flat upstairs is free. Ask the right questions before you decide.",
   "locked_summary": "Something is changing in Linden House, and Alex may have news for you.",
   "npc_knows": [
-    "The bigger flat upstairs (4B) has just become empty. The rent is 650 a month, bills are extra, and it has two rooms and a small balcony.",
+    "The bigger flat upstairs (4B) has just become empty. The rent is £1,350 a month, bills and council tax are extra, and it has two rooms and a small balcony.",
     "The landlord, Mr. Patel, trusts Alex and lets Alex show the empty flat."
   ],
-  "npc_opening": "Thanks again for helping me the other day! Guess what, the flat upstairs is empty now. I have the key. Do you want to see it? Ask me anything.",
+  "culture_notes": [
+    { "phrase": "bills", "note": "Gas, electricity, water and internet. 'Bills included' means the rent already pays for them." },
+    { "phrase": "council tax", "note": "A local tax paid for every home in Britain. Ask if it is included in the rent." },
+    { "phrase": "landlord", "note": "The person who owns the flat you rent. In London many flats are rented through a letting agent." }
+  ],
+  "npc_opening": "Thanks again for helping me the other day! Guess what, the flat upstairs is empty now. I have the key. Fancy a look? Ask me anything.",
   "objectives": [
     { "id": "ask_price", "description": "Ask how much the rent is." },
     { "id": "ask_details", "description": "Ask about the rooms, the bills or the neighbours." },
