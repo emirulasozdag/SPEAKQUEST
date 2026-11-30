@@ -3,7 +3,7 @@
 **Your Words Change The Story**
 
 SpeakQuest, İngilizce öğrenmeyi interaktif bir macera oyununa dönüştüren, yapay zekâ destekli,
-web tabanlı bir dil öğrenme platformudur. Oyuncu kurgusal bir şehre yeni taşınmış bir karakteri
+web tabanlı bir dil öğrenme platformudur. Oyuncu Londra'ya yeni taşınmış bir karakteri
 canlandırır, yapay zekâ destekli karakterlerle (NPC) İngilizce konuşur, görevleri tamamlar ve
 verdiği kararlarla hikâyenin gidişatını değiştirir.
 
@@ -62,8 +62,10 @@ görevleri kişiselleştiren ve kararlarını hatırlayan bir öğrenme oyunudur
 ## Nasıl Çalışır
 
 1. Kullanıcı kayıt olur ve karakterini oluşturur (ad, avatar, İngilizce seviyesi, öğrenme hedefi).
-2. Başlangıç görevini tamamlar ve 2D şehir haritasına erişir.
-3. Haritadan bir mekâna girer (Café, Apartment, Office) ve oradaki NPC ile İngilizce yazışır.
+2. Başlangıç görevini tamamlar ve Güneydoğu Londra'daki mahallesinin 2D haritasına erişir.
+3. Haritadan bir mekâna girer (Apartment, Café, Office, Market) ve oradaki NPC ile İngilizce yazışır.
+   NPC'ler İngiliz İngilizcesi konuşur; ekrandaki **London notes** paneli görevin yerel kelimelerini
+   (flat, queue, council tax…) kısaca açıklar.
 4. Yapay zekâ NPC'nin cevabını üretir ve kullanıcının mesajını dil bilgisi açısından analiz eder.
 5. Backend hataları kaydeder, beceri puanlarını ve hikâye durumunu günceller.
 6. Görev tamamlandığında XP kazanılır ve sistem, oyuncunun zayıf olduğu konuya göre sonraki görevi seçer.
@@ -170,6 +172,8 @@ doğru kategori bulunur. Yöntem, önce/sonra karşılaştırması ve sınırlar
 - 3 NPC ve 5 temel görev (hikâye, görevler ve sonlar: [docs/story-bible.md](docs/story-bible.md))
 - MVP'den sonra eklenen: 4. mekân **Riverside Market**, yeni NPC **Rosa**, 3 yeni görev ve
   toplam 4 farklı son
+- MVP'den sonra eklenen: **Londra teması** (hikâye Londra'da geçer, NPC'ler İngiliz İngilizcesi konuşur,
+  her görevde Londra notları; ayrıntı [docs/story-bible.md](docs/story-bible.md#londra-notları))
 - Yapay zekâ destekli yazılı diyalog ve İngilizce hata analizi
 - Learning Engine ve Story Engine
 - Kullanıcıya göre görev seçimi
@@ -433,7 +437,7 @@ artık çalışmaz (`401`).
 | Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `DELETE /auth/me`, `POST /auth/change-password` |
 | Player | `GET /player/profile`, `PUT /player/profile`, `GET /player/progress`, `POST /player/reset` |
 | Locations | `GET /locations`, `GET /locations/{id}` |
-| Quests | `GET /quests`, `GET /quests/active`, `POST /quests/{id}/start`, `POST /quests/{id}/complete` |
+| Quests | `GET /quests`, `GET /quests/active`, `POST /quests/{id}/start`, `POST /quests/{id}/complete` (görevler `culture_notes` alanıyla döner) |
 | Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}` |
 | Learning | `GET /learning/errors`, `GET /learning/skills`, `GET /learning/recommendations`, `GET /learning/timeline` |
 | Story | `GET /story/state`, `GET /story/decisions/{quest_id}`, `POST /story/decision`, `GET /story/ending` |

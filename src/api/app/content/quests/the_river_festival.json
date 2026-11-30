@@ -10,9 +10,14 @@
   "summary": "It is Saturday morning and you kept your promise to Rosa. The River Festival opens in two hours. Help her set up the flower stall and tell the first visitors what they can find at the festival.",
   "locked_summary": "Something special is happening at the Riverside Market this weekend.",
   "npc_knows": [
-    "The festival opens at eleven. There is live music on the stone bridge, a food area next to the bus station and a children's corner behind the book stall.",
+    "The festival opens at eleven. There is live music on the stone footbridge, a food area next to the Tube station and a children's corner behind the book stall.",
     "The flower stall has three tables. Rosa wants the big buckets of sunflowers in front, the small pots on the left table and the price board above the stall.",
     "There is one empty table at the end of the market. Rosa would love to give it to people from the neighbourhood."
+  ],
+  "culture_notes": [
+    { "phrase": "stall", "note": "A table or small stand where people sell things at a market." },
+    { "phrase": "a fiver", "note": "A five-pound note. A tenner is ten pounds." },
+    { "phrase": "Do you fancy …?", "note": "A friendly British way to say 'Would you like …?', as in 'Do you fancy a cup of tea?'" }
   ],
   "npc_opening": "You came! Wonderful. We have two hours and a lot of flowers. First, can you help me with the tables? Tell me where you think everything should go.",
   "objectives": [
