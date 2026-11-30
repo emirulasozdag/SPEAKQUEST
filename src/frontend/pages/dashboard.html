@@ -18,6 +18,12 @@
   <header data-component="navbar" data-variant="game"></header>
 
   <main class="container py-5">
+    <div id="reminder" class="alert alert-info d-flex flex-wrap align-items-center gap-2" role="status" hidden>
+      <span id="reminder-text" class="me-auto"></span>
+      <a id="reminder-continue" class="alert-link text-nowrap" href="/pages/map.html">Continue</a>
+      <button id="reminder-close" type="button" class="btn-close position-static" aria-label="Dismiss reminder"></button>
+    </div>
+
     <div id="dashboard-alert" role="alert" hidden></div>
 
     <p id="dashboard-loading" class="text-secondary" role="status">
