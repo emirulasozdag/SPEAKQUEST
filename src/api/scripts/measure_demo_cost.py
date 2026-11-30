@@ -1,6 +1,6 @@
 """Count the AI requests and tokens of one demo session and estimate what it costs (#24).
 
-Both players of docs/demo.md (Ayşe: five quests, Burak: four) play their scenario through the app's
+Both players of docs/demo.md (Ayşe: seven quests, Burak: six) play their scenario through the app's
 own API, in-process, on an empty in-memory SQLite database. Every AI call goes through the app's
 real path (prompt, validation, the one correction attempt, the client's retry), so the numbers are
 the ones a real demo produces: long conversations send more history, retries count as requests.
@@ -70,6 +70,10 @@ class DemoPlayer:
 
 # docs/demo.md, word for word: if the scenario there changes, change it here too
 NEIGHBOR_DECISION = ("help_alex_move", "help")
+# Both players say no in the two Riverside Market quests (docs/demo.md, section 5), so the
+# River Festival stays closed and neither reaches A Place in the City: their endings do not change
+MARKET_DECISION = ("festival_volunteer", "busy_weekend")
+WORK_DECISION = ("late_customer", "come_back_tomorrow")
 AYSE = DemoPlayer(
     name="Ayşe",
     expected_ending="home_at_last",
@@ -117,6 +121,25 @@ AYSE = DemoPlayer(
                 "I think you should call the police and ask the shop next door for their camera video.",
             ),
         ),
+        QuestPlay(
+            "a_walk_to_the_market",
+            (
+                "Hello Rosa! Where can I find a light bulb? Yesterday the light in my kitchen stop working.",
+                "So the hardware stall is behind the fruit stalls, next to the old book stall. Thank you!",
+                "I would like two light bulbs, please. Last night I cook my dinner in the dark!",
+            ),
+            MARKET_DECISION,
+        ),
+        QuestPlay(
+            "first_day_at_work",
+            (
+                "Every morning I wake up at seven, I drink a cup of tea and I take the bus to work.",
+                "A customer assistant checks the emails, prints the tickets and answers the phone. "
+                "Yesterday I practise this with my sister.",
+                "The weekend in Lisbon is two nights and it costs £320 per person. Last month my friend go there and she love it.",
+            ),
+            WORK_DECISION,
+        ),
     ),
 )
 BURAK = DemoPlayer(
@@ -156,6 +179,24 @@ BURAK = DemoPlayer(
                 "Last year I worked at a small travel agency. I organised trips for students and answered customer emails.",
                 "I want to work here because I enjoy travel and I like helping customers.",
             ),
+        ),
+        QuestPlay(
+            "a_walk_to_the_market",
+            (
+                "Hi Rosa! Where I can find a hook for my wall?",
+                "OK, the hardware stall is behind the fruit stalls, next to the old book stall. Where the bus stop is?",
+                "I would like two hooks, please, because I need them for my coats. How much they cost?",
+            ),
+            MARKET_DECISION,
+        ),
+        QuestPlay(
+            "first_day_at_work",
+            (
+                "Every morning I get up at eight, I make a coffee and I read the news before work.",
+                "A customer assistant checks the emails, prints the tickets and answers the phone. What time the office opens?",
+                "The train tour of the Scottish Highlands is five days and it costs £590 per person. When you want to travel?",
+            ),
+            WORK_DECISION,
         ),
     ),
 )

@@ -8,11 +8,12 @@ hikâye sonuna götürür.
 Senaryo gerçek AI (Gemini) ile iki kez baştan sona oynandı. İki oynanışta da öneri sırası ve sonlar
 birebir aynı çıktı (bkz. [Gerçek AI ile oynanış](#gerçek-ai-ile-oynanış)).
 
-> **Not:** Bu senaryo ve aşağıdaki ekran görüntüleri, Riverside Market eklenmeden önceki beş
-> görevlik sürümle kaydedildi. Bugün iki oyuncunun önüne ayrıca **A Walk to the Market** ve
-> **First Day at Work** de çıkar; hikâye bunlar da oynandıktan sonra biter. Ayşe bu görevlerde
-> "hayır" derse yine **Home at Last**'a, Burak yalnızca işte yardım ederse **A Place in the
-> City**'ye ulaşır. Sonların kuralları: [story-bible.md](story-bible.md#sonlar).
+> **Not:** Ekran görüntüleri ve [gerçek AI oynanışları](#gerçek-ai-ile-oynanış), Riverside Market
+> eklenmeden önceki beş görevlik sürümle kaydedildi. Bugün iki oyuncunun önüne ayrıca **A Walk to
+> the Market** ve **First Day at Work** de çıkar; hikâye bunlar da oynandıktan sonra biter. Bu iki
+> görevin mesajları ve kararları [5. bölümdedir](#5-riverside-market-sonrası-iki-yeni-görev). Ayşe
+> bu görevlerde "hayır" derse yine **Home at Last**'a, Burak yalnızca işte yardım ederse **A Place
+> in the City**'ye ulaşır. Sonların kuralları: [story-bible.md](story-bible.md#sonlar).
 >
 > Kayıtlar Londra temasından (#27) önce alındı. O sürümde şehrin adı geçmiyordu, ilk görevin adı
 > _Meet Your Neighbor_ idi ve diyalog ekranında **London notes** paneli yoktu. Görevler, kararlar ve
@@ -32,6 +33,8 @@ birebir aynı çıktı (bkz. [Gerçek AI ile oynanış](#gerçek-ai-ile-oynanı�
 | Zorlandığı yapı | Past Simple (`Yesterday I go…`) | Question Formation (`Where you live?`) |
 | Alex'in kutuları | Yardım eder | Yardım eder |
 | Mia'nın çantası | Göz kulak olur | "Acelem var" der |
+| Rosa'nın festivali | "Planım var" der | "Planım var" der |
+| Geç gelen yolcu | "Yarın gelin" der | "Yarın gelin" der |
 | Ulaştığı son | **Home at Last** | **New in Town** |
 
 > Diyalog ekranında oyuncu başına dakikada en fazla 10 mesaj gönderilebilir. Normal hızda yazarken bu
@@ -107,8 +110,8 @@ olmayı seçin (_"Say yes and watch the backpack until Mia comes back."_).
 2. When did you last see your backpack? Where was it exactly?
 3. I think you should call the police and ask the shop next door for their camera video.
 
-Sonuç: beş görevin hepsi tamamlanır ve hikâye **Home at Last** ile biter. Ayşe 410 XP ile 5.
-seviyeye ulaşır. Learning Progress ekranında Past Simple "a mistake you keep making" olarak işaretlidir.
+Sonuç: beş görevin hepsi tamamlanır; Ayşe 410 XP ile 5. seviyeye ulaşır. Riverside Market'teki iki
+görev de ([5. bölüm](#5-riverside-market-sonrası-iki-yeni-görev)) oynanınca hikâye **Home at Last** ile biter. Learning Progress ekranında Past Simple "a mistake you keep making" olarak işaretlidir.
 
 ## 4. Burak'ın yolu → New in Town
 
@@ -134,14 +137,46 @@ Sıra: The Flat Viewing → Morning at the Café → The Job Interview.
 
 Sonuç: Burak çantaya göz kulak olmadığı için **The Missing Backpack** hiç açılmaz. Quest Journal'da
 kilit nedeni şöyle görünür: _"Your choice in Morning at the Café took the story another way, so this
-quest stays closed."_ Hikâye dört görevden sonra **New in Town** ile biter (290 XP, 4. seviye).
+quest stays closed."_ Dört görevden sonra Burak 290 XP ile 4. seviyededir. Riverside Market'teki iki
+görev de ([5. bölüm](#5-riverside-market-sonrası-iki-yeni-görev)) oynanınca hikâye **New in Town** ile biter.
 
-## 5. Gösterilecek farklar
+## 5. Riverside Market sonrası: iki yeni görev
+
+İki oyuncu da kendi yolunu bitirdikten sonra bu iki görevi oynar ve iki kararda da "hayır" der. Böylece
+sonları değişmez: hiçbiri festival ekibine katılmadığı için **The River Festival** açılmaz, ve ikisi
+de geç gelen yolcuya yardım etmediği için **A Place in the City** şartı (`helped_late_customer`)
+sağlanmaz. Mesajlar her oyuncunun zorlandığı yapıyı korur.
+
+**A Walk to the Market** (Riverside Market, Rosa). **Your choice** panelinde _"Say sorry, you
+already have plans this weekend."_ seçin.
+
+| # | Ayşe yazar | Burak yazar |
+|---|---|---|
+| 1 | Hello Rosa! Where can I find a light bulb? Yesterday the light in my kitchen **stop** working. | Hi Rosa! **Where I can find** a hook for my wall? |
+| 2 | So the hardware stall is behind the fruit stalls, next to the old book stall. Thank you! | OK, the hardware stall is behind the fruit stalls, next to the old book stall. **Where the bus stop is?** |
+| 3 | I would like two light bulbs, please. Last night I **cook** my dinner in the dark! | I would like two hooks, please, because I need them for my coats. **How much they cost?** |
+
+**First Day at Work** (Bright Path Travel, Olivia). **Your choice** panelinde _"Politely ask the
+traveller to come back tomorrow morning."_ seçin.
+
+| # | Ayşe yazar | Burak yazar |
+|---|---|---|
+| 1 | Every morning I wake up at seven, I drink a cup of tea and I take the bus to work. | Every morning I get up at eight, I make a coffee and I read the news before work. |
+| 2 | A customer assistant checks the emails, prints the tickets and answers the phone. Yesterday I **practise** this with my sister. | A customer assistant checks the emails, prints the tickets and answers the phone. **What time the office opens?** |
+| 3 | The weekend in Lisbon is two nights and it costs £320 per person. Last month my friend **go** there and she **love** it. | The train tour of the Scottish Highlands is five days and it costs £590 per person. **When you want** to travel? |
+
+Sonuç: Ayşe yedi görevden sonra **Home at Last**'a, Burak altı görevden sonra **New in Town**'a ulaşır.
+1 Aralık 2026'da gerçek Gemini ile `scripts/measure_demo_cost.py --live` üzerinden oynandı: 39 mesajın
+hepsi anlaşıldı, her görevin bütün hedefleri üç mesajla tamamlandı ve iki son da beklendiği gibi çıktı
+([ölçüm](evaluation/results.md#bir-demo-oturumunun-istek-sayısı-ve-maliyeti), #24). Bu iki görevin
+ekran görüntüsü henüz yok.
+
+## 6. Gösterilecek farklar
 
 | | Ayşe | Burak |
 |---|---|---|
 | İlk görevden sonraki öneri | The Job Interview | The Flat Viewing |
-| Oynanan görevler | 5 | 4 |
+| Oynanan görevler | 7 (5 + Riverside Market'teki 2) | 6 (4 + Riverside Market'teki 2) |
 | En zayıf beceri (Learning Progress) | Past Simple (37/100, tekrar eden hata) | Question Formation (8/100, tekrar eden hata) |
 | Son | Home at Last | New in Town |
 

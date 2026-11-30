@@ -29,8 +29,9 @@ def offline_runs() -> list[PlayerRun]:
 def test_the_offline_demo_reaches_both_endings_without_problems(offline_runs):
     by_name = {run.name: run for run in offline_runs}
 
-    assert by_name["Ayşe"].ending == "home_at_last" and by_name["Ayşe"].quests_completed == 5
-    assert by_name["Burak"].ending == "new_in_town" and by_name["Burak"].quests_completed == 4
+    # Five (Ayşe) or four (Burak) quests on their own path, then the two Riverside Market quests
+    assert by_name["Ayşe"].ending == "home_at_last" and by_name["Ayşe"].quests_completed == 7
+    assert by_name["Burak"].ending == "new_in_town" and by_name["Burak"].quests_completed == 6
     assert all(run.problems == [] for run in offline_runs)
 
 
@@ -38,7 +39,7 @@ def test_every_message_is_one_ai_request_when_the_ai_answers_well(offline_runs):
     for run in offline_runs:
         assert run.messages == run.ok_messages == len(run.calls)
         assert run.fallback_messages == 0
-    assert sum(run.messages for run in offline_runs) == 27
+    assert sum(run.messages for run in offline_runs) == 39
 
 
 def test_later_messages_send_more_history_so_their_prompts_grow(offline_runs):
@@ -116,5 +117,5 @@ def test_the_offline_command_prints_json_and_a_summary(capsys):
 
     out, err = capsys.readouterr()
     report = json.loads(out)
-    assert report["mode"] == "offline" and report["session"]["messages"] == 27
-    assert "Session: 27 requests" in err and "tokens estimated" in err
+    assert report["mode"] == "offline" and report["session"]["messages"] == 39
+    assert "Session: 39 requests" in err and "tokens estimated" in err
