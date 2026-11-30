@@ -11,7 +11,7 @@ from app.core.config import check_secret_key, get_settings
 from app.core.errors import http_error_handler, validation_error_handler
 from app.core.logging import RequestContextMiddleware, configure_logging
 from app.core.security_headers import SecurityHeadersMiddleware
-from app.routers import auth, dialogue, health, learning, locations, player, quests, story
+from app.routers import auth, dialogue, health, learning, locations, placement, player, quests, story
 
 settings = get_settings()
 configure_logging()
@@ -32,7 +32,7 @@ app.add_middleware(RequestContextMiddleware)
 # Added last, so it is the outermost layer and also covers error responses (core/security_headers.py)
 app.add_middleware(SecurityHeadersMiddleware)
 
-for router in (health, auth, player, locations, quests, dialogue, learning, story):
+for router in (health, auth, player, locations, quests, dialogue, learning, story, placement):
     app.include_router(router.router, prefix="/api")
 
 # Mounted last so /api/* routes take precedence over static files

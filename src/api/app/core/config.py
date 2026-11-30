@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     secret_key: str = DEFAULT_SECRET_KEY
     access_token_expire_minutes: int = 60 * 24
 
-    # Which AI provider answers the player (gemini; see docs/decisions/0001-ai-provider.md).
+    # Which AI provider answers the player: gemini or anthropic (docs/decisions/0001-ai-provider.md).
     # Empty means "not configured": the game stays playable and returns the safe fallback reply.
     ai_provider: str = ""
     ai_api_key: str = ""
@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     # All AI calls for one player message together (retries and the correction attempt included)
     # finish within this time; what does not fit becomes the safe fallback reply
     ai_message_budget_seconds: float = 30.0
+    # Anthropic only: how much Claude thinks before answering (low, medium, high, xhigh, max).
+    # Every dialogue turn makes the player wait, so the default is low (#101)
+    ai_effort: str = "low"
 
     # Dialogue messages one player may send inside the window; the next one gets 429. It protects
     # the AI quota (the free Gemini tier allows only a few requests per minute) from one player

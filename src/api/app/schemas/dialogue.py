@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.engines.categories import SkillCategory
 from app.models.dialogue import MessageRole
+from app.schemas.badges import EarnedBadgeOut
 
 
 class CorrectionOut(BaseModel):
@@ -83,3 +84,5 @@ class DialogueTurnOut(BaseModel):
     newly_met: list[str] = []
     player_message: DialogueMessageOut | None = None
     npc_message: DialogueMessageOut | None = None
+    # Badges this message earned (#93); empty when the AI was unavailable
+    badges_earned: list[EarnedBadgeOut] = []

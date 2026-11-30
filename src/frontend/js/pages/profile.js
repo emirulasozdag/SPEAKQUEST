@@ -10,7 +10,7 @@ import {
   handleApiError,
   resetProgress,
 } from "../api.js";
-import { fillCharacterForm, saveCharacterForm } from "../components/character-form.js";
+import { applySuggestedLevel, fillCharacterForm, saveCharacterForm } from "../components/character-form.js";
 import { clearErrorsOnEdit, focusFirstInvalid, setFieldError, showAlert } from "../components/form.js";
 import { CHARACTER_PAGE } from "../session.js";
 import { clearSession, setSession } from "../state.js";
@@ -25,6 +25,8 @@ async function loadProfile() {
   try {
     const [profile, user] = await Promise.all([getProfile(), getCurrentUser()]);
     fillCharacterForm(form, profile);
+    // After the level test, its suggestion replaces the saved level until the player saves or changes it
+    applySuggestedLevel(form);
     emailText.textContent = user.email;
     fieldset.disabled = false;
   } catch (error) {

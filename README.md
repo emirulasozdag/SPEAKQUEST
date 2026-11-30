@@ -3,7 +3,7 @@
 **Your Words Change The Story**
 
 SpeakQuest, İngilizce öğrenmeyi interaktif bir macera oyununa dönüştüren, yapay zekâ destekli,
-web tabanlı bir dil öğrenme platformudur. Oyuncu kurgusal bir şehre yeni taşınmış bir karakteri
+web tabanlı bir dil öğrenme platformudur. Oyuncu Londra'ya yeni taşınmış bir karakteri
 canlandırır, yapay zekâ destekli karakterlerle (NPC) İngilizce konuşur, görevleri tamamlar ve
 verdiği kararlarla hikâyenin gidişatını değiştirir.
 
@@ -11,7 +11,9 @@ Sistem oyuncunun dil hatalarını takip eder ve sonraki görevleri bu hatalara g
 Örneğin oyuncu geçmiş zamanda sürekli hata yapıyorsa, hikâyenin doğal akışı içinde geçmiş zaman
 kullanmayı gerektiren yeni bir görev açılır.
 
-> **Proje durumu:** Proje iskeleti hazır (FastAPI, PostgreSQL, Docker, UI taslağı). Bu README proje ilerledikçe güncellenecektir.
+> **Proje durumu:** MVP uçtan uca oynanabilir: kayıt ve giriş, karakter, şehir haritası ve 4 mekân,
+> AI destekli NPC diyaloğu ve hata analizi, Learning Engine, Story Engine, Adaptive Quest Engine,
+> 8 görev ve 4 hikâye sonu. Kalan iş `v1.0.0` sürümüdür (#23).
 
 ---
 
@@ -27,6 +29,9 @@ kullanmayı gerektiren yeni bir görev açılır.
 - [Klasör Yapısı](#klasör-yapısı)
 - [Kurulum ve Çalıştırma](#kurulum-ve-çalıştırma)
 - [Kullanım](#kullanım)
+- [Seviye testi](#seviye-testi)
+- [Sesli giriş ve NPC seslendirmesi](#sesli-giriş-ve-npc-seslendirmesi)
+- [Rozetler ve günlük seri](#rozetler-ve-günlük-seri)
 - [Verilerimi nasıl silerim?](#verilerimi-nasıl-silerim)
 - [API Özeti](#api-özeti)
 - [Test](#test)
@@ -61,8 +66,10 @@ görevleri kişiselleştiren ve kararlarını hatırlayan bir öğrenme oyunudur
 ## Nasıl Çalışır
 
 1. Kullanıcı kayıt olur ve karakterini oluşturur (ad, avatar, İngilizce seviyesi, öğrenme hedefi).
-2. Başlangıç görevini tamamlar ve 2D şehir haritasına erişir.
-3. Haritadan bir mekâna girer (Café, Apartment, Office) ve oradaki NPC ile İngilizce yazışır.
+2. Başlangıç görevini tamamlar ve Güneydoğu Londra'daki mahallesinin 2D haritasına erişir.
+3. Haritadan bir mekâna girer (Apartment, Café, Office, Market) ve oradaki NPC ile İngilizce yazışır.
+   NPC'ler İngiliz İngilizcesi konuşur; ekrandaki **London notes** paneli görevin yerel kelimelerini
+   (flat, queue, council tax…) kısaca açıklar.
 4. Yapay zekâ NPC'nin cevabını üretir ve kullanıcının mesajını dil bilgisi açısından analiz eder.
 5. Backend hataları kaydeder, beceri puanlarını ve hikâye durumunu günceller.
 6. Görev tamamlandığında XP kazanılır ve sistem, oyuncunun zayıf olduğu konuya göre sonraki görevi seçer.
@@ -167,6 +174,11 @@ doğru kategori bulunur. Yöntem, önce/sonra karşılaştırması ve sınırlar
 - Ana dashboard (profil, seviye, XP, aktif görev, gelişim)
 - 2D şehir haritası ve 3 mekân: **Café, Apartment, Office**
 - 3 NPC ve 5 temel görev (hikâye, görevler ve sonlar: [docs/story-bible.md](docs/story-bible.md))
+- MVP'den sonra eklenen: **rozetler ve günlük seri** (aşağıda "Rozetler ve günlük seri")
+- MVP'den sonra eklenen: 4. mekân **Riverside Market**, yeni NPC **Rosa**, 3 yeni görev ve
+  toplam 4 farklı son; diyalogda tarayıcı üzerinden sesli giriş ve NPC seslendirmesi
+- MVP'den sonra eklenen: **Londra teması** (hikâye Londra'da geçer, NPC'ler İngiliz İngilizcesi konuşur,
+  her görevde Londra notları; ayrıntı [docs/story-bible.md](docs/story-bible.md#londra-notları))
 - Yapay zekâ destekli yazılı diyalog ve İngilizce hata analizi
 - Learning Engine ve Story Engine
 - Kullanıcıya göre görev seçimi
@@ -179,7 +191,7 @@ doğru kategori bulunur. Yöntem, önce/sonra karşılaştırması ve sınırlar
 
 - 3D oyun dünyası ve serbest karakter hareketi
 - Gerçek zamanlı çok oyunculu sistem
-- Sesli konuşma ve mikrofon entegrasyonu
+- Sunucu tarafında ses kaydı ve telaffuz analizi
 - Gelişmiş karakter animasyonları
 - Mobil uygulama
 - Kendi dil modelimizi eğitmek
@@ -276,15 +288,6 @@ SPEAKQUEST/
 
 ## Kurulum ve Çalıştırma
 
-> **Proje durumu:** İskelet hazır; **kayıt olma** ve **giriş yapma** çalışıyor
-> (`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, kayıt ve giriş
-> sayfaları). Giriş başarılı olunca 24 saat geçerli bir erişim token'ı (JWT) verilir. Oyuncu
-> profili API'si de hazır (`GET` ve `PUT /api/player/profile`). Kayıt olan kullanıcı otomatik
-> giriş yapar ve karakterini oluşturur; Profile sayfası karakteri gösterir ve günceller. Oyun
-> sayfaları giriş gerektirir, süresi dolan oturum login sayfasına döner. Diğer sayfalar UI
-> taslağıdır; henüz yazılmamış endpointler `501 Not Implemented` döner.
-> Özellikler yol haritasındaki sırayla eklenecektir.
-
 ### Docker ile (önerilen)
 
 **Gereksinimler:** Git ve [Docker Desktop](https://www.docker.com/products/docker-desktop/).
@@ -313,8 +316,15 @@ düzeltme denemesi dahil) toplam `AI_MESSAGE_BUDGET_SECONDS` (varsayılan 30) sa
 oyuncu yine yedek cevabı görür. Model adı `AI_MODEL` ile değiştirilebilir; seçim gerekçesi
 [docs/decisions/0001-ai-provider.md](docs/decisions/0001-ai-provider.md) içindedir.
 
+Claude ile çalıştırmak için `AI_PROVIDER=anthropic` ve Anthropic Console'dan aldığınız API anahtarını yazın
+(Claude.ai aboneliği API anahtarı değildir). Varsayılan model `claude-opus-5-5`'tir; daha hızlı ve ucuz seçenekler
+için `AI_MODEL=claude-sonnet-5-5` ya da `claude-haiku-5-5`. `AI_EFFORT` (varsayılan `low`) Claude'un cevaptan önce
+ne kadar düşüneceğini belirler; oyuncu her mesajda beklediği için düşük tutulur.
+
 PostgreSQL bilgisayarınızda **5433** portundan erişilebilir (yerel bir PostgreSQL ile çakışmaması
-için). Gerekirse `.env` içindeki `POSTGRES_PORT` ile değiştirilebilir.
+için). Gerekirse `.env` içindeki `POSTGRES_PORT` ile değiştirilebilir. Bilgisayarınızda 8000 portu
+başka bir uygulama tarafından kullanılıyorsa `.env` içine örneğin `API_PORT=8010` yazın; oyun
+http://localhost:8010 adresinde açılır.
 
 **Gizli anahtar (`SECRET_KEY`):** giriş token'larını imzalar; bilen herkes herhangi bir oyuncu olarak
 giriş yapabilir. Kendi bilgisayarınız dışında kullanmadan önce rastgele bir anahtar üretip `.env`'e yazın:
@@ -365,8 +375,8 @@ docker compose restart api
 ```
 
 Mevcut tablolar: `users`, `player_profiles`, `locations`, `npcs`, `quest_templates`, `quest_progress`,
-`dialogue_messages`, `language_errors`, `skill_observations`, `story_states`, `npc_relationships` ve
-`story_decisions`. Şifreler yalnızca bcrypt hash'i olarak saklanır.
+`dialogue_messages`, `language_errors`, `skill_observations`, `story_states`, `npc_relationships`,
+`story_decisions` ve `player_badges`. Şifreler yalnızca bcrypt hash'i olarak saklanır.
 Tüm MVP tabloları, ilişkileri ve hangi iş paketine ait oldukları [docs/data-model.md](docs/data-model.md)
 içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
 
@@ -385,8 +395,62 @@ içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
    birlikte gösterilir.
 7. **Learning Progress** ekranında hata kategorilerinizi, sık yaptığınız hataları ve zaman içindeki
    gelişiminizi takip edin.
+   Sayfadaki _Learning report_ bağlantısı, `/pages/report.html` adresindeki yazdırılabilir **öğrenme
+   raporunu** açar: karakter, seviye ve XP, tamamlanan görevler, beceri puanları, son hatalar ve önerilen
+   çalışma odağı. Puanlar API'den geldiği gibi gösterilir. _Print or save as PDF_ düğmesi tarayıcının
+   yazdırma penceresini açar; menü, düğmeler ve bağlantılar çıktıda gizlenir.
 8. Oynanabilecek görev kalmadığında hikâye biter. **Ending** ekranı (`/pages/ending.html`) ulaştığınız
    sonu, sizi oraya götüren kararları, kazandığınız XP'yi ve en çok gelişen becerinizi gösterir.
+
+## Seviye testi
+
+Seviyesinden emin olmayan oyuncu, karakter ya da profil formundaki **"Not sure? Take a 3-minute level
+test"** bağlantısıyla kısa bir test yapar: beş beceri için 10 çoktan seçmeli soru ve isteğe bağlı kısa bir
+yazma görevi. Sorular ve doğru cevaplar backend'dedir; doğru cevaplar tarayıcıya hiç gönderilmez. Yazıyı
+AI değerlendirir (CEFR tahmini, yorum ve en fazla üç düzeltme); AI yoksa öneri yalnızca sorulardan çıkar.
+Sonuç A2 ya da B1 **önerisidir**: **Use B1** oyuncuyu forma seviye seçili olarak döndürür, son karar
+oyuncunundur. Puanlama kuralı ve ayrıntılar: [docs/placement-test.md](docs/placement-test.md).
+
+### Ekran görüntüleri
+
+Görüntüler [demo senaryosundan](docs/demo.md) alınmıştır (Riverside Market eklenmeden önceki beş
+görevlik sürüm).
+
+| Diyalog ve düzeltmeler | Dashboard ve görev önerisi |
+|---|---|
+| ![NPC ile diyalog ve Past Simple düzeltmeleri](docs/screenshots/demo/01-ayse-dialogue-past-simple.png) | ![Dashboard ve önerilen görev](docs/screenshots/demo/03-ayse-dashboard-job-interview.png) |
+| **Learning Progress** | **Hikâye sonu** |
+| ![Learning Progress ekranı](docs/screenshots/demo/05-ayse-progress.png) | ![Ending ekranı: Home at Last](docs/screenshots/demo/08-ayse-ending-home-at-last.png) |
+
+## Sesli giriş ve NPC seslendirmesi
+
+Diyalog ekranında oyuncu **Speak** düğmesiyle cevabını konuşarak girebilir. Tarayıcının Web Speech API'si
+konuşmayı mesaj kutusuna yazar; mesaj otomatik gönderilmez, oyuncu düzenleyip kendisi gönderir. Tarayıcı
+konuşma tanımayı desteklemiyorsa düğme görünmez; mikrofon izni reddedilirse ne yapılacağını söyleyen bir
+mesaj çıkar. Ses kaydı SpeakQuest sunucusuna hiç gönderilmez ve saklanmaz (bazı tarayıcılar, ör. Chrome,
+konuşmayı kendi çevrimiçi servisinde metne çevirir; gizlilik sayfasında yazar).
+
+NPC cevapları `speechSynthesis` ile sesli okunabilir: her satırda **Listen** düğmesi vardır; yan paneldeki
+**Voice** bölümünden "Read replies aloud" (varsayılan kapalı), İngilizce ses ve hız seçilir. Bu ayarlar
+yalnızca tarayıcıda (`localStorage`) tutulur. Kod `src/frontend/js/components/voice.js` içindedir.
+
+## Rozetler ve günlük seri
+
+Dashboard'daki **Streak and badges** paneli oyuncunun kaç gündür art arda İngilizce pratik yaptığını ve
+dokuz rozeti gösterir. Bir gün, oyuncunun bir NPC'ye en az bir mesaj yazdığı UTC günüdür; yalnızca giriş
+yapmak seriyi artırmaz. Bugün henüz yazılmadıysa seri gece yarısına kadar korunur.
+
+Rozetler `src/api/app/content/badges.json` dosyasında tanımlıdır (ad, açıklama, simge ve koşul) ve
+yüklenirken şemayla doğrulanır. Koşullar backend'de, oyunun zaten tuttuğu veriden hesaplanır: gönderilen
+mesaj, hatasız ve anlaşılan mesaj, tamamlanan görev, en uzun seri, bir NPC'nin güveni ve hikâye sonu
+(`app/engines/badges.py`). Kazanılan rozet `player_badges` tablosuna bir kez yazılır; aynı anda gelen iki
+istek bile onu iki kez yazamaz. Rozet XP vermez, seviyeler yalnızca görevlerden gelir.
+
+Yeni rozet kazanılınca mesajın ya da görevin cevabı onu `badges_earned` alanında döner ve diyalog
+ekranında bir bildirim çıkar. `GET /api/player/badges` her rozeti, kazanılma zamanını ve ilerlemeyi
+(ör. 2 / 10) döner. Oyunu sıfırlamak ya da hesabı silmek rozetleri de siler.
+
+![Dashboard'da seri ve rozetler](docs/screenshots/badges/dashboard.jpg)
 
 ## Verilerimi nasıl silerim?
 
@@ -397,7 +461,7 @@ kutusunun altında "gerçek kişisel bilgi yazma" uyarısı vardır.
 
 **Profile** sayfasında _Delete account_ butonuna basın, mevcut şifrenizi girin ve onay kutusunu
 işaretleyin. Hesabınız, karakteriniz ve size ait tüm oyun ve öğrenme verisi (görev ilerlemesi,
-diyaloglar, dil hataları, beceri puanları, hikâye durumu ve kararlar) kalıcı olarak silinir; oturumunuz
+diyaloglar, dil hataları, beceri puanları, hikâye durumu, kararlar ve rozetler) kalıcı olarak silinir; oturumunuz
 kapanır ve landing page'e yönlendirilirsiniz. Bu işlem geri alınamaz.
 
 **Şifre değiştirme:** `POST /api/auth/change-password` mevcut şifreyi doğrular ve yeni bir token döner;
@@ -406,8 +470,8 @@ işlemlerde (şifre değiştirme, hesap silme) hesap başına deneme sınırı v
 döner (`PASSWORD_CHECK_RATE_LIMIT`, `.env.example`).
 
 Hesabı silmeden yalnızca oyunu baştan başlatmak için Profile sayfasındaki _Reset game progress_
-(`POST /api/player/reset`) kullanılır: görevler, diyaloglar, hatalar, beceri puanları, hikâye durumu ve
-kararlar silinir, XP ve seviye sıfırlanır; hesap ve karakter kalır.
+(`POST /api/player/reset`) kullanılır: görevler, diyaloglar, hatalar, beceri puanları, hikâye durumu,
+kararlar ve rozetler silinir, XP ve seviye sıfırlanır; hesap ve karakter kalır.
 
 Aynı işlem API ile de yapılabilir: `DELETE /api/auth/me` gövdesinde `{"password": "..."}` ister.
 Şifre doğruysa `204` döner, yanlışsa `403` döner ve hiçbir şey silinmez. Silinen hesabın token'ı
@@ -418,11 +482,12 @@ artık çalışmaz (`401`).
 | Alan | Endpoint |
 |---|---|
 | Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `DELETE /auth/me`, `POST /auth/change-password` |
-| Player | `GET /player/profile`, `PUT /player/profile`, `GET /player/progress`, `POST /player/reset` |
+| Player | `GET /player/profile`, `PUT /player/profile`, `GET /player/progress`, `GET /player/badges`, `POST /player/reset` |
 | Locations | `GET /locations`, `GET /locations/{id}` |
-| Quests | `GET /quests`, `GET /quests/active`, `POST /quests/{id}/start`, `POST /quests/{id}/complete` |
+| Quests | `GET /quests`, `GET /quests/active`, `POST /quests/{id}/start`, `POST /quests/{id}/complete` (görevler `culture_notes` alanıyla döner) |
 | Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}` |
 | Learning | `GET /learning/errors`, `GET /learning/skills`, `GET /learning/recommendations`, `GET /learning/timeline` |
+| Placement | `GET /placement/test`, `POST /placement/result` (seviye testi, [docs/placement-test.md](docs/placement-test.md)) |
 | Story | `GET /story/state`, `GET /story/decisions/{quest_id}`, `POST /story/decision`, `GET /story/ending` |
 
 **Oyuncu profili:** `PUT /api/player/profile` gövdesi `character_name` (1–30 karakter), `avatar`
@@ -435,6 +500,15 @@ Karakter henüz oluşturulmadıysa `GET /api/player/profile` `404` döner.
 görev sayısı, en zayıf beceri (`weakest_skill`: Learning Engine puanı en düşük, pratik yapılmış beceri;
 henüz pratik yoksa `null`) ve son aktivite zamanını (`last_activity_at`) tek cevapta döner. Cevap XP çubuğu için `xp_into_level` (bu seviyede kazanılan XP) ve
 `xp_needed_for_next` (sonraki seviye için gereken XP; en yüksek seviyede `null`) alanlarını da içerir.
+
+**Hatırlatma:** Oyuncu 3 gün (`REMINDER_AFTER_DAYS`) ya da daha uzun süredir görev başlatmadıysa,
+tamamlamadıysa veya mesaj yazmadıysa `GET /api/player/progress` cevabındaki `reminder` alanı dolar
+(`days_away`, `npc_name`, `quest_title`, `message`); aksi halde ve hiç oynamamış oyuncuda `null` döner.
+Gün farkı UTC takvim günleriyle hesaplanır; sayfayı açmak aktivite sayılmaz. Mesaj, bekleyen görevin
+NPC'sinin ağzından yazılır: önce aktif görev, yoksa Adaptive Quest Engine'in önerdiği görev, ikisi de
+yoksa genel bir metin kullanılır. Kural `app/engines/reminder.py` içindedir. Dashboard'un en
+üstünde kapatılabilir bir uyarı olarak gösterilir; kapatılınca o UTC günü için tarayıcıda
+(`localStorage`) hatırlanır.
 
 Tüm endpointler kimlik doğrulama, yetkilendirme ve girdi doğrulaması içerir. Her kullanıcı yalnızca
 kendi verisine erişebilir. Görev tamamlama gibi kritik işlemler istemciden gelen değerlere güvenilerek
@@ -468,6 +542,9 @@ stil niteliği kullanılmaz, sayfa başka bir sitede çerçeve içinde açılama
 ## Test
 
 Backend testleri `pytest` ile yazılır. Her Pull Request'te GitHub Actions üzerinde otomatik çalışır.
+Tarayıcı olmadan çalışabilen ön yüz modüllerinin (ör. ses bileşeni) birim testleri Node'un kendi test
+aracıyla yazılır ve CI'da `frontend-tests` işinde çalışır; yerelde Node 20+ ile:
+`node --test "src/frontend/tests/*.test.mjs"`.
 Yerelde çalıştırmak için:
 
 ```bash
@@ -484,10 +561,11 @@ yalnızca testlere ayrılmış boş bir veritabanı verin (her testte tablolar s
 TEST_DATABASE_URL=postgresql+psycopg://speakquest:speakquest@localhost:5433/speakquest_test pytest
 ```
 
-CI'da üç iş vardır: `api-tests` testleri SQLite'ta çalıştırır. `postgres` işi ise gerçek bir
+CI'da dört iş vardır: `api-tests` testleri SQLite'ta çalıştırır. `postgres` işi ise gerçek bir
 PostgreSQL'de tek bir migration head olduğunu kontrol eder, boş veritabanında `alembic upgrade head`,
 `alembic check` ve `alembic downgrade base` çalıştırır ve testleri PostgreSQL'de koşar. Üçüncü iş
-`browser-tests` tarayıcı duman testlerini koşar (aşağıda).
+`browser-tests` tarayıcı duman testlerini koşar (aşağıda). Dördüncü iş `frontend-tests` ön yüz
+modüllerinin Node birim testlerini koşar (yukarıda).
 `tests/test_access_control.py` her korumalı endpoint'in token istediğini ve bir oyuncunun başka bir
 oyuncunun verisini okuyup değiştiremediğini doğrular.
 
@@ -545,9 +623,9 @@ Proje GitHub Flow ile geliştirilir:
 - [x] **Aşama 6 – Learning Engine:** hata kategorileri, beceri puanları, gelişim verileri
 - [x] **Aşama 7 – Adaptive Story Engine:** kararlar, NPC ilişkileri, kişiye göre görev seçimi, farklı sonlar
 - [ ] **Aşama 8 – Test ve tamamlama:** unit ve API testleri, demo senaryoları, dokümantasyon
-  (testler ve demo hazır; README'nin son kontrolü ve `v1.0.0` sürümü #23'te)
+  (testler, demo ve temiz kurulum kontrolü hazır; `v1.0.0` sürümü #23'te)
 
-**Sonraki sürümler için fikirler:** sesli konuşma modu, yeni şehirler ve karakterler, premium hikâye
+**Sonraki sürümler için fikirler:** telaffuz geri bildirimi, yeni şehirler ve karakterler, premium hikâye
 paketleri, gelişmiş öğrenme analizi, eğitim kurumlarına özel kullanım.
 
 ## Ekip
@@ -559,3 +637,5 @@ paketleri, gelişmiş öğrenme analizi, eğitim kurumlarına özel kullanım.
 ---
 
 Bu proje **SENG461 – Web Programming with Python and Git** dersi kapsamında geliştirilmektedir.
+
+Kod [MIT lisansı](LICENSE) ile paylaşılır.

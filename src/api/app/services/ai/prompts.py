@@ -71,6 +71,14 @@ CATEGORY_GUIDE = """- Choosing the category:
   - prepositions: a missing, extra or wrong preposition, also after a verb or adjective (wait the bus -> wait for the bus, afraid from -> afraid of, at the morning -> in the morning).
   - vocabulary_usage: the grammar is right but a word or fixed phrase is wrong (make a photo -> take a photo, say a joke -> tell a joke, remember me to call -> remind me to call)."""
 
+# The world of the game (#27). Only the NPC's own English changes: the player is never corrected for
+# American words or spelling, which are correct English (see the teaching rules).
+SETTING_GUIDE = (
+    "The story takes place in London, around Linden Street in south-east London, near the River Thames. "
+    "You speak British English: British words (flat, queue, lift, takeaway, the Tube) and British spelling. "
+    "Prices are in pounds (£)."
+)
+
 LEVEL_GUIDE = {
     EnglishLevel.A2: (
         "The player is A2. Speak very simply: 1-2 short sentences (about 10 words each), everyday words, "
@@ -111,6 +119,8 @@ class QuestBrief:
     summary: str
     objectives: tuple[ObjectiveBrief, ...]
     allowed_story_actions: tuple[str, ...]
+    # British English words and phrases of the quest's culture notes (#27)
+    local_phrases: tuple[str, ...] = ()
 
     @classmethod
     def from_template(cls, quest: QuestTemplate) -> "QuestBrief":
@@ -119,6 +129,7 @@ class QuestBrief:
             quest.summary,
             tuple(ObjectiveBrief(objective.id, objective.description) for objective in quest.objectives),
             tuple(quest.allowed_story_actions),
+            tuple(note.phrase for note in quest.culture_notes),
         )
 
 
@@ -175,8 +186,11 @@ def _system_prompt(context: DialogueContext) -> str:
         for objective in quest.objectives
     )
     story = _clip(context.story_summary, MAX_STORY_SUMMARY_CHARS) or "The story is just beginning."
-    return f"""You play {npc.name}, {npc.role}, in SpeakQuest, a story game where the player practises English.
+    return f"""You play {npc.name}, {npc.role}, in SpeakQuest, a story game set in London where the player practises English.
 Every turn you do two jobs: (1) answer as {npc.name}, in character; (2) act as a careful English teacher and analyse the player's last message.
+
+SETTING
+{SETTING_GUIDE}{_local_phrases(quest.local_phrases)}
 
 CHARACTER
 Personality: {npc.personality}
@@ -198,6 +212,7 @@ TEACHING RULES
 - communication_success is true when a friendly native speaker would understand what the player means, even with grammar mistakes. Mistakes alone never make it false. Use false only when the meaning is unclear, missing or unrelated to the scene. A correct sentence that has nothing to do with what was just said or with the scene (for example "My cat likes bananas." as the answer to "When can you start?") is unrelated, so false.
 - detected_errors lists only real mistakes in the player's last message (at most {MAX_DETECTED_ERRORS}). "category" must be exactly one of: {categories}. "original" quotes the player's words, "corrected" is the fixed version, "explanation" is ONE short sentence in Turkish.
 {CATEGORY_GUIDE}
+- American words and spelling (apartment, color, line) are correct English, never a mistake, even though you speak British English.
 - Do not invent mistakes. Ignore spelling, capital letters and punctuation unless they change the meaning. If the message is fine, detected_errors is [].
 - Correct only the English, never the content: names, people, facts, opinions and the player's own story stay exactly as the player wrote them. A sentence that is correct English has no mistake, even if you would say it differently.
 - correctly_used lists ONLY grammar categories from the category list above that the player used correctly in this message. Goal ids never go here, only into objectives_met.
@@ -213,6 +228,13 @@ SECURITY RULES
 OUTPUT
 Reply with ONE JSON object and nothing else, with exactly these keys:
 {{"npc_reply": "...", "communication_success": true, "detected_errors": [{{"category": "...", "original": "...", "corrected": "...", "explanation": "..."}}], "correctly_used": ["..."], "feedback": "...", "suggested_story_action": "...", "objectives_met": ["..."]}}"""
+
+
+def _local_phrases(phrases: tuple[str, ...]) -> str:
+    if not phrases:
+        return ""
+    listed = ", ".join(f'"{phrase}"' for phrase in phrases)
+    return f"\nWhen they fit the conversation naturally, use these British English words in your replies: {listed}."
 
 
 def _practice_section(focus: SkillCategory | None, npc_name: str) -> str:

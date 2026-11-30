@@ -115,6 +115,24 @@ Kaynak: <https://ai.google.dev/gemini-api/docs/pricing>, bakılan tarih **2026-1
   `pages/privacy.html`, kayıt formundaki not ve diyalog ekranında mesaj kutusunun altındaki sürekli uyarı.
   Canlıya çıkılırsa ücretli katmana geçilmelidir.
 
+## Ek (2026-11-30): Claude ikinci sağlayıcı olarak eklendi (#101)
+
+Bu karar değişmedi: **varsayılan sağlayıcı hâlâ Gemini.** Anthropic Claude, aynı `AiClient` arayüzünün
+ikinci uygulaması olarak eklendi ve `AI_PROVIDER=anthropic` ile seçilebiliyor
+(`src/api/app/services/ai/anthropic_client.py`, resmi `anthropic` Python kütüphanesi).
+
+- **Neden:** Claude'un talimat takibi ve dil bilgisi açıklamaları güçlü; Claude API'ye giden veriler
+  model eğitiminde kullanılmaz (Gemini ücretsiz katmanında Google mesajları kullanabilir, yukarıda).
+- **Model ve maliyet:** varsayılan `claude-opus-5-5` (1M token başına girdi 4$ / çıktı 20$). Daha hızlı ve ucuz
+  seçenekler `claude-sonnet-5-5` (2$ / 10$) ve `claude-haiku-5-5` (0,10$ / 0,50$); `AI_MODEL` ile seçilir.
+  Claude her cevaptan önce düşünür; oyuncu her mesajda beklediği için düşünme süresi `AI_EFFORT=low` ile kısa
+  tutulur.
+- **Aynı kurallar:** yalnızca geçici hatalar bir kez tekrar denenir; hata ve loglarda anahtar, prompt ya da
+  oyuncu metni olmaz. Claude güvenlik nedeniyle cevap vermezse (`refusal`) oyun güvenli yedek cevaba düşer;
+  destekleyen modellerde API reddedilen isteği kendisi bir yedek modelde tekrar dener (server-side fallbacks).
+- **Varsayılanın değişmesi:** iki sağlayıcı bu belgedeki aynı değerlendirme setiyle ölçüldükten sonra ekip
+  karar verir. Sonuçlar bu bölüme eklenecek.
+
 ## Geri dönüş yolu
 
 - Seçilmeyen sağlayıcı silinmez: arayüz aynı kaldığı için `AI_PROVIDER` değiştirilerek geri dönülebilir.

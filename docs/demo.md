@@ -8,6 +8,16 @@ hikâye sonuna götürür.
 Senaryo gerçek AI (Gemini) ile iki kez baştan sona oynandı. İki oynanışta da öneri sırası ve sonlar
 birebir aynı çıktı (bkz. [Gerçek AI ile oynanış](#gerçek-ai-ile-oynanış)).
 
+> **Not:** Bu senaryo ve aşağıdaki ekran görüntüleri, Riverside Market eklenmeden önceki beş
+> görevlik sürümle kaydedildi. Bugün iki oyuncunun önüne ayrıca **A Walk to the Market** ve
+> **First Day at Work** de çıkar; hikâye bunlar da oynandıktan sonra biter. Ayşe bu görevlerde
+> "hayır" derse yine **Home at Last**'a, Burak yalnızca işte yardım ederse **A Place in the
+> City**'ye ulaşır. Sonların kuralları: [story-bible.md](story-bible.md#sonlar).
+>
+> Kayıtlar Londra temasından (#27) önce alındı. O sürümde şehrin adı geçmiyordu, ilk görevin adı
+> _Meet Your Neighbor_ idi ve diyalog ekranında **London notes** paneli yoktu. Görevler, kararlar ve
+> sonlar aynı kaldı; değişen yalnızca metinlerdir (Londra, İngiliz İngilizcesi, sterlin).
+
 ## Hazırlık
 
 1. `.env` içinde `AI_PROVIDER=gemini` ve `AI_API_KEY` dolu olmalı (README, "Kurulum ve Çalıştırma").

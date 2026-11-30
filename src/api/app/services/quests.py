@@ -17,7 +17,7 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from app.content.schema import Conditions, Ending
+from app.content.schema import Badge, Conditions, Ending
 from app.engines.categories import SkillCategory
 from app.engines.progression import XpGain, add_xp
 from app.engines.quest import PlayerSnapshot, QuestCandidate, QuestRecommendation, choose_next_quest
@@ -27,6 +27,7 @@ from app.models.dialogue import DialogueMessage, MessageRole
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
 from app.models.player import EnglishLevel, LearningGoal
 from app.models.story import StoryDecision
+from app.services.badges import award_after
 from app.services.learning import get_skill_scores
 from app.services.players import get_profile
 from app.services.story import add_trust, ending_for, get_story_state, load_story_progress, open_decision_ids
@@ -215,6 +216,8 @@ class CompletedQuest:
     ending: Ending | None = None
     # Quests that finishing this one (with the decisions made in it) has just unlocked
     unlocked: tuple[QuestTemplate, ...] = ()
+    # Badges finishing this quest earned (#93)
+    badges: tuple[Badge, ...] = ()
 
 
 def complete_quest(db: Session, user_id: int, quest_id: int) -> CompletedQuest:
@@ -270,8 +273,9 @@ def complete_quest(db: Session, user_id: int, quest_id: int) -> CompletedQuest:
         if item.quest.id in locked_before and item.status != QuestStatus.LOCKED
     )
     db.commit()
+    badges = award_after(db, user_id)
     db.refresh(progress)
-    return CompletedQuest(PlayerQuest(quest, QuestStatus.COMPLETED, progress), gain, ending, unlocked)
+    return CompletedQuest(PlayerQuest(quest, QuestStatus.COMPLETED, progress), gain, ending, unlocked, badges)
 
 
 def recommend_quest(db: Session, user_id: int) -> QuestRecommendation | None:

@@ -12,7 +12,9 @@ import {
   handleApiError,
   sendDialogueMessage,
 } from "../api.js";
+import { announceBadges } from "../components/badges.js";
 import { showDecisions } from "../components/decisions.js";
+import { createDictation, createSpeaker } from "../components/voice.js";
 import { showAlert } from "../components/form.js";
 import { ENDING_PAGE, portraitUrl } from "../components/quests.js";
 
@@ -40,6 +42,9 @@ const state = {
   // Story decisions of this quest not made yet; "Complete quest" waits for them
   openDecisions: 0,
 };
+
+// Read-aloud for NPC lines; off by default, settings kept in this browser only
+const voice = createSpeaker();
 
 function categoryLabel(category) {
   const text = category.replaceAll("_", " ");
@@ -72,6 +77,16 @@ function npcBubble(text) {
   line.className = "mb-0";
   line.textContent = text;
   bubble.append(speaker, line);
+  if (voice.supported) {
+    // Each line can be heard again, whether or not "Read replies aloud" is on
+    const listen = document.createElement("button");
+    listen.type = "button";
+    listen.className = "btn btn-link btn-sm p-0 sq-listen";
+    listen.textContent = "Listen";
+    listen.setAttribute("aria-label", `Listen to ${speaker.textContent}'s line`);
+    listen.addEventListener("click", () => voice.speak(text));
+    bubble.append(listen);
+  }
   row.append(portrait, bubble);
   return row;
 }
@@ -165,6 +180,7 @@ function addTurn(turn) {
   conversation.append(feedbackBlock(turn.communication_success, turn.corrections));
   conversation.append(npcBubble(turn.npc_reply));
   scrollToLatest();
+  if (voice.settings.autoRead) voice.speak(turn.npc_reply);
 }
 
 function showHistory(messages) {
@@ -213,6 +229,20 @@ function showObjectives(objectives) {
   document.querySelector("#decision-note").hidden = !allDone || state.openDecisions === 0;
 }
 
+// London and British English notes of the quest (#27); the panel stays hidden when there are none
+function showCultureNotes(notes) {
+  const list = document.querySelector("#culture-list");
+  list.replaceChildren();
+  for (const note of notes) {
+    const phrase = document.createElement("dt");
+    phrase.textContent = note.phrase;
+    const text = document.createElement("dd");
+    text.textContent = note.note;
+    list.append(phrase, text);
+  }
+  document.querySelector("#culture-panel").hidden = notes.length === 0;
+}
+
 // Goals are verified by the backend, so they are fetched again after each message.
 async function refreshObjectives() {
   try {
@@ -227,6 +257,7 @@ function lockConversation(note) {
   state.finished = true;
   input.disabled = true;
   sendButton.disabled = true;
+  document.querySelector("#voice-button").disabled = true;
   input.placeholder = note;
   completeBox.hidden = true;
 }
@@ -237,6 +268,7 @@ function setSending(sending) {
   sendButton.textContent = sending ? "Sending…" : "Send";
   sendButton.setAttribute("aria-busy", String(sending));
   input.readOnly = sending;
+  document.querySelector("#voice-button").disabled = sending || state.finished;
   document.querySelector("#retry-button").disabled = sending;
 }
 
@@ -266,6 +298,7 @@ async function sendCurrentMessage() {
     addTurn(turn);
     // The reply already carries every goal with its state, so no second request is needed
     showObjectives(turn.objectives);
+    announceBadges(turn.badges_earned);
   } catch (error) {
     if (error instanceof ApiError && error.status !== 0 && error.status !== 401) {
       showAlert(alertBox, error.message, "danger");
@@ -362,8 +395,15 @@ async function finishQuest() {
       unlocked.textContent = `New quest unlocked: ${done.unlocked_quests.map((quest) => quest.title).join(", ")}.`;
       resultBox.append(unlocked);
     }
+    if (done.badges_earned?.length) {
+      const badges = document.createElement("p");
+      badges.className = "small mb-2";
+      badges.textContent = `New badge: ${done.badges_earned.map((badge) => badge.title).join(", ")}.`;
+      resultBox.append(badges);
+    }
     resultBox.append(link);
     resultBox.hidden = false;
+    announceBadges(done.badges_earned);
     await showSummary();
   } catch (error) {
     completeButton.disabled = false;
@@ -405,6 +445,7 @@ async function loadDialogue() {
 
     document.title = `${summary.title} – SpeakQuest`;
     document.querySelector("#quest-title").textContent = summary.title;
+    showCultureNotes(summary.culture_notes ?? []);
     document.querySelector("#quest-panel").classList.add(`sq-${summary.location_slug}`);
     document.querySelector("#scene-bg").src = `/assets/scenes/${summary.location_slug}.svg`;
     document.querySelector("#scene").classList.add(`sq-${summary.location_slug}`);
@@ -441,6 +482,66 @@ async function loadDialogue() {
     loading.hidden = true;
   }
 }
+
+// ---------- Voice (#28) ----------
+
+function setupVoicePanel() {
+  const panel = document.querySelector("#voice-panel");
+  if (!voice.supported) return;
+  const auto = document.querySelector("#voice-auto");
+  const select = document.querySelector("#voice-select");
+  const rate = document.querySelector("#voice-rate");
+  const rateValue = document.querySelector("#voice-rate-value");
+
+  function fillVoices() {
+    const voices = voice.voices();
+    select.replaceChildren(
+      ...voices.map((item) => {
+        const option = document.createElement("option");
+        option.value = item.voiceURI;
+        option.textContent = `${item.name} (${item.lang})`;
+        option.selected = item.voiceURI === voice.settings.voiceURI;
+        return option;
+      }),
+    );
+    select.disabled = voices.length === 0;
+    if (!voices.length) select.append(new Option("Your browser's default voice", ""));
+  }
+
+  auto.checked = voice.settings.autoRead;
+  rate.value = String(voice.settings.rate);
+  rateValue.textContent = `${voice.settings.rate.toFixed(1)}×`;
+  fillVoices();
+  // Browsers load their voice list a little later
+  window.speechSynthesis.addEventListener?.("voiceschanged", fillVoices);
+
+  auto.addEventListener("change", () => {
+    voice.update({ autoRead: auto.checked });
+    if (!auto.checked) voice.stop();
+  });
+  select.addEventListener("change", () => voice.update({ voiceURI: select.value || null }));
+  rate.addEventListener("input", () => {
+    const { rate: value } = voice.update({ rate: Number(rate.value) });
+    rateValue.textContent = `${value.toFixed(1)}×`;
+  });
+  document.querySelector("#voice-test").addEventListener("click", () => {
+    voice.speak("Hello! This is how the characters will sound.");
+  });
+  panel.hidden = false;
+}
+
+const dictation = createDictation({
+  button: document.querySelector("#voice-button"),
+  input,
+  status: document.querySelector("#voice-status"),
+  onChange: updateCounter,
+});
+setupVoicePanel();
+// Reading or listening never continues on another page
+window.addEventListener("pagehide", () => {
+  voice.stop();
+  dictation.stop();
+});
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();

@@ -31,6 +31,7 @@ users 1──1 player_profiles
   ├──1 story_states
   ├──* npc_relationships  *──1 npcs
   ├──* story_decisions    *──1 quest_templates
+  ├──* player_badges      (badges.json'daki slug)
   ├──* quest_progress     *──1 quest_templates
   │        └──* dialogue_messages
   │                 ├──* language_errors
@@ -87,7 +88,7 @@ Mekânın kilitli olup olmadığı saklanmaz. Story Engine bunu oyuncunun durumu
 | Alan | Tip | Not |
 |---|---|---|
 | id | int PK | |
-| slug | varchar(40) | unique (`mia`, `alex`, `olivia`) |
+| slug | varchar(40) | unique (`mia`, `alex`, `olivia`, `rosa`) |
 | location_id | int FK → locations | |
 | name | varchar(60) | |
 | role | varchar(80) | |
@@ -116,6 +117,7 @@ Mekânın kilitli olup olmadığı saklanmaz. Story Engine bunu oyuncunun durumu
 | decision_points | JSON | oyuncu kararları ve seçenekleri |
 | locked_summary | text, null | kilitliyken gösterilen tarafsız özet; başlangıç görevinde boş |
 | npc_knows | JSON | NPC'nin yalnızca bu görevde bildikleri; yalnızca prompt'a girer |
+| culture_notes | JSON | `[{phrase, note}]` Londra ve İngiliz İngilizcesi notları (#27); oyuncuya gösterilir, ifadeler prompt'a girer |
 
 Şablonların içeriği `src/api/app/content/` altındaki JSON dosyalarıdır (`locations.json`,
 `npcs.json`, `quests/<slug>.json`); format ve hikâye [story-bible.md](story-bible.md) içindedir.
@@ -177,7 +179,8 @@ seviye atlanıp atlanmadığını döner. Aynı görev için gelen ikinci istek,
 güncellemede satır bulamadığı için XP almaz. Şablondaki güven ödülü (`rewards.trust`) aynı transaction'da Story Engine ile eklenir (#13).
 
 **XP ve seviye:** `engines/progression.py`. Seviye eşikleri `LEVEL_THRESHOLDS = (0, 50, 120, 220, 350,
-500)`; MVP'nin 5 görevi toplam 410 XP verir ve oyuncuyu 5. seviyeye çıkarır. Görev tamamlanırken
+500)`; MVP'nin 5 görevi toplam 410 XP verir ve oyuncuyu 5. seviyeye çıkarır. Riverside Market
+görevleriyle sekiz görevin toplamı 860 XP'dir; 500 XP'de son seviye olan 6'ya ulaşılır. Görev tamamlanırken
 `add_xp()` sonucu `player_profiles.xp/level` ve `quest_progress.xp_awarded` alanlarına yazılır.
 
 ### `dialogue_messages` · uygulandı (#11)
@@ -336,6 +339,24 @@ Karar yalnızca başlatılmış (aktif ya da tamamlanmış) bir görev için ver
 `GET /api/story/decisions/{quest_id}` seçenekleri etkileri olmadan döner. Hikâye sonu
 `choose_ending()` fonksiyonunda, `endings.json` sırasıyla seçilir.
 
+### `player_badges` · uygulandı (#93)
+
+| Alan | Tip | Not |
+|---|---|---|
+| id | int PK | |
+| user_id | int FK → users | cascade |
+| badge_slug | varchar(40) | `app/content/badges.json` içindeki rozetin slug'ı |
+| earned_at | timestamptz | rozetin kazanıldığı an |
+
+`(user_id, badge_slug)` unique'tir: bir rozet bir oyuncuya bir kez verilir. Kayıt
+`INSERT … ON CONFLICT DO NOTHING RETURNING id` ile yapılır; aynı anda iki istek aynı rozeti kazanırsa
+yalnızca satırı gerçekten yazan istek rozeti "yeni" diye bildirir.
+
+Rozet kataloğu veritabanında değil, içerik dosyasındadır. Koşullar `engines/badges.py` içinde,
+mevcut tablolardan hesaplanır, bu yüzden seri için ayrı bir sütun yoktur: seri, oyuncunun
+`dialogue_messages` tablosundaki mesajlarının UTC günlerinden çıkarılır. Oyun sıfırlanınca mesajlar
+silindiği için seri de sıfırlanır; rozetler de `PROGRESS_MODELS` listesinde olduğu için silinir.
+
 ## Modüller arası sınırlar
 
 | Modül | Okur | Yazar | AI'ya bağlı mı? |
@@ -345,6 +366,7 @@ Karar yalnızca başlatılmış (aktif ya da tamamlanmış) bir görev için ver
 | Story Engine (`engines/story.py`) | `story_states`, `npc_relationships`, `story_decisions`, `quest_progress`, `quest_templates` | `story_states`, `npc_relationships`, `story_decisions` | Hayır. AI'nın önerdiği aksiyonu şablonun whitelist'ine göre kabul ya da reddeder |
 | Adaptive Quest Engine (`engines/quest.py`) | Learning ve Story Engine'in sonuçları, `quest_templates` | Hiçbir tablo | Hayır. Sadece öneri ve gerekçe döner |
 | Progression (`engines/progression.py`) | `quest_progress`, `player_profiles` | `player_profiles.xp`, `level`, `quest_progress.xp_awarded` | Hayır |
+| Rozetler (`engines/badges.py`, `services/badges.py`) | `dialogue_messages`, `language_errors`, `quest_progress`, `npc_relationships`, `story_states` | `player_badges` | Hayır. Mesaj ya da görev commit edildikten sonra çalışır; hata verirse asıl işlem bozulmaz |
 
 Bir diyalog mesajında akış şöyledir: router mesajı alır → AI servisi analiz eder → Learning Engine
 hata ve fırsatları kaydeder → Story Engine önerilen aksiyonu doğrular → görev hedefleri güncellenir.

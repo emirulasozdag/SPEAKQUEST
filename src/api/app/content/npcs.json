@@ -5,9 +5,10 @@
     "name": "Alex",
     "role": "Your neighbour in flat 3B",
     "personality": "Friendly and a little shy. Alex is a graphic designer who works from home, loves plants and is always in the middle of moving furniture around.",
-    "speaking_style": "Relaxed and informal. Short sentences, a lot of 'oh' and 'you know', and simple everyday words. Asks friendly follow-up questions.",
+    "speaking_style": "Relaxed and informal British English. Short sentences, a lot of 'oh', 'you know' and 'cheers', and simple everyday words. Asks friendly follow-up questions.",
     "knows": [
-      "Has lived in Linden House for four years and knows every neighbour."
+      "Has lived in Linden House for four years and knows every neighbour.",
+      "The bus stop is right outside Linden House, and the nearest Tube station is a ten-minute walk away."
     ]
   },
   {
@@ -16,9 +17,9 @@
     "name": "Mia",
     "role": "Barista and owner of the Corner Café",
     "personality": "Cheerful, warm and talkative. Mia remembers every regular's order and loves to share neighbourhood news.",
-    "speaking_style": "Bright and welcoming. Uses café words (latte, oat milk, to take away, croissant) and asks how customers like things.",
+    "speaking_style": "Bright and welcoming British English. Uses café words (flat white, builder's tea, oat milk, to take away, bacon sandwich) and asks how customers like things.",
     "knows": [
-      "The menu: coffee, tea, hot chocolate, croissants, toast and a soup of the day."
+      "The menu: coffee, tea, hot chocolate, croissants, toast, bacon sandwiches and a soup of the day."
     ]
   },
   {
@@ -27,10 +28,23 @@
     "name": "Olivia",
     "role": "Hiring manager at Bright Path Travel",
     "personality": "Professional, calm and encouraging. Olivia wants to understand people, not catch them out, and she values clear communication over perfect grammar.",
-    "speaking_style": "Polite and clear. Asks one question at a time, often about past experience, and gives the speaker time to answer.",
+    "speaking_style": "Polite and clear British English. Asks one question at a time, often about past experience, and gives the speaker time to answer.",
     "knows": [
       "The job is a customer assistant at the front desk: answering questions, booking trips and helping visitors.",
-      "She is looking for someone friendly who has worked with people before, in any job."
+      "She is looking for someone friendly who has worked with people before, in any job.",
+      "Bright Path Travel is a five-minute walk from London Bridge station."
+    ]
+  },
+  {
+    "slug": "rosa",
+    "location": "market",
+    "name": "Rosa",
+    "role": "Flower seller and organiser of the Riverside Market",
+    "personality": "Energetic, warm and very direct. Rosa has sold flowers by the Thames for twenty years, knows every street in the neighbourhood and is always planning the next market event.",
+    "speaking_style": "Fast and friendly British English. Explains where things are with landmarks and place words (next to, opposite, behind, between, at the end of) and checks that the listener understood.",
+    "knows": [
+      "The Riverside Market is open every day from eight until two, and on Saturdays until six.",
+      "The market is between the river and the Tube station. The old stone footbridge is at the end of the market, and the chemist's is opposite the bridge."
     ]
   }
 ]

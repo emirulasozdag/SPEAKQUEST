@@ -110,8 +110,17 @@ export function getProfile() {
   return authRequest("/player/profile");
 }
 
+export function getProgress() {
+  return authRequest("/player/progress");
+}
+
 export function saveProfile(profile) {
   return authRequest("/player/profile", { method: "PUT", body: profile });
+}
+
+// Every badge with its state and progress, and the daily streak (#93)
+export function getBadges() {
+  return authRequest("/player/badges");
 }
 
 export function getLocations() {
@@ -187,6 +196,15 @@ export function getLearningTimeline() {
 
 export function getRecommendations() {
   return authRequest("/learning/recommendations");
+}
+
+// The level test (#95): questions without answers, and the scored suggestion
+export function getPlacementTest() {
+  return authRequest("/placement/test");
+}
+
+export function submitPlacementTest(answers, writing) {
+  return authRequest("/placement/result", { method: "POST", body: { answers, writing } });
 }
 
 export function getHealth() {
