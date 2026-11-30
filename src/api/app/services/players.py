@@ -7,6 +7,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.models.badge import PlayerBadge
 from app.models.content import QuestTemplate
 from app.models.dialogue import DialogueMessage
 from app.models.learning import LanguageError, SkillObservation
@@ -26,6 +27,7 @@ from app.services.story import get_story_state, new_story_state
 # well as through ON DELETE CASCADE, so this does not depend on the database enforcing foreign
 # keys (SQLite does not by default).
 PROGRESS_MODELS = (
+    PlayerBadge,
     LanguageError,
     SkillObservation,
     QuestProgress,

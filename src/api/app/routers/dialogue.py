@@ -6,6 +6,7 @@ from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.core.rate_limit import RateLimiter, raise_if_limited
 from app.models.user import User
+from app.schemas.badges import EarnedBadgeOut
 from app.schemas.dialogue import (
     CorrectionOut,
     DialogueHistoryOut,
@@ -77,6 +78,7 @@ def send_message(
         newly_met=list(turn.newly_met),
         player_message=DialogueMessageOut.model_validate(turn.player_message),
         npc_message=DialogueMessageOut.model_validate(turn.npc_message),
+        badges_earned=[EarnedBadgeOut.from_badge(badge) for badge in turn.badges_earned],
     )
 
 

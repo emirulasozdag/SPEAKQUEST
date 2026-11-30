@@ -44,13 +44,25 @@ Tüm görseller `src/frontend/assets/` altındaki elle yazılmış SVG'lerdir; t
   şekiller, kontur yok, mekân `-tint` rengiyle arka plan.
 - `scenes/{cafe,apartment,office,market}.svg`: diyalog ekranı ve landing kartları için 800×240 sahne arka planları.
 - Şehir haritası `pages/map.html` içinde satır içi SVG'dir, böylece CSS ve JS mekânlara erişebilir.
-  Harita 800×600'dür: üstte Linden Street ve şehir merkezi, altta nehir kenarındaki pazar ve eski
-  taş köprü (`--sq-stone`).
+  Harita 800×600'dür: üstte Linden Street ve şehir merkezi, altta Thames kıyısındaki pazar ve eski
+  taş köprü (`--sq-stone`). Londra teması (#27) için haritada süs öğeleri vardır: kırmızı çift katlı
+  otobüs, kırmızı telefon kulübesi, uzakta bir saat kulesi ve nehrin üzerinde "River Thames" yazısı
+  (`.sq-map-label`). Süs öğeleri `<g class="sq-map-detail" aria-hidden="true">` içindedir, ekran okuyucu
+  onları atlar; haritanın `<title>` metni Londra'yı söyler.
+- **London notes:** Diyalog ekranının yan panelindeki `.sq-culture` bölümü. Görevin notları `<dl>`
+  listesidir: ifade kalın (`dt`), açıklaması altta daha küçük ve `--sq-ink-soft` renginde (`dd`).
+  Görevin notu yoksa panel gizli kalır.
 
 `<img>` ile yüklenen SVG'ler CSS değişkenlerini okuyamaz. Bu yüzden renkleri dosyaya yazılıdır ve
 token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da güncellenir.
 
 ## Bileşenler
+
+- **Seri ve rozetler (#93):** Dashboard'daki `.sq-badges` ızgarası, her rozet bir `.sq-badge` kartıdır:
+  solda simge (emoji, `aria-hidden`), sağda ad, açıklama ve durum ("Earned …" ya da "Not earned yet:
+  2 of 10"). Kazanılan rozetin çerçevesi `--sq-fix` rengindedir; kilitli rozetin yalnızca simgesi
+  griye döner, metin tam kontrastta kalır. Seri `.sq-streak-count` ile büyük yazılır. Diyalog ekranında
+  yeni rozet `showToast()` bildirimiyle duyurulur (`js/components/badges.js`).
 
 - **Şehir haritası:** Her mekân bir `<a class="sq-place sq-<slug>" data-location="<slug>">` öğesidir: bir
   bina (`.sq-building`) ve bir etiket (`.sq-place-label`). Etiketin ikinci satırı (`data-place-status`)

@@ -271,9 +271,9 @@ def test_locked_quests_say_what_they_wait_for_without_giving_the_choice_away(cli
     reasons = locked_reasons(client, headers)
 
     assert reasons["meet_your_neighbor"] is None
-    assert reasons["the_job_interview"] == "Complete Meet Your Neighbor first."
+    assert reasons["the_job_interview"] == "Complete Meet Your Neighbour first."
     assert reasons["the_flat_viewing"] == (
-        "Complete Meet Your Neighbor first. Opens through a choice you make in Meet Your Neighbor."
+        "Complete Meet Your Neighbour first. Opens through a choice you make in Meet Your Neighbour."
     )
     assert "Help Alex" not in reasons["the_flat_viewing"]
 
@@ -289,10 +289,10 @@ def test_a_choice_made_the_other_way_closes_the_quest_for_good(client, db_sessio
     reasons = locked_reasons(client, headers)
 
     assert reasons["the_flat_viewing"] == (
-        "Your choice in Meet Your Neighbor took the story another way, so this quest stays closed."
+        "Your choice in Meet Your Neighbour took the story another way, so this quest stays closed."
     )
     # Not about a choice, so it still only waits for the quest
-    assert reasons["the_job_interview"] == "Complete Meet Your Neighbor first."
+    assert reasons["the_job_interview"] == "Complete Meet Your Neighbour first."
 
 
 def test_no_recommendation_while_a_quest_is_active(client, db_session, seeded):
@@ -372,7 +372,7 @@ def test_saying_yes_to_everyone_plays_all_eight_quests_and_reaches_the_best_endi
     assert ending["xp"] == TOTAL_XP
     choices = {d["quest_title"]: d["choice"] for d in ending["decisions"]}
     assert choices == {
-        "Meet Your Neighbor": "Help Alex carry the boxes upstairs.",
+        "Meet Your Neighbour": "Help Alex carry the boxes upstairs.",
         "Morning at the Café": "Say yes and watch the backpack until Mia comes back.",
         "First Day at Work": "Stay a little longer and help the traveller book a new ticket.",
         "A Walk to the Market": "Say yes and promise to help at the flower stall on Saturday.",
@@ -386,7 +386,7 @@ def test_the_decisions_are_listed_in_the_order_they_were_made(client, db_session
     ending = client.get("/api/story/ending", headers=story_player).json()
 
     titles = [d["quest_title"] for d in ending["decisions"]]
-    assert titles[0] == "Meet Your Neighbor"
+    assert titles[0] == "Meet Your Neighbour"
     # The festival decision can only be made after the market walk opened the festival
     assert titles.index("A Walk to the Market") < titles.index("The River Festival")
 

@@ -507,6 +507,14 @@ span.sq-avatar {
 .sq-map .sq-park { fill: var(--sq-park); }
 .sq-map .sq-water { fill: var(--sq-office-tint); }
 
+.sq-map .sq-map-label {
+  fill: var(--sq-office-pressed);
+  font-family: var(--sq-font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
 .sq-map .sq-bridge {
   fill: none;
   stroke: var(--sq-stone);
@@ -835,6 +843,65 @@ circle.sq-chart-series { fill: var(--sq-surface); stroke-width: 2.5; }
 }
 
 .sq-goal.is-met { color: var(--sq-fix); font-weight: 700; }
+
+/* ---------- Level test (#95) ---------- */
+.sq-placement-question {
+  padding: var(--sq-space-3) 0;
+  border-bottom: 1px solid var(--sq-line);
+}
+
+.sq-placement-question.is-unanswered legend { color: var(--sq-error); }
+
+.sq-placement-writing { padding-top: var(--sq-space-3); }
+
+/* ---------- Streak and badges (#93) ---------- */
+.sq-streak-count {
+  font-family: var(--sq-font-display);
+  font-size: 1.6rem;
+  color: var(--sq-ink);
+}
+
+.sq-badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--sq-space-3);
+}
+
+.sq-badge {
+  display: flex;
+  gap: var(--sq-space-3);
+  align-items: flex-start;
+  padding: var(--sq-space-3);
+  border: 1px solid var(--sq-line);
+  border-radius: var(--sq-radius-md);
+  background: var(--sq-surface);
+}
+
+.sq-badge-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.sq-badge-title { font-weight: 700; }
+
+.sq-badge.is-earned { border-color: var(--sq-fix); }
+
+/* A locked badge is greyed out, but its text keeps full contrast */
+.sq-badge.is-locked .sq-badge-icon { filter: grayscale(1); opacity: 0.55; }
+
+/* London notes (#27): a phrase in bold, its meaning underneath */
+.sq-culture dt {
+  font-weight: 700;
+  color: var(--sq-ink);
+}
+
+.sq-culture dd {
+  margin: 0 0 var(--sq-space-3);
+  color: var(--sq-ink-soft);
+  font-size: var(--sq-text-sm);
+}
+
+.sq-culture dd:last-child { margin-bottom: 0; }
 
 .sq-result {
   padding: var(--sq-space-3);

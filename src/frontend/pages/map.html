@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="The SpeakQuest city map. Choose a place to visit.">
+  <meta name="description" content="The SpeakQuest map of your corner of London. Choose a place to visit.">
   <title>City map – SpeakQuest</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,21 +19,40 @@
 
   <main class="container py-5">
     <h1 class="h2 mb-2">Where to next?</h1>
-    <p class="text-secondary mb-4">Choose a place to visit. Places unlock as the story moves on.</p>
+    <p class="text-secondary mb-4">Your corner of south-east London. Choose a place to visit; places unlock as the story moves on.</p>
 
     <div class="row g-4">
       <div class="col-lg-8">
         <div class="sq-panel">
           <svg class="sq-map" viewBox="0 0 800 600" role="group" aria-labelledby="map-title">
-            <title id="map-title">City map: Linden Street, the city centre and the river</title>
+            <title id="map-title">Map of Linden Street in London: your home, the café, the office near London Bridge and the market by the River Thames</title>
             <rect class="sq-ground" width="800" height="600" />
             <path class="sq-water" d="M0 548c120-20 220 20 340 0s240-25 460 5V600H0z" />
             <circle class="sq-park" cx="200" cy="80" r="52" />
             <circle class="sq-park" cx="262" cy="104" r="34" />
             <path class="sq-road" d="M-20 300H820M330 -20V540" />
             <path class="sq-road-line" d="M0 300H800M330 0V530" />
-            <!-- The old stone bridge at the end of the market -->
+            <!-- The old stone footbridge at the end of the market -->
             <path class="sq-bridge" d="M692 562q44-36 88 0" />
+            <text class="sq-map-label" x="40" y="588">River Thames</text>
+
+            <!-- London details (#27): a clock tower in the distance, a red phone box and a double-decker bus -->
+            <g class="sq-map-detail" aria-hidden="true">
+              <path d="M748 112L766 58l18 54z" fill="#7a3b1d" />
+              <rect x="750" y="110" width="32" height="175" fill="#c9c2b6" />
+              <rect x="746" y="104" width="40" height="10" rx="2" fill="#a89f91" />
+              <circle cx="766" cy="138" r="11" fill="#fff6e9" stroke="#7a3b1d" stroke-width="3" />
+              <path d="M766 131v7l5 3" stroke="#1e2a47" stroke-width="2" fill="none" stroke-linecap="round" />
+              <g fill="#a89f91"><rect x="758" y="170" width="16" height="22" rx="8" /><rect x="758" y="210" width="16" height="22" rx="8" /></g>
+
+              <rect x="532" y="238" width="22" height="47" rx="3" fill="#c2412d" />
+              <rect x="530" y="232" width="26" height="8" rx="3" fill="#a3311f" />
+              <g fill="#fff6e9"><rect x="536" y="246" width="6" height="7" /><rect x="544" y="246" width="6" height="7" /><rect x="536" y="256" width="6" height="7" /><rect x="544" y="256" width="6" height="7" /></g>
+
+              <rect x="244" y="258" width="74" height="48" rx="7" fill="#c2412d" />
+              <g fill="#fff6e9"><rect x="250" y="264" width="14" height="10" rx="2" /><rect x="268" y="264" width="14" height="10" rx="2" /><rect x="286" y="264" width="14" height="10" rx="2" /><rect x="304" y="264" width="10" height="10" rx="2" /><rect x="250" y="282" width="14" height="10" rx="2" /><rect x="268" y="282" width="14" height="10" rx="2" /><rect x="286" y="282" width="14" height="10" rx="2" /><rect x="304" y="282" width="10" height="16" rx="2" /></g>
+              <g fill="#1e2a47"><circle cx="262" cy="307" r="6" /><circle cx="300" cy="307" r="6" /></g>
+            </g>
 
             <a class="sq-place sq-apartment" href="#place-detail" data-location="apartment" aria-label="Linden House">
               <g class="sq-building">

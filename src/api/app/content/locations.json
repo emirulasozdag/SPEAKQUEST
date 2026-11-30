@@ -2,25 +2,25 @@
   {
     "slug": "apartment",
     "name": "Linden House",
-    "description": "An old brick apartment building on Linden Street. The stairs creak, the walls are thin and everyone knows everyone. Your new home.",
+    "description": "An old Victorian house on Linden Street in south-east London, split into four flats. The stairs creak, the walls are thin and everyone knows everyone. Your new home.",
     "sort_order": 1
   },
   {
     "slug": "cafe",
     "name": "Corner Café",
-    "description": "A small, warm café on the corner of Linden Street. It smells of coffee and cinnamon, and the regulars all know Mia by name.",
+    "description": "A small, warm café on the corner of Linden Street. It smells of coffee and cinnamon, there is always a queue at half past eight, and the regulars all know Mia by name.",
     "sort_order": 2
   },
   {
     "slug": "office",
     "name": "Bright Path Travel",
-    "description": "A friendly travel agency in the city centre, with maps on the walls and a busy front desk. They are looking for a new customer assistant.",
+    "description": "A friendly travel agency near London Bridge station, with maps on the walls and a busy front desk. They are looking for a new customer assistant.",
     "sort_order": 3
   },
   {
     "slug": "market",
     "name": "Riverside Market",
-    "description": "An open-air market along the river, a short walk from Linden Street. Fruit, flowers, old books and street food, and on Saturdays the whole neighbourhood seems to be here.",
+    "description": "An open-air market on the south bank of the Thames, a short walk from Linden Street. Fruit, flowers, old books and street food, and on Saturdays the whole neighbourhood seems to be here.",
     "sort_order": 4
   }
 ]

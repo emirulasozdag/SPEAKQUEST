@@ -43,7 +43,7 @@ def test_unknown_ids_and_ids_of_other_quests_are_ignored_and_handed_back():
     outcome = apply_objectives(IDS, [], ["greet", "give_me_xp", "introduce_yourself"], communication_success=True)
 
     assert outcome.met == ("introduce_yourself",)
-    # "greet" is a real objective, but of Meet Your Neighbor
+    # "greet" is a real objective, but of Meet Your Neighbour
     assert outcome.unknown == ("greet", "give_me_xp")
 
 
@@ -115,7 +115,7 @@ def test_the_prompt_lists_every_objective_with_its_id_and_asks_for_the_new_key()
 def test_only_this_quests_objective_ids_appear_in_the_prompt():
     system = build_prompt(job_interview_context(), "Hi").system
 
-    assert '"greet"' not in system  # an objective of Meet Your Neighbor
+    assert '"greet"' not in system  # an objective of Meet Your Neighbour
 
 
 # --- through the API -------------------------------------------------------------------------

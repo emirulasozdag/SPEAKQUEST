@@ -17,7 +17,7 @@ EMAIL = "player@example.com"
 
 
 def finish_first_quest(game_api, use_ai) -> None:
-    """Meet Your Neighbor done through the API: one present simple mistake, Alex helped."""
+    """Meet Your Neighbour done through the API: one present simple mistake, Alex helped."""
     use_ai(FIRST_REPLY, SECOND_REPLY)
     game_api.register_with_character()
     game_api.start("meet_your_neighbor")
@@ -41,7 +41,7 @@ def test_register_log_in_create_a_character_and_see_the_dashboard(page: Page, co
     expect(page).to_have_url(re.compile(r"/pages/character\.html$"))
     page.get_by_label("Character name").fill("Deniz")
     page.get_by_label("Your English level").select_option("A2")
-    page.get_by_role("button", name="Move to the city").click()
+    page.get_by_role("button", name="Move to London").click()
 
     expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
     expect(page.get_by_role("heading", name="Good to see you, Deniz")).to_be_visible()
@@ -50,7 +50,7 @@ def test_register_log_in_create_a_character_and_see_the_dashboard(page: Page, co
     # No active quest yet: the Adaptive Quest Engine suggests the first one
     active = page.locator("section", has=page.get_by_role("heading", name="Active quest"))
     expect(active.get_by_text("Suggested next quest")).to_be_visible()
-    expect(active.get_by_role("heading", name="Meet Your Neighbor · Linden House")).to_be_visible()
+    expect(active.get_by_role("heading", name="Meet Your Neighbour · Linden House")).to_be_visible()
     expect(page.get_by_text("Server online")).to_be_visible()
     assert console.errors == []
 
@@ -66,19 +66,24 @@ def test_pick_a_place_on_the_map_and_start_a_quest(page: Page, console, game_api
     place = page.locator("#place-detail")
     expect(place.get_by_role("heading", name="Linden House")).to_be_visible()
     expect(place.get_by_text("Alex", exact=True)).to_be_visible()
-    expect(place.get_by_role("heading", name="Meet Your Neighbor")).to_be_visible()
+    expect(place.get_by_role("heading", name="Meet Your Neighbour")).to_be_visible()
     place.get_by_role("button", name="Start quest").click()
 
     # The dialogue page opens with the NPC's first line and the quest's goals
     expect(page).to_have_url(re.compile(r"/pages/dialogue\.html\?quest=\d+$"))
-    expect(page.get_by_role("heading", name="Meet Your Neighbor")).to_be_visible()
+    expect(page.get_by_role("heading", name="Meet Your Neighbour")).to_be_visible()
     expect(page.get_by_role("log").get_by_text("You must be the new neighbour")).to_be_visible()
     expect(page.get_by_text("0 of 3 goals done")).to_be_visible()
+    # London notes (#27): the quest's British English words next to the conversation
+    notes = page.locator("#culture-panel")
+    expect(notes.get_by_role("heading", name="London notes")).to_be_visible()
+    expect(notes.get_by_text("flat", exact=True)).to_be_visible()
+    expect(notes.get_by_text("Cheers!", exact=True)).to_be_visible()
 
     # The dashboard now shows the quest in progress
     page.get_by_role("link", name="Dashboard").click()
     active = page.locator("section", has=page.get_by_role("heading", name="Active quest"))
-    expect(active.get_by_role("heading", name="Meet Your Neighbor")).to_be_visible()
+    expect(active.get_by_role("heading", name="Meet Your Neighbour")).to_be_visible()
     expect(active.get_by_text("Goals: 0 of 3 done · Reward: 50 XP")).to_be_visible()
     expect(active.get_by_role("link", name="Open conversation")).to_be_visible()
     assert console.errors == []
@@ -163,7 +168,7 @@ def test_quest_journal_tabs_and_the_recommended_quest(page: Page, console, game_
     done_tab.click()
     expect(done_tab).to_have_attribute("aria-selected", "true")
     done = page.get_by_role("tabpanel", name=re.compile(r"^Completed"))
-    expect(done.get_by_role("heading", name="Meet Your Neighbor")).to_be_visible()
+    expect(done.get_by_role("heading", name="Meet Your Neighbour")).to_be_visible()
     expect(done.get_by_role("link", name="Read the conversation")).to_be_visible()
 
     locked_tab.click()
@@ -191,7 +196,7 @@ def test_learning_progress_shows_what_the_player_practised(page: Page, console, 
     expect(mistakes.get_by_text("Present simple · 1 time")).to_be_visible()
     expect(mistakes.get_by_text("my name are Deniz")).to_be_visible()
     expect(mistakes.get_by_text("my name is Deniz")).to_be_visible()
-    expect(mistakes.get_by_text("Meet Your Neighbor")).to_be_visible()
+    expect(mistakes.get_by_text("Meet Your Neighbour")).to_be_visible()
 
     expect(page.get_by_role("region", name="What to practise next")).to_be_visible()
     expect(page.get_by_role("heading", name="Your skills over time")).to_be_visible()
