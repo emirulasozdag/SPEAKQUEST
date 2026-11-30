@@ -114,6 +114,11 @@ export function saveProfile(profile) {
   return authRequest("/player/profile", { method: "PUT", body: profile });
 }
 
+// Every badge with its state and progress, and the daily streak (#93)
+export function getBadges() {
+  return authRequest("/player/badges");
+}
+
 export function getLocations() {
   return authRequest("/locations");
 }

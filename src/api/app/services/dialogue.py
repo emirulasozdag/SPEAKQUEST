@@ -14,6 +14,8 @@ from typing import Literal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.content.schema import Badge
+
 from app.engines.categories import SkillCategory
 from app.engines.learning import DetectedMistake, PracticeFocus, choose_practice_focus, record_message_analysis
 from app.engines.objectives import apply_objectives
@@ -34,6 +36,7 @@ from app.services.ai.prompts import (
     QuestBrief,
 )
 from app.services.ai.schemas import DialogueAnalysis
+from app.services.badges import award_after
 from app.services.learning import get_skill_scores
 from app.services.players import get_profile
 from app.services.quests import get_active_quest
@@ -77,6 +80,8 @@ class DialogueTurn:
     # Every objective of the quest with its state after this message; empty when the AI was unavailable
     objectives: tuple["ObjectiveState", ...] = ()
     newly_met: tuple[str, ...] = ()
+    # Badges this message earned (#93)
+    badges_earned: tuple[Badge, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -227,6 +232,7 @@ def send_message(db: Session, user_id: int, text: str, client: AiClient | None) 
     npc_message = DialogueMessage(quest_progress_id=progress.id, role=MessageRole.NPC, text=analysis.npc_reply)
     db.add(npc_message)
     db.commit()
+    badges = award_after(db, user_id)
     return DialogueTurn(
         status="ok",
         quest_id=quest.id,
@@ -240,6 +246,7 @@ def send_message(db: Session, user_id: int, text: str, client: AiClient | None) 
             for objective in quest.objectives
         ),
         newly_met=outcome.newly_met,
+        badges_earned=badges,
     )
 
 

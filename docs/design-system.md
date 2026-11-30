@@ -58,6 +58,12 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
 
 ## Bileşenler
 
+- **Seri ve rozetler (#93):** Dashboard'daki `.sq-badges` ızgarası, her rozet bir `.sq-badge` kartıdır:
+  solda simge (emoji, `aria-hidden`), sağda ad, açıklama ve durum ("Earned …" ya da "Not earned yet:
+  2 of 10"). Kazanılan rozetin çerçevesi `--sq-fix` rengindedir; kilitli rozetin yalnızca simgesi
+  griye döner, metin tam kontrastta kalır. Seri `.sq-streak-count` ile büyük yazılır. Diyalog ekranında
+  yeni rozet `showToast()` bildirimiyle duyurulur (`js/components/badges.js`).
+
 - **Şehir haritası:** Her mekân bir `<a class="sq-place sq-<slug>" data-location="<slug>">` öğesidir: bir
   bina (`.sq-building`) ve bir etiket (`.sq-place-label`). Etiketin ikinci satırı (`data-place-status`)
   durumu metinle de söyler. Durum yalnızca renkle anlatılmaz.

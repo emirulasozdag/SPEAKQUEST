@@ -12,6 +12,7 @@ import {
   handleApiError,
   sendDialogueMessage,
 } from "../api.js";
+import { announceBadges } from "../components/badges.js";
 import { showDecisions } from "../components/decisions.js";
 import { createDictation, createSpeaker } from "../components/voice.js";
 import { showAlert } from "../components/form.js";
@@ -297,6 +298,7 @@ async function sendCurrentMessage() {
     addTurn(turn);
     // The reply already carries every goal with its state, so no second request is needed
     showObjectives(turn.objectives);
+    announceBadges(turn.badges_earned);
   } catch (error) {
     if (error instanceof ApiError && error.status !== 0 && error.status !== 401) {
       showAlert(alertBox, error.message, "danger");
@@ -393,8 +395,15 @@ async function finishQuest() {
       unlocked.textContent = `New quest unlocked: ${done.unlocked_quests.map((quest) => quest.title).join(", ")}.`;
       resultBox.append(unlocked);
     }
+    if (done.badges_earned?.length) {
+      const badges = document.createElement("p");
+      badges.className = "small mb-2";
+      badges.textContent = `New badge: ${done.badges_earned.map((badge) => badge.title).join(", ")}.`;
+      resultBox.append(badges);
+    }
     resultBox.append(link);
     resultBox.hidden = false;
+    announceBadges(done.badges_earned);
     await showSummary();
   } catch (error) {
     completeButton.disabled = false;

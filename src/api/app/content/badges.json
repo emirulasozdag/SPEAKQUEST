@@ -1,0 +1,65 @@
+[
+  {
+    "slug": "first_words",
+    "title": "First Words",
+    "description": "Send your first message to someone in the city.",
+    "icon": "💬",
+    "criterion": { "type": "messages_sent", "threshold": 1 }
+  },
+  {
+    "slug": "settling_in",
+    "title": "Settling In",
+    "description": "Complete your first quest.",
+    "icon": "🏠",
+    "criterion": { "type": "quests_completed", "threshold": 1 }
+  },
+  {
+    "slug": "three_in_a_row",
+    "title": "Three in a Row",
+    "description": "Practise your English on three days in a row.",
+    "icon": "🔥",
+    "criterion": { "type": "streak_days", "threshold": 3 }
+  },
+  {
+    "slug": "finding_my_feet",
+    "title": "Finding My Feet",
+    "description": "Complete four quests.",
+    "icon": "🧭",
+    "criterion": { "type": "quests_completed", "threshold": 4 }
+  },
+  {
+    "slug": "clean_sheet",
+    "title": "Clean Sheet",
+    "description": "Send ten messages that are understood and have no mistakes.",
+    "icon": "✨",
+    "criterion": { "type": "clean_messages", "threshold": 10 }
+  },
+  {
+    "slug": "trusted_friend",
+    "title": "Trusted Friend",
+    "description": "Earn a trust of 30 with someone in the city.",
+    "icon": "🤝",
+    "criterion": { "type": "npc_trust", "threshold": 30 }
+  },
+  {
+    "slug": "week_of_english",
+    "title": "A Week of English",
+    "description": "Practise your English on seven days in a row.",
+    "icon": "📅",
+    "criterion": { "type": "streak_days", "threshold": 7 }
+  },
+  {
+    "slug": "chatterbox",
+    "title": "Chatterbox",
+    "description": "Send fifty messages.",
+    "icon": "🗣️",
+    "criterion": { "type": "messages_sent", "threshold": 50 }
+  },
+  {
+    "slug": "the_end_for_now",
+    "title": "The End… for Now",
+    "description": "Reach an ending of the story.",
+    "icon": "📖",
+    "criterion": { "type": "ending_reached", "threshold": 1 }
+  }
+]
