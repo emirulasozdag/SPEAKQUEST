@@ -4,11 +4,11 @@ import logging
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
-from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import check_secret_key, get_settings
 from app.core.errors import http_error_handler, validation_error_handler
+from app.core.frontend import FrontendFiles
 from app.core.logging import RequestContextMiddleware, configure_logging
 from app.core.security_headers import SecurityHeadersMiddleware
 from app.routers import auth, dialogue, health, learning, locations, placement, player, quests, story
@@ -37,4 +37,5 @@ for router in (health, auth, player, locations, quests, dialogue, learning, stor
 
 # Mounted last so /api/* routes take precedence over static files
 if settings.frontend_dir.is_dir():
-    app.mount("/", StaticFiles(directory=settings.frontend_dir, html=True), name="frontend")
+    # FrontendFiles adds Cache-Control: no-cache, so an update never mixes old and new files (#115)
+    app.mount("/", FrontendFiles(directory=settings.frontend_dir, html=True), name="frontend")
