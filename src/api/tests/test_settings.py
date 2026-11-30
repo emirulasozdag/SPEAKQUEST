@@ -79,8 +79,8 @@ def test_a_good_key_passes_silently_in_production(caplog):
 
 # --- every documented setting reaches the container ---------------------------------------------
 
-# Used by docker-compose itself (database container) or replaced by the URL compose builds
-COMPOSE_ONLY = {"POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB", "POSTGRES_PORT", "DATABASE_URL"}
+# Used by docker-compose itself (database container, host ports) or replaced by the URL compose builds
+COMPOSE_ONLY = {"POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB", "POSTGRES_PORT", "API_PORT", "DATABASE_URL"}
 
 
 def example_settings() -> set[str]:
