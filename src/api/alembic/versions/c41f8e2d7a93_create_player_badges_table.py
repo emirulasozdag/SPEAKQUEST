@@ -1,7 +1,7 @@
 """create player badges table
 
 Revision ID: c41f8e2d7a93
-Revises: 706b72ba4d39
+Revises: b7c3e2a91d45
 Create Date: 2026-11-30 20:30:00.000000
 """
 from typing import Sequence, Union
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 
 revision: str = 'c41f8e2d7a93'
-down_revision: Union[str, None] = '706b72ba4d39'
+down_revision: Union[str, None] = 'b7c3e2a91d45'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

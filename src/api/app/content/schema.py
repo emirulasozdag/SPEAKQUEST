@@ -72,6 +72,16 @@ class Objective(_ContentModel):
     description: Text
 
 
+class CultureNote(_ContentModel):
+    """A short note about London life or British English that the player sees during the quest."""
+
+    phrase: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+    note: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
+MAX_CULTURE_NOTES = 3
+
+
 class DecisionOption(_ContentModel):
     id: Slug
     label: Text
@@ -111,6 +121,9 @@ class QuestTemplate(_ContentModel):
     # What the quest's NPC knows only during this quest, on top of the NPC's own knows: story events
     # that have not happened before it, so the NPC cannot talk about them in earlier quests.
     npc_knows: list[Text] = []
+    # Short notes on London life and British English (#27). The player sees them next to the
+    # conversation and the NPC is asked to use the phrases when they fit the scene.
+    culture_notes: list[CultureNote] = Field(default=[], max_length=MAX_CULTURE_NOTES)
 
     @model_validator(mode="after")
     def check_quest(self) -> "QuestTemplate":
@@ -119,6 +132,7 @@ class QuestTemplate(_ContentModel):
             raise ValueError(f"quest {self.slug!r}: min_level is above max_level")
         _require_unique([objective.id for objective in self.objectives], f"objective in quest {self.slug!r}")
         _require_unique([point.id for point in self.decision_points], f"decision in quest {self.slug!r}")
+        _require_unique([note.phrase.lower() for note in self.culture_notes], f"culture note in quest {self.slug!r}")
         if self.locked_summary is None and not self.prerequisites.is_empty():
             raise ValueError(f"quest {self.slug!r}: a quest with prerequisites needs a locked_summary")
         return self

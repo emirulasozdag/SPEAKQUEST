@@ -229,6 +229,20 @@ function showObjectives(objectives) {
   document.querySelector("#decision-note").hidden = !allDone || state.openDecisions === 0;
 }
 
+// London and British English notes of the quest (#27); the panel stays hidden when there are none
+function showCultureNotes(notes) {
+  const list = document.querySelector("#culture-list");
+  list.replaceChildren();
+  for (const note of notes) {
+    const phrase = document.createElement("dt");
+    phrase.textContent = note.phrase;
+    const text = document.createElement("dd");
+    text.textContent = note.note;
+    list.append(phrase, text);
+  }
+  document.querySelector("#culture-panel").hidden = notes.length === 0;
+}
+
 // Goals are verified by the backend, so they are fetched again after each message.
 async function refreshObjectives() {
   try {
@@ -431,6 +445,7 @@ async function loadDialogue() {
 
     document.title = `${summary.title} – SpeakQuest`;
     document.querySelector("#quest-title").textContent = summary.title;
+    showCultureNotes(summary.culture_notes ?? []);
     document.querySelector("#quest-panel").classList.add(`sq-${summary.location_slug}`);
     document.querySelector("#scene-bg").src = `/assets/scenes/${summary.location_slug}.svg`;
     document.querySelector("#scene").classList.add(`sq-${summary.location_slug}`);

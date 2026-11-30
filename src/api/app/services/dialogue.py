@@ -280,6 +280,7 @@ def _dialogue_context(
                 ObjectiveBrief(objective["id"], objective["description"]) for objective in quest.objectives
             ),
             allowed_story_actions=tuple(quest.allowed_story_actions),
+            local_phrases=tuple(note["phrase"] for note in quest.culture_notes or []),
         ),
         level=level,
         story_summary=_story_summary(db, user_id, npc),

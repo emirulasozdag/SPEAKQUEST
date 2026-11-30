@@ -507,6 +507,14 @@ span.sq-avatar {
 .sq-map .sq-park { fill: var(--sq-park); }
 .sq-map .sq-water { fill: var(--sq-office-tint); }
 
+.sq-map .sq-map-label {
+  fill: var(--sq-office-pressed);
+  font-family: var(--sq-font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
 .sq-map .sq-bridge {
   fill: none;
   stroke: var(--sq-stone);
@@ -870,6 +878,20 @@ circle.sq-chart-series { fill: var(--sq-surface); stroke-width: 2.5; }
 
 /* A locked badge is greyed out, but its text keeps full contrast */
 .sq-badge.is-locked .sq-badge-icon { filter: grayscale(1); opacity: 0.55; }
+
+/* London notes (#27): a phrase in bold, its meaning underneath */
+.sq-culture dt {
+  font-weight: 700;
+  color: var(--sq-ink);
+}
+
+.sq-culture dd {
+  margin: 0 0 var(--sq-space-3);
+  color: var(--sq-ink-soft);
+  font-size: var(--sq-text-sm);
+}
+
+.sq-culture dd:last-child { margin-bottom: 0; }
 
 .sq-result {
   padding: var(--sq-space-3);

@@ -3,7 +3,7 @@
 **Your Words Change The Story**
 
 SpeakQuest, İngilizce öğrenmeyi interaktif bir macera oyununa dönüştüren, yapay zekâ destekli,
-web tabanlı bir dil öğrenme platformudur. Oyuncu kurgusal bir şehre yeni taşınmış bir karakteri
+web tabanlı bir dil öğrenme platformudur. Oyuncu Londra'ya yeni taşınmış bir karakteri
 canlandırır, yapay zekâ destekli karakterlerle (NPC) İngilizce konuşur, görevleri tamamlar ve
 verdiği kararlarla hikâyenin gidişatını değiştirir.
 
@@ -11,7 +11,9 @@ Sistem oyuncunun dil hatalarını takip eder ve sonraki görevleri bu hatalara g
 Örneğin oyuncu geçmiş zamanda sürekli hata yapıyorsa, hikâyenin doğal akışı içinde geçmiş zaman
 kullanmayı gerektiren yeni bir görev açılır.
 
-> **Proje durumu:** Proje iskeleti hazır (FastAPI, PostgreSQL, Docker, UI taslağı). Bu README proje ilerledikçe güncellenecektir.
+> **Proje durumu:** MVP uçtan uca oynanabilir: kayıt ve giriş, karakter, şehir haritası ve 4 mekân,
+> AI destekli NPC diyaloğu ve hata analizi, Learning Engine, Story Engine, Adaptive Quest Engine,
+> 8 görev ve 4 hikâye sonu. Kalan iş `v1.0.0` sürümüdür (#23).
 
 ---
 
@@ -63,8 +65,10 @@ görevleri kişiselleştiren ve kararlarını hatırlayan bir öğrenme oyunudur
 ## Nasıl Çalışır
 
 1. Kullanıcı kayıt olur ve karakterini oluşturur (ad, avatar, İngilizce seviyesi, öğrenme hedefi).
-2. Başlangıç görevini tamamlar ve 2D şehir haritasına erişir.
-3. Haritadan bir mekâna girer (Café, Apartment, Office) ve oradaki NPC ile İngilizce yazışır.
+2. Başlangıç görevini tamamlar ve Güneydoğu Londra'daki mahallesinin 2D haritasına erişir.
+3. Haritadan bir mekâna girer (Apartment, Café, Office, Market) ve oradaki NPC ile İngilizce yazışır.
+   NPC'ler İngiliz İngilizcesi konuşur; ekrandaki **London notes** paneli görevin yerel kelimelerini
+   (flat, queue, council tax…) kısaca açıklar.
 4. Yapay zekâ NPC'nin cevabını üretir ve kullanıcının mesajını dil bilgisi açısından analiz eder.
 5. Backend hataları kaydeder, beceri puanlarını ve hikâye durumunu günceller.
 6. Görev tamamlandığında XP kazanılır ve sistem, oyuncunun zayıf olduğu konuya göre sonraki görevi seçer.
@@ -171,7 +175,9 @@ doğru kategori bulunur. Yöntem, önce/sonra karşılaştırması ve sınırlar
 - 3 NPC ve 5 temel görev (hikâye, görevler ve sonlar: [docs/story-bible.md](docs/story-bible.md))
 - MVP'den sonra eklenen: **rozetler ve günlük seri** (aşağıda "Rozetler ve günlük seri")
 - MVP'den sonra eklenen: 4. mekân **Riverside Market**, yeni NPC **Rosa**, 3 yeni görev ve
-  toplam 4 farklı son
+  toplam 4 farklı son; diyalogda tarayıcı üzerinden sesli giriş ve NPC seslendirmesi
+- MVP'den sonra eklenen: **Londra teması** (hikâye Londra'da geçer, NPC'ler İngiliz İngilizcesi konuşur,
+  her görevde Londra notları; ayrıntı [docs/story-bible.md](docs/story-bible.md#londra-notları))
 - Yapay zekâ destekli yazılı diyalog ve İngilizce hata analizi
 - Learning Engine ve Story Engine
 - Kullanıcıya göre görev seçimi
@@ -184,7 +190,7 @@ doğru kategori bulunur. Yöntem, önce/sonra karşılaştırması ve sınırlar
 
 - 3D oyun dünyası ve serbest karakter hareketi
 - Gerçek zamanlı çok oyunculu sistem
-- Sesli konuşma ve mikrofon entegrasyonu
+- Sunucu tarafında ses kaydı ve telaffuz analizi
 - Gelişmiş karakter animasyonları
 - Mobil uygulama
 - Kendi dil modelimizi eğitmek
@@ -281,15 +287,6 @@ SPEAKQUEST/
 
 ## Kurulum ve Çalıştırma
 
-> **Proje durumu:** İskelet hazır; **kayıt olma** ve **giriş yapma** çalışıyor
-> (`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, kayıt ve giriş
-> sayfaları). Giriş başarılı olunca 24 saat geçerli bir erişim token'ı (JWT) verilir. Oyuncu
-> profili API'si de hazır (`GET` ve `PUT /api/player/profile`). Kayıt olan kullanıcı otomatik
-> giriş yapar ve karakterini oluşturur; Profile sayfası karakteri gösterir ve günceller. Oyun
-> sayfaları giriş gerektirir, süresi dolan oturum login sayfasına döner. Diğer sayfalar UI
-> taslağıdır; henüz yazılmamış endpointler `501 Not Implemented` döner.
-> Özellikler yol haritasındaki sırayla eklenecektir.
-
 ### Docker ile (önerilen)
 
 **Gereksinimler:** Git ve [Docker Desktop](https://www.docker.com/products/docker-desktop/).
@@ -317,7 +314,9 @@ yedek cevap verir ve oyunda hiçbir şey değişmez. Model adı `AI_MODEL` ile d
 [docs/decisions/0001-ai-provider.md](docs/decisions/0001-ai-provider.md) içindedir.
 
 PostgreSQL bilgisayarınızda **5433** portundan erişilebilir (yerel bir PostgreSQL ile çakışmaması
-için). Gerekirse `.env` içindeki `POSTGRES_PORT` ile değiştirilebilir.
+için). Gerekirse `.env` içindeki `POSTGRES_PORT` ile değiştirilebilir. Bilgisayarınızda 8000 portu
+başka bir uygulama tarafından kullanılıyorsa `.env` içine örneğin `API_PORT=8010` yazın; oyun
+http://localhost:8010 adresinde açılır.
 
 **Gizli anahtar (`SECRET_KEY`):** giriş token'larını imzalar; bilen herkes herhangi bir oyuncu olarak
 giriş yapabilir. Kendi bilgisayarınız dışında kullanmadan önce rastgele bir anahtar üretip `.env`'e yazın:
@@ -391,6 +390,17 @@ içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
 8. Oynanabilecek görev kalmadığında hikâye biter. **Ending** ekranı (`/pages/ending.html`) ulaştığınız
    sonu, sizi oraya götüren kararları, kazandığınız XP'yi ve en çok gelişen becerinizi gösterir.
 
+### Ekran görüntüleri
+
+Görüntüler [demo senaryosundan](docs/demo.md) alınmıştır (Riverside Market eklenmeden önceki beş
+görevlik sürüm).
+
+| Diyalog ve düzeltmeler | Dashboard ve görev önerisi |
+|---|---|
+| ![NPC ile diyalog ve Past Simple düzeltmeleri](docs/screenshots/demo/01-ayse-dialogue-past-simple.png) | ![Dashboard ve önerilen görev](docs/screenshots/demo/03-ayse-dashboard-job-interview.png) |
+| **Learning Progress** | **Hikâye sonu** |
+| ![Learning Progress ekranı](docs/screenshots/demo/05-ayse-progress.png) | ![Ending ekranı: Home at Last](docs/screenshots/demo/08-ayse-ending-home-at-last.png) |
+
 ## Sesli giriş ve NPC seslendirmesi
 
 Diyalog ekranında oyuncu **Speak** düğmesiyle cevabını konuşarak girebilir. Tarayıcının Web Speech API'si
@@ -453,7 +463,7 @@ artık çalışmaz (`401`).
 | Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `DELETE /auth/me`, `POST /auth/change-password` |
 | Player | `GET /player/profile`, `PUT /player/profile`, `GET /player/progress`, `GET /player/badges`, `POST /player/reset` |
 | Locations | `GET /locations`, `GET /locations/{id}` |
-| Quests | `GET /quests`, `GET /quests/active`, `POST /quests/{id}/start`, `POST /quests/{id}/complete` |
+| Quests | `GET /quests`, `GET /quests/active`, `POST /quests/{id}/start`, `POST /quests/{id}/complete` (görevler `culture_notes` alanıyla döner) |
 | Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}` |
 | Learning | `GET /learning/errors`, `GET /learning/skills`, `GET /learning/recommendations`, `GET /learning/timeline` |
 | Story | `GET /story/state`, `GET /story/decisions/{quest_id}`, `POST /story/decision`, `GET /story/ending` |
@@ -582,9 +592,9 @@ Proje GitHub Flow ile geliştirilir:
 - [x] **Aşama 6 – Learning Engine:** hata kategorileri, beceri puanları, gelişim verileri
 - [x] **Aşama 7 – Adaptive Story Engine:** kararlar, NPC ilişkileri, kişiye göre görev seçimi, farklı sonlar
 - [ ] **Aşama 8 – Test ve tamamlama:** unit ve API testleri, demo senaryoları, dokümantasyon
-  (testler ve demo hazır; README'nin son kontrolü ve `v1.0.0` sürümü #23'te)
+  (testler, demo ve temiz kurulum kontrolü hazır; `v1.0.0` sürümü #23'te)
 
-**Sonraki sürümler için fikirler:** sesli konuşma modu, yeni şehirler ve karakterler, premium hikâye
+**Sonraki sürümler için fikirler:** telaffuz geri bildirimi, yeni şehirler ve karakterler, premium hikâye
 paketleri, gelişmiş öğrenme analizi, eğitim kurumlarına özel kullanım.
 
 ## Ekip
