@@ -164,6 +164,45 @@ Oyuncu ilk edat hatasını yapınca Learning Engine edatları zayıf beceri olar
 cevaptan itibaren NPC yer ve zaman soruları sormaya başladı. Odak, cevaplanan mesajdan önceki
 kayıtlarla hesaplandığı için ikinci cevap henüz Present Simple'a yöneliktir.
 
+## Bir demo oturumunun istek sayısı ve maliyeti
+
+**Issue:** #24 · **Model:** `gemini-3.1-flash-lite` · **Tarih:** 3 Kasım 2026 ·
+**Betik:** `scripts/measure_demo_cost.py`
+
+[demo.md](../demo.md) senaryosu (Ayşe 5 görev ve 15 mesaj, Burak 4 görev ve 12 mesaj) oyunun kendi API'si
+üzerinden gerçek Gemini ile oynandı. Her çağrı uygulamanın gerçek yolundan geçti: prompt, doğrulama,
+düzeltme denemesi, tekrar deneme ve mesaj başına süre sınırı. Token sayıları sağlayıcının kendi
+cevabından (`usageMetadata`) okundu, tahmin edilmedi.
+
+| | Ayşe | Burak | Oturum (iki oyuncu) |
+|---|---|---|---|
+| Mesaj | 15 | 12 | 27 |
+| AI isteği | 15 | 12 | 27 (mesaj başına 1,00) |
+| Girdi token'ı | 25.401 | 20.058 | 45.459 (istek başına ~1.680) |
+| Çıktı token'ı (düşünme dahil) | 2.686 | 2.062 | 4.748 (istek başına ~175) |
+| Ulaşılan son | Home at Last | New in Town | |
+| Tahmini maliyet | $0,0104 | $0,0081 | **$0,0185** (mesaj başına ~$0,0007) |
+
+- **Fiyat:** standart ücretli katman, 1M girdi token'ı $0,25, 1M çıktı token'ı $1,50
+  ([Gemini API fiyatları](https://ai.google.dev/gemini-api/docs/pricing), 3 Kasım 2026). Ücretsiz katmanda
+  sınırlar içinde maliyet sıfırdır. Fiyatlar `--input-price` ve `--output-price` ile değiştirilebilir.
+- **Maliyetin çoğu girdiden gelir** (~$0,011'e karşı ~$0,007). Her istek sahneyi, görevi ve son 8 mesajı
+  taşır; bu yüzden aynı görevin üçüncü mesajı ilkinden daha uzun bir prompt gönderir.
+- **Mesaj başına istek 1'dir.** Geçersiz JSON düzeltme denemesine hiç gerek kalmadı. Tekrar deneme ve
+  düzeltme denemesi en kötü durumda bir mesajı 2–3 isteğe çıkarabilir; bu da maliyeti en fazla üç katına
+  çıkarır (demo başına ~$0,06).
+- **İlk ölçümde bir zaman aşımı görüldü.** Burak'ın bir mesajına Gemini 20 saniyede cevap vermedi. Mesaj
+  başına süre sınırı (`AI_MESSAGE_BUDGET_SECONDS`, varsayılan 30) devreye girdi, oyuncu yedek cevabı gördü,
+  oyunda hiçbir şey değişmedi ve Burak senaryoyu yine **New in Town** ile bitirdi. Bu ölçümde betik
+  zaman aşımına uğrayan istekleri saymıyordu; düzeltildi ve tablo ikinci, temiz ölçümdendir (ilk ölçüm:
+  43.802 girdi ve 4.667 çıktı token'ı, $0,0180).
+- **Ücretsiz katman:** istekler arasında 4,5 saniye beklendi (dakika başı sınır). Oyunun kendi sınırı
+  oyuncu başına dakikada 10 mesajdır; normal yazma hızında demo bu sınıra takılmaz.
+
+Hata ve kötüye kullanım senaryoları (sağlayıcı kapalı, kota dolu, yavaş cevap, geçersiz JSON, talimat
+enjeksiyonu, konu dışı mesaj) `tests/test_ai_robustness.py` içinde gerçek `GeminiClient` koduyla, yalnızca
+HTTP katmanı sahte olarak denenir. Her birinde oyun kullanılabilir kalır; XP, görev ve hikâye durumu değişmez.
+
 ## Sınırlar
 
 - **Etiketler tek kişiden.** İkinci bir ekip üyesinin incelemesi bekleniyor.
@@ -182,3 +221,13 @@ kayıtlarla hesaplandığı için ikinci cevap henüz Present Simple'a yönelikt
 [README.md](README.md) içindeki komutlar. Ana set ve kontrol seti için iki ölçüm toplam 240 AI
 isteğidir (ücretsiz katman yeterli). Puanlama ve veri seti kuralları `tests/test_evaluation.py` ile
 her CI çalışmasında test edilir.
+
+Demo maliyeti, `src/api` klasöründe (gerçek AI için proje kökündeki `.env`'de `AI_PROVIDER` ve `AI_API_KEY`):
+
+```bash
+python scripts/measure_demo_cost.py --live      # 27 istek, ~3 dakika; anahtar hiçbir yere yazılmaz
+python scripts/measure_demo_cost.py --offline   # AI çağrısı yok; istek sayısı ve token tahmini
+```
+
+Çevrimdışı mod ve hesaplamalar `tests/test_measure_demo_cost.py` ile CI'da test edilir. Bu test, betikteki
+mesajların [demo.md](../demo.md) ile aynı kaldığını da kontrol eder.

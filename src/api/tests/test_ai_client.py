@@ -6,8 +6,8 @@ import logging
 import pytest
 
 from app.core.config import Settings
-from app.services.ai.client import DEFAULT_GEMINI_MODEL, AiError, GeminiClient, build_client
-from tests.ai_fakes import FakeTransport, gemini_error, gemini_ok
+from app.services.ai.client import DEFAULT_GEMINI_MODEL, MIN_ATTEMPT_SECONDS, AiError, GeminiClient, build_client
+from tests.ai_fakes import FakeClock, FakeTransport, SlowTransport, gemini_error, gemini_ok
 
 KEY = "AIza-TEST-KEY-must-not-leak"
 SYSTEM = "SYSTEM-PROMPT-SECRET"
@@ -80,6 +80,75 @@ def test_two_timeouts_in_a_row_give_up_after_two_calls():
         make_client(transport).complete(SYSTEM, USER)
 
     assert caught.value.reason == "timeout"
+    assert len(transport.calls) == 2
+
+
+
+# --- the deadline: one player message never waits longer than its budget ----------------------
+
+
+def test_without_a_deadline_every_attempt_gets_the_full_timeout():
+    clock = FakeClock()
+    transport = SlowTransport(clock)
+
+    with pytest.raises(AiError):
+        make_client(transport, timeout=20.0, clock=clock).complete(SYSTEM, USER)
+
+    assert transport.timeouts == [20.0, 20.0]
+
+
+def test_the_retry_gets_only_the_time_left_before_the_deadline():
+    clock = FakeClock()
+    transport = SlowTransport(clock)
+    client = make_client(transport, timeout=20.0, retry_delay=1.0, clock=clock)
+
+    with pytest.raises(AiError) as caught:
+        client.complete(SYSTEM, USER, deadline=clock() + 30.0)
+
+    assert caught.value.reason == "timeout"
+    # 20 s for the first try; the 1 s pause is not counted by the fake sleep, so 10 s are left
+    assert transport.timeouts == [20.0, 10.0]
+
+
+def test_a_short_deadline_cuts_the_first_attempt_too():
+    clock = FakeClock()
+    transport = FakeTransport(gemini_ok("{}"))
+
+    make_client(transport, timeout=20.0, clock=clock).complete(SYSTEM, USER, deadline=clock() + 5.0)
+
+    assert transport.calls[0][3] == 5.0
+
+
+def test_no_retry_is_started_when_it_could_not_finish_in_time():
+    clock = FakeClock()
+    sleeps: list[float] = []
+    transport = SlowTransport(clock)
+    client = make_client(transport, sleeps, timeout=20.0, retry_delay=1.0, clock=clock)
+
+    with pytest.raises(AiError) as caught:
+        client.complete(SYSTEM, USER, deadline=clock() + 20.0 + MIN_ATTEMPT_SECONDS)
+
+    assert caught.value.reason == "timeout"
+    assert transport.timeouts == [20.0]
+    assert sleeps == []
+
+
+def test_a_deadline_that_has_passed_sends_nothing():
+    clock = FakeClock()
+    transport = FakeTransport()
+
+    with pytest.raises(AiError) as caught:
+        make_client(transport, clock=clock).complete(SYSTEM, USER, deadline=clock() + 1.0)
+
+    assert caught.value.reason == "timeout"
+    assert transport.calls == []
+
+
+def test_a_quick_answer_inside_the_deadline_is_returned_normally():
+    clock = FakeClock()
+    transport = FakeTransport(gemini_error(503, "UNAVAILABLE"), gemini_ok("{}"))
+
+    assert make_client(transport, clock=clock).complete(SYSTEM, USER, deadline=clock() + 30.0) == "{}"
     assert len(transport.calls) == 2
 
 

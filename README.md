@@ -248,7 +248,7 @@ SPEAKQUEST/
 │   │   │   ├── engines/            # learning, story, quest motorları ve hata kategorileri
 │   │   │   └── content/            # hikâye içeriği (JSON) ve seed komutu
 │   │   ├── alembic/                # veritabanı migration'ları
-│   │   ├── scripts/                # AI sağlayıcı karşılaştırması ve hata analizi değerlendirmesi
+│   │   ├── scripts/                # AI sağlayıcı karşılaştırması, hata analizi değerlendirmesi, demo maliyeti
 │   │   ├── tests/                  # pytest testleri
 │   │   ├── Dockerfile
 │   │   ├── requirements.txt        # çalışma bağımlılıkları
@@ -308,7 +308,9 @@ commitlenmez. Kod ve sayfa değişiklikleri container yeniden başlatılmadan ya
 
 **AI (NPC diyaloğu) için:** `.env` içine `AI_PROVIDER=gemini` ve kendi `AI_API_KEY` değerinizi yazın
 (ücretsiz anahtar: <https://aistudio.google.com/apikey>). Anahtar boşsa oyun yine çalışır, NPC güvenli bir
-yedek cevap verir ve oyunda hiçbir şey değişmez. Model adı `AI_MODEL` ile değiştirilebilir; seçim gerekçesi
+yedek cevap verir ve oyunda hiçbir şey değişmez. Bir oyuncu mesajı için yapılan AI çağrıları (tekrar deneme ve
+düzeltme denemesi dahil) toplam `AI_MESSAGE_BUDGET_SECONDS` (varsayılan 30) saniyede biter; sağlayıcı daha yavaşsa
+oyuncu yine yedek cevabı görür. Model adı `AI_MODEL` ile değiştirilebilir; seçim gerekçesi
 [docs/decisions/0001-ai-provider.md](docs/decisions/0001-ai-provider.md) içindedir.
 
 PostgreSQL bilgisayarınızda **5433** portundan erişilebilir (yerel bir PostgreSQL ile çakışmaması

@@ -33,9 +33,11 @@ class FakeAiClient:
     def __init__(self, *replies: str | Exception) -> None:
         self._replies = list(replies)
         self.calls: list[tuple[str, str]] = []
+        self.deadlines: list[float | None] = []
 
-    def complete(self, system: str, user: str) -> str:
+    def complete(self, system: str, user: str, deadline: float | None = None) -> str:
         self.calls.append((system, user))
+        self.deadlines.append(deadline)
         assert self._replies, "FakeAiClient was called more often than the test expected"
         reply = self._replies.pop(0)
         if isinstance(reply, Exception):
@@ -75,6 +77,32 @@ class FakeTransport:
         if isinstance(response, Exception):
             raise response
         return response
+
+
+class FakeClock:
+    """A time.monotonic() stand-in that moves only when a test (or a fake) says so."""
+
+    def __init__(self, now: float = 1000.0) -> None:
+        self.now = now
+
+    def __call__(self) -> float:
+        return self.now
+
+    def advance(self, seconds: float) -> None:
+        self.now += seconds
+
+
+class SlowTransport:
+    """A provider that never answers: every call uses up its whole timeout, then times out."""
+
+    def __init__(self, clock: FakeClock) -> None:
+        self._clock = clock
+        self.timeouts: list[float] = []
+
+    def __call__(self, url: str, headers: dict[str, str], body: bytes, timeout: float) -> tuple[int, bytes]:
+        self.timeouts.append(timeout)
+        self._clock.advance(timeout)
+        raise TimeoutError
 
 
 def gemini_ok(text: str) -> tuple[int, bytes]:

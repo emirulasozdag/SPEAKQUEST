@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     ai_model: str = ""
     # One call may take longer than this only if the provider hangs; one retry follows a timeout
     ai_timeout_seconds: float = 20.0
+    # All AI calls for one player message together (retries and the correction attempt included)
+    # finish within this time; what does not fit becomes the safe fallback reply
+    ai_message_budget_seconds: float = 30.0
 
     # Dialogue messages one player may send inside the window; the next one gets 429. It protects
     # the AI quota (the free Gemini tier allows only a few requests per minute) from one player
