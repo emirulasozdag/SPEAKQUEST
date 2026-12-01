@@ -7,19 +7,20 @@
   <title>Privacy – SpeakQuest</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Kalam:wght@400;700&amp;family=Young+Serif&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/notebook.css">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
   <script type="module" src="/js/app.js"></script>
 </head>
 <body>
-  <header data-component="navbar" data-variant="public"></header>
+  <header data-component="navbar" data-variant="auto"></header>
 
   <main class="container py-5">
-    <div class="sq-readable">
-      <h1 class="h2 mb-3">Privacy</h1>
-      <p class="sq-lead mb-4">SpeakQuest is a course project. This page says in plain words what the game keeps about you, where your messages go and how to delete everything.</p>
+    <article class="sq-sheet sq-sheet-text" aria-labelledby="privacy-title">
+      <h1 id="privacy-title" class="sq-chapter-title">Privacy</h1>
+      <p class="sq-sheet-intro">SpeakQuest is a course project. This page says in plain words what the game keeps about you, where your messages go and how to delete everything.</p>
 
       <section class="sq-privacy-warning mb-4" aria-labelledby="warning-title">
         <h2 id="warning-title" class="h5">Do not type real personal information</h2>
@@ -57,7 +58,7 @@
           <li><strong>Delete everything:</strong> Profile → <em>Delete account</em> asks for your password and then permanently deletes your account and all of the data above.</li>
         </ul>
       </section>
-    </div>
+    </article>
   </main>
 
   <footer data-component="footer"></footer>

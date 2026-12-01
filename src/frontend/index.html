@@ -7,47 +7,48 @@
   <title>SpeakQuest – Your Words Change the Story</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Kalam:wght@400;700&amp;family=Young+Serif&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/notebook.css">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
   <script type="module" src="/js/app.js"></script>
 </head>
-<body>
+<body data-auth="guest">
   <header data-component="navbar" data-variant="public"></header>
 
   <main>
-    <section class="sq-hero py-5" aria-labelledby="hero-title">
-      <div class="container py-lg-5">
-        <div class="row align-items-center g-5">
-          <div class="col-lg-6">
-            <img class="sq-hero-logo mb-3" src="/assets/logo.svg" alt="">
-            <p class="sq-display h4 mb-2">SpeakQuest</p>
-            <h1 id="hero-title" class="sq-hero-title mb-4">Your Words Change the Story</h1>
-            <p class="sq-lead mb-4">
-              You just moved to London. Join the café queue, find a flat, pass a job interview.
-              Every conversation is in English, and every answer shapes what happens next.
-            </p>
-            <div class="d-flex flex-wrap gap-3">
-              <a class="btn btn-lg btn-light fw-bold" href="/pages/register.html">Start adventure</a>
-              <a class="btn btn-lg btn-outline-light" href="/pages/login.html">I already have an account</a>
-            </div>
+    <!-- The game shown as it is: a page of the notebook with the teacher's red pencil on it -->
+    <section class="container py-5 sq-cover" aria-labelledby="hero-title">
+      <div class="row align-items-center gx-4 gy-5">
+        <div class="col-lg-6">
+          <h1 id="hero-title" class="sq-cover-title">Your words change the story</h1>
+          <p class="sq-lead mb-4">
+            You just moved to London. Join the café queue, find a flat, pass a job interview.
+            Every conversation is in English, and every answer shapes what happens next.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a class="btn btn-lg btn-primary" href="/pages/register.html">Start adventure</a>
+            <a class="btn btn-lg btn-outline-primary" href="/pages/login.html">I already have an account</a>
           </div>
+        </div>
 
-          <div class="col-lg-6">
-            <figure class="mb-0" aria-label="Example conversation from the Job Interview quest">
-              <div class="sq-bubble sq-bubble-npc mb-3">
-                <p class="sq-speaker mb-1">Olivia · Hiring manager</p>
-                <p class="mb-0">Can you tell me about your previous experience?</p>
-              </div>
-              <div class="sq-bubble sq-bubble-player mb-2">
-                <p class="mb-0">Last year I <span class="sq-wrong">work</span> <span class="sq-right">worked</span> in a restaurant.</p>
-              </div>
-              <figcaption class="sq-correction text-end">
-                Past Simple: finished actions in the past use the past form of the verb.
-              </figcaption>
-            </figure>
-          </div>
+        <div class="col-lg-6">
+          <figure class="sq-sheet sq-cover-page mb-0" aria-label="Example from the Job Interview quest">
+            <p class="sq-chapter-number">Chapter 2</p>
+            <p class="sq-cover-chapter">The Job Interview</p>
+            <div class="sq-bubble sq-bubble-npc sq-office mb-3">
+              <p class="sq-speaker mb-1">Olivia</p>
+              <p class="mb-0">Can you tell me about your previous experience?</p>
+            </div>
+            <div class="sq-bubble sq-bubble-player has-marks is-revealed">
+              <p class="mb-0">Last year I <span class="sq-pencil">work<span class="sq-pencil-fix" aria-hidden="true">worked</span></span> in a restaurant.</p>
+            </div>
+            <figcaption class="sq-margin-note">
+              <span class="sq-wrong">work</span> → <span class="sq-right">worked</span>
+              <span class="d-block small mt-1">Past Simple: a finished action in the past uses the past form of the verb.</span>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -61,7 +62,7 @@
         </li>
         <li class="col-md-4">
           <h3>See your mistakes</h3>
-          <p class="mb-0">Grammar is checked separately from the conversation, so an understandable answer still moves the story.</p>
+          <p class="mb-0">Grammar is checked separately from the conversation, so an understandable answer still moves the story. The red pencil shows what to write instead.</p>
         </li>
         <li class="col-md-4">
           <h3>The story adapts</h3>
@@ -71,45 +72,38 @@
     </section>
 
     <section class="container pb-5" aria-labelledby="places-title">
-      <h2 id="places-title" class="mb-4">Your first three places</h2>
-      <div class="row g-4">
-        <article class="col-md-4">
-          <div class="sq-panel sq-place-card sq-apartment h-100">
+      <h2 id="places-title" class="mb-4">Four places in London</h2>
+      <div class="row g-4 sq-postcards">
+        <article class="col-sm-6 col-lg-3">
+          <div class="sq-place-card sq-apartment">
             <img src="/assets/scenes/apartment.svg" alt="">
-            <div class="sq-place-body">
-              <h3>Linden House</h3>
-              <p>Your new home. Meet the neighbours and find a bigger flat.</p>
-              <div class="d-flex align-items-center gap-2">
-                <img class="sq-portrait sq-portrait-sm" src="/assets/portraits/alex.svg" alt="">
-                <p class="mb-0 small"><strong>Alex</strong> · your neighbour</p>
-              </div>
-            </div>
+            <h3>Linden House</h3>
+            <p>Your new home. Meet the neighbours and find a bigger flat.</p>
+            <p class="sq-place-person"><img class="sq-portrait sq-portrait-sm" src="/assets/portraits/alex.svg" alt=""><span><strong>Alex</strong>, your neighbour</span></p>
           </div>
         </article>
-        <article class="col-md-4">
-          <div class="sq-panel sq-place-card sq-cafe h-100">
+        <article class="col-sm-6 col-lg-3">
+          <div class="sq-place-card sq-cafe">
             <img src="/assets/scenes/cafe.svg" alt="">
-            <div class="sq-place-body">
-              <h3>Corner Café</h3>
-              <p>Join the queue, make small talk and help solve a small mystery.</p>
-              <div class="d-flex align-items-center gap-2">
-                <img class="sq-portrait sq-portrait-sm" src="/assets/portraits/mia.svg" alt="">
-                <p class="mb-0 small"><strong>Mia</strong> · barista</p>
-              </div>
-            </div>
+            <h3>Corner Café</h3>
+            <p>Join the queue, make small talk and help solve a small mystery.</p>
+            <p class="sq-place-person"><img class="sq-portrait sq-portrait-sm" src="/assets/portraits/mia.svg" alt=""><span><strong>Mia</strong>, who runs the café</span></p>
           </div>
         </article>
-        <article class="col-md-4">
-          <div class="sq-panel sq-place-card sq-office h-100">
+        <article class="col-sm-6 col-lg-3">
+          <div class="sq-place-card sq-office">
             <img src="/assets/scenes/office.svg" alt="">
-            <div class="sq-place-body">
-              <h3>Bright Path Travel</h3>
-              <p>The job interview, then your first week at work.</p>
-              <div class="d-flex align-items-center gap-2">
-                <img class="sq-portrait sq-portrait-sm" src="/assets/portraits/olivia.svg" alt="">
-                <p class="mb-0 small"><strong>Olivia</strong> · hiring manager</p>
-              </div>
-            </div>
+            <h3>Bright Path Travel</h3>
+            <p>The job interview, then your first week at work.</p>
+            <p class="sq-place-person"><img class="sq-portrait sq-portrait-sm" src="/assets/portraits/olivia.svg" alt=""><span><strong>Olivia</strong>, the hiring manager</span></p>
+          </div>
+        </article>
+        <article class="col-sm-6 col-lg-3">
+          <div class="sq-place-card sq-market">
+            <img src="/assets/scenes/market.svg" alt="">
+            <h3>Riverside Market</h3>
+            <p>Find your way between the stalls by the Thames and help with the River Festival.</p>
+            <p class="sq-place-person"><img class="sq-portrait sq-portrait-sm" src="/assets/portraits/rosa.svg" alt=""><span><strong>Rosa</strong>, the flower seller</span></p>
           </div>
         </article>
       </div>

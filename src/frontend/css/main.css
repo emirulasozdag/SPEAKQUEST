@@ -57,7 +57,8 @@
   --sq-pen: #24408e;
 
   /* ---------- Typography ---------- */
-  --sq-font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  /* One display face on every page (#122): the notebook's book face */
+  --sq-font-display: "Young Serif", Georgia, serif;
   --sq-font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
   /* Notebook titles and the teacher's handwriting (short notes only, never long text) */
   --sq-font-book: "Young Serif", Georgia, serif;
@@ -87,15 +88,16 @@
   /* ---------- Bootstrap mapped to the tokens ---------- */
   --bs-body-font-family: var(--sq-font-body);
   --bs-body-color: var(--sq-ink);
-  --bs-body-bg: var(--sq-paper);
-  --bs-primary: var(--sq-office);
-  --bs-primary-rgb: 58, 98, 201;
-  --bs-link-color: var(--sq-office);
+  /* Every page lies on the notebook's desk; the paper is the panels and pages on top of it */
+  --bs-body-bg: var(--sq-desk);
+  --bs-primary: var(--sq-ink);
+  --bs-primary-rgb: 30, 42, 71;
+  --bs-link-color: var(--sq-pen);
   --bs-border-color: var(--sq-line);
   --bs-secondary-color: var(--sq-ink-soft);
   /* Links and .text-secondary read these -rgb variables, not the ones above */
-  --bs-link-color-rgb: 58, 98, 201;
-  --bs-link-hover-color-rgb: 47, 81, 168;
+  --bs-link-color-rgb: 36, 64, 142;
+  --bs-link-hover-color-rgb: 27, 48, 107;
   --bs-secondary-rgb: 74, 86, 114;
 }
 
@@ -106,25 +108,60 @@
   display: none !important;
 }
 
-/* Bootstrap buttons read their own variables, so they are mapped to the tokens here */
+/* Bootstrap buttons read their own variables, so they are mapped to the tokens here.
+   One family on every page: the main action in ink, the others drawn in ink outline, and red only
+   for actions that delete or reset something. */
 .btn-primary {
-  --bs-btn-bg: var(--sq-office);
-  --bs-btn-border-color: var(--sq-office);
-  --bs-btn-hover-bg: var(--sq-office-hover);
-  --bs-btn-hover-border-color: var(--sq-office-hover);
-  --bs-btn-active-bg: var(--sq-office-pressed);
-  --bs-btn-active-border-color: var(--sq-office-pressed);
-  --bs-btn-disabled-bg: var(--sq-office);
-  --bs-btn-disabled-border-color: var(--sq-office);
+  --bs-btn-bg: var(--sq-ink);
+  --bs-btn-border-color: var(--sq-ink);
+  --bs-btn-hover-bg: #2c3b60;
+  --bs-btn-hover-border-color: #2c3b60;
+  --bs-btn-active-bg: #141d33;
+  --bs-btn-active-border-color: #141d33;
+  --bs-btn-disabled-bg: var(--sq-ink);
+  --bs-btn-disabled-border-color: var(--sq-ink);
 }
 
-.btn-outline-primary {
-  --bs-btn-color: var(--sq-office);
-  --bs-btn-border-color: var(--sq-office);
-  --bs-btn-hover-bg: var(--sq-office);
-  --bs-btn-hover-border-color: var(--sq-office);
-  --bs-btn-active-bg: var(--sq-office);
-  --bs-btn-active-border-color: var(--sq-office);
+.btn-outline-primary,
+.btn-outline-secondary {
+  --bs-btn-color: var(--sq-ink);
+  --bs-btn-border-color: var(--sq-ink);
+  --bs-btn-bg: transparent;
+  --bs-btn-hover-color: var(--sq-on-dark);
+  --bs-btn-hover-bg: var(--sq-ink);
+  --bs-btn-hover-border-color: var(--sq-ink);
+  --bs-btn-active-color: var(--sq-on-dark);
+  --bs-btn-active-bg: #141d33;
+  --bs-btn-active-border-color: #141d33;
+  --bs-btn-disabled-color: var(--sq-ink-soft);
+  --bs-btn-disabled-border-color: var(--sq-page-edge);
+}
+
+/* Secondary actions are drawn more lightly than the main one (the border keeps 3:1 on the desk) */
+.btn-outline-secondary {
+  --bs-btn-color: var(--sq-ink-soft);
+  --bs-btn-border-color: var(--sq-ink-soft);
+}
+
+.btn-danger {
+  --bs-btn-bg: var(--sq-pencil);
+  --bs-btn-border-color: var(--sq-pencil);
+  --bs-btn-hover-bg: #a50d26;
+  --bs-btn-hover-border-color: #a50d26;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--sq-pencil);
+  --bs-btn-border-color: var(--sq-pencil);
+  --bs-btn-hover-bg: var(--sq-pencil);
+  --bs-btn-hover-border-color: var(--sq-pencil);
+}
+
+/* Form fields are white paper with the page's edge, on every page */
+.form-control,
+.form-select {
+  border-color: var(--sq-page-edge);
+  background-color: #fff;
 }
 
 /* Place themes: set on any element to colour it like that place */
@@ -132,6 +169,11 @@
 .sq-apartment { --sq-line-color: var(--sq-apartment); --sq-tint: var(--sq-apartment-tint); }
 .sq-office { --sq-line-color: var(--sq-office); --sq-tint: var(--sq-office-tint); }
 .sq-market { --sq-line-color: var(--sq-market); --sq-tint: var(--sq-market-tint); }
+
+/* Young Serif has one weight; never let the browser fake a bold one */
+html {
+  font-synthesis: none;
+}
 
 body {
   font-size: var(--sq-text-base);
@@ -145,19 +187,20 @@ main {
   flex: 1;
 }
 
+/* Headings are set in the notebook's book face on every page (#122) */
 h1,
 h2,
 h3,
 .sq-display {
-  font-family: var(--sq-font-display);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--sq-font-book);
+  font-weight: 400;
+  letter-spacing: 0;
   line-height: 1.15;
 }
 
-h1 { font-size: clamp(2rem, 4vw + 1rem, 3.5rem); }
-h2 { font-size: clamp(1.5rem, 2vw + 0.75rem, 2rem); }
-h3 { font-size: 1.25rem; }
+h1 { font-size: clamp(1.9rem, 2.5vw + 1rem, 2.6rem); }
+h2 { font-size: clamp(1.4rem, 1.2vw + 0.9rem, 1.75rem); }
+h3 { font-size: 1.2rem; }
 
 .sq-lead {
   font-size: var(--sq-text-lg);
@@ -169,20 +212,27 @@ h3 { font-size: 1.25rem; }
   max-width: 70ch;
 }
 
+/* One focus ring everywhere: fountain-pen blue on the paper and the desk (8:1), amber on the dark
+   header (the pen blue would not show there). Both stay above the 3:1 a focus indicator needs. */
 :focus-visible {
-  outline: 3px solid var(--sq-cafe);
+  outline: 3px solid var(--sq-pen);
   outline-offset: 2px;
 }
 
-/* Bootstrap replaces the outline with its own faint blue glow; keep one focus ring everywhere */
+/* Bootstrap replaces the outline with its own faint blue glow; keep the one focus ring */
 .btn:focus-visible,
 .btn-close:focus-visible,
 .form-control:focus-visible,
 .form-select:focus-visible,
 .form-check-input:focus-visible {
-  outline: 3px solid var(--sq-cafe);
+  outline: 3px solid var(--sq-pen);
   outline-offset: 2px;
   box-shadow: none;
+}
+
+.sq-header :focus-visible,
+.sq-header .btn:focus-visible {
+  outline-color: var(--sq-cafe);
 }
 
 /* ---------- Header / navigation ---------- */
@@ -195,8 +245,8 @@ h3 { font-size: 1.25rem; }
   display: inline-flex;
   align-items: center;
   gap: var(--sq-space-2);
-  font-family: var(--sq-font-display);
-  font-weight: 800;
+  font-family: var(--sq-font-book);
+  font-size: 1.35rem;
   color: var(--sq-on-dark);
 }
 
@@ -246,25 +296,43 @@ h3 { font-size: 1.25rem; }
 /* ---------- Footer ---------- */
 
 .sq-footer {
-  border-top: 1px solid var(--sq-line);
+  border-top: 1px solid var(--sq-page-edge);
   color: var(--sq-ink-soft);
   font-size: var(--sq-text-sm);
 }
 
+/* "Skip to content": hidden until it gets keyboard focus */
+.sq-skip-link {
+  position: absolute;
+  left: var(--sq-space-3);
+  top: -3rem;
+  z-index: 1100;
+  padding: var(--sq-space-2) var(--sq-space-3);
+  background: var(--sq-highlight);
+  color: var(--sq-ink);
+  font-weight: 700;
+}
+
+.sq-skip-link:focus {
+  top: var(--sq-space-2);
+}
+
 /* ---------- Panels ---------- */
 
+/* A panel is a sheet of the notebook's paper lying on the desk */
 .sq-panel {
-  background: var(--sq-surface);
-  border: 1px solid var(--sq-line);
-  border-radius: var(--sq-radius-md);
-  box-shadow: var(--sq-shadow-sm);
+  background: var(--sq-page);
+  border: 1px solid var(--sq-page-edge);
+  border-radius: 0.35rem;
+  box-shadow: 0 1px 0 var(--sq-page-edge), 0 14px 28px -20px rgba(27, 42, 74, 0.35);
   padding: var(--sq-space-4);
 }
 
+/* The same as .sq-page-heading in the notebook */
 .sq-panel-title {
-  font-family: var(--sq-font-display);
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-family: var(--sq-font-book);
+  font-size: 1.15rem;
+  font-weight: 400;
   margin-bottom: var(--sq-space-3);
 }
 
@@ -319,7 +387,7 @@ span.sq-avatar {
 }
 
 .btn-check:focus-visible + .sq-avatar-option .sq-avatar {
-  outline: 4px solid var(--sq-cafe);
+  outline: 4px solid var(--sq-pen);
   outline-offset: 3px;
 }
 
@@ -379,8 +447,6 @@ span.sq-avatar {
   font-weight: 700;
 }
 
-.sq-bubble-player .sq-wrong { color: var(--sq-error-on-dark); text-decoration-color: var(--sq-error-on-dark); }
-.sq-bubble-player .sq-right { color: var(--sq-fix-on-dark); }
 
 /* ---------- Dialogue scene ---------- */
 
@@ -445,37 +511,28 @@ span.sq-avatar {
   font-size: 0.85rem;
 }
 
-/* ---------- Landing hero ---------- */
+/* ---------- Landing page: the notebook, open on a page of the game ---------- */
 
-.sq-hero {
-  background: var(--sq-ink);
-  color: var(--sq-on-dark);
-  padding: var(--sq-space-6) var(--sq-space-3);
+.sq-cover-title {
+  font-size: clamp(2.4rem, 4vw + 1rem, 4rem);
+  line-height: 1.05;
+  margin-bottom: var(--sq-space-4);
 }
 
-.sq-hero .sq-lead {
-  color: var(--sq-on-dark-soft);
+/* The example page leans on the desk a little */
+.sq-cover-page {
+  max-width: 34rem;
+  transform: rotate(1.2deg);
 }
 
-.sq-hero .sq-bubble-npc {
-  color: var(--sq-ink);
+.sq-cover-chapter {
+  font-family: var(--sq-font-book);
+  font-size: 1.6rem;
+  line-height: 1.1;
+  margin-bottom: var(--sq-space-3);
 }
 
-.sq-hero .sq-correction {
-  color: var(--sq-on-dark-soft);
-}
-
-.sq-hero-logo {
-  width: 4rem;
-  height: 4rem;
-}
-
-.sq-hero-title {
-  font-size: clamp(2.5rem, 6vw + 1rem, 4.75rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
+/* How a quest works: three steps, numbered like a list in the notebook's hand */
 .sq-steps {
   counter-reset: step;
   list-style: none;
@@ -492,33 +549,55 @@ span.sq-avatar {
   content: counter(step);
   position: absolute;
   left: 0;
-  top: 0;
-  width: 2.25rem;
-  height: 2.25rem;
+  top: -0.2rem;
+  width: 2.4rem;
+  height: 2.4rem;
   display: grid;
   place-items: center;
+  border: 2px solid var(--sq-ink);
   border-radius: 50%;
-  background: var(--sq-ink);
-  color: var(--sq-on-dark);
-  font-family: var(--sq-font-display);
+  font-family: var(--sq-font-hand);
+  font-size: 1.35rem;
   font-weight: 700;
+  color: var(--sq-ink);
 }
 
-/* A place card with its scene illustration on top */
+/* A place as a postcard: the scene as its picture, the place's colour along the edge */
 .sq-place-card {
-  overflow: hidden;
-  padding: 0;
+  height: 100%;
+  padding: var(--sq-space-2) var(--sq-space-2) var(--sq-space-3);
+  background: var(--sq-page);
+  border: 1px solid var(--sq-page-edge);
+  border-bottom: 0.35rem solid var(--sq-line-color, var(--sq-ink));
+  border-radius: 0.2rem;
+  box-shadow: 0 10px 20px -14px rgba(27, 42, 74, 0.45);
 }
 
 .sq-place-card > img {
   display: block;
   width: 100%;
-  height: 7rem;
+  aspect-ratio: 5 / 2;
   object-fit: cover;
+  margin-bottom: var(--sq-space-3);
+  background: var(--sq-tint, var(--sq-line));
 }
 
-.sq-place-card .sq-place-body {
-  padding: var(--sq-space-4);
+.sq-place-card > :not(img) {
+  padding-inline: var(--sq-space-2);
+}
+
+.sq-place-person {
+  display: flex;
+  align-items: center;
+  gap: var(--sq-space-2);
+  margin-bottom: 0;
+  font-size: var(--sq-text-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-cover-page {
+    transform: none;
+  }
 }
 
 /* ---------- City map (illustrated) ---------- */
@@ -661,38 +740,8 @@ span.sq-avatar {
 .sq-quest-status[data-status="active"] { background: var(--sq-cafe-tint); color: var(--sq-cafe-ink); }
 .sq-quest-status[data-status="completed"] { background: var(--sq-apartment-tint); color: var(--sq-ink); }
 
-/* Shown instead of "Complete quest" while a story decision is still open */
-.sq-decision-note {
-  padding: var(--sq-space-2) var(--sq-space-3);
-  border-left: 4px solid var(--sq-cafe);
-  border-radius: var(--sq-radius-sm);
-  background: var(--sq-cafe-tint);
-  color: var(--sq-cafe-ink);
-}
-
-/* The Adaptive Quest Engine's suggestion and the story's ending */
-.sq-recommended {
-  padding: var(--sq-space-2) var(--sq-space-3);
-  border-left: 4px solid var(--sq-office);
-  border-radius: var(--sq-radius-sm);
-  background: var(--sq-office-tint);
-}
-
-.sq-ending {
-  padding: var(--sq-space-2) var(--sq-space-3);
-  border-radius: var(--sq-radius-sm);
-  background: var(--sq-apartment-tint);
-}
-
 /* A locked quest keeps a grey station dot and says what opens it */
 .sq-quest-locked { --sq-line-color: var(--sq-locked); }
-
-.sq-lock-reason {
-  padding: var(--sq-space-2) var(--sq-space-3);
-  border-left: 4px solid var(--sq-locked);
-  border-radius: var(--sq-radius-sm);
-  background: var(--sq-paper);
-}
 
 /* Ending screen: the story's numbers, one per tile */
 .sq-stat {
@@ -744,14 +793,6 @@ span.sq-avatar {
 .sq-skill-bar .progress-bar { background: var(--sq-office); }
 [data-status="weak"] .sq-skill-bar .progress-bar { background: var(--sq-error); }
 [data-status="strong"] .sq-skill-bar .progress-bar { background: var(--sq-fix); }
-
-.sq-target {
-  padding: var(--sq-space-3);
-  border-left: 4px solid var(--sq-cafe);
-  border-radius: var(--sq-radius-sm);
-  background: var(--sq-cafe-tint);
-  color: var(--sq-cafe-ink);
-}
 
 .sq-chart {
   display: block;
@@ -824,14 +865,6 @@ circle.sq-chart-series { fill: var(--sq-surface); stroke-width: 2.5; }
 /* Always visible next to where the player types, but quiet */
 .sq-privacy-note {
   color: var(--sq-ink-soft);
-}
-
-.sq-privacy-warning {
-  padding: var(--sq-space-3) var(--sq-space-4);
-  border-left: 4px solid var(--sq-cafe);
-  border-radius: var(--sq-radius-sm);
-  background: var(--sq-cafe-tint);
-  color: var(--sq-cafe-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -961,6 +994,41 @@ circle.sq-chart-series { fill: var(--sq-surface); stroke-width: 2.5; }
 
 .sq-correction-badge[aria-expanded="true"]::after {
   content: " ▴";
+}
+
+/* ---------- Callouts: one look for every note in the margin (#122) ----------
+   A note beside the text, with a coloured edge that says what kind of note it is:
+   highlighter for suggestions and things to do, the page edge for "not yet", green for the end. */
+
+.sq-recommended,
+.sq-target,
+.sq-decision-note,
+.sq-privacy-warning,
+.sq-lock-reason,
+.sq-ending {
+  padding: var(--sq-space-2) var(--sq-space-3);
+  border-left: 0.3rem solid var(--sq-ink);
+  border-radius: 0.3rem;
+  background: var(--sq-highlight-soft);
+  color: var(--sq-ink);
+}
+
+.sq-privacy-warning,
+.sq-target {
+  padding: var(--sq-space-3) var(--sq-space-4);
+}
+
+/* Not open yet: a dashed edge on plain paper */
+.sq-lock-reason {
+  border-left-style: dashed;
+  border-left-color: var(--sq-locked);
+  background: var(--sq-page);
+}
+
+/* The end of the story */
+.sq-ending {
+  border-left-color: var(--sq-apartment);
+  background: var(--sq-apartment-tint);
 }
 
 /* ---------- Print (learning report) ---------- */

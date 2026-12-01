@@ -36,7 +36,10 @@ def test_register_log_in_create_a_character_and_see_the_dashboard(page: Page, co
     # A new account goes straight to character creation
     expect(page).to_have_url(re.compile(r"/pages/character\.html$"))
 
-    # Log in again by hand: a player without a character is sent to character creation
+    # Log out and in again by hand: a player without a character is sent to character creation
+    # (a logged-in player is never shown the login form, #118)
+    page.get_by_role("button", name="Log out").click()
+    expect(page).to_have_url(re.compile(r"/$"))
     log_in(page, EMAIL)
     expect(page).to_have_url(re.compile(r"/pages/character\.html$"))
     page.get_by_label("Character name").fill("Deniz")
@@ -51,7 +54,8 @@ def test_register_log_in_create_a_character_and_see_the_dashboard(page: Page, co
     active = page.locator("section", has=page.get_by_role("heading", name="Active quest"))
     expect(active.get_by_text("Suggested next quest")).to_be_visible()
     expect(active.get_by_role("heading", name="Meet Your Neighbour · Linden House")).to_be_visible()
-    expect(page.get_by_text("Server online")).to_be_visible()
+    # A working server is not news: the status only appears when something is wrong (#122)
+    expect(page.locator("[data-api-status]").first).to_be_hidden()
     assert console.errors == []
 
 

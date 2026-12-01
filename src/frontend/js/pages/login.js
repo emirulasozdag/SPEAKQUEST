@@ -3,6 +3,7 @@
 
 import { ApiError, handleApiError } from "../api.js";
 import { applyFieldErrors, clearErrorsOnEdit, setFieldError, showAlert } from "../components/form.js";
+import { DASHBOARD_PAGE, safeNextPage } from "../components/navigation.js";
 import { logIn, pageAfterLogin } from "../session.js";
 
 const form = document.querySelector("#login-form");
@@ -14,6 +15,20 @@ const fields = {
 };
 
 clearErrorsOnEdit(form);
+
+// Sent here from a game page (#118): come back to it after logging in, and say why when the
+// session ended rather than leaving the player wondering
+const params = new URLSearchParams(window.location.search);
+const nextPage = safeNextPage(params.get("next"));
+if (params.get("expired") === "1") {
+  showAlert(alertBox, "Your session ended. Log in to continue where you left off.", "info");
+}
+
+// A player without a character creates one first, wherever they were going
+async function pageToOpen() {
+  const page = await pageAfterLogin();
+  return page === DASHBOARD_PAGE && nextPage ? nextPage : page;
+}
 
 function validate() {
   const errors = {};
@@ -42,7 +57,7 @@ form.addEventListener("submit", async (event) => {
   submitButton.textContent = "Logging in…";
   try {
     await logIn(fields.email.value.trim(), fields.password.value);
-    window.location.assign(await pageAfterLogin());
+    window.location.assign(await pageToOpen());
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       showAlert(alertBox, "Incorrect email or password.");

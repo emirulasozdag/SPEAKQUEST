@@ -4,10 +4,12 @@ StaticFiles sends an ETag and Last-Modified but no Cache-Control. Without it a b
 file from its cache for a while without asking the server at all, so after an update it can load
 the new dialogue.js with the old dialogue.html and the page breaks. "no-cache" does not turn the
 cache off: the browser asks every time, and an unchanged file costs only a 304 with no body.
+
+An unknown page gets the frontend's own 404.html (StaticFiles does that in html mode), with the game's
+menu and a way back (#118). Unknown /api/ addresses keep the API's JSON 404.
 """
 
-import os
-
+from starlette.exceptions import HTTPException
 from starlette.responses import Response
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
@@ -16,13 +18,11 @@ FRONTEND_CACHE_CONTROL = "no-cache"
 
 
 class FrontendFiles(StaticFiles):
-    def file_response(
-        self,
-        full_path: str | os.PathLike[str],
-        stat_result: os.stat_result,
-        scope: Scope,
-        status_code: int = 200,
-    ) -> Response:
-        response = super().file_response(full_path, stat_result, scope, status_code)
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        # The frontend is mounted at "/", so an API address no router knows also ends up here
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(status_code=404)
+        # Every answer from here (a file, a 304, the 404 page) is revalidated
+        response = await super().get_response(path, scope)
         response.headers.setdefault("Cache-Control", FRONTEND_CACHE_CONTROL)
         return response
