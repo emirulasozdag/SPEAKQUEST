@@ -138,9 +138,12 @@ def test_play_again_opens_the_reset_dialog(page: Page, console, game_api):
 
 def test_skip_to_content_moves_past_the_menu(page: Page, console, game_api):
     logged_in(page, game_api)
+    skip = page.get_by_role("link", name="Skip to content")
+    expect(skip).to_be_attached()
+    # Start from the top of the page, wherever the login left the focus
+    page.evaluate("document.activeElement?.blur()")
 
     page.keyboard.press("Tab")
-    skip = page.get_by_role("link", name="Skip to content")
     expect(skip).to_be_focused()
     page.keyboard.press("Enter")
 

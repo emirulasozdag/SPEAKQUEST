@@ -89,6 +89,9 @@ def browser_database(tmp_path, monkeypatch):
     app.dependency_overrides[get_ai_client] = lambda: FakeAiClient()
     # The status badge in the navbar asks /api/health about the test database, not the real one
     monkeypatch.setattr(health, "database_is_reachable", reachable)
+    # The tests' fake AI counts as a configured provider, so /api/health does not depend on whether
+    # the machine running the tests has an AI key in .env (CI has none and showed "AI offline")
+    monkeypatch.setattr(health, "is_configured", lambda settings: True)
     yield engine
     app.dependency_overrides.clear()
     if TEST_DATABASE_URL:
