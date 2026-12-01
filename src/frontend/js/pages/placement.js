@@ -1,8 +1,9 @@
 // Level test (#95): ten questions and an optional writing task. The API scores everything and
 // never sends the answers; this page only shows the questions and the suggestion.
 
-import { ApiError, getPlacementTest, handleApiError, submitPlacementTest } from "../api.js";
+import { ApiError, getPlacementTest, getProfile, handleApiError, submitPlacementTest } from "../api.js";
 import { clearErrorsOnEdit, setFieldError, showAlert } from "../components/form.js";
+import { renderNavbar } from "../components/navbar.js";
 import { skillLabel } from "../components/skills.js";
 
 const form = document.querySelector("#placement-form");
@@ -15,8 +16,37 @@ const unansweredNote = document.querySelector("#unanswered-note");
 
 // The page the player came from gets the suggested level back: character creation or the profile
 const FORM_PAGES = { character: "/pages/character.html", profile: "/pages/profile.html" };
+const BACK_TEXT = { character: "← Back to your character", profile: "← Back to your profile" };
 const from = new URLSearchParams(window.location.search).get("from");
-const returnPage = FORM_PAGES[from] ?? FORM_PAGES.character;
+let returnPage = FORM_PAGES[from] ?? FORM_PAGES.character;
+
+// The way back is there from the start, also when the test cannot be loaded (#118)
+function setReturnPage(kind) {
+  returnPage = FORM_PAGES[kind];
+  const back = document.querySelector("#back-link");
+  back.href = returnPage;
+  back.textContent = BACK_TEXT[kind];
+  document.querySelector("#keep-level").href = returnPage;
+}
+setReturnPage(FORM_PAGES[from] ? from : "character");
+
+// Opened from the profile, the player is in the game: show the game's menu
+if (from === "profile") {
+  const header = document.querySelector('[data-component="navbar"]');
+  header.dataset.variant = "game";
+  renderNavbar(header);
+}
+
+// Opened without saying where from: a player who already has a character goes back to the profile
+async function guessReturnPage() {
+  if (from) return;
+  try {
+    await getProfile();
+    setReturnPage("profile");
+  } catch {
+    // No character yet (404) or no answer: character creation stays the way back
+  }
+}
 
 let questions = [];
 let minWords = 1;
@@ -63,8 +93,6 @@ function showQuestions(test) {
   writing.maxLength = task.max_chars;
   document.querySelector("#writing-help").textContent =
     `At least ${task.min_words} words, or leave it empty. Up to ${task.max_chars} characters.`;
-  document.querySelector("#back-link").href = returnPage;
-  document.querySelector("#keep-level").href = returnPage;
 }
 
 function readAnswers() {
@@ -188,4 +216,5 @@ async function loadTest() {
 }
 
 clearErrorsOnEdit(form);
+guessReturnPage();
 loadTest();

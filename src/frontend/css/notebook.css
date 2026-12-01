@@ -1,12 +1,9 @@
 /* The London notebook: the player's own notebook of the move to London.
-   Pages use it with <body class="sq-notebook"> and load this file after main.css. Tokens
+   Every page loads this file after main.css (#122); the desk colour and the shared look of panels,
+   buttons and headings are in main.css. Tokens
    (--sq-desk, --sq-page, --sq-pencil, --sq-font-book, …) are in main.css; docs/design-system.md
    describes the idea. One thing is loud on purpose: the teacher's red pencil on the player's own
    words. Everything around it stays quiet. */
-
-body.sq-notebook {
-  background: var(--sq-desk);
-}
 
 /* ---------- The open book ---------- */
 
@@ -289,20 +286,21 @@ body.sq-notebook {
   margin-bottom: var(--sq-space-4);
 }
 
-/* The other person's lines: printed, with the speaker's name in the book face */
-.sq-book .sq-bubble {
+/* The other person's lines (dialogue, and the example on the landing page): printed, with the
+   speaker's name in the book face */
+.sq-bubble {
   max-width: 36rem;
   border-radius: 0.4rem;
   box-shadow: none;
 }
 
-.sq-book .sq-bubble-npc {
+.sq-bubble-npc {
   background: #fff;
   border: 1px solid var(--sq-page-edge);
   border-left: 0.3rem solid var(--sq-line-color, var(--sq-ink));
 }
 
-.sq-book .sq-speaker {
+.sq-speaker {
   font-family: var(--sq-font-book);
   font-weight: 400;
   font-size: 0.95rem;
@@ -310,7 +308,7 @@ body.sq-notebook {
 }
 
 /* The player's own lines: written in pen, straight on the page */
-.sq-book .sq-bubble-player {
+.sq-bubble-player {
   max-width: 36rem;
   margin-left: auto;
   padding: var(--sq-space-2) var(--sq-space-1) var(--sq-space-2) var(--sq-space-4);
@@ -322,7 +320,7 @@ body.sq-notebook {
 }
 
 /* Room above the line for the teacher's handwriting */
-.sq-book .sq-bubble-player.has-marks {
+.sq-bubble-player.has-marks {
   line-height: 2.5;
 }
 
@@ -404,12 +402,12 @@ body.sq-notebook {
   border-top: 1px dashed var(--sq-page-edge);
 }
 
-.sq-book .sq-wrong {
+.sq-wrong {
   color: var(--sq-ink-soft);
   text-decoration-color: var(--sq-pencil);
 }
 
-.sq-book .sq-right {
+.sq-right {
   font-family: var(--sq-font-hand);
   font-size: 1.15rem;
   color: var(--sq-pencil);
@@ -688,15 +686,15 @@ body.sq-notebook {
 }
 
 /* The chosen place: an index card */
-body.sq-notebook .sq-index-card {
+.sq-index-card.sq-panel {
   background: #fff;
   border: 1px solid var(--sq-page-edge);
   border-top: 0.35rem solid var(--sq-line-color, var(--sq-ink));
   border-radius: 0.2rem;
 }
 
-body.sq-notebook .sq-index-card h2,
-body.sq-notebook .sq-index-card h3 {
+.sq-index-card h2,
+.sq-index-card h3 {
   font-family: var(--sq-font-book);
   font-weight: 400;
 }
@@ -718,12 +716,56 @@ body.sq-notebook .sq-index-card h3 {
   font-weight: 700;
 }
 
-/* ---------- Focus and motion ---------- */
+/* ---------- A single sheet: pages with one job (log in, create a character, the level test) ---------- */
 
-.sq-book :is(button, a, textarea, select, input):focus-visible {
-  outline: 3px solid var(--sq-pen);
-  outline-offset: 2px;
+.sq-sheet {
+  max-width: 32rem;
+  margin-inline: auto;
+  padding: var(--sq-space-5);
+  background: var(--sq-page);
+  border: 1px solid var(--sq-page-edge);
+  border-radius: 0.35rem;
+  box-shadow:
+    0 2px 0 -1px var(--sq-page),
+    0 3px 0 -1px var(--sq-page-edge),
+    0 22px 40px -18px rgba(27, 42, 74, 0.35);
 }
+
+.sq-sheet-wide {
+  max-width: 46rem;
+}
+
+/* Long reading, like the privacy page */
+.sq-sheet-text {
+  max-width: 48rem;
+}
+
+.sq-sheet-intro {
+  color: var(--sq-ink-soft);
+  margin-bottom: var(--sq-space-4);
+}
+
+/* A line under the sheet for the other way in ("New here? Create an account") */
+.sq-sheet-aside {
+  max-width: 32rem;
+  margin: var(--sq-space-4) auto 0;
+  text-align: center;
+}
+
+@media (max-width: 575.98px) {
+  .sq-sheet {
+    padding: var(--sq-space-4) var(--sq-space-3);
+  }
+}
+
+/* Back links that sit above a sheet or page */
+.sq-back-link {
+  display: inline-block;
+  margin-bottom: var(--sq-space-3);
+  color: var(--sq-ink-soft);
+}
+
+/* ---------- Focus and motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .sq-plate-img,

@@ -4,18 +4,34 @@
 import { getHealth, redirectToLogin } from "./api.js";
 import { renderFooter } from "./components/footer.js";
 import { renderNavbar } from "./components/navbar.js";
+import { DASHBOARD_PAGE } from "./components/navigation.js";
 import { apiStatus } from "./components/status.js";
 import { showToast } from "./components/toast.js";
 import { clearSession, hasValidSession } from "./state.js";
 
-// Pages marked <body data-auth="required"> are only for logged-in players.
-// Returns false when the page is being left for the login page.
-function guardProtectedPage() {
-  if (document.body.dataset.auth === "required" && !hasValidSession()) {
+// <body data-auth="required">: only for logged-in players, everyone else goes to log in.
+// <body data-auth="guest">: the landing, login and register pages; a logged-in player is already
+// in the game, so they go back there instead of seeing a login form (#118).
+// Returns false when the page is being left.
+function guardPage() {
+  const access = document.body.dataset.auth;
+  if (access === "required" && !hasValidSession()) {
     redirectToLogin();
     return false;
   }
+  if (access === "guest" && hasValidSession()) {
+    window.location.replace(DASHBOARD_PAGE);
+    return false;
+  }
   return true;
+}
+
+// Skip links and focus after navigation need the page's main content to have an id
+function markMain() {
+  const main = document.querySelector("main");
+  if (!main) return;
+  main.id ||= "main";
+  main.tabIndex = -1;
 }
 
 function renderComponents() {
@@ -61,13 +77,16 @@ async function showApiStatus() {
   }
   const { state, label } = apiStatus(health);
 
+  // A working server is not news; only a problem is shown (#122)
   badges.forEach((badge) => {
     badge.dataset.state = state;
     badge.textContent = label;
+    badge.hidden = state === "ok";
   });
 }
 
-if (guardProtectedPage()) {
+if (guardPage()) {
+  markMain();
   renderComponents();
   wireLogout();
   wirePlannedFeatures();

@@ -172,7 +172,9 @@ def test_saying_no_to_everyone_ends_the_story_in_new_in_town(page: Page, console
     decisions = page.locator("#decision-list > li")
     expect(decisions).to_have_count(sum(1 for _, decision in SAY_NO_TO_EVERYTHING if decision))
     expect(page.locator("#decision-list")).to_contain_text("You chose: Say you are too tired after the journey.")
-    expect(page.get_by_role("link", name="Play again from the start")).to_have_attribute("href", "/pages/profile.html")
+    expect(page.get_by_role("link", name="Play again from the start")).to_have_attribute(
+        "href", "/pages/profile.html#reset"
+    )
     assert console.errors == []
 
 

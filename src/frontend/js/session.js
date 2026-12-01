@@ -1,9 +1,10 @@
 // Login flow shared by the login and register pages.
 
 import { ApiError, getCurrentUser, getProfile, loginUser } from "./api.js";
+import { DASHBOARD_PAGE } from "./components/navigation.js";
 import { setSession } from "./state.js";
 
-export const DASHBOARD_PAGE = "/pages/dashboard.html";
+export { DASHBOARD_PAGE };
 export const CHARACTER_PAGE = "/pages/character.html";
 
 // Exchanges email and password for a token and stores the session.

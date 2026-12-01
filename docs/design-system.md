@@ -83,6 +83,28 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
   bölünmez (`break-inside: avoid`), linkler düz metindir.
 - **Avatar ve portre:** `.sq-avatar`, `.sq-portrait`, küçük sürümü `.sq-portrait-sm`.
 
+## Bütün sitede tek dil (#118, #122)
+
+Her sayfa aynı fontları (Atkinson Hyperlegible, Young Serif, Kalam), `main.css`'i ve `notebook.css`'i yükler.
+Ortak kurallar `main.css`'te:
+
+- **Zemin ve kâğıt:** sayfa zemini masa rengidir (`--sq-desk`); `.sq-panel` defter kâğıdıdır (`--sq-page`, sayfa kenarı, hafif gölge).
+- **Başlıklar:** `h1`–`h3` ve `--sq-font-display` Young Serif'tir; tarayıcının sahte kalın üretmesi kapalıdır (`font-synthesis: none`).
+- **Düğmeler:** birincil eylem mürekkep laciverti (`.btn-primary`); diğerleri lacivert çerçeveli (`.btn-outline-primary`) ya da daha hafif (`.btn-outline-secondary`); kırmızı (`.btn-danger`, `.btn-outline-danger`) yalnızca silme ve sıfırlama içindir.
+- **Bağlantılar:** dolma kalem mavisi (`--sq-pen`, masada 8:1).
+- **Odak halkası:** sayfada dolma kalem mavisi, lacivert üst menüde amber; ikisi de 3:1'in üzerinde.
+- **Notlar (callout):** öneri, kilit nedeni, karar notu, gizlilik uyarısı, "sıradaki pratik" ve son kutusu tek görünümdedir: soldan renkli kenar, fosforlu kalem zemini; kilitli görev kesik kenar, son yeşil.
+- **Üst menü:** logo giriş yapmış oyuncuyu oyuna götürür; kendi menü öğesi olmayan sayfa ait olduğu öğeyi seçili gösterir (diyalog → City map, rapor → Progress, son → Quest journal, seviye testi → Profile); "Skip to content" bağlantısı vardır; sunucu durumu yalnızca bir sorun varken görünür.
+
+**Sayfa türleri:**
+
+| Tür | Sayfalar | Bileşen |
+|---|---|---|
+| Tek kâğıt | giriş, kayıt, karakter, seviye testi, gizlilik, 404 | `.sq-sheet` (+ `.sq-sheet-wide`, `.sq-sheet-text`), başlık `.sq-chapter-title` |
+| Açık defter | dashboard, diyalog | `.sq-book` |
+| Tam sayfa | harita, günlük, ilerleme, rapor, son, profil | `.sq-panel` kâğıtları |
+| Tanıtım | `index.html` | sol: başlık ve iki düğme; sağ: oyunun gerçek bir sayfası (kırmızı kalemle); altında üç adım ve dört mekân kartpostalı |
+
 ## Londra defteri
 
 Oyunun ana ekranları (dashboard, harita, diyalog) oyuncunun Londra'ya taşınırken tuttuğu bir **defter**

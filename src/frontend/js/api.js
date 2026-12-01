@@ -1,5 +1,6 @@
 // Thin wrapper around fetch for the SpeakQuest REST API (served under /api by FastAPI).
 
+import { loginUrl } from "./components/navigation.js";
 import { showToast } from "./components/toast.js";
 import { clearSession, getSession } from "./state.js";
 
@@ -44,9 +45,12 @@ export async function authRequest(path, options = {}) {
   }
 }
 
+// The player comes back to this page after logging in. "expired" says the session ended, so the
+// login page can tell them why they are there (#118).
 export function redirectToLogin() {
+  const expired = Boolean(getSession().token);
   clearSession();
-  window.location.assign(LOGIN_PAGE);
+  window.location.assign(loginUrl(window.location.pathname + window.location.search, { expired }));
 }
 
 // The one place that turns API errors into feedback for the player.

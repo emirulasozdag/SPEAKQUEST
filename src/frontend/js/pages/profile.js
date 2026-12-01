@@ -18,6 +18,8 @@ import { clearSession, setSession } from "../state.js";
 const form = document.querySelector("#character-form");
 const fieldset = document.querySelector("#character-fields");
 const alertBox = document.querySelector("#character-alert");
+// Messages about the account (password, reset) appear in the account section, not above the character
+const accountAlert = document.querySelector("#account-alert");
 const submitButton = form.querySelector('button[type="submit"]');
 const emailText = document.querySelector("#account-email");
 
@@ -118,7 +120,7 @@ passwordForm.addEventListener("submit", async (event) => {
     setSession({ token, tokenExpiresAt: Date.now() + expiresIn * 1000 });
     passwordForm.reset();
     closeDialog(passwordForm);
-    showAlert(alertBox, "Your password was changed. You were logged out on every other device.", "success");
+    showAlert(accountAlert, "Your password was changed. You were logged out on every other device.", "success");
   } catch (error) {
     // 403: wrong password; 429: too many wrong passwords, the message says to wait
     if (error instanceof ApiError && (error.status === 403 || error.status === 429)) {
@@ -154,7 +156,13 @@ resetForm.addEventListener("submit", async (event) => {
     await resetProgress();
     resetForm.reset();
     closeDialog(resetForm);
-    showAlert(alertBox, "Your game progress was reset. Your adventure starts again from the city map.", "success");
+    showAlert(accountAlert, "Your game progress was reset. Your adventure starts again from the city map.", "success");
+    // The next step, right where the message is (#118)
+    const map = document.createElement("a");
+    map.className = "alert-link d-block mt-1";
+    map.href = "/pages/map.html";
+    map.textContent = "Open the city map";
+    accountAlert.append(map);
   } catch (error) {
     if (error instanceof ApiError && error.status !== 401) {
       showAlert(resetAlert, "Your progress could not be reset. Please try again.");
@@ -170,3 +178,10 @@ clearErrorsOnEdit(deleteForm);
 clearErrorsOnEdit(passwordForm);
 clearErrorsOnEdit(resetForm);
 loadProfile();
+
+// "Play again from the start" on the ending screen opens the reset dialog directly (#118)
+if (window.location.hash === "#reset") {
+  window.addEventListener("load", () => {
+    window.bootstrap.Modal.getOrCreateInstance(document.querySelector("#reset-dialog")).show();
+  });
+}
