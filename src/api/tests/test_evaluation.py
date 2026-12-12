@@ -37,15 +37,24 @@ def dataset() -> dict:
     return json.loads(DATASET.read_text(encoding="utf-8"))
 
 
-def sentence(sid, kind="error", errors=("past_simple",), understood=True) -> Sentence:
+def sentence(sid, kind="error", errors=("past_simple",), understood=True, used=(), american=False) -> Sentence:
     labels = frozenset(SkillCategory(e) for e in errors)
-    return Sentence(sid, kind, "the_job_interview", EnglishLevel.B1, "Hi.", "text", labels, understood)
+    correct_use = frozenset(SkillCategory(e) for e in used)
+    return Sentence(
+        sid, kind, "the_job_interview", EnglishLevel.B1, "Hi.", "text", labels, understood, correct_use, american
+    )
 
 
-def record(sid, detected=(), understood=True, status="ok") -> dict:
+def record(sid, detected=(), understood=True, status="ok", credited=()) -> dict:
     if status != "ok":
         return {"id": sid, "status": status, "reason": "invalid_reply"}
-    return {"id": sid, "status": "ok", "detected": sorted(detected), "communication_success": understood}
+    return {
+        "id": sid,
+        "status": "ok",
+        "detected": sorted(detected),
+        "communication_success": understood,
+        "credited": sorted(credited),
+    }
 
 
 # --- the labelled dataset --------------------------------------------------------------------
@@ -113,6 +122,11 @@ def test_the_labelling_status_is_recorded():
         ({"kind": "joke"}, "kind must be"),
         ({"understood": "false"}, "true or false"),
         ({"scene": "the_space_station"}, "unknown scene"),
+        ({"correctly_used": ["spelling"]}, "spelling"),
+        ({"correctly_used": ["present_simple"]}, "cannot also be correctly used"),
+        ({"kind": "unclear", "understood": False, "errors": [], "correctly_used": ["prepositions"]}, "no correct use"),
+        ({"american": True}, "only on a 'correct' sentence"),
+        ({"american": "yes"}, "only on a 'correct' sentence"),
     ],
 )
 def test_wrong_labels_are_rejected(change, problem):
@@ -121,6 +135,22 @@ def test_wrong_labels_are_rejected(change, problem):
 
     with pytest.raises(ValueError, match=problem):
         load_dataset(data)
+
+
+def test_a_sentence_without_a_correct_use_label_is_rejected():
+    data = dataset()
+    del data["sentences"][0]["correctly_used"]
+
+    with pytest.raises(ValueError, match="correctly_used"):
+        load_dataset(data)
+
+
+def test_every_category_has_correct_use_labels_and_there_are_american_sentences():
+    sentences = load_dataset(dataset())
+
+    for category in SkillCategory:
+        assert sum(category in s.correctly_used for s in sentences) >= 5, category
+    assert sum(s.american for s in sentences) >= 5
 
 
 def test_duplicate_ids_and_a_too_small_set_are_rejected():
@@ -253,6 +283,110 @@ def test_reports_render_every_metric():
 
     assert "past_simple" in summary and "yanlışlıkla başarısız" in summary
     assert "Önce (before)" in comparison and "| = |" in comparison
+
+
+# --- correct use -----------------------------------------------------------------------------
+
+
+def test_correct_use_recall_and_precision():
+    sentences = [
+        sentence("a", errors=(), kind="correct", used=("prepositions",)),
+        sentence("b", errors=(), kind="correct", used=("prepositions",)),
+        sentence("c", used=()),
+        sentence("d", used=()),
+    ]
+    records = [
+        record("a", credited=["prepositions"]),  # found
+        record("b"),  # missed
+        record("c", credited=["prepositions"]),  # an unjustified score rise
+        record("d"),
+    ]
+
+    metrics = score(sentences, records)
+
+    used = metrics["correct_use"]["prepositions"]
+    assert (used["tp"], used["fn"], used["fp"], used["tn"]) == (1, 1, 1, 1)
+    assert (used["expected"], used["recall"], used["precision"]) == (2, 0.5, 0.5)
+    assert [m["id"] for m in metrics["correct_use_misses"]] == ["b", "c"]
+    # Nothing expected and nothing credited: no rate, not a zero
+    assert metrics["correct_use"]["past_simple"]["precision"] is None
+
+
+def test_a_skill_credited_for_an_unclear_sentence_lowers_precision():
+    sentences = [sentence("u", kind="unclear", errors=(), understood=False)]
+
+    used = score(sentences, [record("u", credited=["vocabulary_usage"])])["correct_use"]["vocabulary_usage"]
+
+    assert (used["fp"], used["precision"]) == (1, 0.0)
+
+
+def test_records_of_an_older_run_are_not_graded_for_correct_use():
+    sentences = [sentence("a", errors=(), kind="correct", used=("prepositions",))]
+    old = record("a")
+    del old["credited"]
+
+    used = score(sentences, [old])["correct_use"]["prepositions"]
+
+    assert (used["expected"], used["recall"]) == (0, None)
+
+
+@pytest.mark.parametrize(
+    ("reply", "said", "credited"),
+    [
+        ({"detected_errors": []}, ["past_simple", "prepositions"], ["past_simple", "prepositions"]),
+        # A mistake in the category wins over its correct use (the game's own rule)
+        ({}, ["past_simple", "prepositions"], ["prepositions"]),
+        # A message that was not understood credits nothing
+        ({"communication_success": False, "feedback": "Unclear."}, ["prepositions"], []),
+    ],
+)
+def test_a_run_saves_what_the_model_said_and_what_the_game_would_credit(reply, said, credited):
+    sentences = load_dataset(dataset())[:1]
+    fake = FakeAiClient(reply_json(correctly_used=said, **reply))
+
+    [saved] = run_analysis(fake, sentences, delay=0, repeat=1, sleep=lambda _: None)
+
+    assert saved["correctly_used"] == said
+    assert saved["credited"] == credited
+
+
+def test_american_english_is_reported_on_its_own():
+    sentences = [
+        sentence("us1", kind="correct", errors=(), american=True),
+        sentence("us2", kind="correct", errors=(), american=True),
+        sentence("gb", kind="correct", errors=()),
+    ]
+    records = [record("us1", ["vocabulary_usage"]), record("us2", understood=False), record("gb", ["prepositions"])]
+
+    metrics = score(sentences, records)
+
+    assert metrics["american_false_positive"] == {"count": 1, "of": 2, "rate": 0.5}
+    assert metrics["american_false_failure"] == {"count": 1, "of": 2, "rate": 0.5}
+    assert metrics["clean_false_positive"]["of"] == 3
+
+
+def test_reports_show_correct_use_and_american_english():
+    sentences = [sentence("us", kind="correct", errors=(), used=("prepositions",), american=True)]
+    metrics = score(sentences, [record("us", credited=["prepositions"])])
+
+    summary = summary_markdown(metrics)
+    comparison = compare_markdown({"label": "a", "metrics": metrics}, {"label": "b", "metrics": metrics})
+
+    assert "| prepositions | 1 | 100% | 100% |" in summary
+    assert "Amerikan İngilizcesinde hata sayılma: 0% (0/1)" in summary
+    assert "| prepositions | 100% → 100% | 100% → 100% |" in comparison
+
+
+def test_a_run_file_from_before_these_metrics_can_still_be_compared():
+    new = score([sentence("us", kind="correct", errors=(), used=("prepositions",), american=True)],
+                [record("us", credited=["prepositions"])])
+    added = ("correct_use", "correct_use_misses", "american_false_positive", "american_false_failure")
+    old = {key: value for key, value in new.items() if key not in added}
+
+    comparison = compare_markdown({"label": "old", "metrics": old}, {"label": "new", "metrics": new})
+
+    assert "| Amerikan İngilizcesinde hata sayılma | – | 0% (0/1) | – |" in comparison
+    assert "| prepositions | – → 100% | – → 100% |" in comparison
 
 
 # --- a run with a fake AI --------------------------------------------------------------------

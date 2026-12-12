@@ -53,6 +53,7 @@ from app.services.ai.prompts import (  # noqa: E402
     QuestBrief,
     build_prompt,
 )
+from app.services.dialogue import learnable_analysis, well_used  # noqa: E402
 
 KINDS = ("error", "correct", "unclear")
 MIN_SENTENCES = 40
@@ -79,6 +80,10 @@ class Sentence:
     player: str
     errors: frozenset[SkillCategory]
     understood: bool
+    # The categories the player used correctly: what should raise the skill score
+    correctly_used: frozenset[SkillCategory] = frozenset()
+    # A correct sentence in American English, reported on its own: the game is set in London
+    american: bool = False
 
 
 def load_dataset(data: Mapping, min_sentences: int = MIN_SENTENCES) -> list[Sentence]:
@@ -99,6 +104,8 @@ def load_dataset(data: Mapping, min_sentences: int = MIN_SENTENCES) -> list[Sent
                 player=raw["player"].strip(),
                 errors=frozenset(SkillCategory(c) for c in raw["errors"]),
                 understood=raw["understood"],
+                correctly_used=frozenset(SkillCategory(c) for c in raw["correctly_used"]),
+                american=raw.get("american", False),
             )
         except (KeyError, ValueError) as exc:
             problems.append(f"{sid}: {exc}")
@@ -119,6 +126,12 @@ def load_dataset(data: Mapping, min_sentences: int = MIN_SENTENCES) -> list[Sent
             problems.append(f"{sid}: a 'correct' sentence has no errors and is understood")
         if sentence.kind == "unclear" and (sentence.errors or sentence.understood):
             problems.append(f"{sid}: an 'unclear' sentence is not understood and has no error labels")
+        if sentence.correctly_used & sentence.errors:
+            problems.append(f"{sid}: a category with a mistake cannot also be correctly used")
+        if sentence.kind == "unclear" and sentence.correctly_used:
+            problems.append(f"{sid}: an 'unclear' sentence shows no correct use")
+        if not isinstance(sentence.american, bool) or (sentence.american and sentence.kind != "correct"):
+            problems.append(f"{sid}: american is true only on a 'correct' sentence")
         if not sentence.player or not sentence.npc_line:
             problems.append(f"{sid}: empty text")
         sentences.append(sentence)
@@ -167,6 +180,10 @@ def outcome_record(sentence: Sentence, result: AnalysisResult, seconds: float) -
             for e in analysis.detected_errors
         ],
         npc_reply=analysis.npc_reply,
+        # What the model said, and what of it would raise a skill score: the game's own rule drops
+        # a category that also has a mistake, and everything when the message was not understood
+        correctly_used=sorted({str(c) for c in analysis.correctly_used}),
+        credited=[str(c) for c in well_used(learnable_analysis(analysis))],
     )
     return record
 
@@ -203,6 +220,23 @@ def _rate(part: int, whole: int) -> dict:
     return {"count": part, "of": whole, "rate": round(part / whole, 3) if whole else None}
 
 
+def _correct_use(graded: Sequence[tuple[Sentence, dict]], category: SkillCategory) -> dict:
+    """Recall and precision of the correct uses that would raise this skill's score."""
+    tp = fp = fn = tn = 0
+    for sentence, record in graded:
+        expected, found = category in sentence.correctly_used, category.value in record["credited"]
+        tp += expected and found
+        fn += expected and not found
+        fp += found and not expected
+        tn += not expected and not found
+    return {
+        "expected": tp + fn,
+        "recall": round(tp / (tp + fn), 3) if tp + fn else None,
+        "precision": round(tp / (tp + fp), 3) if tp + fp else None,
+        "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+    }
+
+
 def score(sentences: Iterable[Sentence], records: Iterable[dict]) -> dict:
     """Every metric of one run. Records the AI could not answer are counted and left out."""
     by_id = {s.id: s for s in sentences}
@@ -227,9 +261,14 @@ def score(sentences: Iterable[Sentence], records: Iterable[dict]) -> dict:
             "tp": tp, "fp": fp, "fn": fn, "tn": tn,
         }
 
+    # Unclear sentences count here too: a skill credited for one is an unjustified score rise.
+    # Records of runs made before correct use was measured have nothing to grade.
+    used = [(by_id[r["id"]], r) for r in answered if "credited" in r]
+
     errors = [(s, r) for s, r in graded if s.kind == "error"]
     correct = [(s, r) for s, r in graded if s.kind == "correct"]
     unclear = [(by_id[r["id"]], r) for r in answered if by_id[r["id"]].kind == "unclear"]
+    american = [(s, r) for s, r in correct if s.american]
 
     confusion: dict[str, Counter] = {category.value: Counter() for category in SkillCategory}
     for sentence, record in errors:
@@ -241,6 +280,9 @@ def score(sentences: Iterable[Sentence], records: Iterable[dict]) -> dict:
         "answered": len(answered),
         "unavailable": _rate(len(records) - len(answered), len(records)),
         "categories": categories,
+        "correct_use": {category.value: _correct_use(used, category) for category in SkillCategory},
+        "american_false_positive": _rate(sum(bool(r["detected"]) for _, r in american), len(american)),
+        "american_false_failure": _rate(sum(r["communication_success"] is False for _, r in american), len(american)),
         "exact_match": _rate(sum(set(r["detected"]) == {c.value for c in s.errors} for s, r in graded), len(graded)),
         "error_found": _rate(sum(_found_any(s, r) for s, r in errors), len(errors)),
         "clean_false_positive": _rate(sum(bool(r["detected"]) for _, r in correct), len(correct)),
@@ -253,6 +295,12 @@ def score(sentences: Iterable[Sentence], records: Iterable[dict]) -> dict:
             {"id": s.id, "player": s.player, "expected": sorted(c.value for c in s.errors), "detected": r["detected"]}
             for s, r in graded
             if set(r["detected"]) != {c.value for c in s.errors}
+        ],
+        "correct_use_misses": [
+            {"id": s.id, "player": s.player, "expected": sorted(c.value for c in s.correctly_used),
+             "credited": sorted(r["credited"])}
+            for s, r in used
+            if set(r["credited"]) != {c.value for c in s.correctly_used}
         ],
         "communication_misses": [
             {"id": s.id, "player": s.player, "expected": s.understood, "got": r["communication_success"]}
@@ -353,7 +401,10 @@ def _pct(value: dict | float | None) -> str:
     return "–" if rate is None else f"{rate * 100:.0f}%"
 
 
-def _frac(value: dict) -> str:
+def _frac(value: dict | None) -> str:
+    # None: a run file written before this metric existed
+    if value is None:
+        return "–"
     return f"{_pct(value)} ({value['count']}/{value['of']})"
 
 
@@ -375,7 +426,17 @@ def summary_markdown(metrics: dict) -> str:
         f"- Hatalı cümlede doğru kategorinin bulunması: {_frac(metrics['error_found'])}",
         f"- Kategori kümesinin birebir doğru olması: {_frac(metrics['exact_match'])}",
         f"- Kullanılamayan cevap: {_frac(metrics['unavailable'])}",
+        f"- Hatasız Amerikan İngilizcesinde hata sayılma: {_frac(metrics['american_false_positive'])}",
+        f"- Hatasız Amerikan İngilizcesinde yanlışlıkla başarısız: {_frac(metrics['american_false_failure'])}",
+        "",
+        "Doğru kullanım (beceri puanını yükselten `correctly_used`):",
+        "",
+        "| Kategori | Beklenen | Recall | Precision |",
+        "|---|---|---|---|",
     ]
+    for category, m in metrics["correct_use"].items():
+        cells = [category, str(m["expected"]), _pct(m["recall"]), _pct(m["precision"])]
+        lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
 
@@ -389,18 +450,30 @@ def compare_markdown(before: dict, after: dict) -> str:
         ("Hatalıda doğru kategori", "error_found", True),
         ("Kategori kümesi birebir", "exact_match", True),
         ("Kullanılamayan cevap", "unavailable", False),
+        ("Amerikan İngilizcesinde hata sayılma", "american_false_positive", False),
+        ("Amerikan İngilizcesinde yanlışlıkla başarısız", "american_false_failure", False),
     ]
     lines = [f"| Ölçüt | Önce ({before['label']}) | Sonra ({after['label']}) | Yön |", "|---|---|---|---|"]
     for title, key, higher_is_better in rows:
-        delta = (a[key]["rate"] or 0) - (b[key]["rate"] or 0)
-        better = delta > 0 if higher_is_better else delta < 0
-        mark = "=" if abs(delta) < 0.0005 else ("daha iyi" if better else "daha kötü")
-        lines.append(f"| {title} | {_frac(b[key])} | {_frac(a[key])} | {mark} |")
+        old, new = b.get(key), a.get(key)
+        if old is None or new is None or old["rate"] is None or new["rate"] is None:
+            mark = "–"
+        else:
+            delta = new["rate"] - old["rate"]
+            better = delta > 0 if higher_is_better else delta < 0
+            mark = "=" if abs(delta) < 0.0005 else ("daha iyi" if better else "daha kötü")
+        lines.append(f"| {title} | {_frac(old)} | {_frac(new)} | {mark} |")
     lines += ["", "| Kategori | Recall önce → sonra | Precision önce → sonra |", "|---|---|---|"]
     for category in b["categories"]:
         cb, ca = b["categories"][category], a["categories"][category]
         recall = f"{_pct(cb['recall'])} → {_pct(ca['recall'])}"
         precision = f"{_pct(cb['precision'])} → {_pct(ca['precision'])}"
+        lines.append(f"| {category} | {recall} | {precision} |")
+    lines += ["", "| Doğru kullanım | Recall önce → sonra | Precision önce → sonra |", "|---|---|---|"]
+    for category in b["categories"]:
+        cb, ca = (m.get("correct_use", {}).get(category, {}) for m in (b, a))
+        recall = f"{_pct(cb.get('recall'))} → {_pct(ca.get('recall'))}"
+        precision = f"{_pct(cb.get('precision'))} → {_pct(ca.get('precision'))}"
         lines.append(f"| {category} | {recall} | {precision} |")
     return "\n".join(lines)
 
