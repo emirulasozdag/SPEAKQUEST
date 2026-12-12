@@ -8,6 +8,7 @@ const AI_OFFLINE = new Set(["not_configured", "auth", "model_not_found"]);
 export function apiStatus(health) {
   if (!health) return { state: "down", label: "Server offline" };
   if (health.database !== "ok") return { state: "down", label: "Server online, database offline" };
+  if (health.database_schema === "outdated") return { state: "warn", label: "Server online, database update needed" };
   if (AI_OFFLINE.has(health.ai)) return { state: "warn", label: "Server online, AI offline" };
   return { state: "ok", label: "Server online" };
 }

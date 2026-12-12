@@ -39,7 +39,7 @@ def free_port() -> int:
 def live_server():
     """The whole app (API and frontend) on http://127.0.0.1:<port>, for the whole test session."""
     port = free_port()
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning", lifespan="off"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
     deadline = time.monotonic() + 15
@@ -89,6 +89,7 @@ def browser_database(tmp_path, monkeypatch):
     app.dependency_overrides[get_ai_client] = lambda: FakeAiClient()
     # The status badge in the navbar asks /api/health about the test database, not the real one
     monkeypatch.setattr(health, "database_is_reachable", reachable)
+    monkeypatch.setattr(health, "schema_status", lambda: "unknown")
     # The tests' fake AI counts as a configured provider, so /api/health does not depend on whether
     # the machine running the tests has an AI key in .env (CI has none and showed "AI offline")
     monkeypatch.setattr(health, "is_configured", lambda settings: True)

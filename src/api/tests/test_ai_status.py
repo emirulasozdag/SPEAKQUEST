@@ -148,4 +148,4 @@ def test_health_never_calls_the_provider_and_never_shows_the_key(client, setting
 
     assert response.status_code == 200
     assert KEY not in response.text
-    assert set(response.json()) == {"status", "database", "environment", "ai"}
+    assert set(response.json()) == {"status", "database", "database_schema", "environment", "ai"}

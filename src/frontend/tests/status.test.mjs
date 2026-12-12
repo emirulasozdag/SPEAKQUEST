@@ -46,3 +46,23 @@ test("an AI setup problem does not promise that trying again helps", () => {
   assert.match(text, /Your text is still in the box\./);
   assert.doesNotMatch(text, /Try again in a moment/);
 });
+
+test("an outdated database asks for an update, even when the AI is offline too", () => {
+  for (const ai of ["ok", "auth"]) {
+    assert.deepEqual(apiStatus({ ...healthy, database_schema: "outdated", ai }), {
+      state: "warn",
+      label: "Server online, database update needed",
+    });
+  }
+});
+
+test("a schema that is current or cannot be told is not a problem", () => {
+  for (const database_schema of ["ok", "unknown"]) {
+    assert.deepEqual(apiStatus({ ...healthy, database_schema }), { state: "ok", label: "Server online" });
+  }
+});
+
+test("a database that is offline comes before its schema", () => {
+  const health = { ...healthy, database: "unavailable", database_schema: "outdated" };
+  assert.equal(apiStatus(health).label, "Server online, database offline");
+});

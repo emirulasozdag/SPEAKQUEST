@@ -306,7 +306,7 @@ docker compose up --build
 |---|---|
 | http://localhost:8000 | Uygulama (frontend) |
 | http://localhost:8000/api/docs | Otomatik API dokümantasyonu (Swagger) |
-| http://localhost:8000/api/health | API, veritabanı ve AI durumu |
+| http://localhost:8000/api/health | API, veritabanı, şema ve AI durumu |
 
 `.env` dosyası olmadan da geliştirme varsayılanlarıyla çalışır. Değerleri değiştirmek için
 `.env.example` dosyasını `.env` olarak kopyalayın. `.env` dosyası `.gitignore` içindedir ve asla
@@ -384,6 +384,19 @@ Yeni bir model `src/api/app/models/` altına eklenince migration şöyle oluştu
 docker compose exec api alembic revision --autogenerate -m "create player_profiles table"
 docker compose restart api
 ```
+
+**Sorun giderme: "database update needed".** `docker compose` migration'ları yalnızca konteyner başlarken
+uygular, `--reload` ise yeni kodu hemen yükler. Yeni migration içeren bir dal çektikten sonra üst menüde _"Server
+online, database update needed"_ görünürse:
+
+```bash
+docker compose restart api
+```
+
+Docker olmadan `src/api` içinde `alembic upgrade head` çalıştırın. `/api/health` cevabındaki `database_schema`
+alanı `ok`, `outdated` ya da `unknown` olur (`unknown`: veritabanı okunamıyor, `alembic_version` tablosu yok ya
+da veritabanı koddan ileride). Eksik migration'ların adı API logunda bir kez yazar
+(`docker compose logs api`). Migration kendiliğinden çalıştırılmaz.
 
 Mevcut tablolar: `users`, `player_profiles`, `locations`, `npcs`, `quest_templates`, `quest_progress`,
 `dialogue_messages`, `language_errors`, `skill_observations`, `story_states`, `npc_relationships`,

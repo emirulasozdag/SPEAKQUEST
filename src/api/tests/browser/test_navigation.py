@@ -6,6 +6,7 @@ import re
 import pytest
 from playwright.sync_api import Page, expect
 
+from app.routers import health
 from tests.browser.game import PASSWORD, log_in
 
 pytestmark = pytest.mark.browser
@@ -148,4 +149,15 @@ def test_skip_to_content_moves_past_the_menu(page: Page, console, game_api):
     page.keyboard.press("Enter")
 
     expect(page.locator("main")).to_be_focused()
+    assert console.errors == []
+
+
+def test_the_menu_says_when_the_database_needs_an_update(page: Page, console, monkeypatch):
+    monkeypatch.setattr(health, "schema_status", lambda: "outdated")
+
+    page.goto("/")
+
+    status = page.locator("[data-api-status]").first
+    expect(status).to_have_text("Server online, database update needed")
+    expect(status).to_be_visible()
     assert console.errors == []
