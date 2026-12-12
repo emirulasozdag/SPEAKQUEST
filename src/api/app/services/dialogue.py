@@ -160,13 +160,26 @@ def summarize(messages: list[DialogueMessage], errors: list[LanguageError]) -> C
     )
 
 
+def learnable_analysis(analysis: DialogueAnalysis) -> DialogueAnalysis:
+    """What of the AI's analysis is evidence about the player's English (#125).
+
+    A message the NPC did not understand has no known meaning, so any "correction" of it is the
+    model's guess at what the player wanted to say. Neither its mistakes nor its correct uses
+    are kept: they are not shown, stored or counted in any skill.
+    """
+    if analysis.communication_success:
+        return analysis
+    return analysis.model_copy(update={"detected_errors": [], "correctly_used": []})
+
+
 def send_message(db: Session, user_id: int, text: str, client: AiClient | None) -> DialogueTurn:
     """Answer one player message in the active quest.
 
     The AI only analyses and suggests. Everything that changes the game happens here, in one
     transaction, and only after the AI reply was validated: both messages are stored, the Learning
     Engine records the mistakes, and the Story Engine accepts or refuses the suggested action.
-    If the AI fails, nothing is stored and nothing changes.
+    If the AI fails, nothing is stored and nothing changes. A message that was not understood is
+    stored, but teaches the Learning Engine nothing (learnable_analysis).
 
     The AI call can take many seconds, so no transaction (and no database connection) is held
     while it runs. Afterwards the quest's progress row is locked and read again: objectives met by
@@ -195,7 +208,7 @@ def send_message(db: Session, user_id: int, text: str, client: AiClient | None) 
             status="ai_unavailable", quest_id=quest.id, npc_reply=result.npc_reply, ai_reason=result.reason
         )
 
-    analysis = result.analysis
+    analysis = learnable_analysis(result.analysis)
     progress = _lock_active_progress(db, progress_id)
     if progress is None:
         db.rollback()

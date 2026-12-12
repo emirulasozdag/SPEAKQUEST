@@ -249,7 +249,8 @@ Past Simple puanını artırmaz.
 Beceri puanları ve tekrar eden hata kuralı (#16) bu kayıtlardan her istekte hesaplanır, ayrı bir
 tabloda saklanmaz (aşağıdaki "Beceri puanları" bölümü).
 
-Satırları yalnızca `engines/learning.record_message_analysis()` yazar. Bir mesajdaki her kategori
+Satırları yalnızca `engines/learning.record_message_analysis()` yazar. `communication_success` false olan
+mesaj için `language_errors` ve `skill_observations` satırı yazılmaz (#125). Bir mesajdaki her kategori
 tek fırsattır: aynı kategoride hem hata hem doğru kullanım varsa sonuç `incorrect` olur.
 
 **API:** `POST /api/dialogue/message` (`{"message": "..."}`) aktif görevdeki NPC'ye mesaj gönderir.
@@ -257,7 +258,7 @@ Akış `services/dialogue.send_message()` içindedir: mesaj kırpılır; boşsa 
 aşıyorsa `422`, karakter ya da aktif görev yoksa `409`. Dil modeline yalnızca NPC, görev, seviye,
 kısa bir hikâye özeti, son mesajlar ve oyuncunun pratik odağı (bir beceri adı, #20) gider. Cevap doğrulandıktan sonra tek transaction'da oyuncu
 mesajı (`communication_success` ile) ve NPC cevabı saklanır, hatalar ve fırsatlar Learning Engine
-üzerinden yazılır, önerilen hikâye aksiyonu Story Engine'e (`apply_suggested_action`) iletilir. Cevap
+üzerinden yazılır (mesaj anlaşılmadıysa hiçbiri yazılmaz ve `corrections` boş döner, #125), önerilen hikâye aksiyonu Story Engine'e (`apply_suggested_action`) iletilir. Cevap
 `npc_reply`, `communication_success`, `corrections` (`original → corrected` + Türkçe açıklama),
 `feedback`, `story_action` (`suggested`, `accepted`) ve saklanan iki mesajı içerir. Dil modeli
 yapılandırılmamışsa, hata verirse ya da geçersiz cevap dönerse yine `200` döner ama
