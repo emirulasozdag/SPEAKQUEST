@@ -1,12 +1,15 @@
 """FastAPI entry point: registers the API routers and serves the static frontend."""
 
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import check_secret_key, get_settings
+from app.core.database import schema_status
 from app.core.errors import http_error_handler, validation_error_handler
 from app.core.frontend import FrontendFiles
 from app.core.logging import RequestContextMiddleware, configure_logging
@@ -18,7 +21,16 @@ configure_logging()
 # Stops the app here, before it serves anything, when the key is unsafe outside development
 check_secret_key(settings, logging.getLogger("speakquest.startup"))
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    # Says in the log right away when migrations are waiting, without running them (#132)
+    schema_status()
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title=settings.app_name,
     version="0.1.0",
     docs_url="/api/docs",
