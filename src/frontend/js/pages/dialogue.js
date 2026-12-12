@@ -34,6 +34,8 @@ const alertBox = document.querySelector("#dialogue-alert");
 const emptyBox = document.querySelector("#dialogue-empty");
 const content = document.querySelector("#dialogue-content");
 const conversation = document.querySelector("#conversation");
+const pendingBox = document.querySelector("#pending-turn");
+const typingStatus = document.querySelector("#typing-status");
 const form = document.querySelector("#message-form");
 const input = document.querySelector("#player-message");
 const counter = document.querySelector("#message-count");
@@ -74,10 +76,7 @@ function scrollToLatest() {
 function npcBubble(text) {
   const row = document.createElement("div");
   row.className = "sq-bubble-row";
-  const portrait = document.createElement("img");
-  portrait.className = `sq-portrait sq-portrait-sm sq-${state.quest.location_slug}`;
-  portrait.src = portraitUrl(state.quest.npc_slug);
-  portrait.alt = "";
+  const portrait = npcPortrait();
   const bubble = document.createElement("div");
   bubble.className = "sq-bubble sq-bubble-npc";
   const speaker = document.createElement("p");
@@ -249,6 +248,52 @@ function playerLine(text, corrections) {
   // The plain text, for the corrected sentence (the bubble's own text also holds the corrections)
   bubble.dataset.text = text;
   return bubble;
+}
+
+// A reply slower than this is still normal (the AI has up to 30 seconds), so the page says so
+const SLOW_REPLY_MS = 8000;
+let slowTimer;
+
+function npcPortrait() {
+  const portrait = document.createElement("img");
+  portrait.className = `sq-portrait sq-portrait-sm sq-${state.quest.location_slug}`;
+  portrait.src = portraitUrl(state.quest.npc_slug);
+  portrait.alt = "";
+  return portrait;
+}
+
+// The player's line and "Alex is writing…" while the answer is on its way. Only a preview: it is
+// removed whatever the answer is, so nothing the server has not confirmed stays in the conversation.
+function showPending(text) {
+  const name = state.npc?.name ?? "Character";
+  const row = document.createElement("div");
+  row.className = "sq-bubble-row";
+  // Screen readers hear it once, from the status line
+  row.setAttribute("aria-hidden", "true");
+  const bubble = document.createElement("div");
+  bubble.className = "sq-bubble sq-bubble-npc sq-typing";
+  const words = document.createElement("span");
+  words.textContent = `${name} is writing…`;
+  const dots = document.createElement("span");
+  dots.className = "sq-typing-dots";
+  dots.append(...[1, 2, 3].map(() => document.createElement("span")));
+  bubble.append(words, dots);
+  row.append(npcPortrait(), bubble);
+
+  pendingBox.replaceChildren(playerBubble(text), row);
+  pendingBox.hidden = false;
+  typingStatus.textContent = `${name} is writing…`;
+  slowTimer = window.setTimeout(() => {
+    words.textContent = `Still thinking… ${name} sometimes needs a little longer.`;
+  }, SLOW_REPLY_MS);
+  pendingBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function clearPending() {
+  window.clearTimeout(slowTimer);
+  pendingBox.hidden = true;
+  pendingBox.replaceChildren();
+  typingStatus.textContent = "";
 }
 
 function addTurn(turn) {
@@ -445,6 +490,8 @@ function setSending(sending) {
   input.readOnly = sending;
   document.querySelector("#voice-button").disabled = sending || state.finished;
   document.querySelector("#retry-button").disabled = sending;
+  // These write into the reply box, which is cleared when the answer arrives
+  document.querySelectorAll(".sq-rewrite, .sq-starter").forEach((button) => (button.disabled = sending));
 }
 
 async function sendCurrentMessage() {
@@ -459,14 +506,19 @@ async function sendCurrentMessage() {
   alertBox.hidden = true;
   retryBox.hidden = true;
   setSending(true);
+  dictation.stop();
+  showPending(message);
   try {
     const turn = await sendDialogueMessage(message, isPractice(message, state.practiceSentence));
+    clearPending();
     if (turn.status === "ai_unavailable") {
       // Nothing was saved, so the text stays in the box and can be sent again
       document.querySelector("#retry-text").textContent = aiUnavailableText(turn.ai_problem);
       // Sending again cannot help while the server's AI settings are wrong (#105)
       document.querySelector("#retry-button").hidden = turn.ai_problem === "setup";
       retryBox.hidden = false;
+      // Waiting scrolled up to the pending line, so bring what happened into view
+      retryBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
       return;
     }
     input.value = "";
@@ -477,15 +529,19 @@ async function sendCurrentMessage() {
     showObjectives(turn.objectives, turn.newly_met);
     announceBadges(turn.badges_earned);
   } catch (error) {
+    clearPending();
     if (error instanceof ApiError && error.status !== 0 && error.status !== 401) {
       showAlert(alertBox, error.message, "danger");
+      alertBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
       if (error.status === 409) lockConversation("This quest is not active.");
     } else {
       handleApiError(error);
+      form.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
   } finally {
     setSending(false);
-    if (!state.finished) input.focus();
+    // Without preventScroll, pressing Send would jump back to the reply box and hide the answer
+    if (!state.finished) input.focus({ preventScroll: true });
   }
 }
 

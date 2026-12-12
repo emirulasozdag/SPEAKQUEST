@@ -220,6 +220,8 @@ export function createDictation({ button, input, status, onChange, scope = globa
       showStatus("Listening… speak in English, then press Stop or pause.");
     };
     recognition.onresult = (event) => {
+      // The box is read-only while a message is on its way; speech arriving then would be lost
+      if (input.readOnly) return;
       let finalText = "";
       let interim = "";
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
@@ -241,7 +243,8 @@ export function createDictation({ button, input, status, onChange, scope = globa
       if (status.textContent.startsWith("Listening") || status.textContent.startsWith("Heard")) {
         showStatus("Check the text, change anything you like, then send it.");
       }
-      input.focus();
+      // While a message is on its way the page shows it; focusing must not scroll away from it
+      input.focus({ preventScroll: input.readOnly });
     };
 
     try {
