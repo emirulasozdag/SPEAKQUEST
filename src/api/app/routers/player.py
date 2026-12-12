@@ -1,10 +1,11 @@
 from dataclasses import asdict
+from datetime import tzinfo
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user, player_time_zone
 from app.models.user import User
 from app.schemas.badges import BadgesResponse
 from app.schemas.player import ProfileResponse, ProfileUpdateRequest, ProgressResponse, ReminderOut, WeakestSkillOut
@@ -68,13 +69,14 @@ def reset_game(
 def player_progress(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    zone: tzinfo = Depends(player_time_zone),
 ) -> ProgressResponse:
     """The logged-in player's level, XP, completed quests, weakest skill and last activity."""
     progress = get_progress(db, current_user.id)
     if progress is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Create your character first.")
     level = ProfileResponse.model_validate(progress.profile)
-    reminder = get_reminder(db, current_user.id, progress.last_activity_at)
+    reminder = get_reminder(db, current_user.id, progress.last_activity_at, zone=zone)
     return ProgressResponse(
         level=level.level,
         xp=level.xp,
@@ -96,10 +98,11 @@ def player_progress(
 def player_badges(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    zone: tzinfo = Depends(player_time_zone),
 ) -> BadgesResponse:
     """Every badge with whether the player has earned it and how far they are, and the daily streak.
 
-    A practice day is a UTC day with at least one message to an NPC. Badges the player has earned
-    but not received yet are stored first, so this page is always up to date.
+    A practice day is a day in the player's time zone with at least one message to an NPC. Badges
+    the player has earned but not received yet are stored first, so this page is always up to date.
     """
-    return BadgesResponse.from_overview(badge_overview(db, current_user.id))
+    return BadgesResponse.from_overview(badge_overview(db, current_user.id, zone=zone))

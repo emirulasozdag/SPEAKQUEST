@@ -9,6 +9,7 @@ line is stored as the first message when the quest is started (services/quests.s
 import logging
 from collections import Counter
 from dataclasses import dataclass
+from datetime import tzinfo
 from typing import Literal
 
 from sqlalchemy import select
@@ -16,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.content.schema import Badge
 from app.core.config import get_settings
+from app.core.days import UTC
 from app.engines.categories import SkillCategory
 from app.engines.learning import (
     DetectedMistake,
@@ -191,7 +193,12 @@ def well_used(analysis: DialogueAnalysis) -> list[SkillCategory]:
 
 
 def send_message(
-    db: Session, user_id: int, text: str, client: AiClient | None, practice: bool = False
+    db: Session,
+    user_id: int,
+    text: str,
+    client: AiClient | None,
+    practice: bool = False,
+    zone: tzinfo = UTC,
 ) -> DialogueTurn:
     """Answer one player message in the active quest.
 
@@ -274,7 +281,7 @@ def send_message(
     npc_message = DialogueMessage(quest_progress_id=progress.id, role=MessageRole.NPC, text=analysis.npc_reply)
     db.add(npc_message)
     db.commit()
-    badges = award_after(db, user_id)
+    badges = award_after(db, user_id, zone)
     return DialogueTurn(
         status="ok",
         quest_id=quest.id,

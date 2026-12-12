@@ -9,7 +9,7 @@ Starting and completing a quest also move the player's story state (location, tr
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timezone, tzinfo
 from enum import StrEnum
 from typing import Literal
 
@@ -18,6 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.content.schema import Badge, Conditions, Ending
+from app.core.days import UTC
 from app.engines.categories import SkillCategory
 from app.engines.progression import XpGain, add_xp
 from app.engines.quest import PlayerSnapshot, QuestCandidate, QuestRecommendation, choose_next_quest
@@ -220,7 +221,7 @@ class CompletedQuest:
     badges: tuple[Badge, ...] = ()
 
 
-def complete_quest(db: Session, user_id: int, quest_id: int) -> CompletedQuest:
+def complete_quest(db: Session, user_id: int, quest_id: int, zone: tzinfo = UTC) -> CompletedQuest:
     """Complete the player's active quest and pay its XP once, or raise why it cannot be completed.
 
     Only the quest's objectives decide: every objective id must be in objectives_met, which the
@@ -273,7 +274,7 @@ def complete_quest(db: Session, user_id: int, quest_id: int) -> CompletedQuest:
         if item.quest.id in locked_before and item.status != QuestStatus.LOCKED
     )
     db.commit()
-    badges = award_after(db, user_id)
+    badges = award_after(db, user_id, zone)
     db.refresh(progress)
     return CompletedQuest(PlayerQuest(quest, QuestStatus.COMPLETED, progress), gain, ending, unlocked, badges)
 

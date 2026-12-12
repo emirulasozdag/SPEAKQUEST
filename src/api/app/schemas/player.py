@@ -80,5 +80,5 @@ class ProgressResponse(BaseModel):
     last_activity_at: datetime | None
     # The practised skill with the lowest score; None until the player has practised one
     weakest_skill: WeakestSkillOut | None
-    # Set when the last activity is REMINDER_AFTER_DAYS or more UTC days ago; None otherwise
+    # Set when the last activity is REMINDER_AFTER_DAYS or more of the player's days ago; else None
     reminder: ReminderOut | None

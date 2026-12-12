@@ -9,6 +9,11 @@ export const LOGIN_PAGE = "/pages/login.html";
 
 export async function apiRequest(path, { method = "GET", body, token } = {}) {
   const headers = { "Content-Type": "application/json" };
+  // The server counts the streak and the reminder in the player's own days (#131)
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (timeZone) {
+    headers["X-Time-Zone"] = timeZone;
+  }
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }

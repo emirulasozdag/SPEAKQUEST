@@ -2,13 +2,13 @@
 
 Everything is worked out from data the game already keeps (messages, mistakes, quests, trust,
 the story's ending), so nothing can fall out of sync and resetting the game resets the streak too.
-A practice day is a UTC day on which the player sent at least one message to an NPC; logging in
-alone does not count.
+A practice day is a day in the player's time zone (core/days.py) on which they sent at least one
+message to an NPC; logging in alone does not count.
 """
 
 import logging
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, tzinfo
 from functools import lru_cache
 
 from sqlalchemy import exists, func, select
@@ -18,6 +18,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.content.schema import Badge, load_badges
+from app.core.days import UTC, local_day, today_in
 from app.engines.badges import PlayerStats, Streak, is_earned, progress_towards, streak_of
 from app.models.badge import PlayerBadge
 from app.models.dialogue import DialogueMessage, MessageRole
@@ -51,11 +52,7 @@ class BadgeOverview:
     badges: tuple[BadgeState, ...]
 
 
-def today_utc() -> date:
-    return datetime.now(timezone.utc).date()
-
-
-def player_stats(db: Session, user_id: int, today: date) -> PlayerStats:
+def player_stats(db: Session, user_id: int, today: date, zone: tzinfo = UTC) -> PlayerStats:
     mine = QuestProgress.user_id == user_id
     player_messages = (
         select(DialogueMessage)
@@ -83,20 +80,22 @@ def player_stats(db: Session, user_id: int, today: date) -> PlayerStats:
         messages_sent=len(sent_at),
         clean_messages=clean or 0,
         quests_completed=completed or 0,
-        streak=streak_of((_utc_day(moment) for moment in sent_at), today),
+        streak=streak_of((local_day(moment, zone) for moment in sent_at), today),
         best_npc_trust=best_trust or 0,
         ending_reached=ending is not None,
     )
 
 
-def award_new_badges(db: Session, user_id: int, today: date | None = None) -> tuple[Badge, ...]:
+def award_new_badges(
+    db: Session, user_id: int, today: date | None = None, zone: tzinfo = UTC
+) -> tuple[Badge, ...]:
     """Store every badge the player has earned but does not have yet, and return those.
 
     Called after a message or a completed quest has been committed. A badge is never taken away.
     Two requests that finish together may both find the same new badge: the insert skips a row
     that already exists, so only the request that really stored it reports it.
     """
-    stats = player_stats(db, user_id, today or today_utc())
+    stats = player_stats(db, user_id, today or today_in(zone), zone)
     owned = set(db.scalars(select(PlayerBadge.badge_slug).where(PlayerBadge.user_id == user_id)))
     stored = []
     for badge in badge_catalog():
@@ -108,26 +107,28 @@ def award_new_badges(db: Session, user_id: int, today: date | None = None) -> tu
     return tuple(stored)
 
 
-def award_after(db: Session, user_id: int) -> tuple[Badge, ...]:
+def award_after(db: Session, user_id: int, zone: tzinfo = UTC) -> tuple[Badge, ...]:
     """award_new_badges for the end of a request whose own change is already committed.
 
     A badge is a bonus: if storing it fails, the message or the quest must still succeed. Nothing
     is lost, because the next message, quest or badge page awards whatever is still missing.
     """
     try:
-        return award_new_badges(db, user_id)
+        return award_new_badges(db, user_id, zone=zone)
     except SQLAlchemyError:
         db.rollback()
         logger.warning("badges could not be awarded user=%s", user_id, exc_info=True)
         return ()
 
 
-def badge_overview(db: Session, user_id: int, today: date | None = None) -> BadgeOverview:
+def badge_overview(
+    db: Session, user_id: int, today: date | None = None, zone: tzinfo = UTC
+) -> BadgeOverview:
     """Every badge with its state and progress, and the streak. Catches up on missing badges first
     (for example ones earned before badges existed)."""
-    today = today or today_utc()
-    award_new_badges(db, user_id, today)
-    stats = player_stats(db, user_id, today)
+    today = today or today_in(zone)
+    award_new_badges(db, user_id, today, zone)
+    stats = player_stats(db, user_id, today, zone)
     earned = dict(
         db.execute(select(PlayerBadge.badge_slug, PlayerBadge.earned_at).where(PlayerBadge.user_id == user_id)).all()
     )
@@ -155,10 +156,6 @@ def _insert_once(db: Session, user_id: int, slug: str) -> bool:
         .returning(PlayerBadge.id)
     )
     return db.execute(statement).scalar_one_or_none() is not None
-
-
-def _utc_day(moment: datetime) -> date:
-    return _as_aware(moment).astimezone(timezone.utc).date()
 
 
 def _as_aware(value: datetime) -> datetime:

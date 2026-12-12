@@ -86,3 +86,20 @@ def test_a_player_away_for_days_sees_the_reminder_and_can_close_it(page: Page, c
     page.wait_for_load_state("networkidle")
     expect(reminder(page)).to_be_hidden()
     assert console.errors == []
+
+
+@pytest.mark.browser_context_args(timezone_id="Pacific/Kiritimati")
+def test_the_browser_sends_its_time_zone_and_dismisses_for_its_own_day(page: Page, console, game_api, browser_database):
+    """#131. Kiritimati is UTC+14, so its day differs from the UTC day for most of the day."""
+    game_api.register_with_character()
+    game_api.start("meet_your_neighbor")
+    away_for(browser_database, days=4)
+
+    with page.expect_request("**/api/player/progress") as sent:
+        open_dashboard(page)
+    assert sent.value.headers["x-time-zone"] == "Pacific/Kiritimati"
+    page.get_by_role("button", name="Dismiss reminder").click()
+
+    stored = page.evaluate("localStorage.getItem('speakquest.reminder.dismissed')")
+    assert stored == (datetime.now(timezone.utc) + timedelta(hours=14)).date().isoformat()
+    assert console.errors == []
