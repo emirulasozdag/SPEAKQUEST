@@ -137,7 +137,8 @@ def test_a_refused_message_keeps_the_draft(in_conversation: Page, console, statu
     reply_box(page).fill(DRAFT)
     reply_box(page).press("Enter")
     if status == 401:
-        expect(page).to_have_url(re.compile(r"/pages/login\.html\?next="))
+        expect(page).to_have_url(re.compile(r"/pages/login\.html\?next=.+&expired=1$"))
+        expect(page.get_by_text("Your session ended. Log in to continue where you left off.")).to_be_visible()
         page.get_by_label("Email").fill("player@example.com")
         page.get_by_label("Password", exact=True).fill(PASSWORD)
         page.get_by_role("button", name="Log in").click()
