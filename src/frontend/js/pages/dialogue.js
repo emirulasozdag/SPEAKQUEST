@@ -14,6 +14,7 @@ import {
 } from "../api.js";
 import { announceBadges } from "../components/badges.js";
 import { showDecisions } from "../components/decisions.js";
+import { clearDraft, loadDraft, saveDraft } from "../components/draft.js";
 import { createDictation, createSpeaker } from "../components/voice.js";
 import { explanationNote } from "../components/explanation.js";
 import { showAlert } from "../components/form.js";
@@ -28,6 +29,7 @@ import {
 } from "../components/notebook.js";
 import { skillLabel } from "../components/skills.js";
 import { aiUnavailableText } from "../components/status.js";
+import { getSession } from "../state.js";
 
 const loading = document.querySelector("#dialogue-loading");
 const alertBox = document.querySelector("#dialogue-alert");
@@ -59,6 +61,9 @@ const state = {
   // Whether this conversation has already shown a correction: only its first one starts open (#120)
   correctionShown: false,
 };
+
+// Whose drafts this page reads and writes, also after the session has ended
+const playerId = getSession().userId;
 
 // Read-aloud for NPC lines; off by default, settings kept in this browser only
 const voice = createSpeaker();
@@ -224,7 +229,7 @@ function feedbackBlock(message, corrections, line) {
     rewrite.addEventListener("click", () => {
       input.value = corrected;
       state.practiceSentence = corrected;
-      updateCounter();
+      replyChanged();
       input.focus();
     });
     panel.append(rewrite);
@@ -428,7 +433,7 @@ function showHintStarters(skills) {
         // Start the reply with it, keeping what the player already wrote after it
         const start = starterText(starter);
         input.value = input.value.trim() ? `${input.value.trimEnd()} ${start}` : start;
-        updateCounter();
+        replyChanged();
         input.focus();
         input.setSelectionRange(input.value.length, input.value.length);
       });
@@ -507,12 +512,14 @@ async function sendCurrentMessage() {
   retryBox.hidden = true;
   setSending(true);
   dictation.stop();
+  keepDraft(true);
   showPending(message);
   try {
     const turn = await sendDialogueMessage(message, isPractice(message, state.practiceSentence));
     clearPending();
     if (turn.status === "ai_unavailable") {
       // Nothing was saved, so the text stays in the box and can be sent again
+      keepDraft();
       document.querySelector("#retry-text").textContent = aiUnavailableText(turn.ai_problem);
       // Sending again cannot help while the server's AI settings are wrong (#105)
       document.querySelector("#retry-button").hidden = turn.ai_problem === "setup";
@@ -523,13 +530,15 @@ async function sendCurrentMessage() {
     }
     input.value = "";
     state.practiceSentence = null;
-    updateCounter();
+    replyChanged();
     addTurn(turn);
     // The reply already carries every goal with its state, so no second request is needed
     showObjectives(turn.objectives, turn.newly_met);
     announceBadges(turn.badges_earned);
   } catch (error) {
     clearPending();
+    // Without an answer (status 0) the server may still have the message; a refusal means it has not
+    if (error instanceof ApiError && error.status !== 0) keepDraft();
     if (error instanceof ApiError && error.status !== 0 && error.status !== 401) {
       showAlert(alertBox, error.message, "danger");
       alertBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -547,6 +556,34 @@ async function sendCurrentMessage() {
 
 function updateCounter() {
   counter.textContent = `${input.value.length} / ${input.maxLength}`;
+}
+
+// Every change of the reply box, typed or put there by the page, is kept as the quest's draft (#130)
+function replyChanged() {
+  updateCounter();
+  keepDraft();
+}
+
+// sent: the text is on its way to the server
+function keepDraft(sent = false) {
+  if (state.quest && !state.finished) {
+    saveDraft(playerId, state.quest.id, { text: input.value, practice: state.practiceSentence, sent });
+  }
+}
+
+// Puts the unsent reply back. A page left while the answer was on its way still holds the text of a
+// message the server did get; that one is not offered again.
+function restoreDraft(messages) {
+  const draft = loadDraft(playerId, state.quest.id);
+  if (!draft) return;
+  const last = messages.findLast((message) => message.role === "player");
+  if (draft.sent && last?.text === draft.text.trim()) {
+    clearDraft(playerId, state.quest.id);
+    return;
+  }
+  input.value = draft.text;
+  state.practiceSentence = draft.practice;
+  updateCounter();
 }
 
 // The end-of-quest summary comes from stored data (GET /dialogue/summary), so it is the same after
@@ -596,6 +633,7 @@ async function finishQuest() {
   try {
     const done = await completeQuest(state.quest.id);
     lockConversation("This quest is complete.");
+    clearDraft(playerId, state.quest.id);
     resultBox.replaceChildren();
     const title = document.createElement("p");
     title.className = "fw-bold mb-1";
@@ -700,7 +738,9 @@ async function loadDialogue() {
     });
     if (isActive) {
       showObjectives(active.objectives);
+      restoreDraft(history.messages);
     } else {
+      clearDraft(playerId, summary.id);
       document.querySelector("#objective-list").replaceChildren();
       document.querySelector("#objective-bar").hidden = true;
       document.querySelector("#objective-text").textContent = "You completed this quest.";
@@ -771,7 +811,7 @@ const dictation = createDictation({
   button: document.querySelector("#voice-button"),
   input,
   status: document.querySelector("#voice-status"),
-  onChange: updateCounter,
+  onChange: replyChanged,
 });
 setupVoicePanel();
 // Reading or listening never continues on another page
@@ -792,7 +832,7 @@ input.addEventListener("keydown", (event) => {
     sendCurrentMessage();
   }
 });
-input.addEventListener("input", updateCounter);
+input.addEventListener("input", replyChanged);
 document.querySelector("#retry-button").addEventListener("click", sendCurrentMessage);
 completeButton.addEventListener("click", finishQuest);
 

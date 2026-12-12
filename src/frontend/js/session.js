@@ -10,7 +10,8 @@ export const CHARACTER_PAGE = "/pages/character.html";
 // Exchanges email and password for a token and stores the session.
 export async function logIn(email, password) {
   const { access_token: token, expires_in: expiresIn } = await loginUser(email, password);
-  setSession({ token, tokenExpiresAt: Date.now() + expiresIn * 1000 });
+  // The browser's last player is forgotten until the new one is known
+  setSession({ token, tokenExpiresAt: Date.now() + expiresIn * 1000, email: undefined, userId: undefined });
 
   const user = await getCurrentUser();
   setSession({ email: user.email, userId: user.id });

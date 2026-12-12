@@ -2,12 +2,13 @@
 // placeholder actions.
 
 import { getHealth, redirectToLogin } from "./api.js";
+import { clearDrafts } from "./components/draft.js";
 import { renderFooter } from "./components/footer.js";
 import { renderNavbar } from "./components/navbar.js";
 import { DASHBOARD_PAGE } from "./components/navigation.js";
 import { apiStatus } from "./components/status.js";
 import { showToast } from "./components/toast.js";
-import { clearSession, hasValidSession } from "./state.js";
+import { clearSession, getSession, hasValidSession } from "./state.js";
 
 // <body data-auth="required">: only for logged-in players, everyone else goes to log in.
 // <body data-auth="guest">: the landing, login and register pages; a logged-in player is already
@@ -43,6 +44,8 @@ function wireLogout() {
   document.addEventListener("click", (event) => {
     if (!event.target.closest('[data-action="logout"]')) return;
     event.preventDefault();
+    // Logging out on purpose also forgets the unsent replies; an ended session keeps them (#130)
+    clearDrafts(getSession().userId);
     clearSession();
     window.location.assign("/");
   });
