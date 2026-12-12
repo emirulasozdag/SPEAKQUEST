@@ -18,6 +18,13 @@ Her oyuncu mesajı, dokunduğu her kategori için bir **fırsat** üretir (`skil
 Aynı mesajda aynı kategoride hem hata hem doğru kullanım varsa sonuç `incorrect` olur. Bir mesaj
 bir kategori için tek fırsattır.
 
+**Anlaşılmayan mesaj fırsat üretmez** (#125). `communication_success` false ise oyuncunun ne demek
+istediği bilinmiyordur ve yapay zekânın "düzeltmesi" bir tahmindir (*Because maybe yes the train* →
+*I came by train*). Bu mesaj için ne hata ne de beceri fırsatı kaydedilir ve düzeltme gösterilmez;
+puanlar, tekrar eden hatalar ve öğrenme hedefi değişmez. Mesaj yine saklanır ve "son 10 mesaj"
+penceresinde sayılır. Kural `services/dialogue.learnable_analysis()` içindedir. #125 öncesinde
+yazılmış kayıtlar olduğu gibi kalır.
+
 Kategoriler: `present_simple`, `past_simple`, `question_formation`, `prepositions`,
 `vocabulary_usage`.
 

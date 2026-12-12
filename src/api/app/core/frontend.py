@@ -19,8 +19,10 @@ FRONTEND_CACHE_CONTROL = "no-cache"
 
 class FrontendFiles(StaticFiles):
     async def get_response(self, path: str, scope: Scope) -> Response:
-        # The frontend is mounted at "/", so an API address no router knows also ends up here
-        if path == "api" or path.startswith("api/"):
+        # The frontend is mounted at "/", so an API address no router knows also ends up here.
+        # StaticFiles builds `path` with the system's separator, which is "\\" on Windows.
+        address = path.replace("\\", "/")
+        if address == "api" or address.startswith("api/"):
             raise HTTPException(status_code=404)
         # Every answer from here (a file, a 304, the 404 page) is revalidated
         response = await super().get_response(path, scope)

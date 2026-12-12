@@ -33,6 +33,14 @@ def reset_ai_status():
     ai_status_tracker.reset()
 
 
+@pytest.fixture(autouse=True)
+def default_ai_tuning(monkeypatch):
+    """Tests expect the default model and effort, but Settings reads the environment too: a terminal
+    that loaded .env (AI_MODEL=...) must not change their result."""
+    for name in ("AI_MODEL", "AI_EFFORT"):
+        monkeypatch.delenv(name, raising=False)
+
+
 # Set to a PostgreSQL URL (an empty database used only for tests) to run the tests there instead of
 # SQLite, as the CI's PostgreSQL job does. Every table in it is dropped and created again per test.
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "")

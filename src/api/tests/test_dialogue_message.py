@@ -14,6 +14,8 @@ from app.models.story import NpcRelationship
 from app.models.user import User
 from app.services.ai.analysis import FALLBACK_NPC_REPLY
 from app.services.ai.client import AiError, get_ai_client
+from app.services.ai.schemas import parse_analysis
+from app.services.dialogue import learnable_analysis
 from tests.ai_fakes import VALID_REPLY, FakeAiClient, reply_json
 from tests.test_player_profile import VALID_PROFILE, login_headers
 from tests.test_quest_complete import quest_by_slug
@@ -161,6 +163,54 @@ def test_a_misunderstood_message_is_stored_as_not_understood(client, headers, in
 
     assert body["communication_success"] is False
     assert body["player_message"]["communication_success"] is False
+
+
+GUESSED_CORRECTION = {
+    "category": "vocabulary_usage",
+    "original": "Because maybe yes the train",
+    "corrected": "I came by train",
+    "explanation": "Cümle anlaşılır değil.",
+}
+
+
+def test_a_misunderstood_message_teaches_the_learning_engine_nothing(client, headers, interview, db_session):
+    use_ai(
+        reply_json(
+            communication_success=False,
+            detected_errors=[GUESSED_CORRECTION],
+            correctly_used=["prepositions"],
+            suggested_story_action="npc_confused",
+        )
+    )
+    skills_before = client.get("/api/learning/skills", headers=headers).json()
+
+    response = send(client, headers, "Because maybe yes the train.")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["communication_success"] is False
+    assert body["corrections"] == []
+    # The message and the reply are still kept
+    assert body["player_message"]["text"] == "Because maybe yes the train."
+    assert body["npc_reply"] == body["npc_message"]["text"]
+    assert count(db_session, LanguageError) == 0
+    assert count(db_session, SkillObservation) == 0
+    assert client.get("/api/learning/skills", headers=headers).json() == skills_before
+    history = client.get(f"/api/dialogue/history/{interview.id}", headers=headers).json()
+    assert [message["corrections"] for message in history["messages"]] == [[], [], []]
+    summary = client.get(f"/api/dialogue/summary/{interview.id}", headers=headers).json()
+    assert (summary["messages_sent"], summary["understood"], summary["mistakes"]) == (1, 0, 0)
+    assert summary["examples"] == []
+
+
+def test_only_an_understood_message_counts_as_evidence():
+    understood = parse_analysis(reply_json(communication_success=True, detected_errors=[GUESSED_CORRECTION]))
+    unclear = parse_analysis(reply_json(communication_success=False, detected_errors=[GUESSED_CORRECTION]))
+
+    assert learnable_analysis(understood) is understood
+    learned = learnable_analysis(unclear)
+    assert (learned.detected_errors, learned.correctly_used) == ([], [])
+    assert learned.npc_reply == unclear.npc_reply
 
 
 def test_the_message_does_not_mark_quest_objectives(client, headers, interview, db_session):

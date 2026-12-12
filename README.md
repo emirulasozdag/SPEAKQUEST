@@ -148,6 +148,8 @@ Güvenlik ve tutarlılık için şu kurallar uygulanır:
 - XP, seviye, görev tamamlama ve hikâye durumu **yalnızca backend** tarafından hesaplanır.
   Yapay zekâ oyun durumunu doğrudan değiştiremez.
 - `suggested_story_action` yalnızca bir öneridir; nihai kararı Story Engine verir.
+- Anlaşılmayan bir mesajda düzeltme gösterilmez ve beceri puanları değişmez: ne denmek istendiği
+  bilinmediği için yapay zekânın düzeltmesi yalnızca bir tahmindir.
 - `objectives_met` yalnızca bir iddiadır; hangi hedefin karşılandığına backend karar verir.
   Yalnızca anlaşılan mesajlar ve görevin kendi hedefleri sayılır.
 - Doğrulanmamış AI cevabı veritabanına veya oyun durumuna uygulanmaz.
