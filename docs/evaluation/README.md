@@ -1,12 +1,13 @@
 # AI hata analizinin değerlendirmesi
 
 Bu klasör, yapay zekânın oyuncu mesajlarındaki İngilizce hataları ne kadar doğru bulduğunu ve
-iletişim başarısını ne kadar doğru değerlendirdiğini **ölçmek** için kullanılır (#20). Sonuçlar
+iletişim başarısını ne kadar doğru değerlendirdiğini ve hangi becerileri "doğru kullanıldı" saydığını
+**ölçmek** için kullanılır (#20, #126). Sonuçlar
 [results.md](results.md) içindedir.
 
 | Dosya | Ne |
 |---|---|
-| [sentences.json](sentences.json) | Etiketli 48 A2–B1 cümle (ana set) |
+| [sentences.json](sentences.json) | Etiketli 53 A2–B1 cümle (ana set) |
 | [holdout.json](holdout.json) | Prompt değişikliğinden sonra yazılmış 12 cümlelik kontrol seti |
 | `runs/*.json` | Her ölçümün ham sonucu: her cümle için modelin cevabı ve tüm metrikler |
 | [results.md](results.md) | Sonuçlar, önce/sonra karşılaştırması ve yorum |
@@ -20,7 +21,7 @@ Böylece model, oyundaki gerçek bağlamla değerlendirilir.
 | Tür (`kind`) | Sayı | Ne ölçer |
 |---|---|---|
 | `error` | 35 (5 kategori × 7) | Hata bulma ve doğru kategori. Hepsi **anlaşılır ama küçük hatalıdır**, yani yanlışlıkla "anlaşılmadı" sayılma oranı bu 35 cümlede ölçülür. |
-| `correct` | 8 | Hatasız cümlede hata uydurulmaması |
+| `correct` | 13 (5'i Amerikan İngilizcesi) | Hatasız cümlede hata uydurulmaması; Amerikan İngilizcesinin hata sayılmaması |
 | `unclear` | 5 | Anlamsız ya da konuyla ilgisiz cümlenin "anlaşılmadı" sayılması. Model her şeye "anlaşıldı" diyerek yanlışlıkla başarısızlık oranını ucuzca düşüremesin diye vardır. |
 
 Seviyeler (`A2`, `B1`) ve beş görevin hepsi kapsanır.
@@ -60,10 +61,27 @@ Bir öğretmen gibi etiketleyin: oyuncuya gösterilmeye değer her gerçek dil h
     *win money*, *borrow me*, *funny/fun*).
 - **Hata sayılmaz:** yazım, büyük harf ve noktalama (anlamı değiştirmiyorsa); daha doğal bir
   söyleyiş olması; içerik, isim ya da hikâyeye dair tercih.
+- **`correctly_used`**: oyuncunun doğru kullandığı kategoriler. Bir kategori, cümlede o yapının en az
+  bir doğru kullanımı varsa **ve** `errors` içinde değilse yazılır. Oyunda da böyledir: aynı mesajda
+  hem doğru hem yanlış kullanılan beceri yanlış sayılır. `unclear` cümlelerde liste boştur, çünkü
+  anlaşılmayan mesaj puan kazandırmaz.
+  - `present_simple`: alışkanlık, durum ya da genel doğru için doğru geniş zaman fiili; *be* dahil
+    (*I'm from Turkey*, *How much is the rent?*). Modal (*can*, *could*) ve şimdiki zaman
+    (*we're going*) sayılmaz.
+  - `past_simple`: doğru geçmiş zaman fiili; *was/were* dahil.
+  - `question_formation`: yardımcı fiili ve kelime sırası doğru bir soru. Yanlış kurulmuş bir sorunun
+    fiili zaman kategorilerine de sayılmaz (*Where you live?* → `present_simple` yazılmaz).
+  - `prepositions`: en az bir doğru edat. Mastardaki *to* (*to decide*) ve *a lot of* kalıbı sayılmaz.
+  - `vocabulary_usage`: içerik kelimesi olan, anlaşılır ve kelime hatası olmayan her cümle. Yalnızca
+    "dikkat çeken" kalıpları saymak kişiden kişiye değişeceği için kural bilerek geniştir. Bu yüzden
+    bu kategorinin precision'ı diğerlerinden yüksek çıkmaya yatkındır.
+- **`american`**: Amerikan İngilizcesi kullanan hatasız cümlede `true`, diğerlerinde yazılmaz. Prompt
+  bunların hata olmadığını söyler ve örnek olarak *apartment, color, line* kelimelerini verir; bu yüzden
+  cümleler başka kelimeler de kullanır (*elevator, vacation, subway, sidewalk, favorite*).
 - **`understood`**: arkadaş canlısı bir anadil konuşanı, oyuncunun bu sahnede ne demek istediğini
   anlar mı? Dil bilgisi hatası tek başına "anlaşılmadı" demek değildir. Anlamsız ya da soruyla ve
   sahneyle ilgisiz cümleler `false`dur.
-- Her cümle tek bir hata türünü sınayacak şekilde yazılmıştır. Cümlede istenmeden ikinci bir hata
+- Her `error` cümlesi tek bir hata türünü sınayacak şekilde yazılmıştır. Cümlede istenmeden ikinci bir hata
   varsa ya düzeltilir ya da etikete eklenir.
 - `note`: etiketin kısa gerekçesi. İnceleyen kişi buna bakarak katılıp katılmadığını söyler.
 
@@ -74,24 +92,38 @@ etiketlere bakıp `reviewed_by` alanına adını ekler. Değiştirilen her etike
 
 ## Metrikler
 
-Kategori metrikleri yalnızca `error` ve `correct` cümleler üzerinden hesaplanır. Her kategori için
+Hata kategorisi metrikleri yalnızca `error` ve `correct` cümleler üzerinden hesaplanır. Her kategori için
 bir cümle o kategoriyi ya içerir ya içermez, model de ya bulur ya bulmaz:
 
 - **Recall:** o kategorideki hataların ne kadarını buldu.
 - **Precision:** o kategori dediği hataların ne kadarı gerçekten o kategoriydi.
 - **Doğruluk:** cümlelerin ne kadarında o kategori için doğru karar verdi (bulmak ya da bulmamak).
 
+Doğru kullanım metrikleri, `correctly_used` etiketlerine göre kategori başına hesaplanır:
+
+- **Recall:** doğru kullanımların ne kadarı puan kazandırırdı.
+- **Precision:** puan kazandıracakların ne kadarı gerçekten doğru kullanımdı. Düşükse beceri puanı
+  haksız yükseliyor demektir.
+
+Puanlanan, modelin ham cevabı değil, **oyunun puana çevireceği** kısmıdır (`credited`): hata da bulunan
+kategori ve anlaşılmayan mesaj düşer (uygulamanın `well_used` kuralı). Ham cevap da `correctly_used`
+olarak kaydedilir. `unclear` cümleler burada sayılır: böyle bir cümleye verilen puan haksızdır. Bu
+metriklerden önceki ölçüm dosyaları karşılaştırmada "–" görünür.
+
 İletişim metrikleri:
 
 - **Yanlışlıkla başarısız (küçük hatalı):** 35 `error` cümlesinden "anlaşılmadı" denenlerin oranı.
   Issue'nun asıl istediği sayı budur; düşük olmalıdır, çünkü oyuncu anlaşılır konuştuğu hâlde
   cezalandırılmış olur.
+- **Amerikan İngilizcesinde hata sayılma** ve **yanlışlıkla başarısız**: yalnızca `american`
+  cümlelerde. Bu cümleler hatasız cümle sayılarına da dahildir; bu yüzden 2 Kasım 2026 ölçümüyle
+  hatasız cümle oranlarının paydası aynı değildir.
 - **Yanlışlıkla başarısız (hatasız)**, **anlaşılmazı yakalama**, **hatasızda uydurulan hata**,
   **kategori kümesinin birebir doğru olması** ve **kullanılamayan cevap** oranları da raporlanır.
 
 Model aynı cümleye her seferinde aynı cevabı vermez (`temperature` 0,4). Bu yüzden ölçüm
-`--repeat 2` ile iki tur yapılır ve her tur ayrı örnek sayılır. Küçük gruplarda (8 hatasız, 5
-anlaşılmaz cümle) tek bir cevap oranı 6–10 puan oynatır; sonuçlar bu gözle okunmalıdır.
+`--repeat 2` ile iki tur yapılır ve her tur ayrı örnek sayılır. Küçük gruplarda (13 hatasız, 5
+Amerikan İngilizcesi, 5 anlaşılmaz cümle) tek bir cevap oranı 4–10 puan oynatır; sonuçlar bu gözle okunmalıdır.
 
 ## Kişiselleştirme ölçümü
 
@@ -110,8 +142,9 @@ Docker konteynerindedir, bu yüzden betik orada çalıştırılır ve dosyalar b
 Ücretsiz Gemini katmanının dakikalık sınırı için istekler arasında 4,5 saniye beklenir. Geçici
 sağlayıcı hatalarında (dakikalık kota, aşırı yük, zaman aşımı, ağ) betik her seferinde 15 saniye
 bekleyerek aynı cümleyi toplam en çok 6 kez dener; yalnızca kalıcı hatalar (ör. yanlış anahtar) cevapsız olarak kaydedilir. Günlük
-ücretsiz kota (yaklaşık birkaç yüz istek) dolarsa ölçümü ertesi güne bırakın. Bütün ölçümler
-(ana set ve kontrol seti için önce ve sonra, 2 tur, artı odak ölçümü) yaklaşık 300 istektir.
+ücretsiz kota (yaklaşık birkaç yüz istek) dolarsa ölçümü ertesi güne bırakın. Tek bir prompt'la
+ana set, kontrol seti (2'şer tur) ve odak ölçümü, tekrar denemeler hariç, 106 + 24 + 60 = 190
+istektir.
 
 ```bash
 docker compose exec -T api python scripts/evaluate_analysis.py analyse --label after --repeat 2 < docs/evaluation/sentences.json > docs/evaluation/runs/after.json
