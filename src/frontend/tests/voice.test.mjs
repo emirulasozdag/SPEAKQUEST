@@ -293,6 +293,19 @@ test("speech goes into the box for editing and is never sent on its own", () => 
   assert.match(status.textContent, /Check the text/);
 });
 
+test("speech arriving while a message is on its way does not change the box", () => {
+  const scope = recognitionScope();
+  const { button, input, changes } = dictationParts(scope);
+  input.value = "Sent line";
+
+  button.click();
+  input.readOnly = true;
+  scope.instances[0].onresult(results(["and more words", true]));
+
+  assert.equal(input.value, "Sent line");
+  assert.equal(changes(), 0);
+});
+
 test("a blocked microphone shows the message and keeps the typed text", () => {
   const scope = recognitionScope();
   const { button, input, status } = dictationParts(scope);

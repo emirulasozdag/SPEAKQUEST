@@ -217,7 +217,7 @@ gerek kalmadı.
   yerine _"Practise on at least two different days…"_ yazısı görünür. Grafiği göstermek istiyorsanız
   hesapları bir gün önceden açıp ilk görevi oynayın.
 - Bir hesabı baştan oynatmak için **Profile → Reset game progress** kullanın. Hesap ve karakter kalır.
-- AI cevabı bazen birkaç saniye sürer. Bu sırada _"Sending…"_ görünür.
+- AI cevabı bazen birkaç saniye sürer. Bu sırada mesajınız sohbette hemen görünür ve altında _"Alex is writing…"_ göstergesi çıkar (8 saniyeden sonra _"Still thinking…"_).
 - Oynanış sırasında bulunan hatalar aşağıdadır. İkisi de çözüldü, sunumda ayrıca dikkat gerekmez.
 
 ## Oynanış sırasında bulunan hatalar

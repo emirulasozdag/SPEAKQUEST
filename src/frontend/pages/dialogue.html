@@ -96,6 +96,9 @@
       <section class="sq-book-page sq-book-right" aria-labelledby="conversation-title">
         <h2 id="conversation-title" class="visually-hidden">Conversation</h2>
         <div id="conversation" class="sq-conversation" role="log" aria-live="polite" aria-relevant="additions"></div>
+        <!-- The line on its way: outside the log, so it is not read twice when the real one arrives -->
+        <div id="pending-turn" class="sq-conversation sq-pending" hidden></div>
+        <p id="typing-status" class="visually-hidden" role="status"></p>
 
         <div id="retry-box" class="alert alert-warning" role="alert" hidden>
           <p id="retry-text" class="mb-2"></p>
