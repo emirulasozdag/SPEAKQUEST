@@ -79,6 +79,18 @@ def test_after_the_session_ends_the_player_comes_back_to_the_same_page(page: Pag
     assert console.errors == []
 
 
+def test_several_refused_requests_still_say_the_session_ended(page: Page, console, game_api):
+    logged_in(page, game_api)
+    # The dashboard asks for several things at once, and the server refuses every one of them
+    page.route("**/api/**", lambda route: route.fulfill(status=401, json={"detail": "Not now."}))
+
+    page.reload()
+
+    expect(page).to_have_url(re.compile(r"/pages/login\.html\?next=.+&expired=1$"))
+    expect(page.get_by_text("Your session ended. Log in to continue where you left off.")).to_be_visible()
+    assert console.errors == []
+
+
 def test_a_login_link_cannot_send_the_player_to_another_site(page: Page, console, game_api):
     game_api.register_with_character()
 

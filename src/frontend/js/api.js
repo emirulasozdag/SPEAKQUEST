@@ -50,9 +50,19 @@ export async function authRequest(path, options = {}) {
   }
 }
 
+let leavingForLogin = false;
+// A page brought back with the browser's Back button may have to leave again
+globalThis.addEventListener?.("pageshow", (event) => {
+  if (event.persisted) leavingForLogin = false;
+});
+
 // The player comes back to this page after logging in. "expired" says the session ended, so the
 // login page can tell them why they are there (#118).
+// Only the first call counts: several refused requests, or a page handling the same 401 again, would
+// find the session already cleared and lose "expired".
 export function redirectToLogin() {
+  if (leavingForLogin) return;
+  leavingForLogin = true;
   const expired = Boolean(getSession().token);
   clearSession();
   window.location.assign(loginUrl(window.location.pathname + window.location.search, { expired }));
