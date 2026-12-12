@@ -3,16 +3,19 @@
 
 export const DISMISSED_KEY = "speakquest.reminder.dismissed";
 
-// The current UTC day, the same day the backend counts in
-export function utcDay(now = new Date()) {
-  return now.toISOString().slice(0, 10);
+// Today as YYYY-MM-DD in the player's time zone, the same day the backend counts in (#131).
+// timeZone is left out in the browser, which then uses its own.
+export function localDay(now = new Date(), timeZone = undefined) {
+  const format = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
+  const part = Object.fromEntries(format.formatToParts(now).map(({ type, value }) => [type, value]));
+  return `${part.year}-${part.month}-${part.day}`;
 }
 
 // Storage can be missing or refuse access (private windows, blocked site data): the reminder
 // then simply shows every time.
 export function isDismissedToday() {
   try {
-    return localStorage.getItem(DISMISSED_KEY) === utcDay();
+    return localStorage.getItem(DISMISSED_KEY) === localDay();
   } catch {
     return false;
   }
@@ -20,7 +23,7 @@ export function isDismissedToday() {
 
 export function dismissForToday() {
   try {
-    localStorage.setItem(DISMISSED_KEY, utcDay());
+    localStorage.setItem(DISMISSED_KEY, localDay());
   } catch {
     // Nothing to do: the reminder is hidden for this page view only
   }

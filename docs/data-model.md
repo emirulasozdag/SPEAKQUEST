@@ -383,7 +383,7 @@ yalnızca satırı gerçekten yazan istek rozeti "yeni" diye bildirir.
 
 Rozet kataloğu veritabanında değil, içerik dosyasındadır. Koşullar `engines/badges.py` içinde,
 mevcut tablolardan hesaplanır, bu yüzden seri için ayrı bir sütun yoktur: seri, oyuncunun
-`dialogue_messages` tablosundaki mesajlarının UTC günlerinden çıkarılır. Oyun sıfırlanınca mesajlar
+`dialogue_messages` tablosundaki mesajlarının, oyuncunun saat dilimine çevrilen günlerinden çıkarılır (zamanlar UTC saklanır). Oyun sıfırlanınca mesajlar
 silindiği için seri de sıfırlanır; rozetler de `PROGRESS_MODELS` listesinde olduğu için silinir.
 
 ## Modüller arası sınırlar

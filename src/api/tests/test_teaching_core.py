@@ -4,6 +4,7 @@ practice messages, the level test as a starting score, score bands and concrete 
 import pytest
 from sqlalchemy import select
 
+from app.core.days import today_in
 from app.content.schema import load_placement
 from app.content.seed import seed_content
 from app.engines.categories import SkillCategory
@@ -29,7 +30,7 @@ from app.models.player import EnglishLevel
 from app.models.quest_progress import QuestProgress
 from app.routers.dialogue import message_limiter
 from app.services.ai.prompts import build_prompt
-from app.services.badges import player_stats, today_utc
+from app.services.badges import player_stats
 from tests.ai_fakes import job_interview_context, reply_json
 from tests.test_dialogue_message import MESSAGE_URL, count, headers, interview, send, use_ai, user_id  # noqa: F401
 from tests.test_learning_api import LEARNING, mistake, right, skills_by_category, talk, wrong
@@ -145,7 +146,7 @@ def test_practice_still_moves_the_quest_but_is_not_a_clean_message(client, heade
     turn = send_practice(client, headers, "I worked in a restaurant.").json()
 
     assert turn["newly_met"] == [goal]
-    stats = player_stats(db_session, user_id(db_session), today_utc())
+    stats = player_stats(db_session, user_id(db_session), today_in())
     assert (stats.messages_sent, stats.clean_messages) == (1, 0)
 
 

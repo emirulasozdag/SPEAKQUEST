@@ -462,8 +462,16 @@ yalnızca tarayıcıda (`localStorage`) tutulur. Kod `src/frontend/js/components
 ## Rozetler ve günlük seri
 
 Dashboard'daki **Streak and badges** paneli oyuncunun kaç gündür art arda İngilizce pratik yaptığını ve
-dokuz rozeti gösterir. Bir gün, oyuncunun bir NPC'ye en az bir mesaj yazdığı UTC günüdür; yalnızca giriş
-yapmak seriyi artırmaz. Bugün henüz yazılmadıysa seri gece yarısına kadar korunur.
+dokuz rozeti gösterir. Bir gün, oyuncunun bir NPC'ye en az bir mesaj yazdığı, **oyuncunun kendi saat dilimindeki** takvim
+günüdür; yalnızca giriş yapmak seriyi artırmaz. Bugün henüz yazılmadıysa seri oyuncunun gece yarısına kadar
+korunur.
+
+**Saat dilimi:** tarayıcı her istekte IANA adını (ör. `Europe/Istanbul`) `X-Time-Zone` başlığıyla gönderir; başlık
+yoksa ya da ad geçersizse UTC kullanılır. Seri, hatırlatma ve ilerleme grafiği aynı günü kullanır
+(`app/core/days.py`). Zamanlar veritabanında UTC kalır ve saat dilimi saklanmaz; bu yüzden başka bir saat
+diliminden girildiğinde eski mesajlar da o dilimin günlerine göre sayılır (seri sayısı değişebilir, kazanılmış
+rozetler geri alınmaz). Bu özellik `tzdata` bağımlılığını ekler; çektikten sonra
+Docker imajını bir kez yeniden oluşturun: `docker compose up --build`.
 
 Rozetler `src/api/app/content/badges.json` dosyasında tanımlıdır (ad, açıklama, simge ve koşul) ve
 yüklenirken şemayla doğrulanır. Koşullar backend'de, oyunun zaten tuttuğu veriden hesaplanır: gönderilen
@@ -529,10 +537,10 @@ henüz pratik yoksa `null`) ve son aktivite zamanını (`last_activity_at`) tek 
 **Hatırlatma:** Oyuncu 3 gün (`REMINDER_AFTER_DAYS`) ya da daha uzun süredir görev başlatmadıysa,
 tamamlamadıysa veya mesaj yazmadıysa `GET /api/player/progress` cevabındaki `reminder` alanı dolar
 (`days_away`, `npc_name`, `quest_title`, `message`); aksi halde ve hiç oynamamış oyuncuda `null` döner.
-Gün farkı UTC takvim günleriyle hesaplanır; sayfayı açmak aktivite sayılmaz. Mesaj, bekleyen görevin
+Gün farkı oyuncunun saat dilimindeki takvim günleriyle hesaplanır; sayfayı açmak aktivite sayılmaz. Mesaj, bekleyen görevin
 NPC'sinin ağzından yazılır: önce aktif görev, yoksa Adaptive Quest Engine'in önerdiği görev, ikisi de
 yoksa genel bir metin kullanılır. Kural `app/engines/reminder.py` içindedir. Dashboard'un en
-üstünde kapatılabilir bir uyarı olarak gösterilir; kapatılınca o UTC günü için tarayıcıda
+üstünde kapatılabilir bir uyarı olarak gösterilir; kapatılınca oyuncunun o günü için tarayıcıda
 (`localStorage`) hatırlanır.
 
 Tüm endpointler kimlik doğrulama, yetkilendirme ve girdi doğrulaması içerir. Her kullanıcı yalnızca

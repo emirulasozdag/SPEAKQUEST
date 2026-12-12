@@ -1,8 +1,10 @@
+from datetime import tzinfo
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user, player_time_zone
 from app.engines.categories import SkillCategory
 from app.engines.learning import score_bands
 from app.models.player import EnglishLevel
@@ -94,6 +96,7 @@ def recommendations(
 def timeline(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    zone: tzinfo = Depends(player_time_zone),
 ) -> TimelineOut:
     """Each skill's score at the end of every day the player practised, for the progress chart."""
     return TimelineOut(
@@ -102,6 +105,6 @@ def timeline(
                 day=point.day,
                 scores=[TimelineScoreOut(category=category, score=score) for category, score in point.scores.items()],
             )
-            for point in learning_service.get_timeline(db, current_user.id)
+            for point in learning_service.get_timeline(db, current_user.id, zone)
         ]
     )

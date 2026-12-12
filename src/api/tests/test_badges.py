@@ -10,6 +10,7 @@ from sqlalchemy.exc import OperationalError
 
 from app.content.schema import CONTENT_DIR, load_badges, load_content
 from app.content.seed import seed_content
+from app.core.days import local_day
 from app.engines.badges import CriterionType, PlayerStats, Streak, is_earned, progress_towards, streak_of
 from app.main import app
 from app.models.badge import PlayerBadge
@@ -194,8 +195,8 @@ def test_player_stats_count_only_this_players_messages(player, db_session):
     ],
     ids=["istanbul-night", "istanbul-morning", "naive-utc"],
 )
-def test_a_practice_day_is_a_utc_day(moment, day):
-    assert badge_service._utc_day(moment) == day
+def test_without_a_time_zone_a_practice_day_is_a_utc_day(moment, day):
+    assert local_day(moment) == day
 
 
 def test_trust_and_the_ending_are_read_from_the_story(player, db_session):

@@ -1,9 +1,11 @@
+from datetime import tzinfo
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user, player_time_zone
 from app.core.rate_limit import RateLimiter, raise_if_limited
 from app.models.user import User
 from app.schemas.badges import EarnedBadgeOut
@@ -42,6 +44,7 @@ def send_message(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     client: AiClient | None = Depends(get_ai_client),
+    zone: tzinfo = Depends(player_time_zone),
 ) -> DialogueTurnOut:
     """Send a message to the NPC of the active quest and get the reply and language feedback.
 
@@ -58,7 +61,7 @@ def send_message(
     message_limiter.hit(key, window)
     try:
         turn = dialogue_service.send_message(
-            db, current_user.id, payload.message, client, practice=payload.practice
+            db, current_user.id, payload.message, client, practice=payload.practice, zone=zone
         )
     except dialogue_service.MessageRefusedError as refused:
         raise HTTPException(status_code=_REFUSAL_STATUS[refused.reason], detail=refused.message) from None

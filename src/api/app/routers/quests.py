@@ -1,8 +1,10 @@
+from datetime import tzinfo
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user, player_time_zone
 from app.models.user import User
 from app.schemas.quests import ActiveQuestOut, QuestCompletedOut, QuestListItemOut, QuestSummaryOut
 from app.services import quests as quest_service
@@ -68,6 +70,7 @@ def complete_quest(
     quest_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    zone: tzinfo = Depends(player_time_zone),
 ) -> QuestCompletedOut:
     """Complete the active quest once its objectives are met and pay its XP.
 
@@ -75,7 +78,7 @@ def complete_quest(
     objectives or the player has no character yet.
     """
     try:
-        completed = quest_service.complete_quest(db, current_user.id, quest_id)
+        completed = quest_service.complete_quest(db, current_user.id, quest_id, zone)
     except quest_service.QuestNotFoundError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quest not found.") from None
     except quest_service.QuestCompleteRefusedError as refused:

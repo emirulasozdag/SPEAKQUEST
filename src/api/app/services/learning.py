@@ -6,10 +6,12 @@ writes: the dialogue flow records mistakes through engines.learning.record_messa
 """
 
 from dataclasses import dataclass
+from datetime import tzinfo
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.days import UTC
 from app.engines.categories import SkillCategory
 from app.engines.learning import (
     RECENT_PRACTICE_MESSAGES,
@@ -94,9 +96,9 @@ def get_skill_scores(db: Session, user_id: int) -> dict[SkillCategory, SkillScor
     )
 
 
-def get_timeline(db: Session, user_id: int) -> list[TimelinePoint]:
+def get_timeline(db: Session, user_id: int, zone: tzinfo = UTC) -> list[TimelinePoint]:
     """Each skill's score at the end of every day the player practised (score_timeline)."""
-    return score_timeline(load_observations(db, user_id), load_start_scores(db, user_id))
+    return score_timeline(load_observations(db, user_id), load_start_scores(db, user_id), zone)
 
 
 def get_learning_targets(db: Session, user_id: int, level: EnglishLevel) -> list[LearningTarget]:

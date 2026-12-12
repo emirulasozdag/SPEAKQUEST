@@ -13,11 +13,12 @@ and skill_observations; services/learning.py loads the records for the read side
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, tzinfo
 from enum import StrEnum
 
 from sqlalchemy.orm import Session
 
+from app.core.days import UTC, local_day
 from app.engines.categories import SkillCategory
 from app.models.learning import LanguageError, ObservationResult, SkillObservation
 from app.models.player import EnglishLevel
@@ -392,7 +393,9 @@ class TimelinePoint:
 
 
 def score_timeline(
-    observations: Iterable[Observation], start_scores: Mapping[SkillCategory, int] | None = None
+    observations: Iterable[Observation],
+    start_scores: Mapping[SkillCategory, int] | None = None,
+    zone: tzinfo = UTC,
 ) -> list[TimelinePoint]:
     """Each category's score at the end of every day the player practised, oldest first.
 
@@ -404,8 +407,7 @@ def score_timeline(
     by_day: dict[date, list[Observation]] = {}
     for item in observations:
         if item.at is not None:
-            at = item.at if item.at.tzinfo else item.at.replace(tzinfo=timezone.utc)
-            by_day.setdefault(at.astimezone(timezone.utc).date(), []).append(item)
+            by_day.setdefault(local_day(item.at, zone), []).append(item)
 
     results: dict[SkillCategory, list[bool]] = {category: [] for category in SkillCategory}
     points = []

@@ -1,12 +1,14 @@
 """Reminder rule: when a player who has stopped playing gets a nudge, and what it says.
 
 Pure functions over values, so tests can fix the date. services/reminder.py loads the values.
-The day count is calendar days in UTC, not 24-hour periods: playing at 23:30 and coming back
-at 00:30 the next day is one day away.
+The day count is calendar days in the player's time zone (core/days.py), not 24-hour periods:
+playing at 23:30 and coming back at 00:30 the next day is one day away.
 """
 
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, tzinfo
+
+from app.core.days import UTC, local_day
 
 # A reminder starts at this many full days without a quest or message
 REMINDER_AFTER_DAYS = 3
@@ -21,11 +23,9 @@ class Reminder:
     message: str
 
 
-def days_away(last_activity: datetime, today: date) -> int:
-    """Full UTC calendar days between the day of the last activity and today (never negative)."""
-    if last_activity.tzinfo is None:
-        last_activity = last_activity.replace(tzinfo=timezone.utc)
-    return max(0, (today - last_activity.astimezone(timezone.utc).date()).days)
+def days_away(last_activity: datetime, today: date, zone: tzinfo = UTC) -> int:
+    """Calendar days between the day of the last activity and today (never negative)."""
+    return max(0, (today - local_day(last_activity, zone)).days)
 
 
 def day_count_text(days: int) -> str:
@@ -37,6 +37,7 @@ def build_reminder(
     today: date,
     npc_name: str | None = None,
     quest_title: str | None = None,
+    zone: tzinfo = UTC,
 ) -> Reminder | None:
     """The reminder for this player, or None when they played recently or never played.
 
@@ -44,7 +45,7 @@ def build_reminder(
     """
     if last_activity is None:
         return None
-    away = days_away(last_activity, today)
+    away = days_away(last_activity, today, zone)
     if away < REMINDER_AFTER_DAYS:
         return None
     count = day_count_text(away)
