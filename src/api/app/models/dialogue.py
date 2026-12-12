@@ -1,7 +1,8 @@
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, String, Text, func
+from sqlalchemy import JSON, Boolean, CheckConstraint, DateTime, ForeignKey, String, Text, false, func
+from sqlalchemy import text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -33,4 +34,10 @@ class DialogueMessage(Base):
     text: Mapped[str] = mapped_column(Text)
     # Set only on player messages: did the NPC understand what the player meant (grammar aside)
     communication_success: Mapped[bool | None] = mapped_column(Boolean)
+    # The AI's one-sentence comment on a player message, and the skills it used without a mistake
+    # (#120). Empty on NPC lines and on messages from before these columns existed.
+    feedback: Mapped[str] = mapped_column(Text, default="", server_default="")
+    correctly_used: Mapped[list[str]] = mapped_column(JSON, default=list, server_default=sql_text("'[]'"))
+    # The player sent a corrected sentence again to practise it: not counted in any skill score
+    practice: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

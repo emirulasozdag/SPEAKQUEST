@@ -3,7 +3,15 @@ from datetime import date, datetime
 from pydantic import BaseModel
 
 from app.engines.categories import SkillCategory
-from app.engines.learning import LearningTarget, SkillScore, SkillStatus, TargetReason
+from app.engines.learning import (
+    LearningTarget,
+    MistakeExample,
+    ScoreBand,
+    SkillScore,
+    SkillStatus,
+    TargetReason,
+    example_sentence,
+)
 
 # What each target reason means, in the player's words. The engine only returns the code. The
 # sentences describe the skill itself, so they stay true for every place in the ranking, not only
@@ -20,6 +28,9 @@ class SkillScoreOut(BaseModel):
     category: SkillCategory
     # 0-100, see docs/learning-engine.md
     score: int
+    # Where the score started: the level test's result, or the same middle value for everyone
+    start_score: int
+    from_level_test: bool
     status: SkillStatus
     opportunities: int
     correct_count: int
@@ -33,6 +44,8 @@ class SkillScoreOut(BaseModel):
         return cls(
             category=item.category,
             score=item.score,
+            start_score=item.start_score,
+            from_level_test=item.from_level_test,
             status=item.status,
             opportunities=item.opportunities,
             correct_count=item.correct_count,
@@ -43,8 +56,22 @@ class SkillScoreOut(BaseModel):
         )
 
 
+class ScoreBandOut(BaseModel):
+    """The scores (both ends included) a status stands for."""
+
+    status: SkillStatus
+    lowest: int
+    highest: int
+
+    @classmethod
+    def from_band(cls, band: ScoreBand) -> "ScoreBandOut":
+        return cls(status=band.status, lowest=band.lowest, highest=band.highest)
+
+
 class SkillsOut(BaseModel):
     skills: list[SkillScoreOut]
+    # What a score means, lowest band first, so the page never repeats the engine's limits
+    bands: list[ScoreBandOut]
     # Categories with a repeated mistake, the most recent mistakes first
     repeated_mistakes: list[SkillCategory]
 
@@ -52,15 +79,16 @@ class SkillsOut(BaseModel):
 class LearningTargetOut(BaseModel):
     category: SkillCategory
     reason: TargetReason
+    # Why, and the player's latest mistake in the skill when the reason is about mistakes (#120)
     message: str
     score: int
 
     @classmethod
-    def from_target(cls, target: LearningTarget) -> "LearningTargetOut":
+    def from_target(cls, target: LearningTarget, last_mistake: MistakeExample | None = None) -> "LearningTargetOut":
         return cls(
             category=target.category,
             reason=target.reason,
-            message=REASON_MESSAGES[target.reason],
+            message=REASON_MESSAGES[target.reason] + example_sentence(target.reason, last_mistake),
             score=target.score,
         )
 

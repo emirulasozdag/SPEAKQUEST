@@ -43,6 +43,36 @@ export function correctedSentence(text, corrections) {
   return parts.map((part) => (part.fix ? part.fix.corrected : part.text)).join("");
 }
 
+// How much of the corrected sentence must still be in the box for the message to be practice
+const PRACTICE_SHARE = 0.8;
+// The message must also be mostly that sentence: more new words than kept ones make it the player's own
+const OWN_WORDS_SHARE = 0.5;
+
+function words(text) {
+  return text.toLowerCase().match(/[\p{L}\p{N}'’]+/gu) ?? [];
+}
+
+/**
+ * Whether a message only repeats the corrected sentence that "Write it correctly" put in the box
+ * (#120). Small changes and a few added words keep it practice; a sentence of the player's own, or
+ * the corrected one with a longer text of their own, does not count as one.
+ * `corrected` is null when the player did not use the button.
+ */
+export function isPractice(text, corrected) {
+  const expected = corrected ? words(corrected) : [];
+  if (!expected.length) return false;
+  const left = words(text);
+  const total = left.length;
+  let kept = 0;
+  for (const word of expected) {
+    const at = left.indexOf(word);
+    if (at === -1) continue;
+    left.splice(at, 1);
+    kept += 1;
+  }
+  return kept / expected.length >= PRACTICE_SHARE && kept / total > OWN_WORDS_SHARE;
+}
+
 // Ways to start a sentence that practise each skill the game teaches
 const STARTERS = {
   present_simple: ["I usually …", "Every morning I …", "I live …"],

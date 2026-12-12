@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.engines.categories import SkillCategory
+from app.engines.learning import score_bands
 from app.models.player import EnglishLevel
 from app.models.user import User
 from app.schemas.learning import (
@@ -11,6 +12,7 @@ from app.schemas.learning import (
     LanguageErrorsOut,
     LearningTargetOut,
     RecommendationsOut,
+    ScoreBandOut,
     SkillScoreOut,
     SkillsOut,
     TimelineOut,
@@ -58,14 +60,16 @@ def skills(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> SkillsOut:
-    """A 0-100 score for every skill and the skills with a repeated mistake.
+    """A 0-100 score for every skill, what the scores mean and the skills with a repeated mistake.
 
-    A new player gets every skill at the starting score with status "not_practised".
+    A new player gets every skill at its starting score (from the level test when they took it)
+    with status "not_practised".
     """
     scores = learning_service.get_skill_scores(db, current_user.id)
     repeated = sorted((s for s in scores.values() if s.repeated), key=lambda s: -s.recent_mistakes)
     return SkillsOut(
         skills=[SkillScoreOut.from_score(score) for score in scores.values()],
+        bands=[ScoreBandOut.from_band(band) for band in score_bands()],
         repeated_mistakes=[s.category for s in repeated],
     )
 
@@ -81,7 +85,8 @@ def recommendations(
     if profile is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Create your character first.")
     ranking = learning_service.get_learning_targets(db, current_user.id, EnglishLevel(profile.english_level))
-    out = [LearningTargetOut.from_target(target) for target in ranking]
+    mistakes = learning_service.load_last_mistakes(db, current_user.id)
+    out = [LearningTargetOut.from_target(target, mistakes.get(target.category)) for target in ranking]
     return RecommendationsOut(target=out[0], ranking=out)
 
 

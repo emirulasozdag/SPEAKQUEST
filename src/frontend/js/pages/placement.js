@@ -127,6 +127,15 @@ function showResult(result) {
     skills.append(item);
   }
 
+  // Skills already practised in conversation keep the score their own messages earned (#120)
+  const started = result.starting_skills.length;
+  document.querySelector("#result-scores-note").textContent =
+    started === result.skills.length
+      ? "Your skill scores now start from these results."
+      : started
+        ? `These results set your starting score in ${result.starting_skills.map(skillLabel).join(", ")}. The skills you have already practised keep their scores.`
+        : "You have already practised these skills in conversation, so your scores stay as they are.";
+
   const writingBox = document.querySelector("#result-writing");
   writingBox.replaceChildren();
   if (result.writing) {

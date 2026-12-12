@@ -17,12 +17,18 @@ from sqlalchemy.orm import Session
 from app.content.schema import Badge
 from app.core.config import get_settings
 from app.engines.categories import SkillCategory
-from app.engines.learning import DetectedMistake, PracticeFocus, choose_practice_focus, record_message_analysis
+from app.engines.learning import (
+    DetectedMistake,
+    PracticeFocus,
+    choose_practice_focus,
+    record_message_analysis,
+    skill_observations,
+)
 from app.engines.objectives import apply_objectives
 from app.engines.story import StoryActionOutcome, StoryProgress
 from app.models.content import Npc, QuestTemplate
 from app.models.dialogue import PLAYER_MESSAGE_MAX_LENGTH, DialogueMessage, MessageRole
-from app.models.learning import LanguageError
+from app.models.learning import LanguageError, ObservationResult
 from app.models.player import EnglishLevel
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
 from app.services.ai.analysis import analyze_message
@@ -165,15 +171,32 @@ def learnable_analysis(analysis: DialogueAnalysis) -> DialogueAnalysis:
 
     A message the NPC did not understand has no known meaning, so any "correction" of it is the
     model's guess at what the player wanted to say. Neither its mistakes nor its correct uses
-    are kept: they are not shown, stored or counted in any skill.
+    are kept: they are not shown, stored or counted in any skill. The feedback stays: it tells the
+    player why the message was not understood (#120).
     """
     if analysis.communication_success:
         return analysis
     return analysis.model_copy(update={"detected_errors": [], "correctly_used": []})
 
 
-def send_message(db: Session, user_id: int, text: str, client: AiClient | None) -> DialogueTurn:
+def _mistakes(analysis: DialogueAnalysis) -> list[DetectedMistake]:
+    return [DetectedMistake(e.category, e.original, e.corrected, e.explanation) for e in analysis.detected_errors]
+
+
+def well_used(analysis: DialogueAnalysis) -> list[SkillCategory]:
+    """The skills to praise under the message (#120): what the Learning Engine counts as a correct
+    use, so a skill with a mistake in the same message is never praised next to its correction."""
+    results = skill_observations(_mistakes(analysis), analysis.correctly_used)
+    return [category for category in SkillCategory if results.get(category) == ObservationResult.CORRECT]
+
+
+def send_message(
+    db: Session, user_id: int, text: str, client: AiClient | None, practice: bool = False
+) -> DialogueTurn:
     """Answer one player message in the active quest.
+
+    practice: the player sends a corrected sentence again ("Write it correctly"). The NPC answers
+    and the story goes on as usual, but the message does not count in any skill score (#120).
 
     The AI only analyses and suggests. Everything that changes the game happens here, in one
     transaction, and only after the AI reply was validated: both messages are stored, the Learning
@@ -220,6 +243,9 @@ def send_message(db: Session, user_id: int, text: str, client: AiClient | None) 
         role=MessageRole.PLAYER,
         text=text,
         communication_success=analysis.communication_success,
+        feedback=analysis.feedback,
+        correctly_used=[category.value for category in well_used(analysis)],
+        practice=practice,
     )
     db.add(player_message)
     db.flush()
@@ -227,10 +253,9 @@ def send_message(db: Session, user_id: int, text: str, client: AiClient | None) 
         db,
         user_id,
         player_message.id,
-        mistakes=[
-            DetectedMistake(e.category, e.original, e.corrected, e.explanation) for e in analysis.detected_errors
-        ],
-        correctly_used=[SkillCategory(c) for c in analysis.correctly_used],
+        mistakes=_mistakes(analysis),
+        correctly_used=analysis.correctly_used,
+        practice=practice,
     )
     # Only a suggestion: the Story Engine checks it against the quest's allowed actions
     story = apply_suggested_action(db, user_id, quest, analysis.suggested_story_action, progress)

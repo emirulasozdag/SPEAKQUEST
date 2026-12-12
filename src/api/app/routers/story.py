@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
-from app.engines.learning import PRIOR_SCORE, most_improved_skill
+from app.engines.learning import most_improved_skill
 from app.models.content import Npc
 from app.models.user import User
 from app.schemas.story import (
@@ -75,7 +75,7 @@ def story_ending(
             for made in story_service.made_decisions(db, current_user.id)
         ],
         most_improved_skill=(
-            ImprovedSkillOut(category=improved.category, start_score=PRIOR_SCORE, score=improved.score)
+            ImprovedSkillOut(category=improved.category, start_score=improved.start_score, score=improved.score)
             if improved
             else None
         ),

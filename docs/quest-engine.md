@@ -41,8 +41,9 @@ gelir.
 ## Gerekçe
 
 Öneri, oyuncuya gösterilen kısa bir cümleyle gelir. Örneğin:
-_"It practises Past Simple, a mistake you keep making. Mia already trusts you."_ NPC'nin güveni
-20 ve üstündeyse ikinci cümle eklenir.
+_"It practises Past Simple, a mistake you keep making. Last time you wrote "I go there". Better: "I went
+there". Mia already trusts you."_ Gerekçe oyuncunun hatasına dayanıyorsa o becerideki son hata örnek
+olarak eklenir (#120); NPC'nin güveni 20 ve üstündeyse güven cümlesi eklenir.
 
 ## Demo kuralı
 

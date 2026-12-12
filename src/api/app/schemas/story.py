@@ -64,7 +64,7 @@ class KeyDecisionOut(BaseModel):
 
 class ImprovedSkillOut(BaseModel):
     category: SkillCategory
-    # Where every skill starts and where this one is now, both 0-100
+    # Where this skill started (the level test's result, or 50) and where it is now, both 0-100
     start_score: int
     score: int
 

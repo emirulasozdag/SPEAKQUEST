@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.models.badge import PlayerBadge
 from app.models.content import QuestTemplate
 from app.models.dialogue import DialogueMessage
-from app.models.learning import LanguageError, SkillObservation
+from app.models.learning import LanguageError, PlacementSkill, SkillObservation
 from app.models.player import PlayerProfile
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
 from app.models.story import NpcRelationship, StoryDecision, StoryState
@@ -30,6 +30,7 @@ PROGRESS_MODELS = (
     PlayerBadge,
     LanguageError,
     SkillObservation,
+    PlacementSkill,
     QuestProgress,
     StoryDecision,
     NpcRelationship,

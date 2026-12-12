@@ -3,7 +3,8 @@
 Karakter oluştururken oyuncu İngilizce seviyesini (A2 ya da B1) kendisi seçer. Emin olmayan oyuncu için
 karakter ve profil formlarında **"Not sure? Take a 3-minute level test"** bağlantısı vardır. Test isteğe
 bağlıdır ve yalnızca öneri verir: son karar oyuncunundur, seviye profilden her zaman değiştirilebilir.
-Sonuç veritabanında saklanmaz.
+Seviye önerisi ve yazılan metin saklanmaz; beceri başına doğru sayısı saklanır ve henüz pratik yapılmamış
+becerilerin başlangıç puanı olur (#120, [learning-engine.md](learning-engine.md)).
 
 Fikir PersonalizedAI projesindeki yerleştirme testinden geldi. Oradaki test sahte puanlıyordu (cevaplar
 rastgele, yazma ve konuşma her zaman tam puan), bu yüzden sorular ve kural SpeakQuest için baştan yazıldı.
@@ -54,7 +55,7 @@ Cevaplanmayan soru yanlış sayılır. Sonuç, önerilen seviye ile tek cümleli
 | Uç nokta | Açıklama |
 |---|---|
 | `GET /api/placement/test` | Sorular (kimlik, beceri, metin, şıklar) ve yazma görevi. Doğru cevap ve sorunun seviyesi **hiç gönderilmez**. |
-| `POST /api/placement/result` | Gövde: `{"answers": {"ps_a2": 1, ...}, "writing": "..." }`. Bilinmeyen soru ya da şık, kısa metin `422`; AI kotası dolduysa `429`. Cevap: önerilen seviye, gerekçe, doğru sayısı, beceri dökümü, varsa yazma değerlendirmesi. |
+| `POST /api/placement/result` | Gövde: `{"answers": {"ps_a2": 1, ...}, "writing": "..." }`. Bilinmeyen soru ya da şık, kısa metin `422`; AI kotası dolduysa `429`. Cevap: önerilen seviye, gerekçe, doğru sayısı, beceri dökümü, başlangıç puanı bu testten gelen beceriler (`starting_skills`), varsa yazma değerlendirmesi. |
 
 İki uç da giriş ister. Sonuç sayfasındaki **Use B1** düğmesi oyuncuyu geldiği forma
 (`character.html` ya da `profile.html`) `?level=B1` ile döndürür; form seviyeyi seçili getirir ve altında

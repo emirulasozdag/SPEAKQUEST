@@ -20,8 +20,15 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from app.content.schema import Conditions
-from app.engines.categories import SkillCategory
-from app.engines.learning import SkillScore, SkillStatus, TargetReason, choose_learning_target
+from app.engines.categories import SKILL_LABELS, SkillCategory
+from app.engines.learning import (
+    MistakeExample,
+    SkillScore,
+    SkillStatus,
+    TargetReason,
+    choose_learning_target,
+    example_sentence,
+)
 from app.engines.story import StoryProgress, is_unlocked
 from app.models.player import EnglishLevel, LearningGoal
 
@@ -46,13 +53,6 @@ GOAL_LABELS: Mapping[LearningGoal, str] = {
     LearningGoal.EVERYDAY: "everyday conversation",
     LearningGoal.WORK: "job interviews and work",
     LearningGoal.GRAMMAR: "grammar accuracy",
-}
-SKILL_LABELS: Mapping[SkillCategory, str] = {
-    SkillCategory.PRESENT_SIMPLE: "Present Simple",
-    SkillCategory.PAST_SIMPLE: "Past Simple",
-    SkillCategory.QUESTION_FORMATION: "Question Formation",
-    SkillCategory.PREPOSITIONS: "Prepositions",
-    SkillCategory.VOCABULARY_USAGE: "Vocabulary Usage",
 }
 _LEVEL_ORDER = list(EnglishLevel)
 
@@ -83,6 +83,8 @@ class PlayerSnapshot:
     story: StoryProgress
     # Quests the player has started or completed: never candidates
     started: frozenset[str] = frozenset()
+    # The player's latest mistake in each skill, so the reason can show a real example (#120)
+    last_mistakes: Mapping[SkillCategory, MistakeExample] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -90,7 +92,7 @@ class QuestRecommendation:
     slug: str
     title: str
     points: int
-    # One or two sentences for the player
+    # One to three short sentences for the player
     reason: str
     # How the points were made up, by part, for tests and debugging
     breakdown: Mapping[str, int]
@@ -182,6 +184,7 @@ def _reason(player: PlayerSnapshot, quest: QuestCandidate, focus: tuple[SkillCat
             TargetReason.NOT_PRACTISED.value: f"It practises {skill}, which you have not practised yet.",
             TargetReason.REVIEW.value: f"It reviews {skill}, so your strong skills stay strong.",
         }[why]
+        sentence += example_sentence(TargetReason(why), player.last_mistakes.get(matched[0])) if why != "goal" else ""
     if player.story.trust.get(quest.npc, 0) >= 20:
         sentence += f" {quest.npc_name} already trusts you."
     return sentence

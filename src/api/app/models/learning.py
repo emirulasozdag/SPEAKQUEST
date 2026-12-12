@@ -1,7 +1,17 @@
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, Text, func
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    SmallInteger,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -38,6 +48,28 @@ class LanguageError(Base):
     # One short sentence in Turkish
     explanation: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class PlacementSkill(Base):
+    """The player's level test result in one skill: where the skill's score starts (#120).
+
+    Written only while the skill has not been practised yet (services/placement.py), so taking the
+    test again never changes a score the player's own messages have already earned.
+    """
+
+    __tablename__ = "placement_skills"
+    __table_args__ = (
+        CheckConstraint(_one_of("category", SkillCategory), name="ck_placement_skills_category"),
+        CheckConstraint("total > 0 AND correct BETWEEN 0 AND total", name="ck_placement_skills_correct"),
+        UniqueConstraint("user_id", "category", name="uq_placement_skills_user_category"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    category: Mapped[str] = mapped_column(String(30))
+    correct: Mapped[int] = mapped_column(SmallInteger)
+    total: Mapped[int] = mapped_column(SmallInteger)
+    taken_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class SkillObservation(Base):

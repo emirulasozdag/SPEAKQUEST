@@ -794,6 +794,28 @@ span.sq-avatar {
 [data-status="weak"] .sq-skill-bar .progress-bar { background: var(--sq-error); }
 [data-status="strong"] .sq-skill-bar .progress-bar { background: var(--sq-fix); }
 
+/* What the scores mean: the same colours as the skill bars */
+.sq-bands {
+  margin-top: var(--sq-space-3);
+  padding-top: var(--sq-space-3);
+  border-top: 1px solid var(--sq-line);
+}
+
+.sq-bands ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sq-space-1) var(--sq-space-4);
+  margin-bottom: var(--sq-space-2);
+}
+
+.sq-bands li {
+  padding-left: var(--sq-space-2);
+  border-left: 0.3rem solid var(--sq-office);
+}
+
+.sq-bands [data-status="weak"] { border-left-color: var(--sq-error); }
+.sq-bands [data-status="strong"] { border-left-color: var(--sq-fix); }
+
 .sq-chart {
   display: block;
   width: 100%;
@@ -894,6 +916,15 @@ circle.sq-chart-series { fill: var(--sq-surface); stroke-width: 2.5; }
 
 .sq-comm.is-understood { color: var(--sq-fix); font-weight: 700; }
 .sq-comm.is-missed { color: var(--sq-error); font-weight: 700; }
+
+/* The AI's comment, the skills used well, and the mark on a repeated corrected sentence (#120) */
+.sq-feedback { margin-top: var(--sq-space-1); }
+.sq-well-used { margin-top: var(--sq-space-1); color: var(--sq-fix); }
+.sq-practice-note {
+  color: var(--sq-ink-soft);
+  font-size: var(--sq-text-sm);
+  font-weight: 700;
+}
 
 .sq-fix-item {
   margin-top: var(--sq-space-3);

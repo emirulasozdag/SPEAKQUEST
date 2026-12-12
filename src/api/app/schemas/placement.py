@@ -71,6 +71,8 @@ class PlacementResultOut(BaseModel):
     correct: int
     total: int
     skills: list[SkillResultOut]
+    # The skills whose score now starts from this test: those the player has not practised yet (#120)
+    starting_skills: list[SkillCategory]
     # True when the player wrote a text and the AI checked it
     writing_checked: bool
     writing: WritingResultOut | None = None
@@ -78,7 +80,9 @@ class PlacementResultOut(BaseModel):
     writing_note: str | None = None
 
     @classmethod
-    def from_outcome(cls, outcome: PlacementOutcome, wrote_text: bool) -> "PlacementResultOut":
+    def from_outcome(
+        cls, outcome: PlacementOutcome, wrote_text: bool, starting_skills: list[SkillCategory]
+    ) -> "PlacementResultOut":
         result, writing = outcome.result, outcome.writing
         return cls(
             suggested_level=result.suggested_level,
@@ -86,6 +90,7 @@ class PlacementResultOut(BaseModel):
             correct=result.correct,
             total=result.total,
             skills=[SkillResultOut(skill=s.skill, correct=s.correct, total=s.total) for s in result.skills],
+            starting_skills=starting_skills,
             writing_checked=outcome.writing_checked,
             writing=(
                 WritingResultOut(

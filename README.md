@@ -149,7 +149,9 @@ Güvenlik ve tutarlılık için şu kurallar uygulanır:
   Yapay zekâ oyun durumunu doğrudan değiştiremez.
 - `suggested_story_action` yalnızca bir öneridir; nihai kararı Story Engine verir.
 - Anlaşılmayan bir mesajda düzeltme gösterilmez ve beceri puanları değişmez: ne denmek istendiği
-  bilinmediği için yapay zekânın düzeltmesi yalnızca bir tahmindir.
+  bilinmediği için yapay zekânın düzeltmesi yalnızca bir tahmindir. Oyuncu bunun yerine neyin
+  anlaşılmadığını ve örnek bir cevabı görür, ipucu paneli de kendiliğinden açılır.
+- Düzeltilmiş cümleyi yeniden yazmak (**Write it correctly**) pratiktir; beceri puanına sayılmaz.
 - `objectives_met` yalnızca bir iddiadır; hangi hedefin karşılandığına backend karar verir.
   Yalnızca anlaşılan mesajlar ve görevin kendi hedefleri sayılır.
 - Doğrulanmamış AI cevabı veritabanına veya oyun durumuna uygulanmaz.
@@ -418,7 +420,8 @@ test"** bağlantısıyla kısa bir test yapar: beş beceri için 10 çoktan seç
 yazma görevi. Sorular ve doğru cevaplar backend'dedir; doğru cevaplar tarayıcıya hiç gönderilmez. Yazıyı
 AI değerlendirir (CEFR tahmini, yorum ve en fazla üç düzeltme); AI yoksa öneri yalnızca sorulardan çıkar.
 Sonuç A2 ya da B1 **önerisidir**: **Use B1** oyuncuyu forma seviye seçili olarak döndürür, son karar
-oyuncunundur. Puanlama kuralı ve ayrıntılar: [docs/placement-test.md](docs/placement-test.md).
+oyuncunundur. Beceri sonuçları, henüz pratik yapılmamış becerilerin başlangıç puanı olur. Puanlama kuralı ve
+ayrıntılar: [docs/placement-test.md](docs/placement-test.md).
 
 ### Ekran görüntüleri
 
