@@ -76,8 +76,13 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
   beyaz zemin üzerindedir, böylece metnin kontrastı illüstrasyona bağlı kalmaz.
 - **Konuşma balonları:** `.sq-bubble-npc` (soldaki küçük portre `.sq-bubble-row` ile) ve
   `.sq-bubble-player`. Düzeltmeler `.sq-wrong` / `.sq-right` ile gösterilir.
+- **Mesaj notları (#120):** `.sq-turn-feedback` içinde AI'ın cümlesi `.sq-feedback`, iyi kullanılan beceriler
+  `.sq-well-used`, yeniden yazılan düzeltilmiş cümlenin işareti `.sq-practice-note`. Türkçe açıklamalar
+  `components/explanation.js` ile yazılır: `lang="tr"` ve "Açıklama:" etiketi.
+- **Beceri adları:** tek kaynak backend'deki `SKILL_LABELS` (`engines/categories.py`); sayfalar
+  `components/skills.js` içindeki `skillLabel()` ile yazar, ikisinin aynı kaldığını bir test denetler.
 - **Dil geri bildirimi:** `.sq-turn-feedback` içindeki `.sq-correction-badge` butonu düzeltmeleri açıp
-  kapatır. Varsayılan olarak kapalıdır; `aria-expanded` ve `aria-controls` ile durumunu duyurur.
+  kapatır. Konuşmadaki ilk düzeltme açık, sonrakiler kapalı başlar (#120); `aria-expanded` ve `aria-controls` ile durumunu duyurur.
 - **Yazdırma:** `@media print` kuralları `main.css` sonundadır. Çıktıda görünmemesi gereken öğeye
   `.sq-no-print` verilir (navbar, footer, düğmeler); paneller gölgesiz, beyaz zeminli ve sayfa sonunda
   bölünmez (`break-inside: avoid`), linkler düz metindir.
@@ -135,8 +140,8 @@ metinler), gövdede yine Atkinson Hyperlegible.
 **Öğretici bileşenler** (`js/components/notebook.js`, testleri `tests/notebook.test.mjs`):
 
 - **Kırmızı kalem:** yanlış ifadenin altı her zaman dalgalı kırmızı çizgilidir. "N corrections" açılınca
-  üstü çizilir ve doğrusu el yazısıyla üstüne yazılır; kenar notu kuralı gösterir. Düzeltmeler kapalı
-  başlar (#32), ekran okuyucu düzeltmeyi listeden bir kez okur (üstteki yazı `aria-hidden`).
+  üstü çizilir ve doğrusu el yazısıyla üstüne yazılır; kenar notu kuralı gösterir. Her görevin
+  konuşmasındaki ilk düzeltme açık, sonrakiler kapalı başlar (#32, #120), ekran okuyucu düzeltmeyi listeden bir kez okur (üstteki yazı `aria-hidden`).
 - **Write it correctly:** düzeltilmiş cümlenin tamamını cevap kutusuna koyar; oyuncu doğrusunu bir kez de yazar.
 - **Stuck? Get a hint:** sıradaki hedefi ve görevin hedef becerilerine uygun cümle başlangıçlarını gösterir.
 - **Kelime kartları:** London notes çevrilebilir kartlardır; arka yüzde ifade ve anlamı birliktedir.

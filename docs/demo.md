@@ -70,6 +70,9 @@ Görevden sonra iki oyuncu da **Dashboard**'a dönsün. Bu, sunumun ana anı:
 | **The Job Interview** | **The Flat Viewing** |
 | _"It practises Past Simple, your weakest skill right now."_ | _"It practises Question Formation, your weakest skill right now. Alex already trusts you."_ |
 
+#120'den beri gerekçenin ardından oyuncunun o becerideki son hatası da gelir (_Last time you wrote "…".
+Better: "…"._); ekran görüntüleri bundan öncedir.
+
 İki oyuncunun önünde aynı görevler açıktır. Seçimi yalnızca Learning Engine'in bulduğu zayıf beceri
 belirler ([quest-engine.md](quest-engine.md), "Puanlama"). Aynı açıklama **Quest Journal**'da da
 görünür.

@@ -5,6 +5,7 @@ import { test } from "node:test";
 
 import {
   correctedSentence,
+  isPractice,
   markMistakes,
   nextGoal,
   sentenceStarters,
@@ -96,4 +97,30 @@ test("the next goal is the first one not met", () => {
   ];
   assert.equal(nextGoal(goals).id, "introduce");
   assert.equal(nextGoal(goals.map((goal) => ({ ...goal, met: true }))), null);
+});
+
+// ---------- Practice (#120) ----------
+
+test("the corrected sentence sent again is practice, also after small changes", () => {
+  const corrected = "Last year I worked in a restaurant in Izmir.";
+  assert.equal(isPractice(corrected, corrected), true);
+  assert.equal(isPractice("last year i worked in a restaurant in izmir", corrected), true);
+  assert.equal(isPractice("Last year I worked in a restaurant in London.", corrected), true);
+});
+
+test("a few words added to the corrected sentence keep it practice", () => {
+  assert.equal(isPractice("I went home yesterday.", "I went home."), true);
+  assert.equal(isPractice("I went there by bus.", "I went there."), true);
+  assert.equal(isPractice("I went to London last year. And you?", "I went to London last year."), true);
+  // More new words than corrected ones: the player's own message
+  assert.equal(isPractice("I went home. Then my sister called me.", "I went home."), false);
+});
+
+test("the player's own sentence is not practice", () => {
+  const corrected = "Last year I worked in a restaurant in Izmir.";
+  assert.equal(isPractice("I walk to work every day.", corrected), false);
+  assert.equal(isPractice(`${corrected} Now I am looking for a new job near the river.`, corrected), false);
+  assert.equal(isPractice("", corrected), false);
+  assert.equal(isPractice("Anything", null), false);
+  assert.equal(isPractice("", "..."), false);
 });

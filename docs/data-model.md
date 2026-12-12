@@ -32,6 +32,7 @@ users 1──1 player_profiles
   ├──* npc_relationships  *──1 npcs
   ├──* story_decisions    *──1 quest_templates
   ├──* player_badges      (badges.json'daki slug)
+  ├──* placement_skills   (seviye testinin beceri sonuçları)
   ├──* quest_progress     *──1 quest_templates
   │        └──* dialogue_messages
   │                 ├──* language_errors
@@ -192,6 +193,9 @@ görevleriyle sekiz görevin toplamı 860 XP'dir; 500 XP'de son seviye olan 6'ya
 | role | varchar(6) | `player`, `npc` |
 | text | text | oyuncu mesajı en fazla 500 karakter |
 | communication_success | bool, null | yalnızca oyuncu mesajlarında |
+| feedback | text | AI'ın mesaj hakkındaki cümlesi (#120); NPC mesajlarında ve eski mesajlarda boş |
+| correctly_used | json | mesajda hatasız kullanılan beceriler (#120); aynı mesajda hatası olan beceri yazılmaz |
+| practice | bool | "Write it correctly" ile yeniden yazılan cümle (#120); beceri puanına sayılmaz |
 | created_at | timestamptz | |
 
 Prompt'a yalnızca son N mesaj girer. Tüm geçmiş sadece oyuncunun kendisine gösterilir.
@@ -217,6 +221,13 @@ başlatılmamış görev ve başka oyuncunun görevi için `404`.
 (eskiden yeniye) döner. Görev yoksa ya da oyuncu onu hiç başlatmadıysa `404`; başka bir oyuncunun
 konuşması da aynı şekilde `404` döner. Tablo `users`'a değil `quest_progress`'e bağlı olduğundan
 hesap silinirken mesajlar `quest_progress` satırlarından önce açıkça silinir.
+
+**Geri bildirim ve pratik (#120):** `POST /api/dialogue/message` cevabı ve geçmişteki her mesaj `feedback`,
+`correctly_used` ve `practice` alanlarını taşır; sayfa yenilenince kaybolmazlar. Mesaj anlaşılmadıysa
+`feedback` nedenini ve örnek bir cevabı içerir, `correctly_used` boştur. İstekte `"practice": true`
+gönderilirse NPC normal cevap verir ve hedefler işaretlenebilir, ama `skill_observations` satırı
+yazılmaz, mesaj "son 10 mesaj" penceresine girmez ve hatasız mesaj rozetine sayılmaz. Pratik cümlesinde
+yeni bir hata varsa gösterilmek üzere `language_errors`'a yazılır.
 
 ### `language_errors` · uygulandı (#12, Learning Engine üzerinden yazılır)
 
@@ -265,10 +276,27 @@ yapılandırılmamışsa, hata verirse ya da geçersiz cevap dönerse yine `200`
 `status: "ai_unavailable"` ve yedek NPC cümlesiyle; hiçbir şey saklanmaz, oyuncu mesajı tekrar
 gönderebilir. Görev hedeflerinin işaretlenmesi #31'dedir.
 
+### `placement_skills` · uygulandı (#120)
+
+Seviye testinin beceri başına sonucu: o becerinin **başlangıç puanı** buradan gelir
+([learning-engine.md](learning-engine.md), "Seviye testinden başlangıç puanı").
+
+| Alan | Tip | Not |
+|---|---|---|
+| id | int PK | |
+| user_id | int FK → users | cascade, `(user_id, category)` unique |
+| category | varchar(30) | `language_errors` ile aynı enum |
+| correct | smallint | doğru cevap sayısı, 0 ile `total` arası |
+| total | smallint | sorulan soru sayısı |
+| taken_at | timestamptz | |
+
+Satırları yalnızca `services/placement.save_start_scores()` yazar ve yalnızca henüz pratik yapılmamış
+beceriler için. Oyun sıfırlanınca silinir.
+
 ### Beceri puanları · uygulandı (#16, tablo yok)
 
 Planda bir `skill_scores` tablosu vardı. Uygulamada **tablo yoktur**: puanlar, tekrar eden hatalar
-ve öğrenme hedefi her istekte `skill_observations` ve oyuncunun son mesajlarından
+ve öğrenme hedefi her istekte `skill_observations`, `placement_skills` ve oyuncunun son mesajlarından
 `engines/learning.py` ile hesaplanır. Nedenleri: puan zaten bu kayıtlardan yeniden üretilebilir bir
 özetti; saklanan bir kopya her mesajda güncellenmek zorunda kalır ve kayıtlarla çelişebilirdi; formül
 değişince eski satırları yeniden hesaplamak gerekirdi. Oyuncu başına kayıt sayısı küçük olduğu için
@@ -276,11 +304,11 @@ hesap ucuzdur. Gerekirse ileride önbellek olarak eklenebilir; API değişmez.
 
 Formül, eşikler ve öğrenme hedefi seçimi [learning-engine.md](learning-engine.md) içindedir.
 
-**API:** `GET /api/learning/skills` her kategori için `score` (0–100), `status` (`not_practised`,
+**API:** `GET /api/learning/skills` her kategori için `score` (0–100), `start_score`, `from_level_test`, `status` (`not_practised`,
 `weak`, `developing`, `strong`), `opportunities`, `correct_count`, `error_count`, son 10 mesajdaki hata
 sayısı (`recent_mistakes`), `repeated` ve `last_practiced_at` döner; ayrıca tekrar eden hata kategorileri
-(`repeated_mistakes`). `GET /api/learning/recommendations` sıradaki öğrenme hedefini (`target`:
-`category`, `reason`, oyuncuya gösterilecek `message`, `score`) ve beş kategorinin tam sırasını
+(`repeated_mistakes`) ve puan bantları (`bands`: `status`, `lowest`, `highest`). `GET /api/learning/recommendations` sıradaki öğrenme hedefini (`target`:
+`category`, `reason`, oyuncuya gösterilecek `message` (hataya dayanan hedefte son hatadan bir örnekle), `score`) ve beş kategorinin tam sırasını
 (`ranking`) döner; seviye gerektiği için karakter yoksa `404`. `GET /api/learning/errors` oyuncunun
 hatalarını en yeniden eskiye, görev adıyla döner (`category` süzgeci, `limit` 1–100 varsayılan 20,
 `offset`; cevapta `total`). Hepsi yalnızca token'daki oyuncunun verisini okur.
@@ -363,7 +391,7 @@ silindiği için seri de sıfırlanır; rozetler de `PROGRESS_MODELS` listesinde
 | Modül | Okur | Yazar | AI'ya bağlı mı? |
 |---|---|---|---|
 | AI servisi (`services/ai`) | Prompt için verilen bağlam | Hiçbir tablo | Evet. Sadece doğrulanmış `DialogueAnalysis` döner |
-| Learning Engine (`engines/learning.py`) | `skill_observations`, `language_errors`, oyuncunun `dialogue_messages` | `language_errors`, `skill_observations` | Hayır |
+| Learning Engine (`engines/learning.py`) | `skill_observations`, `language_errors`, `placement_skills`, oyuncunun `dialogue_messages` | `language_errors`, `skill_observations` | Hayır |
 | Story Engine (`engines/story.py`) | `story_states`, `npc_relationships`, `story_decisions`, `quest_progress`, `quest_templates` | `story_states`, `npc_relationships`, `story_decisions` | Hayır. AI'nın önerdiği aksiyonu şablonun whitelist'ine göre kabul ya da reddeder |
 | Adaptive Quest Engine (`engines/quest.py`) | Learning ve Story Engine'in sonuçları, `quest_templates` | Hiçbir tablo | Hayır. Sadece öneri ve gerekçe döner |
 | Progression (`engines/progression.py`) | `quest_progress`, `player_profiles` | `player_profiles.xp`, `level`, `quest_progress.xp_awarded` | Hayır |

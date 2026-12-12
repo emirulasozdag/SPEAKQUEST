@@ -28,7 +28,7 @@ from app.models.quest_progress import QuestProgress, QuestProgressStatus
 from app.models.player import EnglishLevel, LearningGoal
 from app.models.story import StoryDecision
 from app.services.badges import award_after
-from app.services.learning import get_skill_scores
+from app.services.learning import get_skill_scores, load_last_mistakes
 from app.services.players import get_profile
 from app.services.story import add_trust, ending_for, get_story_state, load_story_progress, open_decision_ids
 
@@ -291,6 +291,7 @@ def recommend_quest(db: Session, user_id: int) -> QuestRecommendation | None:
         skills=get_skill_scores(db, user_id),
         story=load_story_progress(db, user_id),
         started=frozenset(item.quest.slug for item in quests if item.progress is not None),
+        last_mistakes=load_last_mistakes(db, user_id),
     )
     return choose_next_quest(player, [_candidate(item.quest) for item in quests])
 

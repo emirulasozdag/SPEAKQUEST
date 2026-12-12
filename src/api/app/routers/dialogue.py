@@ -57,7 +57,9 @@ def send_message(
     # Every attempt counts, also one the AI could not answer: each of them may call the provider
     message_limiter.hit(key, window)
     try:
-        turn = dialogue_service.send_message(db, current_user.id, payload.message, client)
+        turn = dialogue_service.send_message(
+            db, current_user.id, payload.message, client, practice=payload.practice
+        )
     except dialogue_service.MessageRefusedError as refused:
         raise HTTPException(status_code=_REFUSAL_STATUS[refused.reason], detail=refused.message) from None
 
@@ -74,7 +76,8 @@ def send_message(
             CorrectionOut(category=e.category, original=e.original, corrected=e.corrected, explanation=e.explanation)
             for e in analysis.detected_errors
         ],
-        feedback=analysis.feedback,
+        feedback=turn.player_message.feedback,
+        correctly_used=turn.player_message.correctly_used,
         story_action=StoryActionOut(suggested=turn.story.action, accepted=turn.story.accepted),
         objectives=[ObjectiveStateOut(id=o.id, description=o.description, met=o.met) for o in turn.objectives],
         newly_met=list(turn.newly_met),

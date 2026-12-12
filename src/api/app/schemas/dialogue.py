@@ -24,6 +24,11 @@ class DialogueMessageOut(BaseModel):
     text: str
     # Only on player messages; null for the NPC
     communication_success: bool | None
+    # The AI's comment and the skills used without a mistake (#120); empty on NPC lines
+    feedback: str
+    correctly_used: list[SkillCategory]
+    # A corrected sentence sent again: not counted in the skill scores
+    practice: bool
     created_at: datetime
     # Only filled when the history is read: the mistakes found in this player message. A turn
     # answer carries its corrections at the top level instead.
@@ -52,6 +57,8 @@ class SendMessageRequest(BaseModel):
     # Length and emptiness are checked by the service after trimming, so the player gets one
     # clear sentence instead of a validation list
     message: str
+    # True when the player sends a corrected sentence again to practise it (#120)
+    practice: bool = False
 
 
 class StoryActionOut(BaseModel):
@@ -80,7 +87,10 @@ class DialogueTurnOut(BaseModel):
     # Whether the NPC understood the player; judged apart from grammar. Null when AI was unavailable.
     communication_success: bool | None = None
     corrections: list[CorrectionOut] = []
+    # One short comment by the AI; for a message that was not understood, why and an example answer
     feedback: str = ""
+    # Skills used without a mistake in this message (#120)
+    correctly_used: list[SkillCategory] = []
     story_action: StoryActionOut | None = None
     # Every objective of the quest with its state after this message (met and still open), and the
     # ids this message fulfilled for the first time. Empty when the AI was unavailable.

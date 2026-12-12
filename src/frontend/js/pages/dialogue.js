@@ -15,9 +15,18 @@ import {
 import { announceBadges } from "../components/badges.js";
 import { showDecisions } from "../components/decisions.js";
 import { createDictation, createSpeaker } from "../components/voice.js";
+import { explanationNote } from "../components/explanation.js";
 import { showAlert } from "../components/form.js";
 import { ENDING_PAGE, portraitUrl } from "../components/quests.js";
-import { correctedSentence, markMistakes, nextGoal, sentenceStarters, starterText } from "../components/notebook.js";
+import {
+  correctedSentence,
+  isPractice,
+  markMistakes,
+  nextGoal,
+  sentenceStarters,
+  starterText,
+} from "../components/notebook.js";
+import { skillLabel } from "../components/skills.js";
 import { aiUnavailableText } from "../components/status.js";
 
 const loading = document.querySelector("#dialogue-loading");
@@ -43,15 +52,14 @@ const state = {
   objectives: [],
   // Story decisions of this quest not made yet; "Complete quest" waits for them
   openDecisions: 0,
+  // The corrected sentence "Write it correctly" put in the reply box, until a message is sent
+  practiceSentence: null,
+  // Whether this conversation has already shown a correction: only its first one starts open (#120)
+  correctionShown: false,
 };
 
 // Read-aloud for NPC lines; off by default, settings kept in this browser only
 const voice = createSpeaker();
-
-function categoryLabel(category) {
-  const text = category.replaceAll("_", " ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
 
 function showEmpty(message) {
   document.querySelector("#dialogue-empty-text").textContent = message;
@@ -129,8 +137,29 @@ function communicationNote(success) {
   const name = state.npc?.name ?? "The character";
   note.textContent = success
     ? `✓ ${name} understood you.`
-    : `✗ ${name} did not fully understand. Try saying it another way.`;
+    : `✗ ${name} did not fully understand.`;
   return note;
+}
+
+const UNCLEAR_FALLBACK = "Try saying it another way, in one short and complete sentence.";
+
+function feedbackLine(className, text) {
+  const line = document.createElement("p");
+  line.className = `${className} mb-0`;
+  line.textContent = text;
+  return line;
+}
+
+// What the AI said about the message: its comment (or, when the NPC did not understand, why and an
+// example) and the skills that were used well (#120)
+function teacherNotes(message) {
+  const notes = [];
+  const comment = message.feedback || (message.communication_success ? "" : UNCLEAR_FALLBACK);
+  if (comment) notes.push(feedbackLine("sq-feedback", comment));
+  if (message.correctly_used.length) {
+    notes.push(feedbackLine("sq-well-used", `Well used: ${message.correctly_used.map(skillLabel).join(", ")}`));
+  }
+  return notes;
 }
 
 function correctionItem(fix) {
@@ -138,7 +167,7 @@ function correctionItem(fix) {
   item.className = "sq-fix-item";
   const category = document.createElement("span");
   category.className = "small text-secondary d-block";
-  category.textContent = categoryLabel(fix.category);
+  category.textContent = skillLabel(fix.category);
   const change = document.createElement("span");
   change.className = "d-block";
   const wrong = document.createElement("span");
@@ -148,10 +177,7 @@ function correctionItem(fix) {
   right.className = "sq-right";
   right.textContent = fix.corrected;
   change.append(wrong, " → ", right);
-  const why = document.createElement("span");
-  why.className = "small d-block";
-  why.textContent = fix.explanation;
-  item.append(category, change, why);
+  item.append(category, change, explanationNote(fix.explanation));
   return item;
 }
 
@@ -165,12 +191,14 @@ function correctionList(corrections, label) {
 
 let feedbackCount = 0;
 
-// A badge next to the communication note opens the corrections. They are closed by default so
-// the story is not interrupted; the button is keyboard operable and announces its state.
-function feedbackBlock(success, corrections, line = null) {
+// What is shown under the player's line. A badge opens the corrections: the first ones of a
+// conversation start open, so the player learns where they are (#120), and the later ones closed, so
+// the story is not interrupted (#32). The button is keyboard operable and announces its state.
+function feedbackBlock(message, corrections, line) {
   const box = document.createElement("div");
   box.className = "sq-turn-feedback";
-  box.append(communicationNote(success));
+  if (message.practice) box.append(feedbackLine("sq-practice-note", "Practice · not counted in your scores"));
+  box.append(communicationNote(message.communication_success), ...teacherNotes(message));
   if (!corrections.length) return box;
 
   const panelId = `corrections-${(feedbackCount += 1)}`;
@@ -179,17 +207,15 @@ function feedbackBlock(success, corrections, line = null) {
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.className = "sq-correction-badge";
-  toggle.setAttribute("aria-expanded", "false");
   toggle.setAttribute("aria-controls", panelId);
   toggle.textContent = label;
   const panel = document.createElement("div");
   panel.id = panelId;
   panel.className = "sq-margin-note";
-  panel.hidden = true;
   panel.append(correctionList(corrections, label));
 
   // Practice: the whole line, corrected, goes back into the reply box to be written again
-  const corrected = line ? correctedSentence(line.dataset.text, corrections) : null;
+  const corrected = correctedSentence(line.dataset.text, corrections);
   if (corrected && !state.finished) {
     const rewrite = document.createElement("button");
     rewrite.type = "button";
@@ -198,19 +224,22 @@ function feedbackBlock(success, corrections, line = null) {
     rewrite.textContent = "Write it correctly";
     rewrite.addEventListener("click", () => {
       input.value = corrected;
+      state.practiceSentence = corrected;
       updateCounter();
       input.focus();
     });
     panel.append(rewrite);
   }
 
-  toggle.addEventListener("click", () => {
-    const open = toggle.getAttribute("aria-expanded") !== "true";
+  function setOpen(open) {
     toggle.setAttribute("aria-expanded", String(open));
     panel.hidden = !open;
     // The red pencil writes the corrections above the player's own words
-    line?.classList.toggle("is-revealed", open);
-  });
+    line.classList.toggle("is-revealed", open);
+  }
+  toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+  setOpen(!state.correctionShown);
+  state.correctionShown = true;
   box.append(toggle, panel);
   return box;
 }
@@ -225,10 +254,11 @@ function playerLine(text, corrections) {
 function addTurn(turn) {
   const line = playerLine(turn.player_message.text, turn.corrections);
   conversation.append(line);
-  conversation.append(feedbackBlock(turn.communication_success, turn.corrections, line));
+  conversation.append(feedbackBlock(turn.player_message, turn.corrections, line));
   conversation.append(npcBubble(turn.npc_reply));
   scrollToLatest();
   if (voice.settings.autoRead) voice.speak(turn.npc_reply);
+  helpWhenUnclear(turn.communication_success);
 }
 
 function showHistory(messages) {
@@ -240,9 +270,11 @@ function showHistory(messages) {
     const line = playerLine(message.text, message.corrections ?? []);
     conversation.append(line);
     if (message.communication_success !== null) {
-      conversation.append(feedbackBlock(message.communication_success, message.corrections, line));
+      conversation.append(feedbackBlock(message, message.corrections, line));
     }
   }
+  const last = messages.findLast((message) => message.role === "player");
+  if (last) helpWhenUnclear(last.communication_success !== false);
   scrollToLatest();
 }
 
@@ -360,12 +392,27 @@ function showHintStarters(skills) {
   );
 }
 
-hintButton.addEventListener("click", () => {
-  const open = hintButton.getAttribute("aria-expanded") !== "true";
+let hintOpenedByGame = false;
+
+function setHint(open) {
   hintButton.setAttribute("aria-expanded", String(open));
   hintPanel.hidden = !open;
   hintButton.textContent = open ? "Hide the hint" : "Stuck? Get a hint";
-});
+  hintOpenedByGame = false;
+}
+
+hintButton.addEventListener("click", () => setHint(hintButton.getAttribute("aria-expanded") !== "true"));
+
+// A message the NPC did not understand opens the hint by itself (#120); the next one that is
+// understood closes it again, unless the player opened it
+function helpWhenUnclear(understood) {
+  if (!understood && hintPanel.hidden) {
+    setHint(true);
+    hintOpenedByGame = true;
+  } else if (understood && hintOpenedByGame) {
+    setHint(false);
+  }
+}
 
 // Goals are verified by the backend, so they are fetched again after each message.
 async function refreshObjectives() {
@@ -413,7 +460,7 @@ async function sendCurrentMessage() {
   retryBox.hidden = true;
   setSending(true);
   try {
-    const turn = await sendDialogueMessage(message);
+    const turn = await sendDialogueMessage(message, isPractice(message, state.practiceSentence));
     if (turn.status === "ai_unavailable") {
       // Nothing was saved, so the text stays in the box and can be sent again
       document.querySelector("#retry-text").textContent = aiUnavailableText(turn.ai_problem);
@@ -423,6 +470,7 @@ async function sendCurrentMessage() {
       return;
     }
     input.value = "";
+    state.practiceSentence = null;
     updateCounter();
     addTurn(turn);
     // The reply already carries every goal with its state, so no second request is needed
@@ -472,7 +520,7 @@ async function showSummary() {
     } else {
       const top = document.createElement("p");
       top.className = "mb-2";
-      top.textContent = `Most common mistake: ${categoryLabel(summary.top_category)} (${summary.mistakes} in total).`;
+      top.textContent = `Most common mistake: ${skillLabel(summary.top_category)} (${summary.mistakes} in total).`;
       const heading = document.createElement("h3");
       heading.className = "h6";
       heading.textContent = summary.examples.length === 1 ? "Example correction" : "Example corrections";

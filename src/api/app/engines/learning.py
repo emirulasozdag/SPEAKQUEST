@@ -33,6 +33,10 @@ PRIOR_WEIGHT = 2.0
 # Score bands shown to the player
 WEAK_BELOW = 50
 STRONG_FROM = 75
+# The level test (#95) gives a skill its starting score instead of PRIOR_SCORE: from the first value
+# (no question right) to the second (all right). Two questions are weak evidence, so the range
+# stays close to the middle and the test alone never makes a skill "strong".
+PLACEMENT_START_SCORES = (30, 70)
 
 # --- Repeated mistake ------------------------------------------------------------------------
 # A category is a repeated mistake when at least REPEAT_MIN_MISTAKES of the player's last
@@ -95,9 +99,14 @@ def record_message_analysis(
     message_id: int,
     mistakes: Iterable[DetectedMistake],
     correctly_used: Iterable[SkillCategory],
+    practice: bool = False,
 ) -> None:
     """Store the mistakes and skill opportunities of one player message. Does not commit: it runs
-    inside the dialogue flow's transaction, so nothing is kept if a later step fails."""
+    inside the dialogue flow's transaction, so nothing is kept if a later step fails.
+
+    A practice message repeats a sentence the game corrected, so it is no evidence about the
+    player (#120): its mistakes are kept to be shown, but it gives no skill opportunity.
+    """
     mistakes = list(mistakes)
     for mistake in mistakes:
         db.add(
@@ -110,6 +119,8 @@ def record_message_analysis(
                 explanation=mistake.explanation,
             )
         )
+    if practice:
+        return
     for category, result in skill_observations(mistakes, correctly_used).items():
         db.add(SkillObservation(user_id=user_id, message_id=message_id, category=category, result=result))
 
@@ -138,6 +149,9 @@ class Observation:
 class SkillScore:
     category: SkillCategory
     score: int
+    # Where the skill started: the level test's result, or PRIOR_SCORE without one
+    start_score: int
+    from_level_test: bool
     status: SkillStatus
     opportunities: int
     correct_count: int
@@ -164,11 +178,17 @@ class LearningTarget:
     score: int
 
 
-def skill_score(results: Sequence[bool]) -> int:
+def placement_start_score(correct: int, total: int) -> int:
+    """The starting score a skill gets from its questions in the level test."""
+    lowest, highest = PLACEMENT_START_SCORES
+    return round(lowest + (highest - lowest) * correct / total)
+
+
+def skill_score(results: Sequence[bool], start_score: int = PRIOR_SCORE) -> int:
     """0-100 from one category's results, oldest first (True = used correctly).
 
     A weighted share of correct uses: the newest result has weight 1, each older one
-    SCORE_DECAY times the next newer one. The prior (PRIOR_WEIGHT at PRIOR_SCORE) sits before the
+    SCORE_DECAY times the next newer one. The prior (PRIOR_WEIGHT at start_score) sits before the
     oldest result and fades the same way, so with enough practice the score can reach 0 or 100.
     """
     weight, weighted_correct, total_weight = 1.0, 0.0, 0.0
@@ -177,7 +197,7 @@ def skill_score(results: Sequence[bool]) -> int:
         total_weight += weight
         weight *= SCORE_DECAY
     prior = PRIOR_WEIGHT * weight
-    share = (weighted_correct + prior * PRIOR_SCORE / 100) / (total_weight + prior)
+    share = (weighted_correct + prior * start_score / 100) / (total_weight + prior)
     return round(share * 100)
 
 
@@ -191,16 +211,38 @@ def skill_status(score: int, opportunities: int) -> SkillStatus:
     return SkillStatus.STRONG
 
 
+@dataclass(frozen=True)
+class ScoreBand:
+    """Which scores (both ends included) a status stands for."""
+
+    status: SkillStatus
+    lowest: int
+    highest: int
+
+
+def score_bands() -> tuple[ScoreBand, ...]:
+    """The meaning of a score, lowest band first; always the same limits skill_status() uses."""
+    return (
+        ScoreBand(SkillStatus.WEAK, 0, WEAK_BELOW - 1),
+        ScoreBand(SkillStatus.DEVELOPING, WEAK_BELOW, STRONG_FROM - 1),
+        ScoreBand(SkillStatus.STRONG, STRONG_FROM, 100),
+    )
+
+
 def skill_scores(
-    observations: Iterable[Observation], recent_message_ids: Sequence[int]
+    observations: Iterable[Observation],
+    recent_message_ids: Sequence[int],
+    start_scores: Mapping[SkillCategory, int] | None = None,
 ) -> dict[SkillCategory, SkillScore]:
     """A score for every category, in SkillCategory order.
 
     observations: all of the player's opportunities, oldest first. recent_message_ids: the
     player's own messages, newest first (at least REPEAT_WINDOW_MESSAGES of them when available);
     messages that touched no skill count too, since "the last 10 messages" means what the player
-    actually wrote.
+    actually wrote. start_scores: the level test's starting scores; a skill without one starts at
+    PRIOR_SCORE.
     """
+    start_scores = start_scores or {}
     by_category: dict[SkillCategory, list[Observation]] = {category: [] for category in SkillCategory}
     for observation in observations:
         by_category[SkillCategory(observation.category)].append(observation)
@@ -209,13 +251,16 @@ def skill_scores(
     practice_window = set(recent_message_ids[:RECENT_PRACTICE_MESSAGES])
     scores = {}
     for category, items in by_category.items():
-        score = skill_score([item.correct for item in items])
+        start = start_scores.get(category, PRIOR_SCORE)
+        score = skill_score([item.correct for item in items], start)
         recent_mistakes = len(
             {item.message_id for item in items if not item.correct and item.message_id in repeat_window}
         )
         scores[category] = SkillScore(
             category=category,
             score=score,
+            start_score=start,
+            from_level_test=category in start_scores,
             status=skill_status(score, len(items)),
             opportunities=len(items),
             correct_count=sum(1 for item in items if item.correct),
@@ -229,10 +274,10 @@ def skill_scores(
 
 
 def most_improved_skill(scores: Mapping[SkillCategory, SkillScore]) -> SkillScore | None:
-    """The practised skill that rose furthest above PRIOR_SCORE, where every skill starts; None
-    when no skill is above it. Ties follow SkillCategory order. Shown on the ending screen."""
-    improved = [item for item in scores.values() if item.opportunities and item.score > PRIOR_SCORE]
-    return max(improved, key=lambda item: item.score, default=None)
+    """The practised skill that rose furthest above its own starting score; None when no skill
+    rose. Ties follow SkillCategory order. Shown on the ending screen."""
+    improved = [item for item in scores.values() if item.opportunities and item.score > item.start_score]
+    return max(improved, key=lambda item: item.score - item.start_score, default=None)
 
 
 def rank_learning_targets(scores: Mapping[SkillCategory, SkillScore], level: EnglishLevel) -> list[LearningTarget]:
@@ -242,16 +287,22 @@ def rank_learning_targets(scores: Mapping[SkillCategory, SkillScore], level: Eng
     1. Repeated mistakes come first (more recent mistakes first).
     2. Then the lowest score, where a skill practised in the last few messages counts
        RECENT_PRACTICE_PENALTY points higher, so practice moves on unless a skill is clearly weak.
-    3. Ties follow the level's order (LEVEL_ORDER).
+       A skill that was never practised ranks no lower than PRIOR_SCORE: a low level test result
+       (#120) puts it first among the unpractised ones, but never before a weakness the player's
+       own messages showed.
+    3. Ties: an unpractised skill with a lower level test result first, then the level's order
+       (LEVEL_ORDER).
     """
     order = LEVEL_ORDER[level]
 
     def key(item: SkillScore) -> tuple:
         penalty = RECENT_PRACTICE_PENALTY if item.practised_recently else 0
+        tested_low = min(item.score, PRIOR_SCORE) if not item.opportunities else PRIOR_SCORE
         return (
             not item.repeated,
             -item.recent_mistakes if item.repeated else 0,
-            item.score + penalty,
+            item.score + penalty if item.opportunities else max(item.score, PRIOR_SCORE),
+            tested_low,
             order.index(item.category),
         )
 
@@ -273,6 +324,29 @@ def _reason(item: SkillScore) -> TargetReason:
     if item.score >= STRONG_FROM:
         return TargetReason.REVIEW
     return TargetReason.WEAKEST_SKILL
+
+
+# --- A concrete example for a recommendation (#120) ------------------------------------------
+
+# A longer quote would bury the recommendation, and cutting it could hide the mistake itself
+EXAMPLE_MAX_CHARS = 120
+
+
+@dataclass(frozen=True)
+class MistakeExample:
+    original: str
+    corrected: str
+
+
+def example_sentence(reason: TargetReason, example: MistakeExample | None) -> str:
+    """The player's latest mistake as a sentence to add after a recommendation, with a leading
+    space; "" when the recommendation is not about mistakes or there is no short example."""
+    if example is None or reason not in EVIDENCE_REASONS:
+        return ""
+    if max(len(example.original), len(example.corrected)) > EXAMPLE_MAX_CHARS:
+        return ""
+    original, corrected = (text.strip().removesuffix(".") for text in (example.original, example.corrected))
+    return f' Last time you wrote "{original}". Better: "{corrected}".'
 
 
 # --- Practice focus of a conversation (#20) --------------------------------------------------
@@ -317,13 +391,16 @@ class TimelinePoint:
     scores: Mapping[SkillCategory, int | None]
 
 
-def score_timeline(observations: Iterable[Observation]) -> list[TimelinePoint]:
+def score_timeline(
+    observations: Iterable[Observation], start_scores: Mapping[SkillCategory, int] | None = None
+) -> list[TimelinePoint]:
     """Each category's score at the end of every day the player practised, oldest first.
 
     observations: all of the player's opportunities, oldest first. The score on a day uses every
     result up to and including that day, with the same formula as skill_score(), so the last point
     always equals the current score. Observations without a time are left out.
     """
+    start_scores = start_scores or {}
     by_day: dict[date, list[Observation]] = {}
     for item in observations:
         if item.at is not None:
@@ -338,7 +415,10 @@ def score_timeline(observations: Iterable[Observation]) -> list[TimelinePoint]:
         points.append(
             TimelinePoint(
                 day=day,
-                scores={category: skill_score(items) if items else None for category, items in results.items()},
+                scores={
+                    category: skill_score(items, start_scores.get(category, PRIOR_SCORE)) if items else None
+                    for category, items in results.items()
+                },
             )
         )
     return points[-TIMELINE_MAX_DAYS:]

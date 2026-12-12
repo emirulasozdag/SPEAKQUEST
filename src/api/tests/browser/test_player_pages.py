@@ -74,6 +74,7 @@ def test_the_level_test_suggests_b1_and_the_character_form_takes_it(page: Page, 
 
     expect(page.locator("#result-title")).to_have_text("B1")
     expect(page.get_by_text("You got 10 of 10 questions right")).to_be_visible()
+    expect(page.get_by_text("Your skill scores now start from these results.")).to_be_visible()
     page.get_by_role("link", name="Use B1").click()
 
     expect(page).to_have_url(re.compile(r"/pages/character\.html\?level=B1$"))
@@ -82,6 +83,26 @@ def test_the_level_test_suggests_b1_and_the_character_form_takes_it(page: Page, 
     page.get_by_label("Character name").fill("Deniz")
     page.get_by_role("button", name="Move to London").click()
     expect(page.get_by_text("Level 1 · B1")).to_be_visible()
+
+    # The result is where every skill starts, before the first conversation (#120)
+    page.goto("/pages/progress.html")
+    skills = page.locator("#skill-list").get_by_role("listitem")
+    expect(skills).to_have_count(5)
+    expect(skills.first).to_contain_text("70 / 100")
+    expect(skills.first).to_contain_text("Starting score from your level test")
+    assert console.errors == []
+
+
+def test_the_level_test_leaves_practised_skills_alone(page: Page, console, game_api, use_ai):
+    play_first_quest(game_api, use_ai)
+    logged_in(page)
+    page.goto("/pages/placement.html?from=profile")
+
+    answer_level_test(page, right=True)
+    page.get_by_role("button", name="See my level").click()
+
+    note = page.get_by_text("These results set your starting score in Past Simple, Question Formation")
+    expect(note).to_contain_text("The skills you have already practised keep their scores.")
     assert console.errors == []
 
 

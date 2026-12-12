@@ -15,16 +15,18 @@ from app.engines.learning import (
     RECENT_PRACTICE_MESSAGES,
     REPEAT_WINDOW_MESSAGES,
     LearningTarget,
+    MistakeExample,
     Observation,
     SkillScore,
     TimelinePoint,
+    placement_start_score,
     rank_learning_targets,
     score_timeline,
     skill_scores,
 )
 from app.models.content import QuestTemplate
 from app.models.dialogue import DialogueMessage, MessageRole
-from app.models.learning import LanguageError, ObservationResult, SkillObservation
+from app.models.learning import LanguageError, ObservationResult, PlacementSkill, SkillObservation
 from app.models.player import EnglishLevel
 from app.models.quest_progress import QuestProgress
 
@@ -51,25 +53,50 @@ def load_observations(db: Session, user_id: int) -> list[Observation]:
 
 
 def recent_message_ids(db: Session, user_id: int, limit: int = RECENT_WINDOW) -> list[int]:
-    """The ids of the player's own latest messages, newest first, across all quests."""
+    """The ids of the player's own latest messages, newest first, across all quests. Practice
+    messages (#120) are left out, so repeating corrected sentences cannot push a mistake out of
+    the window."""
     return list(
         db.scalars(
             select(DialogueMessage.id)
             .join(QuestProgress, QuestProgress.id == DialogueMessage.quest_progress_id)
-            .where(QuestProgress.user_id == user_id, DialogueMessage.role == MessageRole.PLAYER)
+            .where(
+                QuestProgress.user_id == user_id,
+                DialogueMessage.role == MessageRole.PLAYER,
+                DialogueMessage.practice.is_(False),
+            )
             .order_by(DialogueMessage.id.desc())
             .limit(limit)
         )
     )
 
 
+def load_start_scores(db: Session, user_id: int) -> dict[SkillCategory, int]:
+    """The starting scores from the level test; empty for a player who did not take it."""
+    rows = db.execute(
+        select(PlacementSkill.category, PlacementSkill.correct, PlacementSkill.total).where(
+            PlacementSkill.user_id == user_id
+        )
+    )
+    return {SkillCategory(category): placement_start_score(correct, total) for category, correct, total in rows}
+
+
+def load_last_mistakes(db: Session, user_id: int) -> dict[SkillCategory, MistakeExample]:
+    """The player's latest mistake in each skill that has one."""
+    latest = select(func.max(LanguageError.id)).where(LanguageError.user_id == user_id).group_by(LanguageError.category)
+    errors = db.scalars(select(LanguageError).where(LanguageError.id.in_(latest)))
+    return {SkillCategory(error.category): MistakeExample(error.original, error.corrected) for error in errors}
+
+
 def get_skill_scores(db: Session, user_id: int) -> dict[SkillCategory, SkillScore]:
-    return skill_scores(load_observations(db, user_id), recent_message_ids(db, user_id))
+    return skill_scores(
+        load_observations(db, user_id), recent_message_ids(db, user_id), load_start_scores(db, user_id)
+    )
 
 
 def get_timeline(db: Session, user_id: int) -> list[TimelinePoint]:
     """Each skill's score at the end of every day the player practised (score_timeline)."""
-    return score_timeline(load_observations(db, user_id))
+    return score_timeline(load_observations(db, user_id), load_start_scores(db, user_id))
 
 
 def get_learning_targets(db: Session, user_id: int, level: EnglishLevel) -> list[LearningTarget]:

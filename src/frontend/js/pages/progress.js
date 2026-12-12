@@ -10,7 +10,8 @@ import {
   handleApiError,
 } from "../api.js";
 import { showAlert } from "../components/form.js";
-import { SKILLS, STATUS_LABELS, skillLabel } from "../components/skills.js";
+import { explanationNote } from "../components/explanation.js";
+import { SKILLS, STATUS_LABELS, bandRange, hasScore, skillLabel, statusText } from "../components/skills.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 // Examples shown per skill in the mistakes list
@@ -28,6 +29,8 @@ function skillItem(skill) {
   item.className = "sq-skill-row";
   item.dataset.status = skill.status;
   const practised = skill.opportunities > 0;
+  // A skill the level test started has a score before its first conversation
+  const scored = hasScore(skill);
   item.innerHTML = `
     <div class="d-flex justify-content-between align-items-baseline gap-2 mb-1">
       <span class="fw-bold skill-name"></span>
@@ -38,14 +41,14 @@ function skillItem(skill) {
     </div>
     <p class="small text-secondary mb-0 mt-1 skill-detail"></p>`;
   item.querySelector(".skill-name").textContent = skillLabel(skill.category);
-  item.querySelector(".skill-score").textContent = practised ? `${skill.score} / 100` : "–";
+  item.querySelector(".skill-score").textContent = scored ? `${skill.score} / 100` : "–";
   const bar = item.querySelector(".progress");
   bar.setAttribute("aria-label", `${skillLabel(skill.category)} score`);
-  bar.setAttribute("aria-valuenow", String(practised ? skill.score : 0));
-  bar.setAttribute("aria-valuetext", practised ? `${skill.score} of 100, ${STATUS_LABELS[skill.status]}` : "Not practised yet");
-  bar.firstElementChild.style.width = `${practised ? skill.score : 0}%`;
+  bar.setAttribute("aria-valuenow", String(scored ? skill.score : 0));
+  bar.setAttribute("aria-valuetext", scored ? `${skill.score} of 100, ${statusText(skill)}` : "Not practised yet");
+  bar.firstElementChild.style.width = `${scored ? skill.score : 0}%`;
 
-  const parts = [STATUS_LABELS[skill.status] ?? skill.status];
+  const parts = [statusText(skill)];
   if (practised) {
     parts.push(`${skill.correct_count} correct, ${skill.error_count} ${skill.error_count === 1 ? "mistake" : "mistakes"}`);
   }
@@ -58,6 +61,21 @@ function showSkills(skills) {
   const byCategory = new Map(skills.map((skill) => [skill.category, skill]));
   const list = document.querySelector("#skill-list");
   list.replaceChildren(...SKILLS.map(({ id }) => byCategory.get(id)).filter(Boolean).map(skillItem));
+}
+
+// What a score means; the limits come from the Learning Engine
+function showBands(bands) {
+  document.querySelector("#score-bands").replaceChildren(
+    ...bands.map((band) => {
+      const item = document.createElement("li");
+      item.dataset.status = band.status;
+      const range = document.createElement("span");
+      range.className = "fw-bold";
+      range.textContent = bandRange(band);
+      item.append(range, ` ${STATUS_LABELS[band.status] ?? band.status}`);
+      return item;
+    }),
+  );
 }
 
 function showTarget(target) {
@@ -77,7 +95,8 @@ function showMistakes(errors, skills) {
     if (!groups.has(error.category)) groups.set(error.category, []);
     groups.get(error.category).push(error);
   }
-  // Most mistakes first; the count is the Learning Engine's total, not only this page of errors
+  // Most mistakes first; the count is the Learning Engine's, as in the skill list above: messages with
+  // a mistake in the skill, so two mistakes in one message count once
   const totals = new Map(skills.map((skill) => [skill.category, skill.error_count]));
   const ordered = [...groups.keys()].sort((a, b) => (totals.get(b) ?? 0) - (totals.get(a) ?? 0));
 
@@ -90,8 +109,11 @@ function showMistakes(errors, skills) {
     item.className = "sq-skill-row";
     const heading = document.createElement("p");
     heading.className = "fw-bold mb-1";
-    const count = totals.get(category) ?? groups.get(category).length;
-    heading.textContent = `${skillLabel(category)} · ${count} ${count === 1 ? "time" : "times"}`;
+    const count = totals.get(category) ?? 0;
+    // The engine counts no mistakes from practice messages (#120); a skill with only those says so
+    heading.textContent = count
+      ? `${skillLabel(category)} · ${count} ${count === 1 ? "time" : "times"}`
+      : `${skillLabel(category)} · only in practice`;
     item.append(heading);
     for (const error of groups.get(category).slice(0, EXAMPLES_PER_SKILL)) {
       const example = document.createElement("p");
@@ -101,7 +123,7 @@ function showMistakes(errors, skills) {
       example.querySelector(".sq-right").textContent = error.corrected;
       const note = document.createElement("p");
       note.className = "small text-secondary mb-2";
-      note.textContent = [error.explanation, error.quest_title].filter(Boolean).join(" · ");
+      note.append(explanationNote(error.explanation, "d-block"), error.quest_title);
       item.append(example, note);
     }
     list.append(item);
@@ -210,11 +232,12 @@ function showChart(points) {
 async function loadProgress() {
   try {
     const [skills, errors, timeline] = await Promise.all([getSkills(), getLearningErrors(), getLearningTimeline()]);
-    if (!skills.skills.some((skill) => skill.opportunities > 0)) {
+    if (!skills.skills.some(hasScore)) {
       emptyBox.hidden = false;
       return;
     }
     showSkills(skills.skills);
+    showBands(skills.bands);
     showMistakes(errors.errors, skills.skills);
     content.hidden = false;
     showChart(timeline.points);

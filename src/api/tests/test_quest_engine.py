@@ -1,13 +1,15 @@
 """Adaptive Quest Engine: the next quest follows the player's weak skill, goal, story and NPCs,
 and the story ends with one of the endings once nothing is left to play."""
 
+from dataclasses import replace
+
 import pytest
 from sqlalchemy import select
 
 from app.content.schema import Conditions, load_content
 from app.content.seed import seed_content
 from app.engines.categories import SkillCategory
-from app.engines.learning import Observation, skill_scores
+from app.engines.learning import MistakeExample, Observation, skill_scores
 from app.engines.quest import (
     MIN_OBSERVATIONS,
     PlayerSnapshot,
@@ -115,6 +117,22 @@ def test_the_reason_explains_a_repeated_mistake_and_the_relationship():
     chosen = choose_next_quest(player(STRUGGLES_WITH_PAST_SIMPLE), QUESTS)
 
     assert chosen.reason == "It practises Past Simple, a mistake you keep making. Mia already trusts you."
+
+
+def test_the_reason_shows_the_latest_mistake_in_the_skill():
+    mistakes = {PS: MistakeExample("Yesterday I lose it.", "Yesterday I lost it."), QF: MistakeExample("a", "b")}
+    known = replace(player(STRUGGLES_WITH_PAST_SIMPLE), last_mistakes=mistakes)
+
+    assert choose_next_quest(known, QUESTS).reason == (
+        'It practises Past Simple, a mistake you keep making. Last time you wrote "Yesterday I lose it". '
+        'Better: "Yesterday I lost it". Mia already trusts you.'
+    )
+
+
+def test_a_goal_based_reason_has_no_example():
+    new = replace(player(), last_mistakes={skill: MistakeExample("a", "b") for skill in SkillCategory})
+
+    assert "Last time" not in choose_next_quest(new, QUESTS).reason
 
 
 # --- learning goal while there is too little data ----------------------------------------------

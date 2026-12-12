@@ -161,8 +161,9 @@ export function getDialogueSummary(questId) {
   return authRequest(`/dialogue/summary/${questId}`);
 }
 
-export function sendDialogueMessage(message) {
-  return authRequest("/dialogue/message", { method: "POST", body: { message } });
+// practice: the player sends a corrected sentence again; it does not count in the skill scores (#120)
+export function sendDialogueMessage(message, practice = false) {
+  return authRequest("/dialogue/message", { method: "POST", body: { message, practice } });
 }
 
 export function getDecisions(questId) {

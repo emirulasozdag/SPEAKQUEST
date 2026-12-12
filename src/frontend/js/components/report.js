@@ -1,6 +1,6 @@
 // Pure helpers for the printable learning report. No DOM here, so Node can test them.
 
-import { STATUS_LABELS, skillLabel } from "./skills.js";
+import { hasScore, skillLabel, statusText } from "./skills.js";
 
 // How many of the latest mistakes the report lists
 export const MISTAKES_IN_REPORT = 5;
@@ -24,13 +24,13 @@ export function completedQuests(quests) {
   return quests.filter((quest) => quest.status === "completed");
 }
 
-// The score and status exactly as the Learning Engine reports them; unpractised skills have no score
+// The score and status exactly as the Learning Engine reports them; a skill that was neither
+// practised nor tested has no score
 export function skillRow(skill) {
-  const practised = skill.opportunities > 0;
   return {
     name: skillLabel(skill.category),
-    score: practised ? `${skill.score} / 100` : "–",
-    status: STATUS_LABELS[skill.status] ?? skill.status,
+    score: hasScore(skill) ? `${skill.score} / 100` : "–",
+    status: statusText(skill),
   };
 }
 
@@ -44,5 +44,5 @@ export function latestMistakes(errors, limit = MISTAKES_IN_REPORT) {
 }
 
 export function hasAnyData(skills) {
-  return skills.some((skill) => skill.opportunities > 0);
+  return skills.some(hasScore);
 }

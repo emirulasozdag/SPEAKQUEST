@@ -110,15 +110,16 @@ def test_talk_to_the_npc_make_a_choice_and_complete_the_quest(page: Page, consol
     expect(conversation.get_by_text("✓ Alex understood you.")).to_be_visible()
     expect(reply).to_have_value("")
 
-    # The correction is closed until the player opens it
+    # The first correction of a conversation starts open (#120) and can be closed and opened again
     badge = conversation.get_by_role("button", name="1 correction")
-    expect(badge).to_have_attribute("aria-expanded", "false")
+    expect(badge).to_have_attribute("aria-expanded", "true")
     corrections = conversation.get_by_role("list", name="1 correction")
+    expect(corrections.get_by_text("my name is Deniz")).to_be_visible()
+    badge.click()
+    expect(badge).to_have_attribute("aria-expanded", "false")
     expect(corrections).to_be_hidden()
     badge.click()
-    expect(badge).to_have_attribute("aria-expanded", "true")
     expect(corrections).to_be_visible()
-    expect(corrections.get_by_text("my name is Deniz")).to_be_visible()
     expect(page.get_by_text("2 of 3 goals done")).to_be_visible()
 
     reply.fill(SECOND_MESSAGE)
@@ -139,7 +140,7 @@ def test_talk_to_the_npc_make_a_choice_and_complete_the_quest(page: Page, consol
     expect(page.get_by_text("Level up! You are now level 2 with 50 XP.")).to_be_visible()
     summary = page.locator("section", has=page.get_by_role("heading", name="Quest summary"))
     expect(summary.get_by_text("Alex understood 2 of your 2 messages.")).to_be_visible()
-    expect(summary.get_by_text("Most common mistake: Present simple (1 in total).")).to_be_visible()
+    expect(summary.get_by_text("Most common mistake: Present Simple (1 in total).")).to_be_visible()
     expect(summary.get_by_text("my name are Deniz")).to_be_visible()
     expect(reply).to_be_disabled()
     assert console.errors == []
@@ -201,6 +202,10 @@ def test_learning_progress_shows_what_the_player_practised(page: Page, console, 
     expect(mistakes.get_by_text("my name are Deniz")).to_be_visible()
     expect(mistakes.get_by_text("my name is Deniz")).to_be_visible()
     expect(mistakes.get_by_text("Meet Your Neighbour")).to_be_visible()
+
+    expect(mistakes.locator('[lang="tr"]')).to_have_text("Açıklama: Tekil öznelerle 'is' kullanılır.")
+    bands = page.get_by_role("region", name="What the scores mean")
+    expect(bands.get_by_role("listitem")).to_have_text(["0–49 Needs practice", "50–74 Getting there", "75–100 Strong"])
 
     expect(page.get_by_role("region", name="What to practise next")).to_be_visible()
     expect(page.get_by_role("heading", name="Your skills over time")).to_be_visible()

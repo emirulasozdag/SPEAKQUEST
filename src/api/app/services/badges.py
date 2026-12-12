@@ -69,6 +69,8 @@ def player_stats(db: Session, user_id: int, today: date) -> PlayerStats:
         .select_from(player_messages)
         .where(
             player_messages.c.communication_success.is_(True),
+            # A corrected sentence sent again is the game's sentence, not the player's clean one
+            player_messages.c.practice.is_(False),
             ~exists().where(LanguageError.message_id == player_messages.c.id),
         )
     )

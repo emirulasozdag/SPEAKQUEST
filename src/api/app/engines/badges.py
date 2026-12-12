@@ -15,7 +15,7 @@ class CriterionType(StrEnum):
     """What a badge counts. Each one maps to one field of PlayerStats."""
 
     MESSAGES_SENT = "messages_sent"
-    # Understood by the NPC and without a single detected mistake
+    # Understood by the NPC and without a single detected mistake; practice messages (#120) do not count
     CLEAN_MESSAGES = "clean_messages"
     QUESTS_COMPLETED = "quests_completed"
     # The longest run of consecutive practice days, so a streak badge stays earned after a break
