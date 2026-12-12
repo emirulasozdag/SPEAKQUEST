@@ -11,9 +11,10 @@ import {
   resetProgress,
 } from "../api.js";
 import { applySuggestedLevel, fillCharacterForm, saveCharacterForm } from "../components/character-form.js";
+import { clearDrafts } from "../components/draft.js";
 import { clearErrorsOnEdit, focusFirstInvalid, setFieldError, showAlert } from "../components/form.js";
 import { CHARACTER_PAGE } from "../session.js";
-import { clearSession, setSession } from "../state.js";
+import { clearSession, getSession, setSession } from "../state.js";
 
 const form = document.querySelector("#character-form");
 const fieldset = document.querySelector("#character-fields");
@@ -74,6 +75,7 @@ deleteForm.addEventListener("submit", async (event) => {
   deleteButton.textContent = "Deleting…";
   try {
     await deleteAccount(deletePassword.value);
+    clearDrafts(getSession().userId);
     clearSession();
     window.location.assign("/");
     return;
@@ -154,6 +156,7 @@ resetForm.addEventListener("submit", async (event) => {
   resetButton.disabled = true;
   try {
     await resetProgress();
+    clearDrafts(getSession().userId);
     resetForm.reset();
     closeDialog(resetForm);
     showAlert(accountAlert, "Your game progress was reset. Your adventure starts again from the city map.", "success");

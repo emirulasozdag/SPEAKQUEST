@@ -143,6 +143,10 @@ metinler), gövdede yine Atkinson Hyperlegible.
   üstü çizilir ve doğrusu el yazısıyla üstüne yazılır; kenar notu kuralı gösterir. Her görevin
   konuşmasındaki ilk düzeltme açık, sonrakiler kapalı başlar (#32, #120), ekran okuyucu düzeltmeyi listeden bir kez okur (üstteki yazı `aria-hidden`).
 - **Write it correctly:** düzeltilmiş cümlenin tamamını cevap kutusuna koyar; oyuncu doğrusunu bir kez de yazar.
+- **Cevap taslağı** (`js/components/draft.js`, testleri `tests/draft.test.mjs`): kutudaki metin oyuncu ve
+  görev başına yalnızca tarayıcıda (`localStorage`) saklanır ve sayfa açılınca geri gelir; "Write it
+  correctly" cümlesi de saklandığı için pratik sayılmaya devam eder (#130). Mesaj gönderilince, görev
+  bitince, **Log out**, oyun sıfırlama ve hesap silmede silinir; oturum kendiliğinden düşerse kalır.
 - **Stuck? Get a hint:** sıradaki hedefi ve görevin hedef becerilerine uygun cümle başlangıçlarını gösterir.
 - **Kelime kartları:** London notes çevrilebilir kartlardır; arka yüzde ifade ve anlamı birliktedir.
 - **Hedef tiki:** mesajın yeni tamamladığı hedef bir kez kalemle işaretlenir ve fosforlu kalemle boyanır.
