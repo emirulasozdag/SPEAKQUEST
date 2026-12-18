@@ -345,6 +345,60 @@
   border-left: 0.3rem solid var(--sq-line-color, var(--sq-ink));
 }
 
+/* Listen and Help under an NPC line */
+.sq-line-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 var(--sq-space-3);
+  margin-top: var(--sq-space-1);
+}
+
+.sq-line-tools .sq-listen {
+  margin-top: 0;
+}
+
+.sq-line-tool {
+  font-size: var(--sq-text-sm);
+}
+
+/* Its Help button sits in the row next to Listen; the options and answers open below the row */
+.sq-line-help {
+  display: contents;
+}
+
+.sq-line-help-options,
+.sq-line-help-results,
+.sq-line-help-note {
+  flex: 1 1 100%;
+}
+
+.sq-line-help-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sq-space-2);
+  margin-top: var(--sq-space-2);
+}
+
+.sq-line-help-text {
+  margin: var(--sq-space-2) 0 0;
+  padding: var(--sq-space-1) var(--sq-space-2);
+  background: var(--sq-page);
+  border-radius: 0.25rem;
+}
+
+.sq-line-help-label {
+  color: var(--sq-ink-soft);
+  font-size: var(--sq-text-sm);
+  font-weight: 700;
+}
+
+.sq-line-help-note {
+  margin: var(--sq-space-2) 0 0;
+  color: var(--sq-ink-soft);
+  font-size: var(--sq-text-sm);
+}
+
 .sq-speaker {
   font-family: var(--sq-font-book);
   font-weight: 400;

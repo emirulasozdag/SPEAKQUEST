@@ -405,7 +405,7 @@ Docker bu dosyaları okuyamaz, testler ve API bu hatayla durur. iCloud ayrıca `
 tutun.
 
 Mevcut tablolar: `users`, `player_profiles`, `locations`, `npcs`, `quest_templates`, `quest_progress`,
-`dialogue_messages`, `language_errors`, `skill_observations`, `story_states`, `npc_relationships`,
+`dialogue_messages`, `message_helps`, `language_errors`, `skill_observations`, `story_states`, `npc_relationships`,
 `story_decisions` ve `player_badges`. Şifreler yalnızca bcrypt hash'i olarak saklanır.
 Tüm MVP tabloları, ilişkileri ve hangi iş paketine ait oldukları [docs/data-model.md](docs/data-model.md)
 içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
@@ -524,7 +524,7 @@ artık çalışmaz (`401`).
 | Player | `GET /player/profile`, `PUT /player/profile`, `GET /player/progress`, `GET /player/badges`, `POST /player/reset` |
 | Locations | `GET /locations`, `GET /locations/{id}` |
 | Quests | `GET /quests`, `GET /quests/active`, `POST /quests/{id}/start`, `POST /quests/{id}/complete` (görevler `culture_notes` alanıyla döner) |
-| Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}` |
+| Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}`, `POST /dialogue/messages/{id}/help` (NPC cümlesinin kolay hâli / Türkçesi) |
 | Learning | `GET /learning/errors`, `GET /learning/skills`, `GET /learning/recommendations`, `GET /learning/timeline` |
 | Placement | `GET /placement/test`, `POST /placement/result` (seviye testi, [docs/placement-test.md](docs/placement-test.md)) |
 | Story | `GET /story/state`, `GET /story/decisions/{quest_id}`, `POST /story/decision`, `GET /story/ending` |

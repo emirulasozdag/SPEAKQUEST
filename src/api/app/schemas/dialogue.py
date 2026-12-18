@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from app.engines.categories import SkillCategory
-from app.models.dialogue import MessageRole
+from app.models.dialogue import HelpKind, MessageRole
 from app.schemas.badges import EarnedBadgeOut
 
 
@@ -33,6 +33,9 @@ class DialogueMessageOut(BaseModel):
     # Only filled when the history is read: the mistakes found in this player message. A turn
     # answer carries its corrections at the top level instead.
     corrections: list["CorrectionOut"] = []
+    # Only filled when the history is read: the help already given for this NPC line (#137),
+    # by kind ("simpler", "turkish")
+    helps: dict[HelpKind, str] = {}
 
 
 class DialogueSummaryOut(BaseModel):
@@ -100,3 +103,19 @@ class DialogueTurnOut(BaseModel):
     npc_message: DialogueMessageOut | None = None
     # Badges this message earned (#93); empty when the AI was unavailable
     badges_earned: list[EarnedBadgeOut] = []
+
+
+class LineHelpRequest(BaseModel):
+    kind: HelpKind
+
+
+class LineHelpOut(BaseModel):
+    """An NPC line said more simply or in Turkish (#137)."""
+
+    # "ai_unavailable": no help this time and nothing stored; the conversation goes on as before
+    status: Literal["ok", "ai_unavailable"]
+    # Only with "ai_unavailable", as in DialogueTurnOut
+    ai_problem: Literal["temporary", "setup"] | None = None
+    message_id: int
+    kind: HelpKind
+    text: str | None = None

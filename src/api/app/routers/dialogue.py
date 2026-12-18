@@ -15,11 +15,14 @@ from app.schemas.dialogue import (
     DialogueMessageOut,
     DialogueSummaryOut,
     DialogueTurnOut,
+    LineHelpOut,
+    LineHelpRequest,
     ObjectiveStateOut,
     SendMessageRequest,
     StoryActionOut,
 )
 from app.services import dialogue as dialogue_service
+from app.services import dialogue_help as help_service
 from app.services.ai.client import AiClient, get_ai_client
 from app.services.ai.status import is_setup_problem
 
@@ -28,6 +31,8 @@ router = APIRouter(prefix="/dialogue", tags=["dialogue"])
 # Messages per player, so one player cannot use up the shared AI quota (settings.dialogue_rate_*)
 message_limiter = RateLimiter()
 TOO_MANY_MESSAGES = "You are sending messages very fast. Please wait a moment and try again."
+LINE_NOT_FOUND = "This line is not part of your conversations."
+ONLY_NPC_LINES = "Help is only for what the characters say."
 
 _REFUSAL_STATUS = {
     "empty": status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -106,10 +111,12 @@ def dialogue_history(
     except dialogue_service.DialogueNotFoundError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="You have not started this quest.") from None
     found = dialogue_service.get_corrections(db, current_user.id, [m.id for m in messages])
+    helps = help_service.helps_for(db, [m.id for m in messages])
     out = []
     for message in messages:
         item = DialogueMessageOut.model_validate(message)
         item.corrections = [CorrectionOut.model_validate(e, from_attributes=True) for e in found.get(message.id, [])]
+        item.helps = helps.get(message.id, {})
         out.append(item)
     return DialogueHistoryOut(quest_id=quest_id, messages=out)
 
@@ -134,3 +141,43 @@ def dialogue_summary(
         top_category=summary.top_category,
         examples=[CorrectionOut.model_validate(e, from_attributes=True) for e in summary.examples],
     )
+
+
+@router.post("/messages/{message_id}/help", response_model=LineHelpOut)
+def help_with_line(
+    message_id: int,
+    payload: LineHelpRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    client: AiClient | None = Depends(get_ai_client),
+) -> LineHelpOut:
+    """An NPC line of the player's conversation said more simply ("simpler") or in Turkish (#137).
+
+    404 for a line that does not exist or is in another player's conversation; 422 for the player's
+    own message. Help given before is returned without calling the AI again. A new request shares
+    the dialogue's rate limit (429), because it calls the same AI. When the AI is unavailable the
+    answer is 200 with status "ai_unavailable" and nothing is stored. Help never changes a score,
+    trust or a quest objective.
+    """
+    try:
+        stored = help_service.stored_help(db, current_user.id, message_id, payload.kind)
+    except help_service.HelpNotFoundError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=LINE_NOT_FOUND) from None
+    except help_service.HelpRefusedError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=ONLY_NPC_LINES) from None
+    if stored is not None:
+        return LineHelpOut(status="ok", message_id=message_id, kind=stored.kind, text=stored.text)
+
+    settings = get_settings()
+    key = str(current_user.id)
+    window = settings.dialogue_rate_window_seconds
+    raise_if_limited(message_limiter, key, settings.dialogue_rate_limit, window, detail=TOO_MANY_MESSAGES)
+    message_limiter.hit(key, window)
+    try:
+        result = help_service.create_help(db, current_user.id, message_id, payload.kind, client)
+    except help_service.HelpNotFoundError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=LINE_NOT_FOUND) from None
+    if result.status != "ok":
+        problem = "setup" if is_setup_problem(result.ai_reason) else "temporary"
+        return LineHelpOut(status=result.status, ai_problem=problem, message_id=message_id, kind=result.kind)
+    return LineHelpOut(status="ok", message_id=message_id, kind=result.kind, text=result.text)

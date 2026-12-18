@@ -36,7 +36,8 @@ users 1──1 player_profiles
   ├──* quest_progress     *──1 quest_templates
   │        └──* dialogue_messages
   │                 ├──* language_errors
-  │                 └──* skill_observations
+  │                 ├──* skill_observations
+  │                 └──* message_helps   (NPC cümlesinin kolay hâli / Türkçesi)
 
 locations 1──* npcs 1──* quest_templates
 ```
@@ -228,6 +229,29 @@ hesap silinirken mesajlar `quest_progress` satırlarından önce açıkça silin
 gönderilirse NPC normal cevap verir ve hedefler işaretlenebilir, ama `skill_observations` satırı
 yazılmaz, mesaj "son 10 mesaj" penceresine girmez ve hatasız mesaj rozetine sayılmaz. Pratik cümlesinde
 yeni bir hata varsa gösterilmek üzere `language_errors`'a yazılır.
+
+### `message_helps` · uygulandı (#137)
+
+Oyuncunun anlamadığı bir NPC cümlesinin kolaylaştırılmış hâli ya da Türkçesi.
+
+| Alan | Tip | Not |
+|---|---|---|
+| id | int PK | |
+| message_id | int FK → dialogue_messages | cascade, index; yalnızca `role = npc` mesajlar |
+| kind | varchar(10) | `simpler`, `turkish` |
+| text | text | AI'ın cevabı, en fazla 1200 karakter |
+| created_at | timestamptz | |
+
+`(message_id, kind)` tekildir: aynı cümle için AI bir kez çağrılır, sonraki isteklerde saklanan cevap
+döner. **API:** `POST /api/dialogue/messages/{id}/help` (`{"kind": "simpler" | "turkish"}`). Başka
+oyuncunun ya da olmayan bir mesaj için `404`, oyuncunun kendi mesajı için `422`. Yeni bir istek
+diyalogla aynı mesaj sınırını paylaşır (`429`); AI yoksa `200` ile `status: "ai_unavailable"` döner ve
+hiçbir şey saklanmaz. Ayrı ve küçük bir AI çağrısıdır (`services/ai/help.py`); diyalog prompt'u
+değişmez, NPC cümlesi prompt'a `<npc_line>` etiketleri arasında veri olarak girer. Yardım yalnızca
+okumaya yardımdır: beceri puanı, güven, hikâye aksiyonu ve görev hedefleri değişmez.
+`GET /api/dialogue/history/{quest_id}` her NPC mesajı için verilmiş yardımları `helps` alanında döner
+(ör. `{"turkish": "…"}`), böylece sayfa yenilenince kaybolmazlar. Oyun sıfırlanınca ve hesap
+silinirken mesajlardan önce silinir.
 
 ### `language_errors` · uygulandı (#12, Learning Engine üzerinden yazılır)
 

@@ -177,7 +177,7 @@ def test_quest_journal_lists_every_chapter_and_the_recommended_quest(page: Page,
     recommended = next(quest for quest in game_api.call("GET", "/quests").json() if quest["recommended"])
     log_in(page, EMAIL)
     expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
-    page.get_by_role("link", name="Quest journal").click()
+    page.get_by_role("navigation", name="Main").get_by_role("link", name="Quest journal").click()
 
     # The contents: the four chapters by name, with how much of each is done (#122)
     contents = page.get_by_role("navigation", name="Contents")
