@@ -79,6 +79,11 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
 - **Mesaj notları (#120):** `.sq-turn-feedback` içinde AI'ın cümlesi `.sq-feedback`, iyi kullanılan beceriler
   `.sq-well-used`, yeniden yazılan düzeltilmiş cümlenin işareti `.sq-practice-note`. Türkçe açıklamalar
   `components/explanation.js` ile yazılır: `lang="tr"` ve "Açıklama:" etiketi.
+- **Cümle yardımı (#137):** her NPC cümlesinin altındaki `.sq-line-tools` satırında **Listen** ve **Help**
+  yan yanadır. **Help** (`aria-expanded`, `aria-controls`) iki seçeneği açar: "Say it more simply" ve
+  "Türkçesi". Cevap `.sq-line-help-text` olarak cümlenin altına yazılır; Türkçesi `lang="tr"` taşır. Bir
+  seçenek kullanılınca düğmesi kapanır, cevap sayfa yenilenince geri gelir. AI yoksa `.sq-line-help-note`
+  sakin bir not gösterir ve oyun sürer (`components/line-help.js`).
 - **Beceri adları:** tek kaynak backend'deki `SKILL_LABELS` (`engines/categories.py`); sayfalar
   `components/skills.js` içindeki `skillLabel()` ile yazar, ikisinin aynı kaldığını bir test denetler.
 - **Dil geri bildirimi:** `.sq-turn-feedback` içindeki `.sq-correction-badge` butonu düzeltmeleri açıp

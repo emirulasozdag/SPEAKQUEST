@@ -7,6 +7,7 @@ import {
   getActiveQuest,
   getDialogueHistory,
   getDialogueSummary,
+  getLineHelp,
   getLocations,
   getQuests,
   startQuest,
@@ -18,6 +19,7 @@ import { showDecisions } from "../components/decisions.js";
 import { clearDraft, loadDraft, saveDraft } from "../components/draft.js";
 import { createDictation, createSpeaker } from "../components/voice.js";
 import { explanationNote } from "../components/explanation.js";
+import { lineHelp } from "../components/line-help.js";
 import { showAlert } from "../components/form.js";
 import { ACTION } from "../components/actions.js";
 import { nextStep, showCelebration } from "../components/celebration.js";
@@ -88,7 +90,8 @@ function scrollToLatest() {
   conversation.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
-function npcBubble(text) {
+// message: the stored line ({ id, helps }) when there is one, so the player can ask for help with it
+function npcBubble(text, message = null) {
   const row = document.createElement("div");
   row.className = "sq-bubble-row";
   const portrait = npcPortrait();
@@ -101,6 +104,8 @@ function npcBubble(text) {
   line.className = "mb-0";
   line.textContent = text;
   bubble.append(speaker, line);
+  const tools = document.createElement("div");
+  tools.className = "sq-line-tools";
   if (voice.supported) {
     // Each line can be heard again, whether or not "Read replies aloud" is on
     const listen = document.createElement("button");
@@ -109,8 +114,13 @@ function npcBubble(text) {
     listen.textContent = "Listen";
     listen.setAttribute("aria-label", `Listen to ${speaker.textContent}'s line`);
     listen.addEventListener("click", () => voice.speak(text));
-    bubble.append(listen);
+    tools.append(listen);
   }
+  if (message?.id) {
+    // Not understood? The line more simply or in Turkish (#137); changes nothing in the game
+    tools.append(lineHelp(message.id, message.helps, speaker.textContent, getLineHelp));
+  }
+  if (tools.childElementCount) bubble.append(tools);
   row.append(portrait, bubble);
   return row;
 }
@@ -315,7 +325,7 @@ function addTurn(turn) {
   const line = playerLine(turn.player_message.text, turn.corrections);
   conversation.append(line);
   conversation.append(feedbackBlock(turn.player_message, turn.corrections, line));
-  conversation.append(npcBubble(turn.npc_reply));
+  conversation.append(npcBubble(turn.npc_reply, turn.npc_message));
   scrollToLatest();
   if (voice.settings.autoRead) voice.speak(turn.npc_reply);
   helpWhenUnclear(turn.communication_success);
@@ -324,7 +334,7 @@ function addTurn(turn) {
 function showHistory(messages) {
   for (const message of messages) {
     if (message.role === "npc") {
-      conversation.append(npcBubble(message.text));
+      conversation.append(npcBubble(message.text, message));
       continue;
     }
     const line = playerLine(message.text, message.corrections ?? []);

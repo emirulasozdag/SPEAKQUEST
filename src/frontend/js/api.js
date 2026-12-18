@@ -190,6 +190,11 @@ export function sendDialogueMessage(message, practice = false) {
   return authRequest("/dialogue/message", { method: "POST", body: { message, practice } });
 }
 
+// An NPC line said more simply ("simpler") or in Turkish ("turkish") (#137)
+export function getLineHelp(messageId, kind) {
+  return authRequest(`/dialogue/messages/${messageId}/help`, { method: "POST", body: { kind } });
+}
+
 export function getDecisions(questId) {
   return authRequest(`/story/decisions/${questId}`);
 }

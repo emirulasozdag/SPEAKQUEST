@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models.badge import PlayerBadge
 from app.models.content import QuestTemplate
-from app.models.dialogue import DialogueMessage
+from app.models.dialogue import DialogueMessage, MessageHelp
 from app.models.learning import LanguageError, PlacementSkill, SkillObservation
 from app.models.player import PlayerProfile
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
@@ -83,12 +83,13 @@ def delete_progress(db: Session, user_id: int) -> None:
     """Delete every progress row of this player (PROGRESS_MODELS). Does not commit."""
     for model in PROGRESS_MODELS:
         if model is QuestProgress:
-            # Messages belong to quest_progress, not to users, so they go just before it
-            db.execute(
-                delete(DialogueMessage).where(
-                    DialogueMessage.quest_progress_id.in_(select(QuestProgress.id).where(QuestProgress.user_id == user_id))
-                )
+            # Messages belong to quest_progress, not to users, so they go just before it, and the
+            # help for their lines (#137) just before them
+            messages = select(DialogueMessage.id).where(
+                DialogueMessage.quest_progress_id.in_(select(QuestProgress.id).where(QuestProgress.user_id == user_id))
             )
+            db.execute(delete(MessageHelp).where(MessageHelp.message_id.in_(messages)))
+            db.execute(delete(DialogueMessage).where(DialogueMessage.id.in_(messages)))
         db.execute(delete(model).where(model.user_id == user_id))
 
 
