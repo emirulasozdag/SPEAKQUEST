@@ -6,7 +6,8 @@ can be explained to the player:
 
 - skill match: the quest practises the skill the Learning Engine wants next
   (choose_learning_target); while there is too little data about the player, the skills of
-  their learning goal from character creation are used instead
+  their learning goal from character creation are used instead, unless the player has already
+  made a mistake in that skill (the same skill Learning Progress shows as "Practise next")
 - other weak skills the quest also practises
 - level fit: the quest is meant for the player's English level
 - NPC relationship: an NPC who already trusts the player pulls them back
@@ -32,7 +33,8 @@ from app.engines.learning import (
 from app.engines.story import StoryProgress, is_unlocked
 from app.models.player import EnglishLevel, LearningGoal
 
-# Below this many skill opportunities in total, the player's learning goal decides the skill
+# Below this many skill opportunities in total, the player's learning goal decides the skill,
+# unless the player's own messages already show a weak skill with a mistake (see _focus)
 MIN_OBSERVATIONS = 5
 
 TARGET_SKILL_POINTS = 40
@@ -140,10 +142,16 @@ def has_enough_data(skills: Mapping[SkillCategory, SkillScore]) -> bool:
 
 def _focus(player: PlayerSnapshot) -> tuple[tuple[SkillCategory, ...], str]:
     """The skills the next quest should practise, and why (a TargetReason value or "goal")."""
-    if not has_enough_data(player.skills):
-        return GOAL_SKILLS[player.goal], "goal"
     target = choose_learning_target(player.skills, player.level)
+    if not has_enough_data(player.skills) and not _shows_a_mistake(player.skills.get(target.category)):
+        return GOAL_SKILLS[player.goal], "goal"
     return (target.category,), target.reason.value
+
+
+def _shows_a_mistake(score: SkillScore | None) -> bool:
+    """The player's own messages made this skill weak: evidence enough even after a few messages,
+    so the next quest and Learning Progress never point at different skills."""
+    return score is not None and score.error_count > 0 and score.status == SkillStatus.WEAK
 
 
 def _breakdown(player: PlayerSnapshot, quest: QuestCandidate, focus: tuple[SkillCategory, ...]) -> dict[str, int]:
