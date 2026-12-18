@@ -22,8 +22,15 @@ from tests.test_quests import complete_in_db
 A_EMAIL = "deniz@example.com"
 B_EMAIL = "ece@example.com"
 B_PROFILE = {**VALID_PROFILE, "character_name": "Ece", "avatar": 3}
-# The only endpoints anyone may call without logging in
-PUBLIC = {("GET", "/api/health"), ("POST", "/api/auth/register"), ("POST", "/api/auth/login")}
+# The only endpoints anyone may call without logging in. The demo logins are for the login page
+# itself; they answer 404 unless DEMO_MODE is on (tests/test_demo.py checks that)
+PUBLIC = {
+    ("GET", "/api/health"),
+    ("POST", "/api/auth/register"),
+    ("POST", "/api/auth/login"),
+    ("GET", "/api/demo/accounts"),
+    ("POST", "/api/demo/login"),
+}
 
 
 def protected_routes() -> list[tuple[str, str]]:
