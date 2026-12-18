@@ -163,6 +163,27 @@ def test_with_enough_data_the_weak_skill_wins_over_the_goal():
     assert chosen.slug == "the_job_interview"
 
 
+def test_a_mistake_in_the_first_quest_wins_over_the_goal():
+    # Two good Present Simple messages and one Past Simple mistake: too little data in total,
+    # but Learning Progress already says "Practise next: Past Simple", so the next quest must agree
+    skills = scores((SkillCategory.PRESENT_SIMPLE, True), (PS, False), (SkillCategory.PRESENT_SIMPLE, True))
+    assert sum(score.opportunities for score in skills.values()) < MIN_OBSERVATIONS
+
+    chosen = choose_next_quest(player(skills, story=AFTER_THE_FIRST_QUEST, goal=LearningGoal.EVERYDAY), QUESTS)
+
+    assert chosen.slug == "the_job_interview"
+    assert "Past Simple" in chosen.reason and "fits your goal" not in chosen.reason
+
+
+def test_a_few_messages_without_mistakes_still_follow_the_goal():
+    skills = scores((SkillCategory.PRESENT_SIMPLE, True), (SkillCategory.PRESENT_SIMPLE, True))
+
+    chosen = choose_next_quest(player(skills, story=AFTER_THE_FIRST_QUEST, goal=LearningGoal.EVERYDAY), QUESTS)
+
+    assert chosen.slug == "morning_at_the_cafe"
+    assert "fits your goal" in chosen.reason
+
+
 def test_a_brand_new_player_starts_with_the_starter_quest():
     new = StoryProgress()
 
