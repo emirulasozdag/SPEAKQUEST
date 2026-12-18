@@ -832,6 +832,61 @@
   }
 }
 
+/* Demo players at the bottom of the login sheet (only in demo mode) */
+.sq-demo-players {
+  margin-top: var(--sq-space-4);
+  padding-top: var(--sq-space-4);
+  border-top: 2px dashed var(--sq-rule);
+}
+
+.sq-demo-title {
+  font-family: var(--sq-font-hand);
+  font-size: 1.35rem;
+  margin-bottom: var(--sq-space-1);
+}
+
+.sq-demo-intro {
+  color: var(--sq-ink-soft);
+  font-size: 0.95rem;
+  margin-bottom: var(--sq-space-3);
+}
+
+.sq-demo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--sq-space-2);
+}
+
+.sq-demo-player {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  padding: var(--sq-space-2) var(--sq-space-3);
+  text-align: left;
+  color: var(--sq-ink);
+  background: transparent;
+  border: 1px solid var(--sq-page-edge);
+  border-left: 4px solid var(--sq-ink-soft);
+  border-radius: 0.3rem;
+}
+
+.sq-demo-player span {
+  color: var(--sq-ink-soft);
+  font-size: 0.9rem;
+}
+
+.sq-demo-player:hover,
+.sq-demo-player:focus-visible {
+  border-left-color: var(--sq-ink);
+  background: rgba(27, 42, 74, 0.04);
+}
+
+.sq-demo-player:disabled {
+  opacity: 0.6;
+}
+
 /* Back links that sit above a sheet or page */
 .sq-back-link {
   display: inline-block;

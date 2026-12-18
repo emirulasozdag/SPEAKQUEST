@@ -42,6 +42,8 @@ services:
       REGISTER_RATE_WINDOW_SECONDS: ${REGISTER_RATE_WINDOW_SECONDS:-60}
       PASSWORD_CHECK_RATE_LIMIT: ${PASSWORD_CHECK_RATE_LIMIT:-5}
       PASSWORD_CHECK_RATE_WINDOW_SECONDS: ${PASSWORD_CHECK_RATE_WINDOW_SECONDS:-900}
+      # One-click demo logins on the login page; off unless set (scripts/seed_demo_players.py)
+      DEMO_MODE: ${DEMO_MODE:-false}
     ports:
       - "${API_PORT:-8000}:8000"
     depends_on:

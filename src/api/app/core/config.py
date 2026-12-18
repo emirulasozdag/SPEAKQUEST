@@ -62,6 +62,11 @@ class Settings(BaseSettings):
     password_check_rate_limit: int = 5
     password_check_rate_window_seconds: int = 900
 
+    # Demo accounts for a presentation (services/demo.py): the login page lists them and logs in
+    # with one click. Never turn this on where other people can reach the game; it is always off
+    # when ENVIRONMENT is production
+    demo_mode: bool = False
+
     frontend_dir: Path = DEFAULT_FRONTEND_DIR
 
 

@@ -1,10 +1,10 @@
 // Login page: checks the form, exchanges email and password for an access token and opens
 // the dashboard, or character creation for players who have no character yet.
 
-import { ApiError, handleApiError } from "../api.js";
+import { ApiError, getDemoAccounts, handleApiError } from "../api.js";
 import { applyFieldErrors, clearErrorsOnEdit, setFieldError, showAlert } from "../components/form.js";
 import { DASHBOARD_PAGE, safeNextPage } from "../components/navigation.js";
-import { logIn, pageAfterLogin } from "../session.js";
+import { logIn, logInAsDemo, pageAfterLogin } from "../session.js";
 
 const form = document.querySelector("#login-form");
 const alertBox = document.querySelector("#login-alert");
@@ -40,6 +40,53 @@ function validate() {
   }
   return errors;
 }
+
+// Demo players for a presentation: listed only while the server runs in demo mode. Anywhere else
+// the request answers 404 and the section stays hidden
+async function showDemoPlayers() {
+  let players;
+  try {
+    players = await getDemoAccounts();
+  } catch {
+    return;
+  }
+  if (!players.length) {
+    return;
+  }
+  const list = document.querySelector("#demo-player-list");
+  list.replaceChildren(
+    ...players.map((player) => {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sq-demo-player";
+      const name = document.createElement("strong");
+      name.textContent = `${player.character_name} · ${player.label}`;
+      const description = document.createElement("span");
+      description.textContent = player.description;
+      button.append(name, description);
+      button.addEventListener("click", () => openAsDemo(player, button));
+      item.append(button);
+      return item;
+    }),
+  );
+  document.querySelector("#demo-players").hidden = false;
+}
+
+async function openAsDemo(player, button) {
+  alertBox.hidden = true;
+  button.disabled = true;
+  try {
+    await logInAsDemo(player.slug);
+    window.location.assign(await pageToOpen());
+  } catch (error) {
+    showAlert(alertBox, `${player.character_name} could not be opened. Seed the demo players again and retry.`);
+    handleApiError(error);
+    button.disabled = false;
+  }
+}
+
+showDemoPlayers();
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();

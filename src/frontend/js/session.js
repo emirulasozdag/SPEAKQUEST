@@ -1,6 +1,6 @@
 // Login flow shared by the login and register pages.
 
-import { ApiError, getCurrentUser, getProfile, loginUser } from "./api.js";
+import { ApiError, demoLogin, getCurrentUser, getProfile, loginUser } from "./api.js";
 import { DASHBOARD_PAGE } from "./components/navigation.js";
 import { setSession } from "./state.js";
 
@@ -9,7 +9,15 @@ export const CHARACTER_PAGE = "/pages/character.html";
 
 // Exchanges email and password for a token and stores the session.
 export async function logIn(email, password) {
-  const { access_token: token, expires_in: expiresIn } = await loginUser(email, password);
+  await startSession(await loginUser(email, password));
+}
+
+// One click on a demo player on the login page; works only while the server is in demo mode
+export async function logInAsDemo(slug) {
+  await startSession(await demoLogin(slug));
+}
+
+async function startSession({ access_token: token, expires_in: expiresIn }) {
   // The browser's last player is forgotten until the new one is known
   setSession({ token, tokenExpiresAt: Date.now() + expiresIn * 1000, email: undefined, userId: undefined });
 
