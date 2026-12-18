@@ -28,13 +28,14 @@ from scripts.evaluate_analysis import (
     summary_markdown,
 )
 from tests.ai_fakes import FakeAiClient, reply_json
-
-DATASET = Path(__file__).resolve().parents[3] / "docs" / "evaluation" / "sentences.json"
-HOLDOUT = DATASET.with_name("holdout.json")
-
+from tests.repo_files import repo_file
 
 def dataset() -> dict:
-    return json.loads(DATASET.read_text(encoding="utf-8"))
+    return json.loads(repo_file("docs", "evaluation", "sentences.json").read_text(encoding="utf-8"))
+
+
+def holdout_dataset() -> dict:
+    return json.loads(repo_file("docs", "evaluation", "holdout.json").read_text(encoding="utf-8"))
 
 
 def sentence(sid, kind="error", errors=("past_simple",), understood=True, used=(), american=False) -> Sentence:
@@ -96,7 +97,7 @@ def test_every_sentence_builds_a_real_dialogue_context():
 
 
 def test_the_held_out_set_is_valid_and_shares_no_sentence_with_the_main_set():
-    holdout = load_dataset(json.loads(HOLDOUT.read_text(encoding="utf-8")), min_sentences=10)
+    holdout = load_dataset(holdout_dataset(), min_sentences=10)
     main_set = load_dataset(dataset())
 
     assert {s.kind for s in holdout} == {"error", "correct", "unclear"}
@@ -190,7 +191,7 @@ def test_the_prompt_never_contains_the_evaluation_sentences():
     prompt_text = "\n".join(prompts)
     prompt_bigrams = content_bigrams(prompt_text)
 
-    holdout = load_dataset(json.loads(HOLDOUT.read_text(encoding="utf-8")), min_sentences=10)
+    holdout = load_dataset(holdout_dataset(), min_sentences=10)
     for item in [*load_dataset(dataset()), *holdout]:
         assert item.player.lower() not in prompt_text, item.id
         shared = content_bigrams(item.player) & prompt_bigrams

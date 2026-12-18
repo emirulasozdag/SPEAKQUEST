@@ -59,3 +59,15 @@ def test_each_place_has_a_colour_theme(slug):
     assert re.search(rf"--sq-{slug}:\s*#[0-9a-f]{{6}};", css)
     assert re.search(rf"--sq-{slug}-tint:\s*#[0-9a-f]{{6}};", css)
     assert f".sq-{slug} {{ --sq-line-color: var(--sq-{slug});" in css
+
+
+PAGES = ["index.html", *sorted(f"pages/{page.name}" for page in (FRONTEND / "pages").glob("*.html"))]
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_each_page_has_the_logo_as_its_tab_icon(page):
+    # Without it every page load asks for /favicon.ico and logs a 404 (#23)
+    html = (FRONTEND / page).read_text(encoding="utf-8")
+
+    assert '<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">' in html
+    assert (FRONTEND / "assets" / "logo.svg").is_file()
