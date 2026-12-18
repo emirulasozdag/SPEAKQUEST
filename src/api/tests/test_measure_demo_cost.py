@@ -2,7 +2,6 @@
 
 import json
 import re
-from pathlib import Path
 
 import pytest
 
@@ -17,8 +16,7 @@ from scripts.measure_demo_cost import (
     summarise,
     usage_from_gemini,
 )
-
-DEMO_DOC = Path(__file__).resolve().parents[3] / "docs" / "demo.md"
+from tests.repo_files import repo_file
 
 
 @pytest.fixture(scope="module")
@@ -50,7 +48,7 @@ def test_later_messages_send_more_history_so_their_prompts_grow(offline_runs):
 
 def test_the_scenario_is_the_one_in_docs_demo_md():
     # The doc marks the mistakes in bold; the script sends the plain text
-    doc = re.sub(r"\s+", " ", DEMO_DOC.read_text(encoding="utf-8").replace("**", ""))
+    doc = re.sub(r"\s+", " ", repo_file("docs", "demo.md").read_text(encoding="utf-8").replace("**", ""))
     for player in DEMO_PLAYERS:
         for quest in player.quests:
             for message in quest.messages:

@@ -398,6 +398,12 @@ alanı `ok`, `outdated` ya da `unknown` olur (`unknown`: veritabanı okunamıyor
 da veritabanı koddan ileride). Eksik migration'ların adı API logunda bir kez yazar
 (`docker compose logs api`). Migration kendiliğinden çalıştırılmaz.
 
+**Sorun giderme (macOS): `OSError: [Errno 35] Resource deadlock avoided`.** Repo iCloud'a senkronlanan bir
+klasördeyse (ör. `~/Documents`, "Mac Depolamasını Optimize Et" açıkken) iCloud bazı dosyaları diskten boşaltır;
+Docker bu dosyaları okuyamaz, testler ve API bu hatayla durur. iCloud ayrıca `dosya 2.py` gibi kopyalar ve
+`.git` içinde `main 2` gibi bozuk referanslar üretebilir. Repoyu iCloud dışındaki bir klasörde (ör. `~/dev`)
+tutun.
+
 Mevcut tablolar: `users`, `player_profiles`, `locations`, `npcs`, `quest_templates`, `quest_progress`,
 `dialogue_messages`, `language_errors`, `skill_observations`, `story_states`, `npc_relationships`,
 `story_decisions` ve `player_badges`. Şifreler yalnızca bcrypt hash'i olarak saklanır.
@@ -586,6 +592,11 @@ docker compose exec api python -m pytest
 ```
 
 ya da Docker olmadan `src/api` klasöründe `pytest`.
+
+API container'ına yalnızca `src/api` ve `src/frontend` bağlanır. Bu yüzden repo kökündeki dosyaları
+(`docs/`, `.env.example`, `docker-compose.yml`) okuyan yaklaşık 40 test container'da gerekçesiyle atlanır
+(`pytest -rs` gerekçeyi gösterir). Paketin tamamı Docker olmadan `src/api` içinde ve CI'da koşar; CI'da bu
+dosyalar bulunamazsa testler atlanmaz, başarısız olur (`tests/repo_files.py`).
 
 Testler varsayılan olarak bellekte SQLite ile çalışır. Aynı testleri PostgreSQL'de çalıştırmak için
 yalnızca testlere ayrılmış boş bir veritabanı verin (her testte tablolar silinip yeniden kurulur):

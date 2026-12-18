@@ -2,7 +2,6 @@
 
 import logging
 import re
-from pathlib import Path
 
 import pytest
 
@@ -15,15 +14,15 @@ from app.core.config import (
     check_secret_key,
     secret_key_problem,
 )
+from tests.repo_files import can_read_repo_files, repo_file
 
-ROOT = Path(__file__).resolve().parents[3]
 GOOD_KEY = "k" * 48
 LOGGER = logging.getLogger("speakquest.test")
 
 
 def test_the_repository_env_file_is_read_even_from_src_api():
     # Running uvicorn in src/api must still find the .env next to docker-compose.yml (#70)
-    assert ROOT_ENV_FILE == ROOT / ".env"
+    assert ROOT_ENV_FILE == repo_file(".env")
     assert Settings.model_config["env_file"] == (ROOT_ENV_FILE, ".env")
 
 
@@ -84,13 +83,13 @@ COMPOSE_ONLY = {"POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB", "POSTGRES_P
 
 
 def example_settings() -> set[str]:
-    text = (ROOT / ".env.example").read_text(encoding="utf-8")
+    text = repo_file(".env.example").read_text(encoding="utf-8")
     return set(re.findall(r"^([A-Z][A-Z0-9_]+)=", text, re.MULTILINE)) - COMPOSE_ONLY
 
 
 def api_environment() -> dict[str, str]:
     """The api service's environment block in docker-compose.yml, as name -> default."""
-    text = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    text = repo_file("docker-compose.yml").read_text(encoding="utf-8")
     block = text.split("  api:", 1)[1].split("    ports:", 1)[0]
     return dict(re.findall(r"^\s{6}([A-Z][A-Z0-9_]+): \$\{[A-Z0-9_]+:-([^}]*)\}", block, re.MULTILINE))
 
@@ -105,7 +104,14 @@ def test_every_setting_in_env_example_is_a_real_setting():
     assert example_settings() - fields == set()
 
 
-@pytest.mark.parametrize("name", sorted(set(api_environment()) - {"SECRET_KEY", "AI_PROVIDER", "AI_API_KEY", "AI_MODEL"}))
+def container_setting_names() -> list[str]:
+    # Read while pytest collects the tests; without the repository there is nothing to compare
+    if not can_read_repo_files():
+        return []
+    return sorted(set(api_environment()) - {"SECRET_KEY", "AI_PROVIDER", "AI_API_KEY", "AI_MODEL"})
+
+
+@pytest.mark.parametrize("name", container_setting_names())
 def test_container_defaults_match_the_app_defaults(name):
     default = Settings.model_fields[name.lower()].default
     in_compose = api_environment()[name]
