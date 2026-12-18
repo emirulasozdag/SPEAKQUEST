@@ -46,6 +46,9 @@ const retryBox = document.querySelector("#retry-box");
 const completeBox = document.querySelector("#complete-box");
 const completeButton = document.querySelector("#complete-button");
 const resultBox = document.querySelector("#result-box");
+const questCall = document.querySelector("#quest-call");
+const questCallText = document.querySelector("#quest-call-text");
+const questCallButton = document.querySelector("#quest-call-button");
 
 const state = {
   quest: null,
@@ -359,7 +362,30 @@ function showObjectives(objectives, newlyMet = []) {
   // A quest cannot be completed with a decision left open, so point to the choice instead
   completeBox.hidden = !allDone || state.openDecisions > 0;
   document.querySelector("#decision-note").hidden = !allDone || state.openDecisions === 0;
+  updateQuestCall(allDone);
   updateHint();
+}
+
+// "Your choice" and "Complete quest" are in the left column, far from the reply box in a long
+// conversation or on a phone, so the next step is also shown where the player writes (#119)
+function updateQuestCall(allDone) {
+  questCall.hidden = !allDone;
+  if (!allDone) return;
+  const choosing = state.openDecisions > 0;
+  questCallText.textContent = choosing
+    ? "All goals are done. Make your choice to finish the quest."
+    : "All goals are done. Finish the quest to collect your XP.";
+  questCallButton.textContent = choosing ? "Make your choice" : "Complete quest";
+}
+
+function onQuestCall() {
+  if (state.openDecisions > 0) {
+    const panel = document.querySelector("#decision-panel");
+    panel.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+    panel.querySelector("button")?.focus({ preventScroll: true });
+  } else {
+    finishQuest();
+  }
 }
 
 // London and British English notes of the quest (#27) as word cards: the phrase on the front,
@@ -481,6 +507,7 @@ function lockConversation(note) {
   document.querySelector("#voice-button").disabled = true;
   input.placeholder = note;
   completeBox.hidden = true;
+  questCall.hidden = true;
   hintButton.hidden = true;
   hintPanel.hidden = true;
   // A finished page cannot be written on again
@@ -630,6 +657,8 @@ async function showSummary() {
 async function finishQuest() {
   completeButton.disabled = true;
   completeButton.textContent = "Completing…";
+  questCallButton.disabled = true;
+  questCallButton.textContent = "Completing…";
   try {
     const done = await completeQuest(state.quest.id);
     lockConversation("This quest is complete.");
@@ -674,11 +703,15 @@ async function finishQuest() {
     }
     resultBox.append(link);
     resultBox.hidden = false;
+    // The result is in the left column: bring it into view wherever the player clicked (#119)
+    resultBox.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
     announceBadges(done.badges_earned);
     await showSummary();
   } catch (error) {
     completeButton.disabled = false;
     completeButton.textContent = "Complete quest";
+    questCallButton.disabled = false;
+    questCallButton.textContent = "Complete quest";
     if (error instanceof ApiError && error.status === 409) {
       showAlert(alertBox, error.message, "warning");
       await refreshObjectives();
@@ -835,5 +868,6 @@ input.addEventListener("keydown", (event) => {
 input.addEventListener("input", replyChanged);
 document.querySelector("#retry-button").addEventListener("click", sendCurrentMessage);
 completeButton.addEventListener("click", finishQuest);
+questCallButton.addEventListener("click", onQuestCall);
 
 loadDialogue();

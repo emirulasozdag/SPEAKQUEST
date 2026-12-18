@@ -8,10 +8,11 @@ stores its result; the client never sends XP or a level.
 
 from dataclasses import dataclass
 
-# XP needed to reach each level, starting at level 1. The five MVP quests give 410 XP in total
-# (50 + 60 + 80 + 100 + 120), so a player who finishes them reaches level 5 of 6, and the
-# first quest already earns level 2. A new threshold list is the only change a longer game needs.
-LEVEL_THRESHOLDS = (0, 50, 120, 220, 350, 500)
+# XP needed to reach each level, starting at level 1. The eight quests give 720 XP in total and a
+# player's path through the story plays six to eight of them, so the last level (560 XP) comes
+# with one of the last quests, not halfway through the story (#119). The first quest (50 XP)
+# already earns level 2. A new threshold list is the only change a longer game needs.
+LEVEL_THRESHOLDS = (0, 50, 140, 260, 400, 560)
 MAX_LEVEL = len(LEVEL_THRESHOLDS)
 
 

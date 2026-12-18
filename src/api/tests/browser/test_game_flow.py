@@ -128,12 +128,16 @@ def test_talk_to_the_npc_make_a_choice_and_complete_the_quest(page: Page, consol
     expect(page.get_by_text("3 of 3 goals done")).to_be_visible()
 
     # All goals are done, but the story decision comes before "Complete quest"
-    complete = page.get_by_role("button", name="Complete quest")
+    complete = page.locator("#complete-box").get_by_role("button", name="Complete quest")
+    call = page.locator("#quest-call")
     expect(page.get_by_text('Make your choice in "Your choice"')).to_be_visible()
     expect(complete).to_be_hidden()
+    # The same next step is shown next to the reply box (#119)
+    expect(call.get_by_role("button", name="Make your choice")).to_be_visible()
     choice = page.get_by_role("group", name="Do you offer to help?")
     choice.get_by_role("button", name="Help Alex carry the boxes upstairs.").click()
     expect(choice.get_by_text("You chose: Help Alex carry the boxes upstairs.")).to_be_visible()
+    expect(call.get_by_role("button", name="Complete quest")).to_be_visible()
 
     complete.click()
     expect(page.get_by_text("Quest complete! +50 XP")).to_be_visible()

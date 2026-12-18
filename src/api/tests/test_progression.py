@@ -24,11 +24,11 @@ def test_thresholds_start_at_zero_and_strictly_increase():
     [
         (0, 1), (49, 1),
         (50, 2), (119, 2),
-        (120, 3), (219, 3),
-        (220, 4), (349, 4),
-        (350, 5), (499, 5),
-        (500, 6),
-        (501, 6), (1_000_000, 6),  # capped at the maximum level
+        (140, 3), (259, 3),
+        (260, 4), (399, 4),
+        (400, 5), (559, 5),
+        (560, 6),
+        (561, 6), (1_000_000, 6),  # capped at the maximum level
     ],
 )
 def test_level_changes_exactly_at_each_threshold(xp, level):
@@ -64,14 +64,14 @@ def test_adding_xp_reports_the_new_total_level_and_gain():
 
 @pytest.mark.parametrize(
     ("current", "amount", "leveled_up"),
-    [(0, 49, False), (49, 1, True), (50, 0, False), (110, 80, True), (190, 29, False), (190, 30, True)],
+    [(0, 49, False), (49, 1, True), (50, 0, False), (110, 80, True), (230, 29, False), (230, 30, True)],
 )
 def test_leveled_up_is_true_only_when_a_threshold_is_crossed(current, amount, leveled_up):
     assert add_xp(current, amount).leveled_up is leveled_up
 
 
 def test_a_big_reward_can_skip_several_levels():
-    gain = add_xp(0, 500)
+    gain = add_xp(0, 560)
 
     assert (gain.previous_level, gain.level) == (1, 6)
     assert gain.leveled_up
@@ -80,7 +80,7 @@ def test_a_big_reward_can_skip_several_levels():
 def test_adding_zero_changes_nothing():
     gain = add_xp(123, 0)
 
-    assert (gain.xp, gain.level, gain.leveled_up) == (123, 3, False)
+    assert (gain.xp, gain.level, gain.leveled_up) == (123, 2, False)
 
 
 def test_xp_cannot_be_taken_away_or_start_negative():
@@ -104,7 +104,7 @@ def test_only_whole_numbers_count_as_xp(bad):
 
 @pytest.mark.parametrize(
     ("xp", "level", "into", "needed"),
-    [(0, 1, 0, 50), (49, 1, 49, 50), (50, 2, 0, 70), (75, 2, 25, 70), (499, 5, 149, 150), (500, 6, 0, None), (650, 6, 150, None)],
+    [(0, 1, 0, 50), (49, 1, 49, 50), (50, 2, 0, 90), (75, 2, 25, 90), (559, 5, 159, 160), (560, 6, 0, None), (710, 6, 150, None)],
 )
 def test_progress_inside_the_current_level(xp, level, into, needed):
     progress = progress_in_level(xp)
@@ -119,3 +119,10 @@ def test_finishing_the_mvp_quests_gives_a_meaningful_progression():
     assert all(q.rewards.xp > 0 for q in quests)
     assert level_for_xp(starter.rewards.xp) >= 2  # the very first quest already feels rewarding
     assert level_for_xp(sum(q.rewards.xp for q in quests)) >= 4  # the whole story is worth several levels
+
+
+def test_the_last_level_needs_most_of_the_story():
+    # Five quests, even the five richest, are not enough; all eight are (#119)
+    rewards = sorted((quest.rewards.xp for quest in load_content().quests), reverse=True)
+
+    assert sum(rewards[:5]) < LEVEL_THRESHOLDS[-1] <= sum(rewards)
