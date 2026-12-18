@@ -10,6 +10,7 @@ import {
   getSkills,
   handleApiError,
 } from "../api.js";
+import { emptyNote } from "../components/page-state.js";
 import { showAlert } from "../components/form.js";
 import {
   EMPTY_TEXT,
@@ -77,7 +78,7 @@ function showMistakes(errors) {
   const list = document.querySelector("#report-mistake-list");
   const items = latestMistakes(errors);
   if (!items.length) {
-    list.replaceChildren(text("li", EMPTY_TEXT.mistakes));
+    list.replaceChildren(emptyNote(EMPTY_TEXT.mistakes, "li"));
     return;
   }
   list.replaceChildren(

@@ -18,6 +18,7 @@ class LocationQuestOut(BaseModel):
     slug: str
     title: str
     chapter: int
+    chapter_title: str | None
     summary: str
     npc_slug: str
     status: QuestStatus

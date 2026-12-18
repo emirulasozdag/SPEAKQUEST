@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.content.schema import chapter_title
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.models.content import Location, QuestTemplate
@@ -61,6 +62,7 @@ def _to_output(location: Location, statuses) -> LocationOut:
                 slug=quest.slug,
                 title=quest.title,
                 chapter=quest.chapter,
+                chapter_title=chapter_title(quest.chapter),
                 summary=visible_summary(quest, statuses[quest.slug]),
                 npc_slug=quest.npc.slug,
                 status=statuses[quest.slug],

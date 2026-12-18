@@ -21,63 +21,46 @@
 
   <main class="container py-5">
     <div id="ending-alert" role="alert" hidden></div>
-    <p id="ending-loading" class="text-secondary" role="status">
-      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading your story…
-    </p>
+    <p id="ending-loading" class="sq-loading" role="status">Loading your story…</p>
 
-    <section id="ending-pending" class="sq-panel" aria-labelledby="pending-title" hidden>
-      <h1 id="pending-title" class="h2">Your story is still going</h1>
+    <section id="ending-pending" class="sq-sheet sq-empty-page" aria-labelledby="pending-title" hidden>
+      <h1 id="pending-title" class="sq-chapter-title">Your story is still going</h1>
       <p>The ending appears here once you have played every quest the city has for you.</p>
-      <a class="btn btn-primary" href="/pages/dashboard.html">Back to dashboard</a>
-      <a class="btn btn-outline-primary ms-2" href="/pages/journal.html">Open the quest journal</a>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a class="btn btn-primary" href="/pages/dashboard.html">Back to dashboard</a>
+        <a class="btn btn-outline-primary" href="/pages/journal.html">Open the quest journal</a>
+      </div>
     </section>
 
-    <div id="ending-content" hidden>
-      <section class="sq-ending p-4 mb-4" aria-labelledby="ending-title">
-        <p class="small text-secondary mb-1">The end</p>
-        <h1 id="ending-title" class="h2 mb-2"></h1>
-        <p id="ending-summary" class="sq-readable mb-0"></p>
-      </section>
+    <!-- The last page of the notebook (#122): the story's ending, the numbers and the choices -->
+    <div id="ending-content" class="sq-final" hidden>
+      <div class="sq-book sq-book-even">
+        <section class="sq-book-page sq-book-left sq-final-page" aria-labelledby="ending-title">
+          <p class="sq-final-kicker">The end</p>
+          <h1 id="ending-title" class="sq-final-title"></h1>
+          <p class="sq-final-ornament" aria-hidden="true">❦</p>
+          <p id="ending-summary" class="sq-final-summary"></p>
 
-      <div class="row g-4">
-        <section class="col-lg-5" aria-labelledby="numbers-title">
-          <div class="sq-panel h-100">
-            <h2 id="numbers-title" class="sq-panel-title">Your story in numbers</h2>
-            <div class="row g-3">
-              <div class="col-6">
-                <div class="sq-stat">
-                  <p class="small text-secondary mb-1">XP earned</p>
-                  <p id="stat-xp" class="sq-stat-value mb-0"></p>
-                </div>
-              </div>
-              <div class="col-6">
-                <div class="sq-stat">
-                  <p class="small text-secondary mb-1">Quests completed</p>
-                  <p id="stat-quests" class="sq-stat-value mb-0"></p>
-                </div>
-              </div>
-              <div class="col-6">
-                <div class="sq-stat">
-                  <p class="small text-secondary mb-1">Level reached</p>
-                  <p id="stat-level" class="sq-stat-value mb-0"></p>
-                </div>
-              </div>
-            </div>
-
-            <h3 class="h6 mt-4">Most improved skill</h3>
+          <section class="sq-page-section" aria-labelledby="numbers-title">
+            <h2 id="numbers-title" class="sq-page-heading">Your story in numbers</h2>
+            <ul class="sq-final-stats list-unstyled">
+              <li class="sq-stamp-stat"><span id="stat-xp" class="sq-stat-value"></span><span class="small">XP earned</span></li>
+              <li class="sq-stamp-stat"><span id="stat-quests" class="sq-stat-value"></span><span class="small">Quests completed</span></li>
+              <li class="sq-stamp-stat"><span id="stat-level" class="sq-stat-value"></span><span class="small">Level reached</span></li>
+            </ul>
+            <h3 class="h6 mt-3">Most improved skill</h3>
             <div id="improved-skill"></div>
-          </div>
+          </section>
         </section>
 
-        <section class="col-lg-7" aria-labelledby="decisions-title">
-          <div class="sq-panel h-100">
-            <h2 id="decisions-title" class="sq-panel-title">The choices that shaped your story</h2>
-            <ol id="decision-list" class="list-unstyled mb-0"></ol>
-          </div>
+        <section class="sq-book-page sq-book-right" aria-labelledby="decisions-title">
+          <h2 id="decisions-title" class="sq-page-heading">The choices that shaped your story</h2>
+          <ol id="decision-list" class="sq-choices list-unstyled mb-0"></ol>
+          <p class="sq-final-note">Thank you for playing. London will remember you.</p>
         </section>
       </div>
 
-      <div class="d-flex flex-wrap gap-2 mt-4">
+      <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
         <a class="btn btn-primary" href="/pages/progress.html">See your learning progress</a>
         <a class="btn btn-outline-primary" href="/pages/journal.html">Open the quest journal</a>
         <a class="btn btn-outline-primary" href="/pages/profile.html#reset">Play again from the start</a>

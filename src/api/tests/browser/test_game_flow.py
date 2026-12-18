@@ -54,6 +54,8 @@ def test_register_log_in_create_a_character_and_see_the_dashboard(page: Page, co
     active = page.locator("section", has=page.get_by_role("heading", name="Active quest"))
     expect(active.get_by_text("Suggested next quest")).to_be_visible()
     expect(active.get_by_role("heading", name="Meet Your Neighbour · Linden House")).to_be_visible()
+    # The chapter by its name in the story (#122)
+    expect(active.get_by_text("Chapter 1 · A New Address")).to_be_visible()
     # A new player is welcomed, and the suggested quest starts right here (#119)
     expect(page.get_by_role("heading", name="Welcome to London, Deniz!")).to_be_visible()
     expect(active.get_by_role("button", name="Start quest")).to_be_visible()
@@ -67,7 +69,7 @@ def test_pick_a_place_on_the_map_and_start_a_quest(page: Page, console, game_api
     log_in(page, EMAIL)
     expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
 
-    page.get_by_role("link", name="Continue adventure").click()
+    page.get_by_role("link", name="Open the city map").click()
     expect(page).to_have_url(re.compile(r"/pages/map\.html$"))
     page.get_by_role("button", name=re.compile(r"^Linden House")).click()
     place = page.locator("#place-detail")
@@ -81,6 +83,7 @@ def test_pick_a_place_on_the_map_and_start_a_quest(page: Page, console, game_api
     expect(page.get_by_role("heading", name="Meet Your Neighbour")).to_be_visible()
     expect(page.get_by_role("log").get_by_text("You must be the new neighbour")).to_be_visible()
     expect(page.get_by_text("0 of 3 goals done")).to_be_visible()
+    expect(page.get_by_text("Chapter 1 · A New Address")).to_be_visible()
     # London notes (#27): the quest's British English words next to the conversation
     notes = page.locator("#culture-panel")
     expect(notes.get_by_role("heading", name="London notes")).to_be_visible()
@@ -100,7 +103,7 @@ def test_pick_a_place_on_the_map_and_start_a_quest(page: Page, console, game_api
     active = page.locator("section", has=page.get_by_role("heading", name="Active quest"))
     expect(active.get_by_role("heading", name="Meet Your Neighbour")).to_be_visible()
     expect(active.get_by_text("Goals: 0 of 3 done · Reward: 50 XP")).to_be_visible()
-    expect(active.get_by_role("link", name="Open conversation")).to_be_visible()
+    expect(active.get_by_role("link", name="Continue quest")).to_be_visible()
     assert console.errors == []
 
 
@@ -110,7 +113,7 @@ def test_talk_to_the_npc_make_a_choice_and_complete_the_quest(page: Page, consol
     use_ai(FIRST_REPLY, SECOND_REPLY)
     log_in(page, EMAIL)
     expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
-    page.get_by_role("link", name="Open conversation").click()
+    page.get_by_role("link", name="Continue quest").click()
     expect(page).to_have_url(re.compile(rf"/pages/dialogue\.html\?quest={quest['id']}$"))
 
     conversation = page.get_by_role("log")
@@ -169,42 +172,37 @@ def test_talk_to_the_npc_make_a_choice_and_complete_the_quest(page: Page, consol
     assert console.errors == []
 
 
-def test_quest_journal_tabs_and_the_recommended_quest(page: Page, console, game_api, use_ai):
+def test_quest_journal_lists_every_chapter_and_the_recommended_quest(page: Page, console, game_api, use_ai):
     finish_first_quest(game_api, use_ai)
     recommended = next(quest for quest in game_api.call("GET", "/quests").json() if quest["recommended"])
     log_in(page, EMAIL)
     expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
     page.get_by_role("link", name="Quest journal").click()
 
-    active_tab = page.get_by_role("tab", name=re.compile(r"^Active"))
-    done_tab = page.get_by_role("tab", name=re.compile(r"^Completed"))
-    locked_tab = page.get_by_role("tab", name=re.compile(r"^Locked"))
-    # Café, Flat Viewing, Job Interview and the market walk are open
-    expect(active_tab).to_have_text("Active 4")
-    expect(done_tab).to_have_text("Completed 1")
-    expect(locked_tab).to_have_text("Locked 3")
+    # The contents: the four chapters by name, with how much of each is done (#122)
+    contents = page.get_by_role("navigation", name="Contents")
+    expect(contents.get_by_role("link")).to_have_text([
+        re.compile(r"^Chapter 1 · A New Address\s*1 of 1 done$"),
+        re.compile(r"^Chapter 2 · Settling In\s*0 of 3 done$"),
+        re.compile(r"^Chapter 3 · Finding My Feet\s*0 of 3 done$"),
+        re.compile(r"^Chapter 4 · The River Festival\s*0 of 1 done$"),
+    ])
+    expect(page.get_by_text("1 completed · 4 open · 3 locked")).to_be_visible()
 
-    # The recommended quest comes first, with the reason the Adaptive Quest Engine gives
-    expect(active_tab).to_have_attribute("aria-selected", "true")
-    active = page.get_by_role("tabpanel", name=re.compile(r"^Active"))
-    first = active.get_by_role("article").first
-    expect(first.get_by_role("heading", name=recommended["title"])).to_be_visible()
-    expect(first.get_by_text("Why this quest was suggested for you")).to_be_visible()
-    expect(first.get_by_text(recommended["recommendation_reason"])).to_be_visible()
-    expect(active.get_by_role("article")).to_have_count(4)
+    # Up next is the quest the Adaptive Quest Engine suggests, and its entry says why
+    expect(page.locator("#journal-next").get_by_text(recommended["title"], exact=True)).to_be_visible()
+    entry = page.get_by_role("article").filter(has=page.get_by_role("heading", name=recommended["title"]))
+    expect(entry.get_by_text("Why this quest was suggested for you")).to_be_visible()
+    expect(entry.get_by_text(recommended["recommendation_reason"])).to_be_visible()
 
-    done_tab.click()
-    expect(done_tab).to_have_attribute("aria-selected", "true")
-    done = page.get_by_role("tabpanel", name=re.compile(r"^Completed"))
-    expect(done.get_by_role("heading", name="Meet Your Neighbour")).to_be_visible()
-    expect(done.get_by_role("link", name="Read the conversation")).to_be_visible()
-
-    locked_tab.click()
-    expect(locked_tab).to_have_attribute("aria-selected", "true")
-    locked = page.get_by_role("tabpanel", name=re.compile(r"^Locked"))
-    expect(locked.get_by_role("heading", name="The Missing Backpack")).to_be_visible()
-    expect(locked.get_by_text("What opens it:")).to_have_count(3)
-    expect(active).to_be_hidden()
+    # Each chapter holds its quests; finished ones can be read again, locked ones say what opens them
+    first = page.get_by_role("region", name="Chapter 1 · A New Address")
+    expect(first.get_by_role("heading", name="Meet Your Neighbour")).to_be_visible()
+    expect(first.get_by_role("link", name="Read the conversation")).to_be_visible()
+    third = page.get_by_role("region", name="Chapter 3 · Finding My Feet")
+    expect(third.get_by_role("heading", name="The Missing Backpack")).to_be_visible()
+    expect(page.get_by_text("What opens it:")).to_have_count(3)
+    expect(page.get_by_role("article")).to_have_count(8)
     assert console.errors == []
 
 

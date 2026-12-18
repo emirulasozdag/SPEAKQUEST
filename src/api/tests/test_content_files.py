@@ -141,6 +141,8 @@ def test_every_quest_is_needed_for_the_best_ending():
         ),
         (lambda c: c["endings"].reverse(), "last ending must have no conditions"),
         (lambda c: quest(c, "the_job_interview").pop("locked_summary"), "needs a locked_summary"),
+        (lambda c: quest(c, "the_river_festival").update(chapter=5), "chapter 5, which has no title"),
+        (lambda c: c["chapters"].pop(1), "numbered 1 to 3"),
     ],
     ids=[
         "unknown-npc",
@@ -160,6 +162,8 @@ def test_every_quest_is_needed_for_the_best_ending():
         "unreachable-trust",
         "no-fallback-ending",
         "no-locked-summary",
+        "quest-in-untitled-chapter",
+        "chapter-gap",
     ],
 )
 def test_broken_content_is_rejected(raw_content, break_content, message):
@@ -202,3 +206,9 @@ def test_new_story_actions_can_raise_trust():
         quest_actions = set(next(q for q in load_content().quests if q.slug == slug).allowed_story_actions)
         own_actions = quest_actions - {"continue", "npc_pleased", "npc_confused"}
         assert own_actions and own_actions <= TRUST_RAISING_ACTIONS, slug
+
+
+def test_every_chapter_has_the_title_the_story_bible_gives_it():
+    # docs/story-bible.md, "Bölümler ve görevler" (#122)
+    titles = {chapter.number: chapter.title for chapter in load_content().chapters}
+    assert titles == {1: "A New Address", 2: "Settling In", 3: "Finding My Feet", 4: "The River Festival"}

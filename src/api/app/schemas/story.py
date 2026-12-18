@@ -18,6 +18,7 @@ class NpcRelationshipOut(BaseModel):
 
 class StoryStateOut(BaseModel):
     chapter: int
+    chapter_title: str | None
     current_location: StoryLocationOut | None
     flags: list[str]
     ending: str | None

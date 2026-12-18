@@ -23,7 +23,7 @@
     <!-- A note stuck on the book for a player who has been away -->
     <div id="reminder" class="sq-sticky-note d-flex flex-wrap align-items-center gap-2" role="status" hidden>
       <span id="reminder-text" class="me-auto"></span>
-      <a id="reminder-continue" class="text-nowrap" href="/pages/map.html">Continue</a>
+      <a id="reminder-continue" class="text-nowrap" href="/pages/map.html">Open the city map</a>
       <button id="reminder-close" type="button" class="btn-close position-static" aria-label="Dismiss reminder"></button>
     </div>
 
@@ -34,9 +34,7 @@
       <p class="mb-0">You have just moved into a flat in Linden House, south-east London. Talk to the people around you in English, do what each quest asks and your choices will shape the story. Mistakes are fine: they decide what you practise next.</p>
     </section>
 
-    <p id="dashboard-loading" class="text-secondary" role="status">
-      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading your adventure…
-    </p>
+    <p id="dashboard-loading" class="sq-loading" role="status">Loading your adventure…</p>
 
     <div id="dashboard-content" class="sq-book" hidden>
       <!-- Left page: the player, and where the story is now -->
@@ -49,8 +47,7 @@
             <div id="xp-bar" class="progress sq-ink-bar" role="progressbar" aria-label="XP to next level" aria-valuemin="0">
               <div class="progress-bar"></div>
             </div>
-            <p id="xp-text" class="small text-secondary mt-1 mb-3"></p>
-            <a id="continue-button" class="btn btn-primary" href="/pages/map.html">Continue adventure</a>
+            <p id="xp-text" class="small text-secondary mt-1 mb-0"></p>
           </div>
         </section>
 

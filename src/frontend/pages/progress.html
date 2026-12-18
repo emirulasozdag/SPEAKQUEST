@@ -20,52 +20,50 @@
   <header data-component="navbar" data-variant="game"></header>
 
   <main class="container py-5">
-    <h1 class="h2 mb-2">Learning progress</h1>
-    <p class="text-secondary mb-4">Your score for a skill goes up when you use it correctly in conversation. Recent messages count the most.</p>
-    <p class="mb-4"><a href="/pages/report.html">Learning report</a> (print or save as PDF)</p>
-
     <div id="progress-alert" role="alert" hidden></div>
-    <p id="progress-loading" class="text-secondary" role="status">
-      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading your progress…
-    </p>
+    <p id="progress-loading" class="sq-loading" role="status">Loading your progress…</p>
 
-    <section id="progress-empty" class="sq-panel" aria-labelledby="empty-title" hidden>
-      <h2 id="empty-title" class="sq-panel-title">Nothing to show yet</h2>
+    <section id="progress-empty" class="sq-sheet sq-empty-page" aria-labelledby="empty-title" hidden>
+      <h1 id="empty-title" class="sq-chapter-title">Nothing to show yet</h1>
       <p>Your skills appear here after your first conversations. Talk to someone in the city and every message you write will count.</p>
       <a class="btn btn-primary" href="/pages/map.html">Open the city map</a>
     </section>
 
+    <!-- The notebook's study pages (#122): skills on the left, mistakes on the right, the chart below -->
     <div id="progress-content" hidden>
-      <section id="target-panel" class="sq-target mb-4" aria-label="What to practise next" hidden></section>
+      <div class="sq-book">
+        <div class="sq-book-page sq-book-left">
+          <section aria-labelledby="progress-title">
+            <h1 id="progress-title" class="sq-chapter-title">Learning progress</h1>
+            <p class="text-secondary mb-2">Your score for a skill goes up when you use it correctly in conversation. Recent messages count the most.</p>
+            <p class="mb-0"><a href="/pages/report.html">Learning report</a> (print or save as PDF)</p>
+          </section>
 
-      <div class="row g-4">
-        <section class="col-lg-7" aria-labelledby="skills-title">
-          <div class="sq-panel h-100">
-            <h2 id="skills-title" class="sq-panel-title">Skills</h2>
+          <section id="target-panel" class="sq-target" aria-label="What to practise next" hidden></section>
+
+          <section class="sq-page-section" aria-labelledby="skills-title">
+            <h2 id="skills-title" class="sq-page-heading">Skills</h2>
             <ul id="skill-list" class="list-unstyled mb-0"></ul>
             <section class="sq-bands" aria-labelledby="bands-title">
               <h3 id="bands-title" class="h6 mb-1">What the scores mean</h3>
               <ul id="score-bands" class="list-unstyled"></ul>
               <p class="small text-secondary mb-0">Every skill starts at 50, or between 30 and 70 if you took the level test. Using it correctly moves the score up and a mistake moves it down. Corrected sentences you write again for practice do not change it.</p>
             </section>
-          </div>
-        </section>
+          </section>
+        </div>
 
-        <section class="col-lg-5" aria-labelledby="mistakes-title">
-          <div class="sq-panel h-100">
-            <h2 id="mistakes-title" class="sq-panel-title">Mistakes you make most</h2>
-            <ul id="mistake-list" class="list-unstyled mb-0"></ul>
-          </div>
-        </section>
-
-        <section class="col-12" aria-labelledby="chart-title">
-          <div class="sq-panel">
-            <h2 id="chart-title" class="sq-panel-title">Your skills over time</h2>
-            <div id="chart"></div>
-            <ul id="chart-legend" class="sq-legend list-unstyled mb-0"></ul>
-          </div>
+        <section class="sq-book-page sq-book-right" aria-labelledby="mistakes-title">
+          <h2 id="mistakes-title" class="sq-page-heading">Mistakes you make most</h2>
+          <p class="small text-secondary">Each one with the teacher's red pen: what you wrote, what is right and why.</p>
+          <ul id="mistake-list" class="list-unstyled mb-0"></ul>
         </section>
       </div>
+
+      <section class="sq-sheet sq-sheet-full mt-4" aria-labelledby="chart-title">
+        <h2 id="chart-title" class="sq-page-heading">Your skills over time</h2>
+        <div id="chart"></div>
+        <ul id="chart-legend" class="sq-legend list-unstyled mb-0"></ul>
+      </section>
     </div>
   </main>
 

@@ -3,6 +3,7 @@
 
 import { getStoryEnding, handleApiError } from "../api.js";
 import { showAlert } from "../components/form.js";
+import { emptyNote } from "../components/page-state.js";
 import { skillLabel } from "../components/skills.js";
 
 const loading = document.querySelector("#ending-loading");
@@ -18,7 +19,7 @@ function showNumbers(ending) {
   const box = document.querySelector("#improved-skill");
   const skill = ending.most_improved_skill;
   if (!skill) {
-    box.innerHTML = '<p class="small text-secondary mb-0">No skill has risen above its starting score yet. Every conversation you have from now on still counts.</p>';
+    box.replaceChildren(emptyNote("No skill has risen above its starting score yet. Every conversation you have from now on still counts."));
     return;
   }
   box.innerHTML = `
@@ -39,7 +40,7 @@ function showNumbers(ending) {
 function showDecisions(decisions) {
   const list = document.querySelector("#decision-list");
   if (!decisions.length) {
-    list.innerHTML = '<li class="text-secondary">You did not make any story decisions this time.</li>';
+    list.replaceChildren(emptyNote("You did not make any story decisions this time.", "li"));
     return;
   }
   for (const decision of decisions) {

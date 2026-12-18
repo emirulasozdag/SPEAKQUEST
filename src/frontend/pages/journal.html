@@ -20,34 +20,30 @@
   <header data-component="navbar" data-variant="game"></header>
 
   <main class="container py-5">
-    <h1 class="h2 mb-2">Quest journal</h1>
-    <p class="text-secondary mb-4">Every quest in the city: the ones you can play now, the ones you finished and what the locked ones are waiting for.</p>
-
     <div id="journal-alert" role="alert" hidden></div>
-    <p id="journal-loading" class="text-secondary" role="status">
-      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading your quests…
-    </p>
+    <p id="journal-loading" class="sq-loading" role="status">Loading your quests…</p>
 
-    <div id="journal-content" hidden>
-      <section id="journal-next" class="mb-4" aria-label="What to do next" hidden></section>
+    <!-- The journal is the story's table of contents: one chapter after another (#122) -->
+    <div id="journal-content" class="sq-book" hidden>
+      <div class="sq-book-page sq-book-left">
+        <section aria-labelledby="journal-title">
+          <h1 id="journal-title" class="sq-chapter-title">Quest journal</h1>
+          <p class="text-secondary mb-0">Every quest in the city, chapter by chapter: what you can play now, what you finished and what the locked ones are waiting for.</p>
+        </section>
 
-      <ul class="nav nav-tabs mb-4" role="tablist">
-        <li class="nav-item" role="presentation">
-          <button class="nav-link active" id="tab-active" data-bs-toggle="tab" data-bs-target="#quests-active" type="button" role="tab" aria-controls="quests-active" aria-selected="true">Active <span class="sq-count" data-count="active"></span></button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="tab-done" data-bs-toggle="tab" data-bs-target="#quests-done" type="button" role="tab" aria-controls="quests-done" aria-selected="false" tabindex="-1">Completed <span class="sq-count" data-count="done"></span></button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="tab-locked" data-bs-toggle="tab" data-bs-target="#quests-locked" type="button" role="tab" aria-controls="quests-locked" aria-selected="false" tabindex="-1">Locked <span class="sq-count" data-count="locked"></span></button>
-        </li>
-      </ul>
+        <section id="journal-next" class="sq-page-section" aria-labelledby="journal-next-title" hidden>
+          <h2 id="journal-next-title" class="sq-page-heading">Up next</h2>
+          <div id="journal-next-body"></div>
+        </section>
 
-      <div class="tab-content">
-        <section class="tab-pane fade show active" id="quests-active" role="tabpanel" aria-labelledby="tab-active" tabindex="0"></section>
-        <section class="tab-pane fade" id="quests-done" role="tabpanel" aria-labelledby="tab-done" tabindex="0"></section>
-        <section class="tab-pane fade" id="quests-locked" role="tabpanel" aria-labelledby="tab-locked" tabindex="0"></section>
+        <nav class="sq-page-section" aria-labelledby="contents-title">
+          <h2 id="contents-title" class="sq-page-heading">Contents</h2>
+          <ol id="journal-contents" class="sq-contents list-unstyled mb-0"></ol>
+          <p id="journal-totals" class="small text-secondary mt-3 mb-0"></p>
+        </nav>
       </div>
+
+      <div id="journal-chapters" class="sq-book-page sq-book-right"></div>
     </div>
   </main>
 
