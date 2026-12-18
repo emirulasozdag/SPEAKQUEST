@@ -116,7 +116,10 @@ def test_container_defaults_match_the_app_defaults(name):
     default = Settings.model_fields[name.lower()].default
     in_compose = api_environment()[name]
 
-    if isinstance(default, (int, float)):
+    if isinstance(default, bool):
+        # A switch such as DEMO_MODE: "false" in compose is False in the app
+        assert in_compose.lower() == str(default).lower()
+    elif isinstance(default, (int, float)):
         assert float(in_compose) == default
     else:
         assert in_compose == str(default)

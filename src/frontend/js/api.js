@@ -106,6 +106,15 @@ export function loginUser(email, password) {
   return apiRequest("/auth/login", { method: "POST", body: { email, password } });
 }
 
+// Demo players (#122 presentation): the server answers 404 unless DEMO_MODE is on
+export function getDemoAccounts() {
+  return apiRequest("/demo/accounts");
+}
+
+export function demoLogin(slug) {
+  return apiRequest("/demo/login", { method: "POST", body: { slug } });
+}
+
 export function getCurrentUser() {
   return authRequest("/auth/me");
 }

@@ -58,11 +58,17 @@ def delete_account(db: Session, user: User, password: str) -> bool:
     """
     if not verify_password(password, user.password_hash):
         return False
+    remove_account(db, user)
+    return True
+
+
+def remove_account(db: Session, user: User) -> None:
+    """Delete the account and all of its player data, without asking for the password. For callers
+    that already checked who is asking: delete_account above and the demo seed (services/demo.py)."""
     delete_progress(db, user.id)
     db.execute(delete(PlayerProfile).where(PlayerProfile.user_id == user.id))
     db.delete(user)
     db.commit()
-    return True
 
 
 def change_password(db: Session, user: User, current_password: str, new_password: str) -> bool:

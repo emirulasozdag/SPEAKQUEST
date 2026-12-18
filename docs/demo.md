@@ -19,6 +19,37 @@ birebir aynı çıktı (bkz. [Gerçek AI ile oynanış](#gerçek-ai-ile-oynanı�
 > _Meet Your Neighbor_ idi ve diyalog ekranında **London notes** paneli yoktu. Görevler, kararlar ve
 > sonlar aynı kaldı; değişen yalnızca metinlerdir (Londra, İngiliz İngilizcesi, sterlin).
 
+## Hazır demo oyuncuları (tek tıkla giriş)
+
+Yeni bir hesapta haritada tek yer açıktır. Oyunun geri kalanını birkaç dakikada göstermek için
+hikâyenin üç farklı noktasında duran üç hazır oyuncu var:
+
+| Oyuncu | Durum | Ne gösterilir |
+|---|---|---|
+| Elif · New player | Hiçbir görev oynanmadı | Karşılama, ilk görev rehberi, kilitli harita ve kilit nedenleri |
+| Ayşe · Halfway through | 3 görev bitti, 4. görev (_A Walk to the Market_) yarım | Açık harita, görev günlüğü, Past Simple zayıflığı, rozetler, yarım kalan sohbet |
+| Burak · Story finished | 8 görevin hepsi bitti | Hikâyenin sonu (_Heart of the Neighbourhood_), seçimler, öğrenme raporu, 6 rozet |
+
+Kurulum:
+
+1. `.env` içine `DEMO_MODE=true` yazın ve API'yi yeniden başlatın (`docker compose up -d api`).
+2. Oyuncuları oluşturun:
+
+   ```bash
+   docker compose exec api python -m scripts.seed_demo_players
+   ```
+
+3. Giriş sayfasının altında **Demo players** bölümü çıkar. Bir oyuncuya tıklamak, şifre sormadan o
+   oyuncu olarak oyunu açar.
+
+Komut her çalıştığında üç hesabı sıfırdan kurar, bu yüzden sunumda bir şey ters giderse aynı komutla
+temiz duruma dönülür. Oyuncular gerçek oyun servisleriyle oynatılır (XP, seviye, beceri puanları,
+güven, rozetler ve son motorlar tarafından hesaplanır). Yalnızca NPC cevapları önceden yazılıdır, yani
+komut AI'a hiç istek atmaz. Oyuncuların şifresi rastgeledir ve hiçbir yerde gösterilmez.
+
+> `DEMO_MODE` yalnızca sunum bilgisayarında açılmalı: açıkken giriş sayfasına gelen herkes bu
+> oyuncularla girebilir. `ENVIRONMENT=production` iken her durumda kapalıdır.
+
 ## Hazırlık
 
 1. `.env` içinde `AI_PROVIDER=gemini` ve `AI_API_KEY` dolu olmalı (README, "Kurulum ve Çalıştırma").
