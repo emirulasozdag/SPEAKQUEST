@@ -115,7 +115,7 @@ def test_each_user_only_sees_and_changes_their_own_profile(client):
 
 @pytest.mark.parametrize(
     ("xp", "into", "needed"),
-    [(0, 0, 50), (130, 10, 100), (500, 0, None), (620, 120, None)],
+    [(0, 0, 50), (150, 10, 120), (560, 0, None), (680, 120, None)],
     ids=["new-player", "mid-level", "max-level", "beyond-max"],
 )
 def test_profile_reports_progress_in_level(client, headers, db_session, xp, into, needed):

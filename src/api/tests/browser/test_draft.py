@@ -226,7 +226,7 @@ def test_completing_the_quest_removes_the_draft(in_conversation: Page, console, 
     use_ai(all_goals_reply("meet_your_neighbor"))
     reply_box(page).fill("Hello, nice to meet you.")
     reply_box(page).press("Enter")
-    complete = page.get_by_role("button", name="Complete quest")
+    complete = page.locator("#complete-box").get_by_role("button", name="Complete quest")
     decision = page.locator("#decision-panel button").first
     expect(complete.or_(page.locator("#decision-note"))).to_be_visible()
     if not complete.is_visible():

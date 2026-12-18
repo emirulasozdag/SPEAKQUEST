@@ -179,9 +179,9 @@ eksik ya da karakteri olmayan oyuncu için `409`. Cevap görevi, kazanılan XP'y
 seviye atlanıp atlanmadığını döner. Aynı görev için gelen ikinci istek, `status = 'active'` koşullu
 güncellemede satır bulamadığı için XP almaz. Şablondaki güven ödülü (`rewards.trust`) aynı transaction'da Story Engine ile eklenir (#13).
 
-**XP ve seviye:** `engines/progression.py`. Seviye eşikleri `LEVEL_THRESHOLDS = (0, 50, 120, 220, 350,
-500)`; MVP'nin 5 görevi toplam 410 XP verir ve oyuncuyu 5. seviyeye çıkarır. Riverside Market
-görevleriyle sekiz görevin toplamı 860 XP'dir; 500 XP'de son seviye olan 6'ya ulaşılır. Görev tamamlanırken
+**XP ve seviye:** `engines/progression.py`. Seviye eşikleri `LEVEL_THRESHOLDS = (0, 50, 140, 260, 400,
+560)`. Sekiz görevin toplamı 720 XP'dir ve bir oyuncu hikâyede yoluna göre 6–8 görev oynar; son seviye
+olan 6'ya (560 XP) son görevlerden biriyle ulaşılır, en büyük beş ödül (540 XP) yetmez (#119). Görev tamamlanırken
 `add_xp()` sonucu `player_profiles.xp/level` ve `quest_progress.xp_awarded` alanlarına yazılır.
 
 ### `dialogue_messages` · uygulandı (#11)

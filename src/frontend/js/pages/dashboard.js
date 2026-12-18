@@ -11,6 +11,7 @@ import {
   getQuests,
   getStoryEnding,
   handleApiError,
+  startQuest,
 } from "../api.js";
 import { showBadges, showStreak } from "../components/badges.js";
 import { showAlert } from "../components/form.js";
@@ -65,9 +66,11 @@ function showNextStep(body, recommended, places, ending) {
         <p class="quest-reason mb-0"></p>
       </div>
       <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary" id="start-recommended">Start quest</button>
         <a class="btn btn-outline-primary" href="${MAP_PAGE}">Find it on the city map</a>
         <a class="btn btn-link" href="${JOURNAL_PAGE}">All quests</a>
       </div>`;
+    body.querySelector("#start-recommended").addEventListener("click", (event) => onStartRecommended(event.currentTarget, recommended));
     body.querySelector("h3").textContent = [recommended.title, place?.name].filter(Boolean).join(" · ");
     body.querySelector(".sq-recommended .fw-bold").textContent = RECOMMENDATION_HEADING;
     body.querySelector(".quest-reason").textContent = recommended.recommendation_reason;
@@ -83,6 +86,25 @@ function showNextStep(body, recommended, places, ending) {
     body.innerHTML = `
       <p>You have no active quest right now. Pick a place on the city map to start one.</p>
       <a class="btn btn-outline-primary" href="${MAP_PAGE}">Open the city map</a>`;
+  }
+}
+
+// The suggested quest starts right here: no detour through the map and the place (#119)
+async function onStartRecommended(button, quest) {
+  button.disabled = true;
+  button.textContent = "Starting…";
+  try {
+    const started = await startQuest(quest.id);
+    window.location.assign(dialogueUrl(started.id));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      // For example, another quest became active in another tab: the API explains why
+      showAlert(alertBox, error.message, "warning");
+    } else {
+      handleApiError(error);
+    }
+    button.disabled = false;
+    button.textContent = "Start quest";
   }
 }
 

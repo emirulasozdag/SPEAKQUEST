@@ -475,6 +475,30 @@
 
 /* ---------- Writing the reply ---------- */
 
+/* The next step once every goal is done: stays in view above the reply box while the
+   conversation scrolls (#119) */
+.sq-quest-call {
+  position: sticky;
+  bottom: var(--sq-space-2);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sq-space-2) var(--sq-space-3);
+  margin-top: var(--sq-space-3);
+  padding: var(--sq-space-2) var(--sq-space-3);
+  border-left: 0.3rem solid var(--sq-ink);
+  border-radius: 0.3rem;
+  background: var(--sq-highlight-soft);
+  color: var(--sq-ink);
+  box-shadow: 0 0.25rem 0.75rem rgba(30, 42, 71, 0.15);
+}
+
+.sq-quest-call[hidden] {
+  display: none;
+}
+
 .sq-writing {
   margin-top: auto;
   padding-top: var(--sq-space-3);
