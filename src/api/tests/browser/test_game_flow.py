@@ -54,6 +54,9 @@ def test_register_log_in_create_a_character_and_see_the_dashboard(page: Page, co
     active = page.locator("section", has=page.get_by_role("heading", name="Active quest"))
     expect(active.get_by_text("Suggested next quest")).to_be_visible()
     expect(active.get_by_role("heading", name="Meet Your Neighbour · Linden House")).to_be_visible()
+    # A new player is welcomed, and the suggested quest starts right here (#119)
+    expect(page.get_by_role("heading", name="Welcome to London, Deniz!")).to_be_visible()
+    expect(active.get_by_role("button", name="Start quest")).to_be_visible()
     # A working server is not news: the status only appears when something is wrong (#122)
     expect(page.locator("[data-api-status]").first).to_be_hidden()
     assert console.errors == []
@@ -83,6 +86,14 @@ def test_pick_a_place_on_the_map_and_start_a_quest(page: Page, console, game_api
     expect(notes.get_by_role("heading", name="London notes")).to_be_visible()
     expect(notes.get_by_text("flat", exact=True)).to_be_visible()
     expect(notes.get_by_text("Cheers!", exact=True)).to_be_visible()
+    # The first conversation opens the short guide by itself (#119)
+    guide = page.locator("#guide")
+    expect(guide.get_by_text("Step 1 of 4")).to_be_visible()
+    expect(guide.get_by_role("heading", name="Your goals")).to_be_visible()
+    guide.get_by_role("button", name="Next").click()
+    expect(guide.get_by_text("Step 2 of 4")).to_be_visible()
+    guide.get_by_role("button", name="Skip the guide").click()
+    expect(guide).to_be_hidden()
 
     # The dashboard now shows the quest in progress
     page.get_by_role("link", name="Dashboard").click()
@@ -140,6 +151,14 @@ def test_talk_to_the_npc_make_a_choice_and_complete_the_quest(page: Page, consol
     expect(call.get_by_role("button", name="Complete quest")).to_be_visible()
 
     complete.click()
+    # The celebration window (#119): level up and the way on
+    celebration = page.get_by_role("dialog", name="Nicely done!")
+    expect(celebration).to_be_visible()
+    expect(celebration.get_by_text("Level 2! You moved up a level.")).to_be_visible()
+    expect(celebration.get_by_text("Badge earned: Settling In")).to_be_visible()
+    expect(celebration.get_by_role("button", name=re.compile(r"^Next quest: "))).to_be_visible()
+    celebration.get_by_role("button", name="Read the summary").click()
+    expect(celebration).to_be_hidden()
     expect(page.get_by_text("Quest complete! +50 XP")).to_be_visible()
     expect(page.get_by_text("Level up! You are now level 2 with 50 XP.")).to_be_visible()
     summary = page.locator("section", has=page.get_by_role("heading", name="Quest summary"))

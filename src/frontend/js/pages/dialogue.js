@@ -9,6 +9,7 @@ import {
   getDialogueSummary,
   getLocations,
   getQuests,
+  startQuest,
   handleApiError,
   sendDialogueMessage,
 } from "../api.js";
@@ -18,7 +19,9 @@ import { clearDraft, loadDraft, saveDraft } from "../components/draft.js";
 import { createDictation, createSpeaker } from "../components/voice.js";
 import { explanationNote } from "../components/explanation.js";
 import { showAlert } from "../components/form.js";
-import { ENDING_PAGE, portraitUrl } from "../components/quests.js";
+import { nextStep, showCelebration } from "../components/celebration.js";
+import { hasSeenGuide, markGuideSeen, openGuide } from "../components/guide.js";
+import { ENDING_PAGE, dialogueUrl, portraitUrl } from "../components/quests.js";
 import {
   correctedSentence,
   isPractice,
@@ -49,6 +52,9 @@ const resultBox = document.querySelector("#result-box");
 const questCall = document.querySelector("#quest-call");
 const questCallText = document.querySelector("#quest-call-text");
 const questCallButton = document.querySelector("#quest-call-button");
+const celebration = document.querySelector("#celebration");
+const guide = document.querySelector("#guide");
+const guideOpen = document.querySelector("#guide-open");
 
 const state = {
   quest: null,
@@ -654,6 +660,45 @@ async function showSummary() {
   }
 }
 
+// The celebration window over the finished page (#119). Where the browser has no <dialog>, the
+// result text above and the badge toast are the celebration.
+async function celebrate(done) {
+  let recommended = null;
+  if (!done.ending) {
+    try {
+      recommended = (await getQuests()).find((quest) => quest.recommended) ?? null;
+    } catch {
+      // Without the suggestion the button leads to the dashboard
+    }
+  }
+  const shown = showCelebration(celebration, done, nextStep(done, recommended), {
+    reduced: reducedMotion(),
+    onNext: goOn,
+  });
+  if (!shown) announceBadges(done.badges_earned);
+}
+
+async function goOn(next, button) {
+  if (next.kind === "ending") {
+    window.location.assign(ENDING_PAGE);
+    return;
+  }
+  if (next.kind === "dashboard") {
+    window.location.assign("/pages/dashboard.html");
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "Starting…";
+  try {
+    const started = await startQuest(next.questId);
+    window.location.assign(dialogueUrl(started.id));
+  } catch (error) {
+    // For example, the quest was started in another tab: the dashboard shows where things stand
+    if (error instanceof ApiError && error.status === 409) window.location.assign("/pages/dashboard.html");
+    else handleApiError(error);
+  }
+}
+
 async function finishQuest() {
   completeButton.disabled = true;
   completeButton.textContent = "Completing…";
@@ -705,8 +750,8 @@ async function finishQuest() {
     resultBox.hidden = false;
     // The result is in the left column: bring it into view wherever the player clicked (#119)
     resultBox.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
-    announceBadges(done.badges_earned);
     await showSummary();
+    await celebrate(done);
   } catch (error) {
     completeButton.disabled = false;
     completeButton.textContent = "Complete quest";
@@ -772,6 +817,11 @@ async function loadDialogue() {
     if (isActive) {
       showObjectives(active.objectives);
       restoreDraft(history.messages);
+      // The player's first conversation: the short guide opens by itself, once (#119)
+      if (!hasSeenGuide(playerId)) {
+        markGuideSeen(playerId);
+        openGuide(guide, { focus: false });
+      }
     } else {
       clearDraft(playerId, summary.id);
       document.querySelector("#objective-list").replaceChildren();
@@ -869,5 +919,15 @@ input.addEventListener("input", replyChanged);
 document.querySelector("#retry-button").addEventListener("click", sendCurrentMessage);
 completeButton.addEventListener("click", finishQuest);
 questCallButton.addEventListener("click", onQuestCall);
+guideOpen.addEventListener("click", () => {
+  guideOpen.setAttribute("aria-expanded", "true");
+  openGuide(guide, {
+    onClose: () => {
+      markGuideSeen(playerId);
+      guideOpen.setAttribute("aria-expanded", "false");
+      guideOpen.focus();
+    },
+  });
+});
 
 loadDialogue();

@@ -31,6 +31,14 @@ const loading = document.querySelector("#dashboard-loading");
 const content = document.querySelector("#dashboard-content");
 const alertBox = document.querySelector("#dashboard-alert");
 
+// A brand-new player (nothing started yet) gets a short welcome above the dashboard (#119)
+function showWelcome(profile, isNew) {
+  const welcome = document.querySelector("#welcome");
+  welcome.hidden = !isNew;
+  if (!isNew) return;
+  welcome.querySelector("h2").textContent = `Welcome to London, ${profile.character_name}!`;
+}
+
 function showProfile(profile) {
   document.querySelector("#player-avatar").src = avatarUrl(profile.avatar);
   document.querySelector("#player-name").textContent = `Good to see you, ${profile.character_name}`;
@@ -185,6 +193,7 @@ async function loadDashboard() {
     const places = new Map(locations.map((place) => [place.slug, place]));
     showProfile(profile);
     const recommended = quests.find((item) => item.recommended);
+    showWelcome(profile, !activeQuest && !quests.some((quest) => quest.status !== "available" && quest.status !== "locked"));
     // Only needed when there is nothing left to play
     const ending = activeQuest || recommended ? null : await getStoryEnding();
     showActiveQuest(activeQuest, places, recommended, ending);

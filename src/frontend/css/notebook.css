@@ -749,6 +749,12 @@
   transform: rotate(0.5deg);
 }
 
+/* The place of the suggested quest: a highlighter stripe on the postcard (#119) */
+.sq-postcards .sq-place-button.is-suggested {
+  background: var(--sq-highlight-soft);
+  box-shadow: inset 0.4rem 0 0 var(--sq-highlight), 0 2px 4px rgba(27, 42, 74, 0.12);
+}
+
 /* Picked up: straightened, lifted */
 .sq-postcards .sq-place-button:is(:hover, :focus-visible) {
   transform: none;
@@ -854,4 +860,130 @@
   .sq-goal.is-new > span:nth-child(2) {
     background-size: 100% 100%;
   }
+}
+
+/* ---------- Quest complete: the celebration window (#119) ---------- */
+
+.sq-celebration {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: var(--sq-space-4, 1.5rem);
+  border: 0;
+  border-top: 0.5rem solid var(--sq-highlight);
+  border-radius: 0.6rem;
+  background: var(--sq-surface);
+  color: var(--sq-ink);
+  text-align: center;
+  box-shadow: 0 1rem 3rem rgba(30, 42, 71, 0.3);
+}
+
+.sq-celebration::backdrop {
+  background: rgba(30, 42, 71, 0.55);
+}
+
+.sq-celebration-kicker {
+  margin-bottom: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sq-muted);
+}
+
+.sq-celebration-xp {
+  margin: var(--sq-space-2) 0;
+  font-family: "Young Serif", Georgia, serif;
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--sq-cafe-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sq-celebration-level {
+  font-weight: 700;
+}
+
+.sq-celebration-level.is-level-up {
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  background: var(--sq-highlight);
+}
+
+.sq-celebration-badges {
+  display: grid;
+  gap: var(--sq-space-2);
+  margin: 0 0 var(--sq-space-3);
+  text-align: left;
+}
+
+.sq-celebration-badges[hidden] {
+  display: none;
+}
+
+.sq-celebration-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--sq-space-2);
+  padding: var(--sq-space-2) var(--sq-space-3);
+  border-radius: 0.4rem;
+  background: var(--sq-highlight-soft);
+}
+
+.sq-celebration-badge-icon {
+  font-size: 1.75rem;
+}
+
+/* A small lift when the window opens; never with reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .sq-celebration[open]:not(.is-still) {
+    animation: sq-celebration-in 320ms ease-out;
+  }
+
+  .sq-celebration[open]:not(.is-still) .sq-celebration-level.is-level-up {
+    animation: sq-celebration-pop 500ms 600ms ease-out both;
+  }
+}
+
+@keyframes sq-celebration-in {
+  from { opacity: 0; transform: translateY(1rem) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sq-celebration-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* ---------- First conversation: the short guide (#119) ---------- */
+
+.sq-guide {
+  margin-bottom: var(--sq-space-3);
+  padding: var(--sq-space-3);
+  border: 2px dashed var(--sq-ink-soft);
+  border-radius: 0.5rem;
+  background: var(--sq-surface);
+}
+
+.sq-guide-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sq-muted);
+}
+
+.sq-guide h3:focus {
+  outline: none;
+}
+
+/* ---------- Dashboard: welcome before the first quest (#119) ---------- */
+
+.sq-welcome {
+  margin-bottom: var(--sq-space-3);
+  padding: var(--sq-space-3) var(--sq-space-4);
+  border-left: 0.4rem solid var(--sq-highlight);
+  border-radius: 0.4rem;
+  background: var(--sq-surface);
+  box-shadow: 0 0.25rem 0.75rem rgba(30, 42, 71, 0.1);
 }
