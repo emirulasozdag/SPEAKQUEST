@@ -193,7 +193,11 @@ def test_the_reminder_script_guards_storage_and_never_uses_inner_html():
     assert script.count("} catch {") == 2
 
 
-def test_the_dashboard_script_links_continue_to_the_dialogue_or_the_map():
-    script = read("js", "pages", "dashboard.js")
-    assert "showReminder(reminder, activeQuest ? dialogueUrl(activeQuest.id) : MAP_PAGE)" in script
+def test_the_dashboard_script_links_the_reminder_to_the_dialogue_or_the_map():
+    script = " ".join(read("js", "pages", "dashboard.js").split())
+    # With an active quest the note says "Continue quest", without one "Open the city map" (#122)
+    assert (
+        "showReminder(reminder, activeQuest ? { href: dialogueUrl(activeQuest.id), label: ACTION.continueQuest }"
+        " : { href: MAP_PAGE, label: ACTION.openMap })"
+    ) in script
     assert "getProgress" in read("js", "api.js")
