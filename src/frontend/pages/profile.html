@@ -20,14 +20,14 @@
   <header data-component="navbar" data-variant="game"></header>
 
   <main class="container py-5">
-    <h1 class="h2 mb-4">Profile</h1>
-
-    <div class="row g-4">
-      <section class="col-lg-7" aria-labelledby="character-title">
+    <!-- The notebook's inside cover (#122): who you are on the left, your account on the right -->
+    <div class="sq-book sq-book-even">
+      <section class="sq-book-page sq-book-left" aria-labelledby="character-title">
+        <h1 class="sq-chapter-title mb-0">Profile</h1>
         <div id="character-alert" role="alert" hidden></div>
 
-        <form id="character-form" class="sq-panel" novalidate>
-          <h2 id="character-title" class="sq-panel-title">Character</h2>
+        <form id="character-form" novalidate>
+          <h2 id="character-title" class="sq-page-heading">Character</h2>
           <!-- Disabled until the saved character has loaded -->
           <fieldset id="character-fields" disabled>
             <div class="mb-3">
@@ -75,9 +75,9 @@
         </form>
       </section>
 
-      <section class="col-lg-5" aria-labelledby="account-title">
-        <div class="sq-panel">
-          <h2 id="account-title" class="sq-panel-title">Account</h2>
+      <section class="sq-book-page sq-book-right" aria-labelledby="account-title">
+        <div class="sq-account">
+          <h2 id="account-title" class="sq-page-heading">Account</h2>
           <div id="account-alert" role="alert" hidden></div>
           <p class="mb-1 small text-secondary">Email</p>
           <p id="account-email">Loading…</p>

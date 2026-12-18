@@ -3,6 +3,8 @@
 // the browser only shows it. celebrationLines() and nextStep() are pure, so the wording is tested
 // without a browser (tests/celebration.test.mjs).
 
+import { ACTION } from "./actions.js";
+
 // How long the XP counter runs, in milliseconds
 const COUNT_UP_MS = 900;
 
@@ -22,9 +24,9 @@ export function celebrationLines(done) {
 // Where the main button leads: the story's ending, the quest the Adaptive Quest Engine suggests
 // now, or the dashboard when neither is known
 export function nextStep(done, recommended) {
-  if (done.ending) return { kind: "ending", label: "See how your story ended" };
+  if (done.ending) return { kind: "ending", label: ACTION.seeEnding };
   if (recommended) return { kind: "quest", label: `Next quest: ${recommended.title}`, questId: recommended.id };
-  return { kind: "dashboard", label: "Back to dashboard" };
+  return { kind: "dashboard", label: ACTION.backToDashboard };
 }
 
 // The visible number runs from 0 to the reward; screen readers get the final text at once

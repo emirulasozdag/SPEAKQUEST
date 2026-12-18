@@ -20,12 +20,10 @@
   <header data-component="navbar" data-variant="game"></header>
 
   <main class="container py-4 sq-desk">
-    <p id="dialogue-loading" class="text-secondary" role="status">
-      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading your conversation…
-    </p>
+    <p id="dialogue-loading" class="sq-loading" role="status">Loading your conversation…</p>
     <div id="dialogue-alert" class="alert" role="alert" hidden></div>
 
-    <div id="dialogue-empty" class="sq-panel" hidden>
+    <div id="dialogue-empty" class="sq-sheet sq-empty-page" hidden>
       <h1 class="h3">No conversation to show</h1>
       <p id="dialogue-empty-text" class="mb-3"></p>
       <a class="btn btn-primary" href="/pages/map.html">Open the city map</a>
@@ -145,7 +143,7 @@
           </div>
           <p id="voice-status" class="sq-voice-status small mb-2" role="status" hidden></p>
           <div class="d-flex justify-content-between gap-2">
-            <a class="btn btn-outline-secondary" href="/pages/map.html">Back to map</a>
+            <a class="btn btn-outline-secondary" href="/pages/map.html">Open the city map</a>
             <div class="d-flex gap-2">
               <!-- Shown only where the browser can turn speech into text -->
               <button id="voice-button" type="button" class="btn btn-outline-primary sq-voice-button" aria-pressed="false" aria-describedby="voice-status" hidden>

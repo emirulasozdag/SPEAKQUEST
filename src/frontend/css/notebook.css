@@ -826,13 +826,6 @@
   margin-bottom: var(--sq-space-4);
 }
 
-/* A line under the sheet for the other way in ("New here? Create an account") */
-.sq-sheet-aside {
-  max-width: 32rem;
-  margin: var(--sq-space-4) auto 0;
-  text-align: center;
-}
-
 @media (max-width: 575.98px) {
   .sq-sheet {
     padding: var(--sq-space-4) var(--sq-space-3);
@@ -986,4 +979,378 @@
   border-radius: 0.4rem;
   background: var(--sq-surface);
   box-shadow: 0 0.25rem 0.75rem rgba(30, 42, 71, 0.1);
+}
+
+/* ---------- Loading and empty: one look on every page (#122) ---------- */
+
+/* "Loading your quests…": three dots of ink while the page waits */
+.sq-loading {
+  display: flex;
+  align-items: center;
+  gap: var(--sq-space-2);
+  margin: var(--sq-space-5) auto;
+  max-width: 32rem;
+  font-family: var(--sq-font-hand);
+  font-size: 1.15rem;
+  color: var(--sq-ink-soft);
+  justify-content: center;
+}
+
+.sq-loading::before {
+  content: "";
+  width: 2.25rem;
+  height: 0.5rem;
+  flex: none;
+  background:
+    radial-gradient(circle closest-side, var(--sq-pen) 90%, transparent) 0 50% / 0.5rem 0.5rem no-repeat,
+    radial-gradient(circle closest-side, var(--sq-pen) 90%, transparent) 50% 50% / 0.5rem 0.5rem no-repeat,
+    radial-gradient(circle closest-side, var(--sq-pen) 90%, transparent) 100% 50% / 0.5rem 0.5rem no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sq-loading::before {
+    animation: sq-ink-dots 1.2s steps(4) infinite;
+  }
+}
+
+@keyframes sq-ink-dots {
+  0% { clip-path: inset(0 100% 0 0); }
+  100% { clip-path: inset(0 -10% 0 0); }
+}
+
+.sq-loading[hidden],
+.sq-empty-page[hidden] {
+  display: none;
+}
+
+/* A note inside a list or a section: "No mistakes yet…" */
+.sq-empty {
+  margin: 0;
+  padding: var(--sq-space-2) var(--sq-space-3);
+  border-left: 3px solid var(--sq-rule);
+  font-family: var(--sq-font-hand);
+  font-size: 1.05rem;
+  color: var(--sq-ink-soft);
+  list-style: none;
+}
+
+/* A page with nothing to show yet: one sheet, a heading, a line and the way on */
+.sq-empty-page {
+  text-align: center;
+}
+
+.sq-empty-page h1,
+.sq-empty-page h2 {
+  font-family: var(--sq-font-book);
+  font-weight: 400;
+}
+
+/* ---------- Quest journal: the story's table of contents (#122) ---------- */
+
+.sq-contents li + li {
+  border-top: 1px dotted var(--sq-rule);
+}
+
+.sq-contents-link {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sq-space-3);
+  padding: var(--sq-space-2) 0;
+  color: var(--sq-ink);
+  text-decoration: none;
+}
+
+.sq-contents-link:hover .sq-contents-name {
+  text-decoration: underline;
+}
+
+.sq-contents-name {
+  font-family: var(--sq-font-book);
+}
+
+.sq-contents-count {
+  flex: none;
+  font-size: 0.85rem;
+  color: var(--sq-ink-soft);
+}
+
+.sq-contents .is-done .sq-contents-count::before {
+  content: "✓ ";
+  color: var(--sq-fix);
+}
+
+.sq-journal-next-title {
+  font-family: var(--sq-font-book);
+  font-size: 1.25rem;
+}
+
+.sq-journal-chapter + .sq-journal-chapter {
+  margin-top: var(--sq-space-5);
+}
+
+.sq-journal-chapter {
+  scroll-margin-top: var(--sq-space-4);
+}
+
+/* "Chapter 2 · Settling In", ruled like a heading in a notebook */
+.sq-journal-chapter-title {
+  margin-bottom: var(--sq-space-2);
+  padding-bottom: var(--sq-space-2);
+  border-bottom: 2px solid var(--sq-ink);
+  font-family: var(--sq-font-book);
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+
+.sq-journal-entry {
+  padding: var(--sq-space-3) 0 var(--sq-space-3) var(--sq-space-3);
+  border-left: 3px solid transparent;
+}
+
+.sq-journal-entry + .sq-journal-entry {
+  border-top: 1px solid var(--sq-rule);
+}
+
+.sq-journal-entry.is-suggested,
+.sq-journal-entry[data-status="active"] {
+  border-left-color: var(--sq-highlight);
+  background: linear-gradient(90deg, var(--sq-highlight-soft), transparent 70%);
+}
+
+.sq-journal-entry[data-status="locked"] .sq-journal-quest {
+  color: var(--sq-ink-soft);
+}
+
+.sq-journal-quest {
+  font-family: var(--sq-font-book);
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+
+/* ---------- The other book pages: progress, profile, report (#122) ---------- */
+
+/* Two pages of the same width (profile, ending) */
+.sq-book-even {
+  --sq-left-share: 50%;
+}
+
+/* A whole sheet the width of the book, for what needs room (the chart, the report) */
+.sq-sheet-full {
+  max-width: none;
+}
+
+.sq-account .d-grid {
+  max-width: 22rem;
+}
+
+/* The learning report: one sheet with a letterhead, sections ruled off */
+.sq-report-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sq-space-3);
+  padding-bottom: var(--sq-space-3);
+  margin-bottom: var(--sq-space-4);
+  border-bottom: 2px solid var(--sq-ink);
+}
+
+.sq-report .sq-page-section {
+  padding-top: var(--sq-space-4);
+  margin-top: var(--sq-space-4);
+  border-top: 1px solid var(--sq-page-edge);
+}
+
+.sq-report .sq-page-section:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.sq-report-table {
+  --bs-table-bg: transparent;
+}
+
+.sq-report-focus {
+  font-family: var(--sq-font-hand);
+  font-size: 1.15rem;
+}
+
+/* ---------- The ending: the notebook's last page (#122) ---------- */
+
+.sq-final-page {
+  text-align: center;
+}
+
+.sq-final-page .sq-page-section {
+  text-align: left;
+}
+
+.sq-final-kicker {
+  margin-bottom: var(--sq-space-2);
+  font-family: var(--sq-font-hand);
+  font-size: 1.5rem;
+  /* Not the red pencil: red is only for corrections */
+  color: var(--sq-ink-soft);
+}
+
+.sq-final-title {
+  margin-bottom: 0;
+  font-family: var(--sq-font-book);
+  font-size: clamp(2.2rem, 4vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.sq-final-ornament {
+  margin: var(--sq-space-2) 0;
+  font-size: 1.75rem;
+  color: var(--sq-ink-soft);
+}
+
+.sq-final-summary {
+  max-width: 34rem;
+  margin-inline: auto;
+  font-family: var(--sq-font-book);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+/* The numbers, pressed like the passport stamps on the dashboard */
+.sq-final-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sq-space-3);
+  margin: 0;
+}
+
+.sq-stamp-stat {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  aspect-ratio: 1;
+  max-width: 8rem;
+  width: 100%;
+  margin-inline: auto;
+  border-radius: 50%;
+  border: 3px double var(--sq-stamp, var(--sq-pen));
+  box-shadow: inset 0 0 0 0.25rem var(--sq-page), inset 0 0 0 0.35rem var(--sq-stamp, var(--sq-pen));
+  background: color-mix(in srgb, var(--sq-stamp, var(--sq-pen)) 8%, var(--sq-page));
+  text-align: center;
+  transform: rotate(var(--sq-stamp-angle, -6deg));
+}
+
+.sq-stamp-stat:nth-child(1) { --sq-stamp: var(--sq-pen); --sq-stamp-angle: -7deg; }
+.sq-stamp-stat:nth-child(2) { --sq-stamp: var(--sq-apartment); --sq-stamp-angle: 5deg; }
+.sq-stamp-stat:nth-child(3) { --sq-stamp: var(--sq-market); --sq-stamp-angle: -3deg; }
+
+.sq-stamp-stat .sq-stat-value {
+  font-family: var(--sq-font-book);
+  font-weight: 400;
+}
+
+.sq-stamp-stat .small {
+  max-width: 80%;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+/* The choices, as a line through the story with a dot at each decision */
+.sq-choices {
+  position: relative;
+  padding-left: var(--sq-space-4);
+}
+
+.sq-choices::before {
+  content: "";
+  position: absolute;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  left: 0.35rem;
+  border-left: 2px solid var(--sq-rule);
+}
+
+.sq-choices > li {
+  position: relative;
+}
+
+.sq-choices > li::before {
+  content: "";
+  position: absolute;
+  top: 0.35rem;
+  left: calc(-1 * var(--sq-space-4) + 0.05rem);
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--sq-page);
+  border: 2px solid var(--sq-pen);
+}
+
+.sq-choices > li.sq-empty::before,
+.sq-choices > li.sq-empty {
+  border: 0;
+}
+
+.sq-choices .fw-bold {
+  font-family: var(--sq-font-hand);
+  font-weight: 400 !important;
+  font-size: 1.1rem;
+  color: var(--sq-pen);
+}
+
+.sq-final-note {
+  margin: var(--sq-space-5) 0 0;
+  font-family: var(--sq-font-hand);
+  font-size: 1.25rem;
+  text-align: right;
+  color: var(--sq-ink-soft);
+}
+
+/* The last page opens slowly, once; never with reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .sq-final:not([hidden]) .sq-book {
+    animation: sq-final-open 700ms ease-out both;
+  }
+
+  .sq-final:not([hidden]) .sq-stamp-stat {
+    animation: sq-final-stamp 450ms ease-out both;
+  }
+
+  .sq-final:not([hidden]) .sq-stamp-stat:nth-child(1) { animation-delay: 500ms; }
+  .sq-final:not([hidden]) .sq-stamp-stat:nth-child(2) { animation-delay: 650ms; }
+  .sq-final:not([hidden]) .sq-stamp-stat:nth-child(3) { animation-delay: 800ms; }
+}
+
+@keyframes sq-final-open {
+  from { opacity: 0; transform: translateY(0.75rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sq-final-stamp {
+  from { opacity: 0; transform: scale(1.4) rotate(var(--sq-stamp-angle, -6deg)); }
+  to { opacity: 1; transform: scale(1) rotate(var(--sq-stamp-angle, -6deg)); }
+}
+
+@media (max-width: 575.98px) {
+  .sq-final-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sq-space-2);
+  }
+
+  .sq-stamp-stat .sq-stat-value {
+    font-size: 1.25rem;
+  }
+}
+
+@media print {
+  .sq-sheet,
+  .sq-book {
+    background: #fff !important;
+    border-color: #999 !important;
+    box-shadow: none !important;
+  }
+
+  .sq-book::before {
+    display: none;
+  }
 }

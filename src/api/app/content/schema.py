@@ -6,6 +6,7 @@ definition of valid content. Content files are written by the team, never by the
 """
 
 import json
+from functools import cache
 from pathlib import Path
 from typing import Annotated
 
@@ -138,6 +139,13 @@ class QuestTemplate(_ContentModel):
         return self
 
 
+class Chapter(_ContentModel):
+    """A chapter of the story (#122): the quests share its number, the player sees its title."""
+
+    number: int = Field(ge=1)
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+
+
 class Ending(_ContentModel):
     slug: Slug
     title: Text
@@ -151,6 +159,7 @@ class Content(_ContentModel):
     locations: list[Location]
     npcs: list[Npc]
     quests: list[QuestTemplate]
+    chapters: list[Chapter] = Field(min_length=1)
     # Checked in order; the first ending whose conditions hold is the one the player reaches
     endings: list[Ending] = Field(min_length=2)
 
@@ -160,6 +169,7 @@ class Content(_ContentModel):
         npc_slugs = _require_unique([npc.slug for npc in self.npcs], "NPC")
         quest_slugs = _require_unique([quest.slug for quest in self.quests], "quest")
         _require_unique([ending.slug for ending in self.endings], "ending")
+        self._check_chapters()
         npc_location = {npc.slug: npc.location for npc in self.npcs}
 
         for npc in self.npcs:
@@ -194,6 +204,15 @@ class Content(_ContentModel):
             _require_known(quest, quests, f"{where} quest")
         for npc in conditions.min_trust:
             _require_known(npc, npcs, f"{where} trust")
+
+    def _check_chapters(self) -> None:
+        """Chapters are numbered 1, 2, 3... without gaps, and every quest is in one of them."""
+        numbers = [chapter.number for chapter in self.chapters]
+        if sorted(numbers) != list(range(1, len(numbers) + 1)):
+            raise ValueError(f"chapters must be numbered 1 to {len(numbers)} once each, got {sorted(numbers)}")
+        for quest in self.quests:
+            if quest.chapter not in numbers:
+                raise ValueError(f"quest {quest.slug!r} is in chapter {quest.chapter}, which has no title")
 
     def _check_start_quest(self) -> None:
         starts = [quest.slug for quest in self.quests if quest.prerequisites.is_empty()]
@@ -282,6 +301,7 @@ def read_content_files(content_dir: Path = CONTENT_DIR) -> dict:
         "npcs": read(content_dir / "npcs.json"),
         "quests": [read(path) for path in sorted((content_dir / "quests").glob("*.json"))],
         "endings": read(content_dir / "endings.json"),
+        "chapters": read(content_dir / "chapters.json"),
     }
 
 
@@ -289,6 +309,17 @@ def load_content(content_dir: Path = CONTENT_DIR) -> Content:
     """Read and validate all content. Raises pydantic.ValidationError when something is wrong."""
     return Content.model_validate(read_content_files(content_dir))
 
+
+
+@cache
+def _chapter_titles() -> dict[int, str]:
+    return {chapter.number: chapter.title for chapter in load_content().chapters}
+
+
+def chapter_title(number: int) -> str | None:
+    """The title of a chapter, e.g. 2 -> "Settling In" (chapters.json, #122). None for a number the
+    content does not know, such as a quest a test made up."""
+    return _chapter_titles().get(number)
 
 # --- level test (#95) ---------------------------------------------------------------------------
 

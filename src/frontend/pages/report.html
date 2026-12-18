@@ -21,9 +21,7 @@
 
   <main class="container py-5">
     <div id="report-alert" role="alert" hidden></div>
-    <p id="report-loading" class="text-secondary" role="status">
-      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Preparing your report…
-    </p>
+    <p id="report-loading" class="sq-loading" role="status">Preparing your report…</p>
 
     <div id="report-content" hidden>
       <div class="sq-no-print d-flex flex-wrap align-items-center gap-3 mb-4">
@@ -31,37 +29,45 @@
         <a href="/pages/progress.html">Back to progress</a>
       </div>
 
-      <h1 class="h2 mb-1">Learning report</h1>
-      <p id="report-player" class="mb-1"></p>
-      <p id="report-date" class="text-secondary mb-4"></p>
+      <!-- One sheet, like a school report (#122); it prints as it looks -->
+      <article class="sq-sheet sq-sheet-full sq-report" aria-labelledby="report-title">
+        <header class="sq-report-head">
+          <img class="sq-report-logo" src="/assets/logo.svg" alt="" width="48" height="48">
+          <div>
+            <h1 id="report-title" class="sq-chapter-title mb-1">Learning report</h1>
+            <p id="report-player" class="mb-0"></p>
+            <p id="report-date" class="text-secondary mb-0"></p>
+          </div>
+        </header>
 
-      <section class="sq-panel mb-4" aria-labelledby="report-quests-title">
-        <h2 id="report-quests-title" class="sq-panel-title">Quests</h2>
-        <p id="report-quests-summary" class="fw-bold"></p>
-        <ul id="report-quest-list" class="mb-0"></ul>
-        <p id="report-quests-empty" class="mb-0" hidden></p>
-      </section>
+        <section class="sq-page-section" aria-labelledby="report-quests-title">
+          <h2 id="report-quests-title" class="sq-page-heading">Quests</h2>
+          <p id="report-quests-summary" class="fw-bold"></p>
+          <ul id="report-quest-list" class="mb-0"></ul>
+          <p id="report-quests-empty" class="sq-empty" hidden></p>
+        </section>
 
-      <section class="sq-panel mb-4" aria-labelledby="report-skills-title">
-        <h2 id="report-skills-title" class="sq-panel-title">Skills</h2>
-        <table class="table mb-0">
-          <caption>Score and status for each skill</caption>
-          <thead>
-            <tr><th scope="col">Skill</th><th scope="col">Score</th><th scope="col">Status</th></tr>
-          </thead>
-          <tbody id="report-skill-rows"></tbody>
-        </table>
-      </section>
+        <section class="sq-page-section" aria-labelledby="report-skills-title">
+          <h2 id="report-skills-title" class="sq-page-heading">Skills</h2>
+          <table class="table sq-report-table mb-0">
+            <caption>Score and status for each skill</caption>
+            <thead>
+              <tr><th scope="col">Skill</th><th scope="col">Score</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody id="report-skill-rows"></tbody>
+          </table>
+        </section>
 
-      <section class="sq-panel mb-4" aria-labelledby="report-mistakes-title">
-        <h2 id="report-mistakes-title" class="sq-panel-title">Latest mistakes</h2>
-        <ul id="report-mistake-list" class="list-unstyled mb-0"></ul>
-      </section>
+        <section class="sq-page-section" aria-labelledby="report-mistakes-title">
+          <h2 id="report-mistakes-title" class="sq-page-heading">Latest mistakes</h2>
+          <ul id="report-mistake-list" class="list-unstyled mb-0"></ul>
+        </section>
 
-      <section class="sq-panel" aria-labelledby="report-focus-title">
-        <h2 id="report-focus-title" class="sq-panel-title">Practise next</h2>
-        <p id="report-focus" class="mb-0"></p>
-      </section>
+        <section class="sq-page-section" aria-labelledby="report-focus-title">
+          <h2 id="report-focus-title" class="sq-page-heading">Practise next</h2>
+          <p id="report-focus" class="sq-report-focus mb-0"></p>
+        </section>
+      </article>
     </div>
   </main>
 

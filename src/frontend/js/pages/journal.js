@@ -1,14 +1,19 @@
-// Quest journal: every quest by status, with its reward, why a locked quest is still locked and
-// why the Adaptive Quest Engine suggests the next one. Everything shown comes from the API.
+// Quest journal (#122): the story's table of contents. Every quest sits in its chapter
+// ("Chapter 2 · Settling In"), with its status, reward, why a locked quest is still locked and why
+// the Adaptive Quest Engine suggests the next one. Everything shown comes from the API.
 
 import { getLocations, getQuests, getStoryEnding, handleApiError } from "../api.js";
+import { ACTION } from "../components/actions.js";
 import { showAlert } from "../components/form.js";
+import { emptyNote } from "../components/page-state.js";
 import {
   ENDING_PAGE,
   MAP_PAGE,
   QUEST_STATUS_LABELS,
   RECOMMENDATION_HEADING,
+  chapterName,
   dialogueUrl,
+  groupByChapter,
 } from "../components/quests.js";
 import { skillLabel } from "../components/skills.js";
 
@@ -16,125 +21,149 @@ const loading = document.querySelector("#journal-loading");
 const content = document.querySelector("#journal-content");
 const alertBox = document.querySelector("#journal-alert");
 
-const EMPTY_TEXT = {
-  active: "Nothing to play right now. Check the locked quests to see what opens them.",
-  done: "No quests completed yet. Your first one is waiting in the city.",
-  locked: "No locked quests. Every quest in the city is open to you or already done.",
-};
-
 function formatDate(value) {
   return new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
 function questMeta(quest, place) {
   const npc = place?.npcs.find((item) => item.slug === quest.npc_slug);
-  const practises = `Practises ${quest.target_skills.map(skillLabel).join(", ")}`;
   if (quest.status === "completed") {
     const when = quest.completed_at ? `Completed ${formatDate(quest.completed_at)}` : "Completed";
     return [place?.name, npc?.name, when, `+${quest.reward_xp} XP`];
   }
+  const practises = `Practises ${quest.target_skills.map(skillLabel).join(", ")}`;
   return [place?.name, npc?.name, practises, `Reward: ${quest.reward_xp} XP`];
 }
 
 function questAction(quest) {
-  if (quest.status === "active") return { href: dialogueUrl(quest.id), label: "Continue conversation", primary: true };
-  if (quest.status === "available") return { href: MAP_PAGE, label: "Find it on the city map", primary: quest.recommended };
+  if (quest.status === "active") return { href: dialogueUrl(quest.id), label: ACTION.continueQuest, primary: true };
+  if (quest.status === "available") return { href: MAP_PAGE, label: ACTION.openMap, primary: quest.recommended };
   if (quest.status === "completed") return { href: dialogueUrl(quest.id), label: "Read the conversation" };
   return null;
 }
 
-function questCard(quest, places) {
+function questEntry(quest, places) {
   const place = places.get(quest.location_slug);
-  const card = document.createElement("article");
-  card.className = "sq-panel sq-line-tag mb-3";
-  card.classList.add(quest.status === "locked" ? "sq-quest-locked" : `sq-${quest.location_slug}`);
-  card.innerHTML = `
+  const entry = document.createElement("article");
+  entry.className = "sq-journal-entry";
+  entry.dataset.status = quest.status;
+  if (quest.recommended) entry.classList.add("is-suggested");
+  entry.innerHTML = `
     <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-      <h2 class="h4 mb-0"></h2>
+      <h3 class="sq-journal-quest mb-0"></h3>
       <span class="sq-quest-status"></span>
     </div>
-    <p class="mb-2 quest-summary"></p>
+    <p class="mb-1 quest-summary"></p>
     <p class="small text-secondary mb-0 quest-meta"></p>`;
-  card.querySelector("h2").textContent = quest.title;
-  const status = card.querySelector(".sq-quest-status");
+  entry.querySelector("h3").textContent = quest.title;
+  const status = entry.querySelector(".sq-quest-status");
   status.dataset.status = quest.status;
   status.textContent = QUEST_STATUS_LABELS[quest.status] ?? quest.status;
-  card.querySelector(".quest-summary").textContent = quest.summary;
-  card.querySelector(".quest-meta").textContent = questMeta(quest, place).filter(Boolean).join(" · ");
+  entry.querySelector(".quest-summary").textContent = quest.summary;
+  entry.querySelector(".quest-meta").textContent = questMeta(quest, place).filter(Boolean).join(" · ");
 
   if (quest.recommended && quest.recommendation_reason) {
     const why = document.createElement("div");
-    why.className = "sq-recommended mt-3";
+    why.className = "sq-recommended mt-2";
     why.innerHTML = '<p class="small fw-bold mb-1"></p><p class="mb-0"></p>';
     why.querySelector(".fw-bold").textContent = RECOMMENDATION_HEADING;
     why.querySelector(".mb-0").textContent = quest.recommendation_reason;
-    card.append(why);
+    entry.append(why);
   }
   if (quest.status === "locked" && quest.locked_reason) {
     const lock = document.createElement("p");
-    lock.className = "sq-lock-reason mt-3 mb-0";
+    lock.className = "sq-lock-reason mt-2 mb-0";
     lock.innerHTML = '<span class="fw-bold">What opens it: </span><span></span>';
     lock.lastElementChild.textContent = quest.locked_reason;
-    card.append(lock);
+    entry.append(lock);
   }
   const action = questAction(quest);
   if (action) {
     const link = document.createElement("a");
-    link.className = `btn btn-sm mt-3 ${action.primary ? "btn-primary" : "btn-outline-primary"}`;
+    link.className = `btn btn-sm mt-2 ${action.primary ? "btn-primary" : "btn-outline-primary"}`;
     link.href = action.href;
     link.textContent = action.label;
-    card.append(link);
+    entry.append(link);
   }
-  return card;
+  return entry;
 }
 
-function fillTab(key, panel, quests, places) {
-  document.querySelector(`[data-count="${key}"]`).textContent = String(quests.length);
-  if (!quests.length) {
-    const empty = document.createElement("p");
-    empty.className = "text-secondary";
-    empty.textContent = EMPTY_TEXT[key];
-    panel.replaceChildren(empty);
-    return;
+function showChapters(chapters, places) {
+  const pages = document.querySelector("#journal-chapters");
+  const contents = document.querySelector("#journal-contents");
+  pages.replaceChildren();
+  contents.replaceChildren();
+  for (const chapter of chapters) {
+    const id = `chapter-${chapter.number}`;
+    const section = document.createElement("section");
+    section.className = "sq-journal-chapter";
+    section.setAttribute("aria-labelledby", `${id}-title`);
+    section.id = id;
+    const heading = document.createElement("h2");
+    heading.className = "sq-journal-chapter-title";
+    heading.id = `${id}-title`;
+    heading.textContent = chapterName(chapter);
+    section.append(heading, ...chapter.quests.map((quest) => questEntry(quest, places)));
+    pages.append(section);
+
+    const done = chapter.quests.filter((quest) => quest.status === "completed").length;
+    const item = document.createElement("li");
+    item.innerHTML = '<a class="sq-contents-link"><span class="sq-contents-name"></span><span class="sq-contents-count"></span></a>';
+    item.querySelector("a").href = `#${id}`;
+    item.querySelector(".sq-contents-name").textContent = chapterName(chapter);
+    item.querySelector(".sq-contents-count").textContent = `${done} of ${chapter.quests.length} done`;
+    if (done === chapter.quests.length) item.classList.add("is-done");
+    contents.append(item);
   }
-  panel.replaceChildren(...quests.map((quest) => questCard(quest, places)));
+  if (!chapters.length) pages.append(emptyNote("No quests in the city yet."));
 }
 
-function showEnding(ending) {
+function showTotals(quests) {
+  const count = (status) => quests.filter((quest) => quest.status === status).length;
+  const open = count("active") + count("available");
+  document.querySelector("#journal-totals").textContent =
+    `${count("completed")} completed · ${open} open · ${count("locked")} locked`;
+}
+
+// Left page: the quest to play now (the active one, else the suggested one), or the ending
+function showNext(quests, ending) {
   const box = document.querySelector("#journal-next");
-  box.className = "sq-ending mb-4";
-  box.innerHTML = `
-    <p class="small text-secondary mb-1">Your story has ended</p>
-    <p class="h5 mb-1"></p>
-    <p class="mb-2 ending-summary"></p>
-    <a class="btn btn-sm btn-primary" href="${ENDING_PAGE}">See how your story ended</a>`;
-  box.querySelector(".h5").textContent = ending.title;
-  box.querySelector(".ending-summary").textContent = ending.summary;
-  box.hidden = false;
+  const body = document.querySelector("#journal-next-body");
+  const next = quests.find((quest) => quest.status === "active") ?? quests.find((quest) => quest.recommended);
+  if (next) {
+    body.innerHTML = '<p class="small text-secondary mb-1"></p><p class="sq-journal-next-title mb-2"></p><a class="btn btn-sm"></a>';
+    body.querySelector(".small").textContent = chapterName(next);
+    body.querySelector(".sq-journal-next-title").textContent = next.title;
+    const link = body.querySelector("a");
+    const action = questAction(next);
+    link.href = action.href;
+    link.textContent = action.label;
+    link.classList.add("btn-primary");
+    box.hidden = false;
+  } else if (ending) {
+    body.innerHTML = `
+      <div class="sq-ending">
+        <p class="small text-secondary mb-1">Your story has ended</p>
+        <p class="sq-journal-next-title mb-1"></p>
+        <p class="mb-2 ending-summary"></p>
+        <a class="btn btn-sm btn-primary" href="${ENDING_PAGE}">${ACTION.seeEnding}</a>
+      </div>`;
+    body.querySelector(".sq-journal-next-title").textContent = ending.title;
+    body.querySelector(".ending-summary").textContent = ending.summary;
+    box.hidden = false;
+  }
 }
 
 async function loadJournal() {
   try {
     const [quests, locations] = await Promise.all([getQuests(), getLocations()]);
     const places = new Map(locations.map((place) => [place.slug, place]));
-    // The suggested quest first, then the API's story order
-    const active = quests
-      .filter((quest) => quest.status === "active" || quest.status === "available")
-      .sort((a, b) => (b.status === "active") - (a.status === "active") || b.recommended - a.recommended);
-    const done = quests
-      .filter((quest) => quest.status === "completed")
-      .sort((a, b) => (b.completed_at ?? "").localeCompare(a.completed_at ?? ""));
-    const locked = quests.filter((quest) => quest.status === "locked");
-
-    fillTab("active", document.querySelector("#quests-active"), active, places);
-    fillTab("done", document.querySelector("#quests-done"), done, places);
-    fillTab("locked", document.querySelector("#quests-locked"), locked, places);
-
+    const open = quests.some((quest) => quest.status === "active" || quest.status === "available");
     // Only asked once nothing is left to play
-    if (!active.length) {
-      const ending = await getStoryEnding();
-      if (ending) showEnding(ending);
-    }
+    const ending = open ? null : await getStoryEnding();
+    showChapters(groupByChapter(quests), places);
+    showTotals(quests);
+    showNext(quests, ending);
     content.hidden = false;
   } catch (error) {
     showAlert(alertBox, "Your quests could not be loaded. Refresh the page to try again.");

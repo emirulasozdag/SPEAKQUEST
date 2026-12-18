@@ -9,6 +9,7 @@ import {
   getSkills,
   handleApiError,
 } from "../api.js";
+import { emptyNote } from "../components/page-state.js";
 import { showAlert } from "../components/form.js";
 import { explanationNote } from "../components/explanation.js";
 import { SKILLS, STATUS_LABELS, bandRange, hasScore, skillLabel, statusText } from "../components/skills.js";
@@ -101,7 +102,7 @@ function showMistakes(errors, skills) {
   const ordered = [...groups.keys()].sort((a, b) => (totals.get(b) ?? 0) - (totals.get(a) ?? 0));
 
   if (!ordered.length) {
-    list.innerHTML = '<li class="text-secondary">No mistakes yet. Keep talking and they will show up here with their corrections.</li>';
+    list.replaceChildren(emptyNote("No mistakes yet. Keep talking and they will show up here with their corrections.", "li"));
     return;
   }
   for (const category of ordered) {
@@ -175,7 +176,7 @@ function showChart(points) {
   const host = document.querySelector("#chart");
   const legend = document.querySelector("#chart-legend");
   if (points.length < 2) {
-    host.innerHTML = '<p class="text-secondary mb-0">Practise on at least two different days to see how your skills change over time.</p>';
+    host.replaceChildren(emptyNote("Practise on at least two different days to see how your skills change over time."));
     legend.hidden = true;
     if (points.length) host.append(chartTable(points));
     return;

@@ -2,6 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
+from app.content.schema import chapter_title
 from app.engines.categories import SkillCategory
 from app.schemas.badges import EarnedBadgeOut
 from app.services.quests import CompletedQuest, PlayerQuest, QuestStatus, visible_summary
@@ -20,6 +21,8 @@ class QuestSummaryOut(BaseModel):
     slug: str
     title: str
     chapter: int
+    # "Settling In": the chapter's name in the story (#122)
+    chapter_title: str | None
     summary: str
     location_slug: str
     npc_slug: str
@@ -39,6 +42,7 @@ class QuestSummaryOut(BaseModel):
             slug=quest.slug,
             title=quest.title,
             chapter=quest.chapter,
+            chapter_title=chapter_title(quest.chapter),
             summary=visible_summary(quest, item.status),
             location_slug=quest.location.slug,
             npc_slug=quest.npc.slug,

@@ -105,10 +105,49 @@ Ortak kurallar `main.css`'te:
 
 | Tür | Sayfalar | Bileşen |
 |---|---|---|
-| Tek kâğıt | giriş, kayıt, karakter, seviye testi, gizlilik, 404 | `.sq-sheet` (+ `.sq-sheet-wide`, `.sq-sheet-text`), başlık `.sq-chapter-title` |
-| Açık defter | dashboard, diyalog | `.sq-book` |
-| Tam sayfa | harita, günlük, ilerleme, rapor, son, profil | `.sq-panel` kâğıtları |
+| Tek kâğıt | giriş, kayıt, karakter, seviye testi, gizlilik, 404, rapor, boş sayfalar | `.sq-sheet` (+ `.sq-sheet-wide`, `.sq-sheet-text`, `.sq-sheet-full`), başlık `.sq-chapter-title` |
+| Açık defter | dashboard, diyalog, günlük, ilerleme, profil, son | `.sq-book` (iki eşit sayfa: `.sq-book-even`) |
+| Katlanmış harita | harita | `.sq-fold-map`, mekânlar `.sq-panel` kartpostal |
 | Tanıtım | `index.html` | sol: başlık ve iki düğme; sağ: oyunun gerçek bir sayfası (kırmızı kalemle); altında üç adım ve dört mekân kartpostalı |
+
+**Defterin sayfaları (#122):**
+
+- **Günlük:** hikâyenin içindekiler sayfası. Solda "Up next" (aktif ya da önerilen görev, hikâye bittiyse son) ve bölüm listesi ("Chapter 2 · Settling In · 1 of 3 done"); sağda bölüm bölüm görevler, her biri durumuyla.
+- **İlerleme:** solda beceriler ve "Practise next", sağda kırmızı kalemli hatalar, altında tam genişlikte grafik kâğıdı.
+- **Profil:** defterin iç kapağı; solda karakter, sağda hesap.
+- **Rapor:** antetli tek kâğıt, yazdırınca da aynı görünür.
+- **Son:** defterin son sayfası, oyunun en büyük anı. Solda "The end", büyük başlık, süs ve sonun metni; altında üç sayı pasaport damgası gibi basılır. Sağda kararlar hikâyeden geçen bir çizgi üzerinde noktalarla sıralanır, en altta el yazısıyla kapanış notu. Sayfa bir kez yavaşça açılır, damgalar sırayla basılır; `prefers-reduced-motion` açıkken hareket yoktur.
+
+| Günlük | İlerleme | Son |
+|---|---|---|
+| ![Günlük: bölüm bölüm görevler](screenshots/notebook-pages/journal.png) | ![İlerleme: beceriler ve hatalar](screenshots/notebook-pages/progress.png) | ![Son: defterin son sayfası](screenshots/notebook-pages/ending.png) |
+| **Profil** | **Rapor** | **Dashboard** |
+| ![Profil: defterin iç kapağı](screenshots/notebook-pages/profile.png) | ![Rapor: antetli tek kâğıt](screenshots/notebook-pages/report.png) | ![Dashboard: bölüm adıyla aktif görev](screenshots/notebook-pages/dashboard.png) |
+
+**Bölüm adları (#122):** tek kaynak `src/api/app/content/chapters.json`. İçerik denetimi bölümlerin 1'den başlayıp boşluksuz sıralandığını ve her görevin adı olan bir bölümde olduğunu kontrol eder. API görevlerde, mekân görevlerinde ve hikâye durumunda `chapter_title` döner. Arayüz `chapterName()` ile "Chapter 2 · Settling In" yazar (`js/components/quests.js`): diyalogda, dashboard'daki görev kartında ve günlükte.
+
+**Yükleniyor ve boş (#122):** her sayfada aynı.
+
+- Yükleniyor: `<p class="sq-loading" role="status">Loading your quests…</p>`. El yazısıyla metin ve önünde mürekkep noktaları; hareket azaltılınca noktalar durur.
+- Liste ya da bölüm içinde boş: `emptyNote(text, tag)` (`js/components/page-state.js`), görünümü `.sq-empty`, solda ince çizgi ve el yazısı.
+- Gösterecek bir şey olmayan sayfa: `<section class="sq-sheet sq-empty-page">`, bir başlık, bir cümle ve devam etme yolu.
+
+### Eylem sözlüğü (#122)
+
+Her eylemin tek adı vardır; adlar `js/components/actions.js` içindeki `ACTION`'dan gelir. `tests/actions.test.mjs` eski adların hiçbir sayfaya geri dönmediğini denetler.
+
+| Eylem | Ad | Nerede |
+|---|---|---|
+| Açık bir görevi başlatmak | **Start quest** | dashboard (önerilen görev), harita |
+| Aktif görevin konuşmasına dönmek | **Continue quest** | dashboard, günlük, harita, hatırlatma notu |
+| Hedefler bitti, karar kaldı | **Make your choice** | diyalog |
+| Görevi bitirmek | **Complete quest** | diyalog |
+| Haritaya gitmek | **Open the city map** | dashboard, günlük, diyalog, ilerleme, profil, hatırlatma notu |
+| Günlüğe gitmek | **Open the quest journal** | dashboard, son |
+| Dashboard'a dönmek | **Back to dashboard** | diyalog, kutlama penceresi, son |
+| Hikâyenin sonunu görmek | **See how your story ended** | dashboard, günlük, diyalog, kutlama penceresi |
+
+Artık kullanılmayan adlar: "Continue adventure", "Open conversation", "Continue conversation", "Continue", "Find it on the city map", "Back to map". Üst menüdeki "City map", "Quest journal" gibi öğeler eylem değil sayfa adıdır.
 
 ## Londra defteri
 

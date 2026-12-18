@@ -23,7 +23,7 @@ def in_conversation(page: Page, game_api):
     expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
     # Before the page that sets the timer is loaded, so the test can move the time forward
     page.clock.install()
-    page.get_by_role("link", name="Open conversation").click()
+    page.get_by_role("link", name="Continue quest").click()
     expect(page.get_by_role("heading", name="Meet Your Neighbour")).to_be_visible()
     return page
 

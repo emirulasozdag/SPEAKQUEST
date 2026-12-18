@@ -21,9 +21,12 @@ import {
   MAP_PAGE,
   RECOMMENDATION_HEADING,
   avatarUrl,
+  chapterName,
   dialogueUrl,
   portraitUrl,
 } from "../components/quests.js";
+import { emptyNote } from "../components/page-state.js";
+import { ACTION } from "../components/actions.js";
 import { showReminder } from "../components/reminder.js";
 import { CHARACTER_PAGE } from "../session.js";
 
@@ -68,17 +71,19 @@ function showNextStep(body, recommended, places, ending) {
     const place = places.get(recommended.location_slug);
     body.innerHTML = `
       <p class="small text-secondary mb-1">Suggested next quest</p>
+      <p class="sq-chapter-number mb-1"></p>
       <h3></h3>
       <div class="sq-recommended mb-3">
         <p class="small fw-bold mb-1"></p>
         <p class="quest-reason mb-0"></p>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <button type="button" class="btn btn-primary" id="start-recommended">Start quest</button>
-        <a class="btn btn-outline-primary" href="${MAP_PAGE}">Find it on the city map</a>
-        <a class="btn btn-link" href="${JOURNAL_PAGE}">All quests</a>
+        <button type="button" class="btn btn-primary" id="start-recommended">${ACTION.startQuest}</button>
+        <a class="btn btn-outline-primary" href="${MAP_PAGE}">${ACTION.openMap}</a>
+        <a class="btn btn-link" href="${JOURNAL_PAGE}">${ACTION.openJournal}</a>
       </div>`;
     body.querySelector("#start-recommended").addEventListener("click", (event) => onStartRecommended(event.currentTarget, recommended));
+    body.querySelector(".sq-chapter-number").textContent = chapterName(recommended);
     body.querySelector("h3").textContent = [recommended.title, place?.name].filter(Boolean).join(" · ");
     body.querySelector(".sq-recommended .fw-bold").textContent = RECOMMENDATION_HEADING;
     body.querySelector(".quest-reason").textContent = recommended.recommendation_reason;
@@ -87,13 +92,13 @@ function showNextStep(body, recommended, places, ending) {
       <p class="small text-secondary mb-1">Your story has ended</p>
       <h3></h3>
       <p class="ending-summary"></p>
-      <a class="btn btn-primary" href="${ENDING_PAGE}">See how your story ended</a>`;
+      <a class="btn btn-primary" href="${ENDING_PAGE}">${ACTION.seeEnding}</a>`;
     body.querySelector("h3").textContent = ending.title;
     body.querySelector(".ending-summary").textContent = ending.summary;
   } else {
     body.innerHTML = `
       <p>You have no active quest right now. Pick a place on the city map to start one.</p>
-      <a class="btn btn-outline-primary" href="${MAP_PAGE}">Open the city map</a>`;
+      <a class="btn btn-outline-primary" href="${MAP_PAGE}">${ACTION.openMap}</a>`;
   }
 }
 
@@ -112,18 +117,15 @@ async function onStartRecommended(button, quest) {
       handleApiError(error);
     }
     button.disabled = false;
-    button.textContent = "Start quest";
+    button.textContent = ACTION.startQuest;
   }
 }
 
 function showActiveQuest(quest, places, recommended, ending) {
   const panel = document.querySelector("#active-quest");
   const body = document.querySelector("#active-quest-body");
-  const continueButton = document.querySelector("#continue-button");
-
   if (!quest) {
     showNextStep(body, recommended, places, ending);
-    continueButton.href = ending && !recommended ? ENDING_PAGE : MAP_PAGE;
     return;
   }
 
@@ -131,6 +133,7 @@ function showActiveQuest(quest, places, recommended, ending) {
   const npc = place?.npcs.find((item) => item.slug === quest.npc_slug);
   panel.classList.add(`sq-${quest.location_slug}`);
   body.innerHTML = `
+    <p class="sq-chapter-number mb-1"></p>
     <h3></h3>
     <p class="quest-summary"></p>
     <div class="d-flex align-items-center gap-2 mb-3">
@@ -138,14 +141,14 @@ function showActiveQuest(quest, places, recommended, ending) {
       <p class="mb-0 small quest-where"></p>
     </div>
     <p class="small text-secondary quest-meta"></p>
-    <a class="btn btn-outline-primary" href="${dialogueUrl(quest.id)}">Open conversation</a>`;
+    <a class="btn btn-primary" href="${dialogueUrl(quest.id)}">${ACTION.continueQuest}</a>`;
+  body.querySelector(".sq-chapter-number").textContent = chapterName(quest);
   body.querySelector("h3").textContent = quest.title;
   body.querySelector(".quest-summary").textContent = quest.summary;
   body.querySelector(".quest-where").textContent = [npc?.name, place?.name].filter(Boolean).join(" · ");
   const done = quest.objectives.filter((objective) => objective.met).length;
   body.querySelector(".quest-meta").textContent =
     `Goals: ${done} of ${quest.objectives.length} done · Reward: ${quest.reward_xp} XP`;
-  continueButton.href = dialogueUrl(quest.id);
 }
 
 function showCompleted(quests, places) {
@@ -155,7 +158,7 @@ function showCompleted(quests, places) {
     .sort((a, b) => (b.completed_at ?? "").localeCompare(a.completed_at ?? ""));
 
   if (!completed.length) {
-    list.innerHTML = '<li class="text-secondary">No quests completed yet. Your first one is waiting in the city.</li>';
+    list.replaceChildren(emptyNote("No quests completed yet. Your first one is waiting in the city.", "li"));
     return;
   }
   for (const quest of completed) {
@@ -175,7 +178,9 @@ function showCompleted(quests, places) {
 async function loadReminder(activeQuest) {
   try {
     const { reminder } = await getProgress();
-    showReminder(reminder, activeQuest ? dialogueUrl(activeQuest.id) : MAP_PAGE);
+    showReminder(reminder, activeQuest
+      ? { href: dialogueUrl(activeQuest.id), label: ACTION.continueQuest }
+      : { href: MAP_PAGE, label: ACTION.openMap });
   } catch {
     // Ignored on purpose
   }

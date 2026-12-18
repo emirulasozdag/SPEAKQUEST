@@ -10,6 +10,7 @@ import {
   handleApiError,
   resetProgress,
 } from "../api.js";
+import { ACTION } from "../components/actions.js";
 import { applySuggestedLevel, fillCharacterForm, saveCharacterForm } from "../components/character-form.js";
 import { clearDrafts } from "../components/draft.js";
 import { clearErrorsOnEdit, focusFirstInvalid, setFieldError, showAlert } from "../components/form.js";
@@ -164,7 +165,7 @@ resetForm.addEventListener("submit", async (event) => {
     const map = document.createElement("a");
     map.className = "alert-link d-block mt-1";
     map.href = "/pages/map.html";
-    map.textContent = "Open the city map";
+    map.textContent = ACTION.openMap;
     accountAlert.append(map);
   } catch (error) {
     if (error instanceof ApiError && error.status !== 401) {

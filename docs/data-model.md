@@ -104,7 +104,7 @@ Mekânın kilitli olup olmadığı saklanmaz. Story Engine bunu oyuncunun durumu
 | id | int PK | |
 | slug | varchar(60) | unique |
 | title | varchar(120) | |
-| chapter | int | hikâye bölümü |
+| chapter | int | hikâye bölümü; adı veritabanında değil `content/chapters.json`'da (#122) |
 | location_id | int FK → locations | |
 | npc_id | int FK → npcs | |
 | target_skills | JSON | hata kategorisi listesi |
@@ -133,7 +133,7 @@ oyuncunun o görevde ilerlemesi olabilir; içerik kaldırmak bilinçli bir migra
 başlangıcında `alembic upgrade head`'den sonra çalışır.
 
 **API:** `GET /api/locations` ve `GET /api/locations/{id}` mekânı, NPC'lerini (`id, slug, name, role`)
-ve görevleri (`id, slug, title, chapter, summary, npc_slug, status`) döner. `personality`,
+ve görevleri (`id, slug, title, chapter, chapter_title, summary, npc_slug, status`) döner. `personality`,
 `speaking_style`, `knows`, `npc_opening`, `rewards` ve `prerequisites` oyuncuya hiç gönderilmez
 (hikâye bilgisi içerebilirler, yalnızca sunucuda ve AI prompt'unda kullanılırlar). Görev `status`
 değeri `services/quests.py` içindeki `quest_statuses()` ile hesaplanır: başlatılmış görev oyuncunun

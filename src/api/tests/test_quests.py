@@ -80,6 +80,8 @@ def test_a_listed_quest_shows_what_the_journal_needs_and_nothing_secret(client, 
 
     interview = next(q for q in response.json() if q["slug"] == "the_job_interview")
     assert interview["title"] == "The Job Interview"
+    # The chapter by number and by its name in the story (#122)
+    assert (interview["chapter"], interview["chapter_title"]) == (2, "Settling In")
     assert interview["location_slug"] == "office" and interview["npc_slug"] == "olivia"
     assert interview["target_skills"] == ["past_simple"]
     assert interview["reward_xp"] == 100

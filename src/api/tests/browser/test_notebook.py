@@ -20,7 +20,7 @@ def in_conversation(page: Page, game_api):
     game_api.start("meet_your_neighbor")
     log_in(page, EMAIL)
     expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
-    page.get_by_role("link", name="Open conversation").click()
+    page.get_by_role("link", name="Continue quest").click()
     expect(page.get_by_role("heading", name="Meet Your Neighbour")).to_be_visible()
     return page
 

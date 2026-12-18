@@ -2,6 +2,7 @@
 // and starts a quest. Quest status and locks are decided by the backend only.
 
 import { ApiError, getLocations, getQuests, handleApiError, startQuest } from "../api.js";
+import { ACTION } from "../components/actions.js";
 import { showAlert } from "../components/form.js";
 import { QUEST_STATUS_LABELS, dialogueUrl, portraitUrl } from "../components/quests.js";
 
@@ -104,13 +105,13 @@ function questItem(quest) {
     start.type = "button";
     start.className = "btn btn-sm btn-primary";
     start.dataset.questId = quest.id;
-    start.textContent = "Start quest";
+    start.textContent = ACTION.startQuest;
     item.append(start);
   } else if (quest.status === "active") {
     const link = document.createElement("a");
     link.className = "btn btn-sm btn-outline-primary";
     link.href = dialogueUrl(quest.id);
-    link.textContent = "Continue conversation";
+    link.textContent = ACTION.continueQuest;
     item.append(link);
   } else if (quest.status === "locked") {
     // The real reason, as in the quest journal: a decision can also close a quest for good (#119)
@@ -172,7 +173,7 @@ async function onStartQuest(button) {
       handleApiError(error);
     }
     button.disabled = false;
-    button.textContent = "Start quest";
+    button.textContent = ACTION.startQuest;
   }
 }
 

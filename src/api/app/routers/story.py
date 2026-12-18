@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.content.schema import chapter_title
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.engines.learning import most_improved_skill
@@ -41,6 +42,7 @@ def story_state(
     location = state.current_location
     return StoryStateOut(
         chapter=state.chapter,
+        chapter_title=chapter_title(state.chapter),
         current_location=StoryLocationOut(slug=location.slug, name=location.name) if location else None,
         flags=sorted(state.flags),
         ending=state.ending,

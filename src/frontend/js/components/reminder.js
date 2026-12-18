@@ -29,12 +29,14 @@ export function dismissForToday() {
   }
 }
 
-// reminder is progress.reminder (or null); continueUrl is where the Continue link goes
-export function showReminder(reminder, continueUrl) {
+// reminder is progress.reminder (or null); next is the link under it: { href, label }
+export function showReminder(reminder, next) {
   const box = document.querySelector("#reminder");
   if (!box || !reminder || isDismissedToday()) return;
   document.querySelector("#reminder-text").textContent = reminder.message;
-  document.querySelector("#reminder-continue").href = continueUrl;
+  const link = document.querySelector("#reminder-continue");
+  link.href = next.href;
+  link.textContent = next.label;
   document.querySelector("#reminder-close").addEventListener("click", () => {
     dismissForToday();
     box.hidden = true;

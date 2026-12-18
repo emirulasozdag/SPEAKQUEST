@@ -96,6 +96,8 @@ yazılır. Yoksa NPC olayı daha olmadan, önceki görevlerde anlatır (#64).
 
 ## Bölümler ve görevler
 
+Bölüm adları `src/api/app/content/chapters.json`'dadır ve arayüzde "Chapter 2 · Settling In" olarak görünür (#122).
+
 | Bölüm | Görev | Mekân · NPC | Hedef beceri | Ön koşul |
 |---|---|---|---|---|
 | 1 · A New Address | Meet Your Neighbour | Apartment · Alex | present_simple | yok (başlangıç) |

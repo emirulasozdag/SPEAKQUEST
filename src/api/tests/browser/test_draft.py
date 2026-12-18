@@ -33,7 +33,7 @@ def reply_box(page: Page):
 
 
 def open_conversation(page: Page) -> None:
-    page.get_by_role("link", name="Open conversation").click()
+    page.get_by_role("link", name="Continue quest").click()
     expect(page.get_by_role("heading", name="Meet Your Neighbour")).to_be_visible()
 
 

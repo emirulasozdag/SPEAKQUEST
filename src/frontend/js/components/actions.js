@@ -1,0 +1,17 @@
+// One name for every action, on every page (#122). The list is in docs/design-system.md,
+// "Eylem sözlüğü"; tests/actions.test.mjs keeps the old names from coming back.
+
+export const ACTION = Object.freeze({
+  // An available quest: start it (dashboard, map)
+  startQuest: "Start quest",
+  // The active quest: back to its conversation (dashboard, journal, map, reminder)
+  continueQuest: "Continue quest",
+  // All goals done: the two last steps of a quest (dialogue)
+  makeChoice: "Make your choice",
+  completeQuest: "Complete quest",
+  // Going somewhere
+  openMap: "Open the city map",
+  openJournal: "Open the quest journal",
+  backToDashboard: "Back to dashboard",
+  seeEnding: "See how your story ended",
+});

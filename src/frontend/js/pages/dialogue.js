@@ -19,9 +19,10 @@ import { clearDraft, loadDraft, saveDraft } from "../components/draft.js";
 import { createDictation, createSpeaker } from "../components/voice.js";
 import { explanationNote } from "../components/explanation.js";
 import { showAlert } from "../components/form.js";
+import { ACTION } from "../components/actions.js";
 import { nextStep, showCelebration } from "../components/celebration.js";
 import { hasSeenGuide, markGuideSeen, openGuide } from "../components/guide.js";
-import { ENDING_PAGE, dialogueUrl, portraitUrl } from "../components/quests.js";
+import { ENDING_PAGE, chapterName, dialogueUrl, portraitUrl } from "../components/quests.js";
 import {
   correctedSentence,
   isPractice,
@@ -381,7 +382,7 @@ function updateQuestCall(allDone) {
   questCallText.textContent = choosing
     ? "All goals are done. Make your choice to finish the quest."
     : "All goals are done. Finish the quest to collect your XP.";
-  questCallButton.textContent = choosing ? "Make your choice" : "Complete quest";
+  questCallButton.textContent = choosing ? ACTION.makeChoice : ACTION.completeQuest;
 }
 
 function onQuestCall() {
@@ -720,7 +721,7 @@ async function finishQuest() {
     const link = document.createElement("a");
     link.className = "btn btn-sm btn-outline-primary";
     link.href = "/pages/dashboard.html";
-    link.textContent = "Back to dashboard";
+    link.textContent = ACTION.backToDashboard;
     resultBox.append(title, total);
     if (done.ending) {
       // This was the last quest the story allows: show how it ended
@@ -732,7 +733,7 @@ async function finishQuest() {
       resultBox.append(ending);
       // The ending screen replaces the dashboard as the next step
       link.href = ENDING_PAGE;
-      link.textContent = "See how your story ended";
+      link.textContent = ACTION.seeEnding;
     }
     if (done.unlocked_quests?.length) {
       const unlocked = document.createElement("p");
@@ -754,9 +755,9 @@ async function finishQuest() {
     await celebrate(done);
   } catch (error) {
     completeButton.disabled = false;
-    completeButton.textContent = "Complete quest";
+    completeButton.textContent = ACTION.completeQuest;
     questCallButton.disabled = false;
-    questCallButton.textContent = "Complete quest";
+    questCallButton.textContent = ACTION.completeQuest;
     if (error instanceof ApiError && error.status === 409) {
       showAlert(alertBox, error.message, "warning");
       await refreshObjectives();
@@ -794,7 +795,7 @@ async function loadDialogue() {
 
     document.title = `${summary.title} – SpeakQuest`;
     document.querySelector("#quest-title").textContent = summary.title;
-    document.querySelector("#quest-chapter").textContent = `Chapter ${summary.chapter}`;
+    document.querySelector("#quest-chapter").textContent = chapterName(summary);
     // The place's colour runs through the whole book: lines, cards, the scene's frame
     content.classList.add(`sq-${summary.location_slug}`);
     showHintStarters(summary.target_skills ?? []);

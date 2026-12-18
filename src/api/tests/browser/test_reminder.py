@@ -73,7 +73,7 @@ def test_a_player_away_for_days_sees_the_reminder_and_can_close_it(page: Page, c
 
     expect(reminder(page)).to_be_visible()
     expect(reminder(page)).to_contain_text("Alex hasn't seen you for 4 days. Meet Your Neighbour is waiting for you.")
-    expect(reminder(page).get_by_role("link", name="Continue")).to_have_attribute(
+    expect(reminder(page).get_by_role("link", name="Continue quest")).to_have_attribute(
         "href", re.compile(r"/pages/dialogue\.html\?quest=\d+$")
     )
 
