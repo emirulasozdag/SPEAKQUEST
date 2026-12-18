@@ -96,6 +96,22 @@
       <!-- Right page: the conversation, written on the page -->
       <section class="sq-book-page sq-book-right" aria-labelledby="conversation-title">
         <h2 id="conversation-title" class="visually-hidden">Conversation</h2>
+        <div class="d-flex justify-content-end">
+          <button id="guide-open" type="button" class="sq-hint-button" aria-controls="guide" aria-expanded="false">How to play</button>
+        </div>
+        <!-- First conversation: a short guide, one step at a time (#119) -->
+        <section id="guide" class="sq-guide" aria-labelledby="guide-step-title" hidden>
+          <div class="d-flex justify-content-between align-items-baseline gap-2">
+            <p id="guide-step-label" class="sq-guide-label mb-1"></p>
+            <button id="guide-skip" type="button" class="btn btn-link btn-sm p-0">Skip the guide</button>
+          </div>
+          <h3 id="guide-step-title" class="sq-page-heading" tabindex="-1"></h3>
+          <p id="guide-step-text"></p>
+          <div class="d-flex gap-2">
+            <button id="guide-back" type="button" class="btn btn-sm btn-outline-primary">Back</button>
+            <button id="guide-next" type="button" class="btn btn-sm btn-primary">Next</button>
+          </div>
+        </section>
         <div id="conversation" class="sq-conversation" role="log" aria-live="polite" aria-relevant="additions"></div>
         <!-- The line on its way: outside the log, so it is not read twice when the real one arrives -->
         <div id="pending-turn" class="sq-conversation sq-pending" hidden></div>
@@ -142,6 +158,20 @@
       </section>
     </div>
   </main>
+
+  <!-- Shown when a quest is finished (#119); filled by js/components/celebration.js -->
+  <dialog id="celebration" class="sq-celebration" aria-labelledby="celebration-title">
+    <p class="sq-celebration-kicker">Quest complete</p>
+    <h2 id="celebration-title" class="sq-display">Nicely done!</h2>
+    <p class="sq-celebration-xp"><span id="celebration-xp-count" aria-hidden="true"></span><span aria-hidden="true"> XP</span><span id="celebration-xp-text" class="visually-hidden"></span></p>
+    <p id="celebration-level" class="sq-celebration-level"></p>
+    <p id="celebration-unlocked" class="small mb-3" hidden></p>
+    <ul id="celebration-badges" class="sq-celebration-badges list-unstyled" hidden></ul>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <button id="celebration-next" type="button" class="btn btn-primary"></button>
+      <button id="celebration-close" type="button" class="btn btn-outline-primary">Read the summary</button>
+    </div>
+  </dialog>
 
   <footer data-component="footer"></footer>
 </body>

@@ -44,7 +44,8 @@ def test_the_places_next_to_the_map_are_named_buttons_without_headings_inside(pa
 
     page.goto("/pages/map.html")
 
-    place = page.get_by_role("button", name=re.compile(r"^Linden House Alex · 1 quest open$"))
+    # The new player's suggested quest is at Linden House, and the button says so (#119)
+    place = page.get_by_role("button", name=re.compile(r"^Linden House Alex · 1 quest open · Suggested for you$"))
     expect(place).to_be_visible()
     expect(page.locator(".sq-place-button")).to_have_count(4)
     # Only phrasing content in a button: no heading or paragraph inside

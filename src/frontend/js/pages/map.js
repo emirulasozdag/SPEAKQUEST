@@ -13,6 +13,18 @@ const detail = document.querySelector("#place-detail");
 let places = new Map();
 // The quest the Adaptive Quest Engine suggests next, from GET /api/quests
 let recommended = null;
+// Every quest from GET /api/quests by id: the place list has no lock reason (#119)
+let questsById = new Map();
+
+// The place of the suggested quest is marked on the map and in the list (#119)
+function isSuggestedPlace(place) {
+  return Boolean(recommended) && place.quests.some((quest) => quest.id === recommended.id);
+}
+
+function placeText(place) {
+  const text = placeState(place).text;
+  return isSuggestedPlace(place) ? `${text} · Suggested for you` : text;
+}
 
 // One state per place, shown on the map with a style and always with text as well
 function placeState(place) {
@@ -39,8 +51,9 @@ function drawMap() {
     const state = placeState(place);
     marker.classList.toggle("is-locked", state.key === "locked");
     marker.classList.toggle("is-active", state.key === "active");
-    marker.querySelector("[data-place-status]").textContent = state.text;
-    marker.setAttribute("aria-label", `${place.name}, ${state.text}`);
+    marker.classList.toggle("is-suggested", isSuggestedPlace(place));
+    marker.querySelector("[data-place-status]").textContent = isSuggestedPlace(place) ? "Suggested for you" : state.text;
+    marker.setAttribute("aria-label", `${place.name}, ${placeText(place)}`);
   });
 }
 
@@ -54,13 +67,14 @@ function drawList() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `sq-panel sq-line-tag sq-place-button sq-${place.slug}`;
+    button.classList.toggle("is-suggested", isSuggestedPlace(place));
     button.dataset.location = place.slug;
     // Only phrasing content inside a button: a heading or a paragraph there is invalid HTML and some
     // screen readers then cannot name the button (#107). The classes keep the old look.
     button.innerHTML = '<span class="sq-place-name sq-display d-block mb-1"></span><span class="d-block small text-secondary"></span>';
     button.querySelector(".sq-place-name").textContent = place.name;
     const people = place.npcs.map((npc) => npc.name).join(", ");
-    button.querySelector(".small").textContent = [people, placeState(place).text].filter(Boolean).join(" · ");
+    button.querySelector(".small").textContent = [people, placeText(place)].filter(Boolean).join(" · ");
     list.append(button);
   }
 }
@@ -99,7 +113,11 @@ function questItem(quest) {
     link.textContent = "Continue conversation";
     item.append(link);
   } else if (quest.status === "locked") {
-    item.insertAdjacentHTML("beforeend", '<p class="small text-secondary mb-0">Unlocks as the story moves on.</p>');
+    // The real reason, as in the quest journal: a decision can also close a quest for good (#119)
+    const lock = document.createElement("p");
+    lock.className = "sq-lock-reason small mb-0";
+    lock.textContent = questsById.get(quest.id)?.locked_reason ?? "Unlocks as the story moves on.";
+    item.append(lock);
   }
   return item;
 }
@@ -175,6 +193,7 @@ async function loadMap() {
   try {
     const [locations, quests] = await Promise.all([getLocations(), getQuests()]);
     recommended = quests.find((quest) => quest.recommended) ?? null;
+    questsById = new Map(quests.map((quest) => [quest.id, quest]));
     places = new Map(locations.map((place) => [place.slug, place]));
     drawMap();
     drawList();
