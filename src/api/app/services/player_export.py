@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from app.models.badge import PlayerBadge
 from app.models.content import Location, Npc, QuestTemplate
 from app.models.dialogue import DialogueMessage, MessageHelp
+from app.models.free_chat import FreeChat
 from app.models.learning import LanguageError, PlacementSkill, ReviewCard, SkillObservation
 from app.models.player import PlayerProfile
 from app.models.quest_progress import QuestProgress
@@ -36,10 +37,12 @@ SINGLE_ROW_SECTIONS: dict[type, str] = {
     StoryState: "story",
 }
 
-# Tables with many rows per player, keyed by user_id, oldest first. Quests carry their
-# conversation: dialogue messages belong to quest_progress, and the help for a line to its message.
+# Tables with many rows per player, keyed by user_id, oldest first. Quests and free chats (#139)
+# carry their conversation: a dialogue message belongs to one quest_progress or one free chat, and
+# the help for a line to its message.
 LIST_SECTIONS: dict[type, str] = {
     QuestProgress: "quests",
+    FreeChat: "chats",
     StoryDecision: "decisions",
     NpcRelationship: "trust",
     LanguageError: "mistakes",
@@ -49,7 +52,7 @@ LIST_SECTIONS: dict[type, str] = {
     PlayerBadge: "badges",
 }
 
-# Tables that hang below quest_progress, exported inside each quest
+# Tables that hang below quest_progress or free_chats, exported inside each quest or chat
 NESTED_MODELS = (DialogueMessage, MessageHelp)
 
 
@@ -70,7 +73,7 @@ def export_player_data(db: Session, user: User) -> dict[str, Any]:
         data[section] = [_row(row) for row in rows]
 
     _add_names(db, data)
-    _add_conversations(db, uid, data["quests"])
+    _add_conversations(db, uid, data["quests"], data["chats"])
     return data
 
 
@@ -85,17 +88,20 @@ def _add_names(db: Session, data: dict[str, Any]) -> None:
     places = dict(db.execute(select(Location.id, Location.name)).all())
     for row in data["quests"] + data["decisions"]:
         row["quest_title"] = quests.get(row["quest_template_id"])
-    for row in data["trust"]:
+    for row in data["trust"] + data["chats"]:
         row["npc_name"] = npcs.get(row["npc_id"])
     if data["story"] is not None:
         data["story"]["current_location_name"] = places.get(data["story"]["current_location_id"])
 
 
-def _add_conversations(db: Session, uid: int, quests: list[dict[str, Any]]) -> None:
-    """Each quest's messages in the order they were written, each with the help asked for it."""
-    mine = select(QuestProgress.id).where(QuestProgress.user_id == uid)
+def _add_conversations(db: Session, uid: int, quests: list[dict[str, Any]], chats: list[dict[str, Any]]) -> None:
+    """Each quest's and chat's messages in the order they were written, each with the help asked for it."""
+    my_quests = select(QuestProgress.id).where(QuestProgress.user_id == uid)
+    my_chats = select(FreeChat.id).where(FreeChat.user_id == uid)
     messages = db.scalars(
-        select(DialogueMessage).where(DialogueMessage.quest_progress_id.in_(mine)).order_by(DialogueMessage.id)
+        select(DialogueMessage)
+        .where(DialogueMessage.quest_progress_id.in_(my_quests) | DialogueMessage.free_chat_id.in_(my_chats))
+        .order_by(DialogueMessage.id)
     ).all()
     helps = db.scalars(
         select(MessageHelp).where(MessageHelp.message_id.in_([message.id for message in messages])).order_by(MessageHelp.id)
@@ -105,12 +111,19 @@ def _add_conversations(db: Session, uid: int, quests: list[dict[str, Any]]) -> N
     for help_row in helps:
         help_by_message.setdefault(help_row.message_id, []).append(_row(help_row, skip=("message_id",)))
     messages_by_quest: dict[int, list[dict[str, Any]]] = {}
+    messages_by_chat: dict[int, list[dict[str, Any]]] = {}
     for message in messages:
-        row = _row(message, skip=("quest_progress_id",))
+        # The message sits inside its quest or chat, so neither id is repeated on it
+        row = _row(message, skip=("quest_progress_id", "free_chat_id"))
         row["help"] = help_by_message.get(message.id, [])
-        messages_by_quest.setdefault(message.quest_progress_id, []).append(row)
+        if message.quest_progress_id is not None:
+            messages_by_quest.setdefault(message.quest_progress_id, []).append(row)
+        else:
+            messages_by_chat.setdefault(message.free_chat_id, []).append(row)
     for quest in quests:
         quest["messages"] = messages_by_quest.get(quest["id"], [])
+    for chat in chats:
+        chat["messages"] = messages_by_chat.get(chat["id"], [])
 
 
 def _row(row: Any, skip: tuple[str, ...] = ()) -> dict[str, Any]:

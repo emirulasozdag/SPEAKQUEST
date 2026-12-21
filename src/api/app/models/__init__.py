@@ -8,6 +8,7 @@ from app.core.database import Base
 from app.models.badge import PlayerBadge
 from app.models.content import Location, Npc, QuestTemplate
 from app.models.dialogue import DialogueMessage, MessageHelp
+from app.models.free_chat import FreeChat
 from app.models.learning import LanguageError, PlacementSkill, ReviewCard, SkillObservation
 from app.models.player import PlayerProfile
 from app.models.quest_progress import QuestProgress
@@ -17,6 +18,7 @@ from app.models.user import User
 __all__ = [
     "Base",
     "DialogueMessage",
+    "FreeChat",
     "MessageHelp",
     "LanguageError",
     "Location",

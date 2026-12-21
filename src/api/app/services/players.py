@@ -3,13 +3,14 @@
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.badge import PlayerBadge
 from app.models.content import QuestTemplate
 from app.models.dialogue import DialogueMessage, MessageHelp
+from app.models.free_chat import FreeChat
 from app.models.learning import LanguageError, PlacementSkill, ReviewCard, SkillObservation
 from app.models.player import DEFAULT_EXPLANATION_LANGUAGE, PlayerProfile
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
@@ -17,6 +18,7 @@ from app.models.story import NpcRelationship, StoryDecision, StoryState
 from app.models.user import User
 from app.engines.learning import SkillScore
 from app.schemas.player import ProfileUpdateRequest
+from app.services.conversations import message_owner, owned_messages
 from app.services.learning import get_skill_scores
 from app.services.story import get_story_state, new_story_state
 
@@ -34,6 +36,8 @@ PROGRESS_MODELS = (
     SkillObservation,
     PlacementSkill,
     QuestProgress,
+    # After QuestProgress: the messages of both kinds of conversation go in that step (#139)
+    FreeChat,
     StoryDecision,
     NpcRelationship,
     StoryState,
@@ -86,16 +90,31 @@ def _apply_character_fields(profile: PlayerProfile, data: ProfileUpdateRequest) 
         profile.explanation_language = DEFAULT_EXPLANATION_LANGUAGE.value
 
 
+def lock_player(db: Session, user_id: int) -> None:
+    """Hold the player's row until the transaction ends (PostgreSQL), so that writes to the same
+    player's game run one after the other: review answers, starting a quest or a chat, chat messages
+    and a reset or account deletion (#121, #139). Every writer takes this lock FIRST, before any
+    other row of the player, so that two of them never wait for each other the other way round.
+    SQLite ignores the lock; the writers also check the stored state themselves."""
+    db.execute(select(User.id).where(User.id == user_id).with_for_update())
+
+
 def delete_progress(db: Session, user_id: int) -> None:
     """Delete every progress row of this player (PROGRESS_MODELS). Does not commit."""
-    # A review answer running at the same moment waits, or finds the cards gone (services/review.py)
-    db.execute(select(User.id).where(User.id == user_id).with_for_update())
+    # A review answer, a quest or chat start or a chat message running at the same moment waits,
+    # or finds the rows gone
+    lock_player(db, user_id)
     for model in PROGRESS_MODELS:
         if model is QuestProgress:
-            # Messages belong to quest_progress, not to users, so they go just before it, and the
-            # help for their lines (#137) just before them
+            # Messages belong to quest_progress or to a free chat (#139), not to users, so they go
+            # just before both, and the help for their lines (#137) just before them
             messages = select(DialogueMessage.id).where(
-                DialogueMessage.quest_progress_id.in_(select(QuestProgress.id).where(QuestProgress.user_id == user_id))
+                or_(
+                    DialogueMessage.quest_progress_id.in_(
+                        select(QuestProgress.id).where(QuestProgress.user_id == user_id)
+                    ),
+                    DialogueMessage.free_chat_id.in_(select(FreeChat.id).where(FreeChat.user_id == user_id)),
+                )
             )
             db.execute(delete(MessageHelp).where(MessageHelp.message_id.in_(messages)))
             db.execute(delete(DialogueMessage).where(DialogueMessage.id.in_(messages)))
@@ -143,11 +162,8 @@ def get_progress(db: Session, user_id: int) -> PlayerProgress | None:
     activity = [
         db.scalar(select(func.max(QuestProgress.started_at)).where(mine)),
         db.scalar(select(func.max(QuestProgress.completed_at)).where(mine)),
-        db.scalar(
-            select(func.max(DialogueMessage.created_at))
-            .join(QuestProgress, QuestProgress.id == DialogueMessage.quest_progress_id)
-            .where(mine)
-        ),
+        # The last message of any conversation, a free chat too (#139)
+        db.scalar(owned_messages(select(func.max(DialogueMessage.created_at))).where(message_owner(user_id))),
     ]
     times = [_as_aware(value) for value in activity if value is not None]
     practised = [score for score in get_skill_scores(db, user_id).values() if score.opportunities]
