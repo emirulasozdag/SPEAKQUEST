@@ -54,14 +54,14 @@ def test_the_finished_player_reached_an_ending_with_every_quest_done(seeded):
     assert set(statuses(seeded, demo.BURAK).values()) == {QuestStatus.COMPLETED}
     assert reached_ending(seeded, user(seeded, demo.BURAK).id) is not None
     profile = get_profile(seeded, user(seeded, demo.BURAK).id)
-    assert profile.xp == 720
+    assert profile.xp == 880
 
 
 def test_seeding_again_starts_the_demo_players_over(seeded):
     demo.seed_demo_players(seeded)
     emails = [player.email for player in demo.DEMO_PLAYERS]
     assert seeded.scalar(select(func.count()).select_from(User).where(User.email.in_(emails))) == 3
-    assert get_profile(seeded, user(seeded, demo.BURAK).id).xp == 720
+    assert get_profile(seeded, user(seeded, demo.BURAK).id).xp == 880
 
 
 # --- logins ---------------------------------------------------------------------------------------

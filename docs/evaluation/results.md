@@ -169,32 +169,39 @@ kayıtlarla hesaplandığı için ikinci cevap henüz Present Simple'a yönelikt
 **Issue:** #24 · **Model:** `gemini-3.1-flash-lite` · **Tarih:** 1 Aralık 2026 ·
 **Betik:** `scripts/measure_demo_cost.py`
 
-[demo.md](../demo.md) senaryosu (Ayşe 7 görev ve 21 mesaj, Burak 6 görev ve 18 mesaj; Riverside Market'teki
-iki görev dahil) oyunun kendi API'si üzerinden gerçek Gemini ile oynandı. Her çağrı uygulamanın gerçek yolundan geçti: prompt, doğrulama,
+[demo.md](../demo.md) senaryosu (Ayşe 9 görev ve 28 mesaj, Burak 8 görev ve 25 mesaj; Riverside Market'teki
+iki görev ile karar istemeyen The House Meeting ve A Weekend Away dahil) 22 Aralık 2026'da oyunun kendi API'si üzerinden gerçek Gemini ile oynandı. Her çağrı uygulamanın gerçek yolundan geçti: prompt, doğrulama,
 düzeltme denemesi, tekrar deneme ve mesaj başına süre sınırı. Token sayıları sağlayıcının kendi
 cevabından (`usageMetadata`) okundu, tahmin edilmedi.
 
 | | Ayşe | Burak | Oturum (iki oyuncu) |
 |---|---|---|---|
-| Mesaj | 21 | 18 | 39 |
-| AI isteği | 21 | 18 | 39 (mesaj başına 1,00) |
+| Mesaj | 28 | 25 | 53 |
+| AI isteği | 30 | 26 | 56 (mesaj başına 1,06) |
 | Yedek cevap | 0 | 0 | 0 |
-| Tamamlanan görev | 7 | 6 | |
-| Girdi token'ı | 39.418 | 33.595 | 73.013 (istek başına ~1.870) |
-| Çıktı token'ı (düşünme dahil) | 3.945 | 3.230 | 7.175 (istek başına ~185) |
+| Tamamlanan görev | 9 | 8 | |
+| Girdi token'ı | 57.560 | 51.358 | 108.918 (istek başına ~1.945) |
+| Çıktı token'ı (düşünme dahil) | 5.193 | 4.851 | 10.044 (istek başına ~179) |
 | Ulaşılan son | Home at Last | New in Town | |
-| Tahmini maliyet | $0,0158 | $0,0132 | **$0,0290** (mesaj başına ~$0,0007) |
+| Tahmini maliyet | $0,0222 | $0,0201 | **$0,0423** (mesaj başına ~$0,0008) |
 
 - **Fiyat:** standart ücretli katman, 1M girdi token'ı $0,25, 1M çıktı token'ı $1,50
   ([Gemini API fiyatları](https://ai.google.dev/gemini-api/docs/pricing), 3 Kasım 2026). Ücretsiz katmanda
   sınırlar içinde maliyet sıfırdır. Fiyatlar `--input-price` ve `--output-price` ile değiştirilebilir.
-- **Maliyetin çoğu girdiden gelir** (~$0,018'e karşı ~$0,011). Her istek sahneyi, görevi ve son 8 mesajı
+- **Maliyetin çoğu girdiden gelir** (~$0,027'ye karşı ~$0,015). Her istek sahneyi, görevi ve son 8 mesajı
   taşır; bu yüzden aynı görevin üçüncü mesajı ilkinden daha uzun bir prompt gönderir.
-- **Mesaj başına istek 1'dir.** Geçersiz JSON düzeltme denemesine hiç gerek kalmadı. Tekrar deneme ve
+- **Mesaj başına istek ~1'dir.** 53 mesajdan üçünde ikinci bir istek gerekti (düzeltme denemesi ya da
+  tekrar deneme); hepsi anlaşıldı, yedek cevap hiç gösterilmedi. Tekrar deneme ve
   düzeltme denemesi en kötü durumda bir mesajı 2–3 isteğe çıkarabilir; bu da maliyeti en fazla üç katına
   çıkarır (demo başına ~$0,09).
-- **Senaryonun her mesajı hedefine ulaştı.** Her görevin bütün hedefleri senaryodaki üç mesajla
-  tamamlandı; iki oyuncunun da sonu beklenen sondur.
+- **Senaryonun her mesajı hedefine ulaştı.** Her görevin bütün hedefleri senaryodaki mesajlarla
+  tamamlandı (A Weekend Away dört, diğerleri üç mesaj); iki oyuncunun da sonu beklenen sondur.
+- **A Weekend Away ilk denemede tamamlanmadı (#140).** Senaryo önce üç mesajdı. Olivia tercihleri
+  oyuncu sormadan söylüyordu, ve tercih sorusu ile gezi önerisi aynı mesajda olunca Gemini
+  `suggest_trip` hedefini işaretlemedi. Görevin `npc_knows` listesine Olivia'nın yalnızca sorulan soruyu
+  cevaplayacağı yazıldı ve senaryo dört mesaja bölündü. İkinci ölçümde iki oyuncu da görevi bitirdi.
+- **1 Aralık'taki önceki ölçüm** (yedi + altı görev, 39 istek) $0,0290 tuttu; mesaj başına maliyet
+  yaklaşık aynı kaldı.
 - **3 Kasım'daki önceki ölçüm** (Riverside Market'ten önce, 5 + 4 görev, 27 istek) $0,0185 tuttu; mesaj başına
   maliyet aynı kaldı (~$0,0007). O ölçümün ilk denemesinde bir zaman aşımı görüldü: Burak'ın bir mesajına Gemini 20 saniyede cevap vermedi. Mesaj
   başına süre sınırı (`AI_MESSAGE_BUDGET_SECONDS`, varsayılan 30) devreye girdi, oyuncu yedek cevabı gördü,
@@ -260,7 +267,7 @@ her CI çalışmasında test edilir.
 Demo maliyeti, `src/api` klasöründe (gerçek AI için proje kökündeki `.env`'de `AI_PROVIDER` ve `AI_API_KEY`):
 
 ```bash
-python scripts/measure_demo_cost.py --live      # 39 istek, ~4 dakika; anahtar hiçbir yere yazılmaz
+python scripts/measure_demo_cost.py --live      # 53 istek, ~5 dakika; anahtar hiçbir yere yazılmaz
 python scripts/measure_demo_cost.py --offline   # AI çağrısı yok; istek sayısı ve token tahmini
 ```
 

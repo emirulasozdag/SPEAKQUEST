@@ -28,6 +28,9 @@ SAY_NO_TO_EVERYTHING = (
     ("morning_at_the_cafe", ("watch_mia_bag", "in_a_hurry")),
     ("a_walk_to_the_market", ("festival_volunteer", "busy_weekend")),
     ("first_day_at_work", ("late_customer", "come_back_tomorrow")),
+    # No decision in these two, so they are on this path too (#140)
+    ("the_house_meeting", None),
+    ("a_weekend_away", None),
 )
 
 

@@ -183,8 +183,9 @@ seviye atlanıp atlanmadığını döner. Aynı görev için gelen ikinci istek,
 güncellemede satır bulamadığı için XP almaz. Şablondaki güven ödülü (`rewards.trust`) aynı transaction'da Story Engine ile eklenir (#13).
 
 **XP ve seviye:** `engines/progression.py`. Seviye eşikleri `LEVEL_THRESHOLDS = (0, 50, 140, 260, 400,
-560)`. Sekiz görevin toplamı 720 XP'dir ve bir oyuncu hikâyede yoluna göre 6–8 görev oynar; son seviye
-olan 6'ya (560 XP) son görevlerden biriyle ulaşılır, en büyük beş ödül (540 XP) yetmez (#119). Görev tamamlanırken
+560)`. On görevin toplamı 880 XP'dir ve bir oyuncu hikâyede yoluna göre 7–10 görev oynar; son seviye
+olan 6'ya (560 XP) hikâyenin sonlarına doğru ulaşılır, en büyük beş ödül (550 XP) yetmez (#119, #140).
+Her kararda "hayır" diyen oyuncu yedi görevle 540 XP toplar ve seviye 5'te kalır. Görev tamamlanırken
 `add_xp()` sonucu `player_profiles.xp/level` ve `quest_progress.xp_awarded` alanlarına yazılır.
 
 ### `dialogue_messages` · uygulandı (#11)

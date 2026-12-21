@@ -1,0 +1,33 @@
+{
+  "slug": "the_house_meeting",
+  "title": "The House Meeting",
+  "chapter": 2,
+  "location": "apartment",
+  "npc": "alex",
+  "target_skills": ["present_simple"],
+  "min_level": "A1",
+  "max_level": "B2",
+  "summary": "Once a month the neighbours of Linden House meet in the hall to plan the weeks ahead: bin day, the shared washing machine and quiet hours. Alex asks about your usual week, so the plan works for everyone.",
+  "locked_summary": "The neighbours in Linden House are planning something together.",
+  "npc_knows": [
+    "Linden House has a house meeting in the hall on the first Sunday of every month. Today is the first one since the player moved in.",
+    "Bin day on Linden Street is Thursday, so the bins go out on Wednesday evening. Recycling is collected every other week.",
+    "The four flats share one washing machine in the basement, and the neighbours want a simple weekly timetable for it.",
+    "Mrs Green in flat 1A goes to bed early, so the house has quiet hours after ten at night."
+  ],
+  "culture_notes": [
+    { "phrase": "bin day", "note": "The day the council collects the rubbish. People put their bins out on the pavement the evening before." },
+    { "phrase": "a cuppa", "note": "A cup of tea. 'Fancy a cuppa?' is a friendly way to offer one, at home or at work." },
+    { "phrase": "fortnight", "note": "Two weeks. In many London streets the recycling is collected once a fortnight." }
+  ],
+  "npc_opening": "Hi, come in! The kettle's on. We have a little house meeting every month to plan the bins, the washing machine and all that. So, tell me about your week: when do you usually leave home in the morning?",
+  "objectives": [
+    { "id": "describe_week", "description": "Tell Alex what you usually do on weekdays." },
+    { "id": "say_how_often", "description": "Say how often you do something at home (always, usually, sometimes or never)." },
+    { "id": "agree_house_rule", "description": "Agree on one house rule with Alex, for example for the bins or quiet hours." }
+  ],
+  "prerequisites": { "quests_completed": ["meet_your_neighbor"] },
+  "rewards": { "xp": 70, "trust": { "alex": 5 } },
+  "allowed_story_actions": ["continue", "npc_pleased", "npc_confused"],
+  "decision_points": []
+}

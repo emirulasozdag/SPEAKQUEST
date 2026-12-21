@@ -4,7 +4,10 @@
     "title": "Heart of the Neighbourhood",
     "summary": "At the end of the River Festival, Alex, Mia, Rosa and Olivia sit with you on the old stone footbridge and watch the lights of London on the Thames. You helped your neighbours, your new team and the whole market. People in the street now say your name the way they say Mia's.",
     "conditions": {
-      "quests_completed": ["the_flat_viewing", "the_missing_backpack", "first_day_at_work", "the_river_festival"],
+      "quests_completed": [
+        "the_flat_viewing", "the_missing_backpack", "first_day_at_work", "the_river_festival",
+        "the_house_meeting", "a_weekend_away"
+      ],
       "flags": ["helped_alex", "watched_mia_bag", "helped_late_customer", "joined_festival_team", "invited_neighbours"],
       "min_trust": { "alex": 30, "mia": 30, "olivia": 30, "rosa": 30 }
     }

@@ -122,7 +122,7 @@ def test_finishing_the_mvp_quests_gives_a_meaningful_progression():
 
 
 def test_the_last_level_needs_most_of_the_story():
-    # Five quests, even the five richest, are not enough; all eight are (#119)
+    # Five quests, even the five richest, are not enough; all ten are (#119, #140)
     rewards = sorted((quest.rewards.xp for quest in load_content().quests), reverse=True)
 
     assert sum(rewards[:5]) < LEVEL_THRESHOLDS[-1] <= sum(rewards)
