@@ -77,8 +77,9 @@ Bir öğretmen gibi etiketleyin: oyuncuya gösterilmeye değer her gerçek dil h
   - `vocabulary_usage`: içerik kelimesi olan, anlaşılır ve kelime hatası olmayan her cümle. Yalnızca
     "dikkat çeken" kalıpları saymak kişiden kişiye değişeceği için kural bilerek geniştir. Bu yüzden
     bu kategorinin precision'ı diğerlerinden yüksek çıkmaya yatkındır.
-Aynı tanımlar oyunun prompt'unda da yazılıdır (`CORRECT_USE_GUIDE`,
-`src/api/app/services/ai/prompts.py`); birini değiştirirken diğerini de değiştirin.
+
+  Aynı tanımlar oyunun prompt'unda da yazılıdır (`CORRECT_USE_GUIDE`,
+  `src/api/app/services/ai/prompts.py`); birini değiştirirken diğerini de değiştirin.
 
 - **`american`**: Amerikan İngilizcesi kullanan hatasız cümlede `true`, diğerlerinde yazılmaz. Prompt
   bunların hata olmadığını söyler ve örnek olarak *apartment, color, line* kelimelerini verir; bu yüzden
@@ -211,7 +212,7 @@ git show e2821b2:docs/evaluation/sentences.json > old_sentences.json
 ```
 
 ```bash
-src/api/.venv/Scripts/python src/api/scripts/evaluate_analysis.py compare docs/evaluation/runs/after.json docs/evaluation/runs/current-v2.json --before-dataset old_sentences.json --dataset docs/evaluation/sentences.json
+cd src/api && python scripts/evaluate_analysis.py compare ../../docs/evaluation/runs/after.json ../../docs/evaluation/runs/current-v2.json --before-dataset ../../old_sentences.json --dataset ../../docs/evaluation/sentences.json
 ```
 
 `old_sentences.json` geçici bir dosyadır, commit'lenmez.

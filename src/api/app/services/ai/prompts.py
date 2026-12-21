@@ -81,7 +81,7 @@ CORRECT_USE_GUIDE = """- correctly_used lists the categories from the category l
   - past_simple: a correct past verb, also was/were (he forgot, they were hungry).
   - question_formation: a question with the right auxiliary and word order (Does he play tennis?). When a question is formed wrongly, its verb does not count as present_simple or past_simple either.
   - prepositions: at least one correct preposition, however easy (under the bridge, after lunch). Not the "to" of a verb (to eat) and not "a lot of".
-  - vocabulary_usage: the words fit what the player means. Everyday words count, so list it for every understood message without a vocabulary_usage mistake, even a short one or one with a grammar mistake."""
+  - vocabulary_usage: the words fit what the player means. Everyday words count: list it for every understood message with at least one content word (a noun, main verb, adjective or adverb) and no vocabulary_usage mistake, even a short one or one with a grammar mistake. A bare yes, no, OK, greeting or thanks has no content word, and neither does a set reply such as "me too" or "no, thank you"."""
 
 # The world of the game (#27). Only the NPC's own English changes: the player is never corrected for
 # American words or spelling, which are correct English (see the teaching rules).

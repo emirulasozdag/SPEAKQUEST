@@ -595,7 +595,7 @@ def test_only_unchanged_sentences_that_both_runs_have_are_compared():
     from scripts.evaluate_analysis import restrict_runs
 
     old = {"sentences": [old_sentence("same"), old_sentence("reworded"), old_sentence("relabelled"),
-                         old_sentence("lost")]}
+                         old_sentence("lost"), old_sentence("removed")]}
     new = {"sentences": [raw_sentence("same"), raw_sentence("reworded", player="another text"),
                          raw_sentence("relabelled", errors=["prepositions"]), raw_sentence("lost"),
                          raw_sentence("added")]}
@@ -606,7 +606,7 @@ def test_only_unchanged_sentences_that_both_runs_have_are_compared():
 
     before, after, left_out = restrict_runs(before, after, old, new)
 
-    assert left_out == ["reworded", "relabelled", "lost", "added"]
+    assert left_out == ["reworded", "relabelled", "lost", "added", "removed"]
     assert before["metrics"]["records"] == 1 and after["metrics"]["records"] == 2  # both rounds
     assert before["metrics"]["error_found"] == {"count": 0, "of": 1, "rate": 0.0}
     assert after["metrics"]["error_found"] == {"count": 2, "of": 2, "rate": 1.0}

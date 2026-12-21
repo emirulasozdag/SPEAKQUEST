@@ -503,7 +503,7 @@ def _sentence_signatures(data: Mapping) -> dict[str, tuple]:
 
 def restrict_runs(before: dict, after: dict, old_data: Mapping, new_data: Mapping) -> tuple[dict, dict, list[str]]:
     """Both runs scored again on only the sentences that are the same in the old and the new set
-    and that both runs have. Also returns the ids of the current set that are left out."""
+    and that both runs have. Also returns the ids left out: of the current set, then the removed ones."""
     old, new = _sentence_signatures(old_data), _sentence_signatures(new_data)
     # A hand-edited file can hold any JSON: whatever breaks on it is reported, not a crash
     try:
@@ -518,7 +518,8 @@ def restrict_runs(before: dict, after: dict, old_data: Mapping, new_data: Mappin
         )
     except (KeyError, TypeError, AttributeError) as exc:
         raise ValueError(f"not a sentence set and two run files: {exc!r}") from None
-    return before, after, [s.id for s in sentences if s.id not in kept]
+    left_out = [s.id for s in sentences if s.id not in kept] + [sid for sid in old if sid not in new]
+    return before, after, left_out
 
 
 def prompt_fingerprint(sentences: Sequence[Sentence]) -> str:

@@ -280,6 +280,9 @@ cevabından (`usageMetadata`) okundu, tahmin edilmedi.
 | Ulaşılan son | Home at Last | New in Town | |
 | Tahmini maliyet | $0,0222 | $0,0201 | **$0,0423** (mesaj başına ~$0,0008) |
 
+> Bu tablo, doğru kullanım kuralı (#126) prompt'a eklenmeden önce ölçüldü. Kural sistem prompt'unu
+> yaklaşık %16–20 uzatır; girdi token'ı ve maliyet buna göre biraz daha yüksektir. Yeniden ölçülmedi.
+
 - **Fiyat:** standart ücretli katman, 1M girdi token'ı $0,25, 1M çıktı token'ı $1,50
   ([Gemini API fiyatları](https://ai.google.dev/gemini-api/docs/pricing), 3 Kasım 2026). Ücretsiz katmanda
   sınırlar içinde maliyet sıfırdır. Fiyatlar `--input-price` ve `--output-price` ile değiştirilebilir.

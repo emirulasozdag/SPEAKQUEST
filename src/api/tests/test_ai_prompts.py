@@ -102,7 +102,12 @@ def test_the_correct_use_rules_match_the_labelling_rules():
     assert "was/were" in rules["past_simple"]
     assert "its verb does not count as present_simple or past_simple" in rules["question_formation"]
     assert "Not the \"to\" of a verb" in rules["prepositions"]
-    assert "every understood message without a vocabulary_usage mistake" in rules["vocabulary_usage"]
+    vocabulary = rules["vocabulary_usage"]
+    assert "every understood message with at least one content word" in vocabulary
+    assert "no vocabulary_usage mistake" in vocabulary
+    # "Yes." is no evidence about the player's words and must not raise the score
+    assert "A bare yes, no, OK, greeting or thanks has no content word" in vocabulary
+    assert "neither does a set reply" in vocabulary
 
 
 def test_the_npc_language_depends_on_the_player_level():
