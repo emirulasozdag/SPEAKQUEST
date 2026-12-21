@@ -124,7 +124,7 @@ function showMistakes(errors, skills) {
       example.querySelector(".sq-right").textContent = error.corrected;
       const note = document.createElement("p");
       note.className = "small text-secondary mb-2";
-      note.append(explanationNote(error.explanation, "d-block"), error.quest_title);
+      note.append(explanationNote(error.explanation, "d-block", error.explanation_language), error.quest_title);
       item.append(example, note);
     }
     list.append(item);

@@ -136,7 +136,13 @@ def test_the_history_returns_corrections_with_the_message_they_belong_to(client,
 
     by_text = {m["text"]: m for m in messages if m["role"] == "player"}
     assert by_text["I work there."]["corrections"] == [
-        {"category": "past_simple", "original": "I work", "corrected": "I worked", "explanation": "Kısa açıklama."}
+        {
+            "category": "past_simple",
+            "original": "I work",
+            "corrected": "I worked",
+            "explanation": "Kısa açıklama.",
+            "explanation_language": "tr",
+        }
     ]
     assert by_text["It was nice."]["corrections"] == []
     assert all(m["corrections"] == [] for m in messages if m["role"] == "npc")

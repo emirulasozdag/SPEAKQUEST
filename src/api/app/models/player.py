@@ -18,6 +18,15 @@ class LearningGoal(StrEnum):
     GRAMMAR = "grammar"
 
 
+class ExplanationLanguage(StrEnum):
+    """The language the AI explains a mistake in (#133). The NPC and the feedback stay English."""
+
+    TR = "tr"
+    EN = "en"
+
+
+DEFAULT_EXPLANATION_LANGUAGE = ExplanationLanguage.TR
+
 AVATAR_COUNT = 3
 CHARACTER_NAME_MAX_LENGTH = 30
 
@@ -34,6 +43,9 @@ class PlayerProfile(Base):
         CheckConstraint(f"avatar BETWEEN 1 AND {AVATAR_COUNT}", name="ck_player_profiles_avatar"),
         CheckConstraint(_one_of("english_level", EnglishLevel), name="ck_player_profiles_english_level"),
         CheckConstraint(_one_of("learning_goal", LearningGoal), name="ck_player_profiles_learning_goal"),
+        CheckConstraint(
+            _one_of("explanation_language", ExplanationLanguage), name="ck_player_profiles_explanation_language"
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -42,6 +54,10 @@ class PlayerProfile(Base):
     avatar: Mapped[int] = mapped_column(SmallInteger)
     english_level: Mapped[str] = mapped_column(String(2))
     learning_goal: Mapped[str] = mapped_column(String(20))
+    # What the player wants mistakes explained in; existing players keep Turkish
+    explanation_language: Mapped[str] = mapped_column(
+        String(2), default=DEFAULT_EXPLANATION_LANGUAGE.value, server_default=DEFAULT_EXPLANATION_LANGUAGE.value
+    )
     xp: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     level: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

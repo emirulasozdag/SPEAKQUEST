@@ -31,7 +31,7 @@ from app.engines.story import StoryActionOutcome, StoryProgress
 from app.models.content import Npc, QuestTemplate
 from app.models.dialogue import PLAYER_MESSAGE_MAX_LENGTH, DialogueMessage, MessageRole
 from app.models.learning import LanguageError, ObservationResult
-from app.models.player import EnglishLevel
+from app.models.player import EnglishLevel, ExplanationLanguage
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
 from app.services.ai.analysis import analyze_message
 from app.services.ai.client import AiClient
@@ -92,6 +92,8 @@ class DialogueTurn:
     ai_reason: str | None = None
     # Badges this message earned (#93)
     badges_earned: tuple[Badge, ...] = ()
+    # The language the analysis' explanations were asked in (#133)
+    explanation_language: ExplanationLanguage = ExplanationLanguage.TR
 
 
 @dataclass(frozen=True)
@@ -181,8 +183,12 @@ def learnable_analysis(analysis: DialogueAnalysis) -> DialogueAnalysis:
     return analysis.model_copy(update={"detected_errors": [], "correctly_used": []})
 
 
-def _mistakes(analysis: DialogueAnalysis) -> list[DetectedMistake]:
-    return [DetectedMistake(e.category, e.original, e.corrected, e.explanation) for e in analysis.detected_errors]
+def _mistakes(
+    analysis: DialogueAnalysis, language: ExplanationLanguage = ExplanationLanguage.TR
+) -> list[DetectedMistake]:
+    return [
+        DetectedMistake(e.category, e.original, e.corrected, e.explanation, language) for e in analysis.detected_errors
+    ]
 
 
 def well_used(analysis: DialogueAnalysis) -> list[SkillCategory]:
@@ -229,7 +235,10 @@ def send_message(
         raise MessageRefusedError("no_active_quest", "Start a quest before talking to someone.")
 
     quest, progress_id = active.quest, active.progress.id
-    context = _dialogue_context(db, user_id, quest, active.progress, EnglishLevel(profile.english_level))
+    # Read once and used for both the prompt and the stored mistakes: the player may change the
+    # setting while the AI answers, and the explanation must be labelled with the language it was asked in
+    language = ExplanationLanguage(profile.explanation_language)
+    context = _dialogue_context(db, user_id, quest, active.progress, EnglishLevel(profile.english_level), language)
     # Read-only so far: end the transaction so the connection goes back to the pool during the call
     db.rollback()
     result = analyze_message(client, context, text, budget_seconds=get_settings().ai_message_budget_seconds)
@@ -260,7 +269,7 @@ def send_message(
         db,
         user_id,
         player_message.id,
-        mistakes=_mistakes(analysis),
+        mistakes=_mistakes(analysis, language),
         correctly_used=analysis.correctly_used,
         practice=practice,
     )
@@ -287,6 +296,7 @@ def send_message(
         quest_id=quest.id,
         npc_reply=analysis.npc_reply,
         analysis=analysis,
+        explanation_language=language,
         player_message=player_message,
         npc_message=npc_message,
         story=story,
@@ -314,7 +324,12 @@ def _lock_active_progress(db: Session, progress_id: int) -> QuestProgress | None
 
 
 def _dialogue_context(
-    db: Session, user_id: int, quest: QuestTemplate, progress: QuestProgress, level: EnglishLevel
+    db: Session,
+    user_id: int,
+    quest: QuestTemplate,
+    progress: QuestProgress,
+    level: EnglishLevel,
+    explanation_language: ExplanationLanguage = ExplanationLanguage.TR,
 ) -> DialogueContext:
     """Only what the prompt needs: no ids, e-mails or other players ever reach the AI."""
     npc: Npc = quest.npc
@@ -336,6 +351,7 @@ def _dialogue_context(
         history=tuple(HistoryLine(speaker=m.role, text=m.text) for m in recent),
         objectives_met=tuple(progress.objectives_met),
         practice_focus=practice_focus(db, user_id, quest, level).category,
+        explanation_language=explanation_language,
     )
 
 

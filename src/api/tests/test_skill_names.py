@@ -38,14 +38,17 @@ def test_no_page_builds_its_own_skill_names():
             assert not any(f'"{label}"' in text for label in SKILL_LABELS.values()), script.name
 
 
-def test_turkish_explanations_are_marked_as_turkish_and_labelled():
+def test_explanations_are_marked_with_their_language_and_labelled():
     component = read("js/components/explanation.js")
 
-    assert 'note.lang = "tr"' in component and '"Açıklama: "' in component
+    assert "note.lang = lang" in component
+    assert '"Açıklama: "' in component and '"Explanation: "' in component
     for page in ("dialogue", "progress"):
         script = read(f"js/pages/{page}.js")
-        explanations = re.findall(r"\w*\(?\w+\.explanation", script)
+        explanations = re.findall(r"\w*\(?\w+\.explanation\b", script)
         assert explanations and all(use.startswith("explanationNote(") for use in explanations), page
+        # Each note gets the language stored with its own mistake (#133)
+        assert re.search(r"explanationNote\([^)]*\.explanation_language\)", script), page
 
 
 def test_the_progress_page_names_the_real_starting_scores():

@@ -16,6 +16,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
 from app.engines.categories import SkillCategory
+from app.models.player import DEFAULT_EXPLANATION_LANGUAGE, ExplanationLanguage
 
 
 def _one_of(column: str, values: type[StrEnum]) -> str:
@@ -33,6 +34,9 @@ class LanguageError(Base):
     __tablename__ = "language_errors"
     __table_args__ = (
         CheckConstraint(_one_of("category", SkillCategory), name="ck_language_errors_category"),
+        CheckConstraint(
+            _one_of("explanation_language", ExplanationLanguage), name="ck_language_errors_explanation_language"
+        ),
         Index("ix_language_errors_user_category", "user_id", "category"),
         # PostgreSQL does not index foreign keys by itself: corrections are read by message, and
         # deleting a message (account deletion) must find its rows without a full table scan
@@ -45,8 +49,12 @@ class LanguageError(Base):
     category: Mapped[str] = mapped_column(String(30))
     original: Mapped[str] = mapped_column(Text)
     corrected: Mapped[str] = mapped_column(Text)
-    # One short sentence in Turkish
+    # One short sentence, in the language the player had chosen when the AI wrote it (#133)
     explanation: Mapped[str] = mapped_column(Text)
+    # Stored with the mistake, so changing the setting later never mislabels an old explanation
+    explanation_language: Mapped[str] = mapped_column(
+        String(2), default=DEFAULT_EXPLANATION_LANGUAGE.value, server_default=DEFAULT_EXPLANATION_LANGUAGE.value
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

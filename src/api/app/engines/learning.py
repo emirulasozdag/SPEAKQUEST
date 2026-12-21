@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from app.core.days import UTC, local_day
 from app.engines.categories import SkillCategory
 from app.models.learning import LanguageError, ObservationResult, SkillObservation
-from app.models.player import EnglishLevel
+from app.models.player import DEFAULT_EXPLANATION_LANGUAGE, EnglishLevel, ExplanationLanguage
 
 # --- Skill score (docs/learning-engine.md) ---------------------------------------------------
 # Each opportunity's weight shrinks by this factor for every newer opportunity in the same
@@ -77,6 +77,8 @@ class DetectedMistake:
     original: str
     corrected: str
     explanation: str
+    # The language of the explanation (#133)
+    explanation_language: ExplanationLanguage = DEFAULT_EXPLANATION_LANGUAGE
 
 
 def skill_observations(
@@ -118,6 +120,7 @@ def record_message_analysis(
                 original=mistake.original,
                 corrected=mistake.corrected,
                 explanation=mistake.explanation,
+                explanation_language=ExplanationLanguage(mistake.explanation_language).value,
             )
         )
     if practice:

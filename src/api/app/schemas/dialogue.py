@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.engines.categories import SkillCategory
 from app.models.dialogue import HelpKind, MessageRole
+from app.models.player import ExplanationLanguage
 from app.schemas.badges import EarnedBadgeOut
 
 
@@ -12,8 +13,9 @@ class CorrectionOut(BaseModel):
     category: SkillCategory
     original: str
     corrected: str
-    # One short sentence in Turkish
+    # One short sentence, in the language named by explanation_language (#133)
     explanation: str
+    explanation_language: ExplanationLanguage = ExplanationLanguage.TR
 
 
 class DialogueMessageOut(BaseModel):

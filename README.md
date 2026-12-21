@@ -530,8 +530,10 @@ artık çalışmaz (`401`).
 | Story | `GET /story/state`, `GET /story/decisions/{quest_id}`, `POST /story/decision`, `GET /story/ending` |
 
 **Oyuncu profili:** `PUT /api/player/profile` gövdesi `character_name` (1–30 karakter), `avatar`
-(1–3), `english_level` (`A2`, `B1`) ve `learning_goal` (`everyday`, `work`, `grammar`) alır. İlk
-çağrı karakteri oluşturur (`201`), sonraki çağrılar günceller (`200`). `xp` ve `level` istemciden
+(1–3), `english_level` (`A2`, `B1`), `learning_goal` (`everyday`, `work`, `grammar`) ve isteğe bağlı
+`explanation_language` (`tr`, `en`) alır. `explanation_language`, hata açıklamalarının dilini seçer:
+gönderilmezse yeni karakterde `tr` olur, mevcut karakterde kayıtlı değer korunur; başka bir değer `422`
+alır. İlk çağrı karakteri oluşturur (`201`), sonraki çağrılar günceller (`200`). `xp` ve `level` istemciden
 gönderilirse istek `422` ile reddedilir; bu değerleri yalnızca backend kuralları değiştirir.
 Karakter henüz oluşturulmadıysa `GET /api/player/profile` `404` döner.
 

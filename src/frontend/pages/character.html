@@ -68,6 +68,16 @@
             </div>
           </div>
 
+          <div class="mb-4">
+            <label for="explanation-language" class="form-label">Explanations in:</label>
+            <select class="form-select" id="explanation-language" name="explanation_language" aria-describedby="explanation-language-help explanation-language-error">
+              <option value="tr" lang="tr" selected>Türkçe</option>
+              <option value="en" lang="en">English</option>
+            </select>
+            <div id="explanation-language-error" class="invalid-feedback"></div>
+            <p id="explanation-language-help" class="small text-secondary mt-1 mb-0">The language of the short note under each mistake. The characters always speak English.</p>
+          </div>
+
           <button type="submit" class="btn btn-primary">Move to London</button>
         </form>
     </section>

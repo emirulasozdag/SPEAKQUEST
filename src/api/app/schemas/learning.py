@@ -3,6 +3,7 @@ from datetime import date, datetime
 from pydantic import BaseModel
 
 from app.engines.categories import SkillCategory
+from app.models.player import ExplanationLanguage
 from app.engines.learning import (
     LearningTarget,
     MistakeExample,
@@ -105,8 +106,9 @@ class LanguageErrorOut(BaseModel):
     category: SkillCategory
     original: str
     corrected: str
-    # One short sentence in Turkish
+    # One short sentence, in the language named by explanation_language (#133)
     explanation: str
+    explanation_language: ExplanationLanguage = ExplanationLanguage.TR
     created_at: datetime
     quest_id: int
     quest_title: str

@@ -86,6 +86,7 @@ def test_the_readme_example_gets_a_reply_a_correction_and_counts_as_understood(c
             "original": README_EXAMPLE,
             "corrected": "Last year I worked in a restaurant.",
             "explanation": VALID_REPLY["detected_errors"][0]["explanation"],
+            "explanation_language": "tr",
         }
     ]
     assert body["feedback"] == VALID_REPLY["feedback"]

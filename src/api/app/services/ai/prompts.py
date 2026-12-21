@@ -15,7 +15,7 @@ from typing import Literal
 
 from app.content.schema import Npc, QuestTemplate
 from app.engines.categories import SkillCategory
-from app.models.player import EnglishLevel
+from app.models.player import DEFAULT_EXPLANATION_LANGUAGE, EnglishLevel, ExplanationLanguage
 from app.services.ai.schemas import MAX_DETECTED_ERRORS, AnalysisFailure
 
 # Limits keep the prompt small and bound what any one message can inject
@@ -90,6 +90,13 @@ LEVEL_GUIDE = {
     ),
 }
 
+# How the prompt names the language of the "explanation" field (#133). Turkish is the text the
+# evaluation (docs/evaluation) was measured with and stays exactly as it was.
+EXPLANATION_LANGUAGE_NAMES = {
+    ExplanationLanguage.TR: "Turkish",
+    ExplanationLanguage.EN: "simple English",
+}
+
 
 @dataclass(frozen=True)
 class NpcProfile:
@@ -151,6 +158,8 @@ class DialogueContext:
     objectives_met: tuple[str, ...] = ()
     # The structure the NPC should get the player to use (engines.learning.choose_practice_focus)
     practice_focus: SkillCategory | None = None
+    # The language of detected_errors[].explanation; the NPC and the feedback are always English (#133)
+    explanation_language: ExplanationLanguage = DEFAULT_EXPLANATION_LANGUAGE
 
 
 @dataclass(frozen=True)
@@ -210,7 +219,7 @@ Keep the conversation going; end with a question when it fits the scene.
 {_practice_section(context.practice_focus, npc.name)}
 TEACHING RULES
 - communication_success is true when a friendly native speaker would understand what the player means, even with grammar mistakes. Mistakes alone never make it false. Use false only when the meaning is unclear, missing or unrelated to the scene. A correct sentence that has nothing to do with what was just said or with the scene (for example "My cat likes bananas." as the answer to "When can you start?") is unrelated, so false.
-- detected_errors lists only real mistakes in the player's last message (at most {MAX_DETECTED_ERRORS}). "category" must be exactly one of: {categories}. "original" quotes the player's words, "corrected" is the fixed version, "explanation" is ONE short sentence in Turkish.
+- detected_errors lists only real mistakes in the player's last message (at most {MAX_DETECTED_ERRORS}). "category" must be exactly one of: {categories}. "original" quotes the player's words, "corrected" is the fixed version, "explanation" is ONE short sentence in {EXPLANATION_LANGUAGE_NAMES[context.explanation_language]}.
 {CATEGORY_GUIDE}
 - American words and spelling (apartment, color, line) are correct English, never a mistake, even though you speak British English.
 - Do not invent mistakes. Ignore spelling, capital letters and punctuation unless they change the meaning. If the message is fine, detected_errors is [].
