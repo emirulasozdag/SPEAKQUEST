@@ -32,7 +32,7 @@ from app.models.dialogue import DialogueMessage
 from app.models.learning import LanguageError, ReviewCard
 from app.models.quest_progress import QuestProgress
 from app.services.conversations import conversation_title, message_owner, with_place
-from app.services.players import lock_player
+from app.services.locks import lock_player
 
 
 class CardNotFound(Exception):

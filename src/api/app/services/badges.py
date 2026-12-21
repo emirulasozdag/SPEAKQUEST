@@ -25,6 +25,7 @@ from app.models.dialogue import DialogueMessage, MessageRole
 from app.models.learning import LanguageError
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
 from app.models.story import NpcRelationship, StoryState
+from app.services.locks import lock_player
 
 logger = logging.getLogger("speakquest.badges")
 
@@ -95,6 +96,8 @@ def award_new_badges(
     Two requests that finish together may both find the same new badge: the insert skips a row
     that already exists, so only the request that really stored it reports it.
     """
+    # Counted and stored under the lock: a reset in between would leave a badge for deleted progress
+    lock_player(db, user_id)
     stats = player_stats(db, user_id, today or today_in(zone), zone)
     owned = set(db.scalars(select(PlayerBadge.badge_slug).where(PlayerBadge.user_id == user_id)))
     stored = []

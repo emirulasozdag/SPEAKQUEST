@@ -44,7 +44,8 @@ from app.services.dialogue import (
     well_used,
 )
 from app.services.learning import get_skill_scores
-from app.services.players import get_profile, lock_player
+from app.services.locks import lock_player
+from app.services.players import get_profile
 from app.services.quests import get_active_quest
 
 # What the NPC brings up first, by topic. Fixed lines, so opening a chat never waits for the AI.
@@ -166,6 +167,8 @@ def start_chat(db: Session, user_id: int, npc_slug: str, topic: SkillCategory | 
                 text=f"Hello again! It's nice to see you. {OPENING_QUESTIONS[chosen]}",
             )
         )
+        # Read back before the commit lets a waiting reset go ahead and delete the row
+        db.refresh(chat)
         db.commit()
     except IntegrityError:
         # Another request opened a chat at the same moment: the unique index let only one through
@@ -173,7 +176,6 @@ def start_chat(db: Session, user_id: int, npc_slug: str, topic: SkillCategory | 
         raise ChatRefusedError(
             "another_chat", "You are already in a chat. Finish it before you start another one."
         ) from None
-    db.refresh(chat)
     return chat
 
 
