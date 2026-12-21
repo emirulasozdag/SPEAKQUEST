@@ -19,3 +19,6 @@ ignore = [
 [lint.per-file-ignores]
 # Alembic's migration template always imports sqlalchemy, also in migrations that only use op
 "alembic/versions/*.py" = ["F401"]
+# Tests import fixtures from other test modules (`from tests.test_dialogue_message import headers`)
+# and then take them as parameters with the same name, which pyflakes sees as a redefinition
+"tests/**/*.py" = ["F811"]
