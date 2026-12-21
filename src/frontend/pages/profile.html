@@ -96,6 +96,8 @@
           <div class="d-grid gap-2">
             <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#password-dialog">Change password</button>
             <button type="button" class="btn btn-outline-secondary" data-action="logout">Log out</button>
+            <button type="button" class="btn btn-outline-secondary" id="download-data" aria-describedby="download-data-help">Download my data</button>
+            <p id="download-data-help" class="small text-secondary mb-0">One file (JSON) with your character, quests and conversations, mistakes, skills, level test, decisions, trust and badges. <a href="/pages/privacy.html">What we store</a></p>
             <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#reset-dialog">Reset game progress</button>
             <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#delete-account-dialog">Delete account</button>
           </div>
@@ -172,6 +174,7 @@
         <div class="modal-body">
           <div id="delete-account-alert" role="alert" hidden></div>
           <p>This permanently deletes your account, your character and all of your game and learning data. It cannot be undone.</p>
+          <p>Want to keep a copy? <button type="button" class="btn btn-link p-0 align-baseline" id="delete-download-data">Download my data</button> first.</p>
           <div class="mb-3">
             <label for="delete-password" class="form-label">Current password</label>
             <input type="password" class="form-control" id="delete-password" name="password" autocomplete="current-password" required aria-describedby="delete-password-error">

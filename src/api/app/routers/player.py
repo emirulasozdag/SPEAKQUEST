@@ -1,20 +1,28 @@
+import json
 from dataclasses import asdict
-from datetime import tzinfo
+from datetime import datetime, tzinfo
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.dependencies import get_current_user, player_time_zone
+from app.core.rate_limit import RateLimiter, raise_if_limited
 from app.models.user import User
 from app.schemas.badges import BadgesResponse
 from app.schemas.player import ProfileResponse, ProfileUpdateRequest, ProgressResponse, ReminderOut, WeakestSkillOut
 from app.services.badges import badge_overview
 from app.services.players import get_profile as find_profile
+from app.services.player_export import export_filename, export_player_data
 from app.services.players import get_progress, reset_progress, save_profile
 from app.services.reminder import get_reminder
 
 router = APIRouter(prefix="/player", tags=["player"])
+
+# "Download my data" requests per player (settings.export_rate_*)
+export_limiter = RateLimiter()
+TOO_MANY_EXPORTS = "You downloaded your data a few times just now. Please wait a few minutes and try again."
 
 
 @router.get("/profile", response_model=ProfileResponse)
@@ -106,3 +114,42 @@ def player_badges(
     the player has earned but not received yet are stored first, so this page is always up to date.
     """
     return BadgesResponse.from_overview(badge_overview(db, current_user.id, zone=zone))
+
+
+@router.get(
+    "/export",
+    response_class=Response,
+    responses={
+        status.HTTP_200_OK: {"content": {"application/json": {}}, "description": "The player's data as a file"},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"description": "Too many downloads inside the window"},
+    },
+)
+def export_my_data(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    zone: tzinfo = Depends(player_time_zone),
+) -> Response:
+    """Download my data (#135): the account, character, quests with their conversations, mistakes,
+    skill records, level test result, decisions, trust, review cards and badges, as one JSON file.
+
+    Built for this request and not kept on the server; it changes nothing. The password hash, the
+    token version and other players' data are never in it. 429 after settings.export_rate_limit
+    downloads inside the window.
+    """
+    settings = get_settings()
+    key = str(current_user.id)
+    window = settings.export_rate_window_seconds
+    raise_if_limited(export_limiter, key, settings.export_rate_limit, window, detail=TOO_MANY_EXPORTS)
+    export_limiter.hit(key, window)
+
+    data = export_player_data(db, current_user)
+    filename = export_filename(datetime.now(zone).date())
+    return Response(
+        content=json.dumps(data, ensure_ascii=False, indent=2),
+        media_type="application/json",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            # Personal data: no browser or proxy keeps a copy
+            "Cache-Control": "no-store",
+        },
+    )

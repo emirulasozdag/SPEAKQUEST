@@ -1,10 +1,11 @@
 """Browser smoke tests for the account actions on the profile page (#106): changing the password
-(#71), resetting the game progress and deleting the account (#33).
+(#71), downloading the player's data (#135), resetting the game progress and deleting the account (#33).
 
 The GameApi's token plays "another device": after a password change it must stop working, after
 a reset or a delete the API must agree with what the page says.
 """
 
+import json
 import re
 
 import httpx
@@ -109,4 +110,37 @@ def test_deleting_the_account_removes_it_for_good(page: Page, console, game_api)
     # Logging in on the page fails the same way
     log_in(page, EMAIL)
     expect(page.get_by_text("Incorrect email or password.")).to_be_visible()
+    assert console.errors == []
+
+
+def test_download_my_data_saves_the_players_file(page: Page, console, game_api):
+    game_api.register_with_character(name="Deniz")
+    open_profile(page)
+
+    with page.expect_download() as download_info:
+        page.get_by_role("button", name="Download my data").click()
+    download = download_info.value
+
+    assert re.fullmatch(r"speakquest-my-data-\d{4}-\d{2}-\d{2}\.json", download.suggested_filename)
+    data = json.loads(open(download.path(), encoding="utf-8").read())
+    assert data["account"]["email"] == EMAIL
+    assert data["character"]["character_name"] == "Deniz"
+    expect(page.get_by_text(f"Your data was downloaded as {download.suggested_filename}.")).to_be_visible()
+    expect(page.get_by_role("button", name="Download my data").first).to_be_enabled()
+    assert console.errors == []
+
+
+def test_the_delete_dialog_offers_a_copy_first(page: Page, console, game_api):
+    game_api.register_with_character()
+    open_profile(page)
+
+    page.get_by_role("button", name="Delete account").click()
+    dialog = page.locator("#delete-account-form")
+    with page.expect_download() as download_info:
+        dialog.get_by_role("button", name="Download my data").click()
+
+    assert download_info.value.suggested_filename.endswith(".json")
+    expect(dialog.get_by_text("Your data was downloaded as")).to_be_visible()
+    # Downloading deletes nothing: the account is still there
+    assert api_login(game_api, PASSWORD).status_code == 200
     assert console.errors == []
