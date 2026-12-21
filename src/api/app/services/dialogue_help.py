@@ -75,13 +75,13 @@ def stored_help(db: Session, user_id: int, message_id: int, kind: HelpKind) -> L
     return LineHelp("ok", message_id, kind, text) if text is not None else None
 
 
-def helps_for(db: Session, message_ids: list[int]) -> dict[int, dict[str, str]]:
+def helps_for(db: Session, message_ids: list[int]) -> dict[int, dict[HelpKind, str]]:
     """Every help already given for these lines, for the conversation history."""
     if not message_ids:
         return {}
-    found: dict[int, dict[str, str]] = {}
+    found: dict[int, dict[HelpKind, str]] = {}
     for help_row in db.scalars(select(MessageHelp).where(MessageHelp.message_id.in_(message_ids))):
-        found.setdefault(help_row.message_id, {})[help_row.kind] = help_row.text
+        found.setdefault(help_row.message_id, {})[HelpKind(help_row.kind)] = help_row.text
     return found
 
 

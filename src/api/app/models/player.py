@@ -8,8 +8,12 @@ from app.core.database import Base
 
 
 class EnglishLevel(StrEnum):
+    """CEFR levels the game supports, lowest first: quest ranges and the level test rely on this order."""
+
+    A1 = "A1"
     A2 = "A2"
     B1 = "B1"
+    B2 = "B2"
 
 
 class LearningGoal(StrEnum):

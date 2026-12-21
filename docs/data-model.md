@@ -64,7 +64,7 @@ Oyuncunun karakteri. Her hesabın en fazla bir profili olur.
 | user_id | int FK → users | unique, cascade |
 | character_name | varchar(30) | boş olamaz |
 | avatar | smallint | 1–3 |
-| english_level | varchar(2) | `A2`, `B1` (ileride A1–B2) |
+| english_level | varchar(2) | `A1`, `A2`, `B1`, `B2` (#113) |
 | learning_goal | varchar(20) | `everyday`, `work`, `grammar` |
 | xp | int | varsayılan 0, yalnızca backend değiştirir |
 | level | int | varsayılan 1, yalnızca backend değiştirir |

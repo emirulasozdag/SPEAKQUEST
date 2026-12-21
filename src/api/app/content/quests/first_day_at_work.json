@@ -5,8 +5,8 @@
   "location": "office",
   "npc": "olivia",
   "target_skills": ["present_simple", "vocabulary_usage"],
-  "min_level": "A2",
-  "max_level": "B1",
+  "min_level": "A1",
+  "max_level": "B2",
   "summary": "You got the job! It is your first day at the front desk of Bright Path Travel. Olivia shows you around, explains your daily tasks and watches you help your first customers.",
   "locked_summary": "Bright Path Travel has news about the customer assistant job.",
   "npc_knows": [

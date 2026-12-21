@@ -80,6 +80,13 @@ SETTING_GUIDE = (
 )
 
 LEVEL_GUIDE = {
+    EnglishLevel.A1: (
+        "The player is A1, a beginner. Speak very slowly and simply: 1-2 very short sentences (about 6-8 words "
+        "each), only the most common words, present simple and past simple only. One idea per sentence. "
+        "No idioms, phrasal verbs or contractions the player may not know. Be patient with one-word answers, "
+        "half sentences and long pauses: take what the player means and go on. If the player seems stuck, "
+        "ask one easy question they can answer with yes, no or one word, or give two short choices."
+    ),
     EnglishLevel.A2: (
         "The player is A2. Speak very simply: 1-2 short sentences (about 10 words each), everyday words, "
         "mostly present and past simple. One idea per sentence. No idioms or phrasal verbs."
@@ -87,6 +94,11 @@ LEVEL_GUIDE = {
     EnglishLevel.B1: (
         "The player is B1. Speak natural everyday English: 2-3 sentences (up to about 18 words each). "
         "Common phrasal verbs and a few idioms are fine, but avoid rare words."
+    ),
+    EnglishLevel.B2: (
+        "The player is B2. Speak naturally, as you would to a confident speaker: 2-4 sentences at a normal pace, "
+        "longer sentences with linking words, common idioms and phrasal verbs, and a range of tenses. "
+        "Do not simplify your English, but keep it everyday and avoid very rare or formal words."
     ),
 }
 

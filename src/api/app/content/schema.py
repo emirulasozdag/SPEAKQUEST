@@ -356,10 +356,15 @@ class PlacementTest(_ContentModel):
     @model_validator(mode="after")
     def check_test(self) -> "PlacementTest":
         _require_unique([question.id for question in self.questions], "placement question")
+        # Every skill is tested at A2 and B1; A1 and B2 add a few questions at the ends (#113), so the
+        # test stays short while it can still tell a beginner from A2 and B2 from B1.
         for skill in SkillCategory:
             levels = {question.level for question in self.questions if question.skill == skill}
-            if levels != set(EnglishLevel):
+            if not {EnglishLevel.A2, EnglishLevel.B1} <= levels:
                 raise ValueError(f"skill {skill.value!r} needs one A2 and one B1 question at least")
+        for level in (EnglishLevel.A1, EnglishLevel.B2):
+            if not any(question.level == level for question in self.questions):
+                raise ValueError(f"the test needs at least one {level.value} question")
         return self
 
 

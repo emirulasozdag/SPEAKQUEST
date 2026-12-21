@@ -5,8 +5,8 @@
   "location": "apartment",
   "npc": "alex",
   "target_skills": ["present_simple"],
-  "min_level": "A2",
-  "max_level": "B1",
+  "min_level": "A1",
+  "max_level": "B2",
   "summary": "You have just moved to London and arrive at Linden House with two suitcases. Your neighbour Alex is carrying boxes up the stairs. Introduce yourself and tell Alex a little about your life.",
   "culture_notes": [
     { "phrase": "flat", "note": "British English for an apartment. Alex lives in flat 3B; an American would say apartment 3B." },

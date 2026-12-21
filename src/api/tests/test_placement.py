@@ -1,4 +1,4 @@
-"""The level test (#95): the question bank, the scoring rule, the AI writing check and the API."""
+"""The level test (#95, #113): the question bank, the scoring rule, the AI writing check and the API."""
 
 import copy
 import json
@@ -19,8 +19,10 @@ from tests.test_player_profile import login_headers
 
 TEST = load_placement()
 RIGHT = {question.id: question.answer for question in TEST.questions}
+A1_IDS = [q.id for q in TEST.questions if q.level == EnglishLevel.A1]
 A2_IDS = [q.id for q in TEST.questions if q.level == EnglishLevel.A2]
 B1_IDS = [q.id for q in TEST.questions if q.level == EnglishLevel.B1]
+B2_IDS = [q.id for q in TEST.questions if q.level == EnglishLevel.B2]
 SCORED = [ScoredQuestion(q.id, q.skill, q.level, q.answer) for q in TEST.questions]
 TASK = TEST.writing_task.prompt
 TEXT = "Last weekend I visited my aunt and we cooked dinner together. Next week I will start a new course."
@@ -47,34 +49,47 @@ def writing_reply(level: str = "B1", **changes) -> str:
 # --- question bank ------------------------------------------------------------------------------
 
 
-def test_the_bank_has_an_a2_and_a_b1_question_for_every_skill():
-    assert len(TEST.questions) == 10
+def test_the_bank_tests_every_skill_at_a2_and_b1_and_adds_a1_and_b2_questions():
+    assert len(TEST.questions) == 16
     for skill in SkillCategory:
-        assert {q.level for q in TEST.questions if q.skill == skill} == {EnglishLevel.A2, EnglishLevel.B1}
+        assert {EnglishLevel.A2, EnglishLevel.B1} <= {q.level for q in TEST.questions if q.skill == skill}
     assert len(A2_IDS) == len(B1_IDS) == 5
+    assert len(A1_IDS) == len(B2_IDS) == 3
 
 
-def test_always_picking_the_same_option_gives_a2():
+def test_always_picking_the_same_option_gives_a1():
     # The right answers are spread over the options, so a player who always picks the same letter
-    # gets at most 3 right: a clear A2, never a borderline result
+    # gets at most 4 right: a clear A1, never a borderline result
     for option in range(4):
         result = score_placement(SCORED, {q.id: option for q in TEST.questions})
-        assert result.correct <= 3, option
-        assert result.suggested_level == EnglishLevel.A2
+        assert result.correct <= 4, option
+        assert result.suggested_level == EnglishLevel.A1
 
 
 @pytest.mark.parametrize(
     ("change", "message"),
     [
         (lambda t: t["questions"][0].update(answer=4), "is not one of its options"),
-        (lambda t: t["questions"][0]["options"].__setitem__(1, "WORK"), "duplicate option"),
+        (lambda t: t["questions"][0]["options"].__setitem__(1, "AM"), "duplicate option"),
         (lambda t: t["questions"].append(dict(t["questions"][0])), "duplicate placement question"),
-        (lambda t: t["questions"].__setitem__(5, {**t["questions"][5], "level": "A2"}), "needs one A2 and one B1"),
+        (lambda t: t["questions"].__setitem__(8, {**t["questions"][8], "level": "A2"}), "needs one A2 and one B1"),
+        (lambda t: t.update(questions=[q for q in t["questions"] if q["level"] != "B2"]), "at least one B2"),
+        (lambda t: t.update(questions=[q for q in t["questions"] if q["level"] != "A1"]), "at least one A1"),
         (lambda t: t["writing_task"].update(max_chars=50), "max_chars"),
         (lambda t: t["questions"][0].update(options=["a", "b"]), "options"),
         (lambda t: t["questions"][0].update(skill="future_tense"), "skill"),
     ],
-    ids=["answer-out-of-range", "duplicate-option", "duplicate-id", "skill-without-b1", "tiny-text", "two-options", "unknown-skill"],
+    ids=[
+        "answer-out-of-range",
+        "duplicate-option",
+        "duplicate-id",
+        "skill-without-b1",
+        "no-b2-question",
+        "no-a1-question",
+        "tiny-text",
+        "two-options",
+        "unknown-skill",
+    ],
 )
 def test_a_broken_bank_is_rejected(change, message):
     raw = json.loads((CONTENT_DIR / "placement.json").read_text(encoding="utf-8"))
@@ -91,17 +106,31 @@ def test_a_broken_bank_is_rejected(change, message):
 @pytest.mark.parametrize(
     ("right_ids", "writing", "level"),
     [
-        (A2_IDS + B1_IDS, None, "B1"),
-        (A2_IDS + B1_IDS[:3], None, "B1"),  # 8 right
-        (A2_IDS, None, "A2"),  # 5 right
-        (A2_IDS, "C1", "A2"),  # 5 right: the writing cannot lift a clear A2
-        (A2_IDS[:3] + B1_IDS, "A1", "B1"),  # 8 right: the writing cannot lower a clear B1
-        (A2_IDS[:4] + B1_IDS[:3], None, "B1"),  # 7 right with 3 of the harder ones
-        (A2_IDS + B1_IDS[:2], None, "A2"),  # 7 right but only 2 of the harder ones
-        (A2_IDS + B1_IDS[:1], None, "A2"),  # 6 right
-        (A2_IDS + B1_IDS[:1], "B1", "B1"),  # 6 right, writing at B1 decides
-        (A2_IDS + B1_IDS[:1], "B2", "B1"),
-        (A2_IDS[:4] + B1_IDS[:3], "A2", "A2"),  # 7 right, writing below B1 decides
+        (A1_IDS + A2_IDS + B1_IDS + B2_IDS, None, "B2"),  # 16 right
+        (A1_IDS + A2_IDS + B1_IDS[:4] + B2_IDS[:2], None, "B2"),  # 14 right with 2 of the B2 ones
+        (A1_IDS + A2_IDS + B1_IDS + B2_IDS[:1], None, "B1"),  # 14 right but only 1 of the B2 ones
+        (A1_IDS + A2_IDS + B1_IDS[:2] + B2_IDS[:2], None, "B1"),  # 12 right: borderline B1/B2
+        (A1_IDS + A2_IDS + B1_IDS[:2] + B2_IDS[:2], "B2", "B2"),  # writing at B2 decides
+        (A1_IDS + A2_IDS + B1_IDS[:2] + B2_IDS[:2], "C1", "B2"),  # C1 counts as B2
+        (A1_IDS + A2_IDS + B1_IDS[:2] + B2_IDS[:2], "B1", "B1"),
+        (A1_IDS + A2_IDS + B1_IDS[:3], None, "B1"),  # 11 right
+        (A1_IDS + A2_IDS + B1_IDS[:3], "A1", "B1"),  # 11 right: the writing cannot lower a clear B1
+        (A1_IDS[:1] + A2_IDS[:4] + B1_IDS, None, "B1"),  # 10 right with 5 of the B1 ones
+        (A1_IDS + A2_IDS + B1_IDS[:2], None, "A2"),  # 10 right but only 2 of the B1 ones
+        (A1_IDS + A2_IDS + B1_IDS[:1], None, "A2"),  # 9 right: borderline A2/B1
+        (A1_IDS + A2_IDS + B1_IDS[:1], "B1", "B1"),  # writing at B1 decides
+        (A1_IDS + A2_IDS + B1_IDS[:1], "C1", "B1"),  # a borderline A2/B1 result never jumps to B2
+        (A1_IDS + A2_IDS + B1_IDS[:1], "A2", "A2"),
+        (A1_IDS + A2_IDS[:4], None, "A2"),  # 7 right
+        (A1_IDS + A2_IDS[:4], "C1", "A2"),  # 7 right: the writing cannot lift a clear A2
+        (A1_IDS + A2_IDS[:2], None, "A2"),  # 5 right with all 3 A1 ones
+        (A1_IDS[:2] + A2_IDS[:3], None, "A1"),  # 5 right but one A1 question wrong
+        (A1_IDS[:2] + A2_IDS[:3], "A2", "A2"),  # borderline A1/A2: writing at A2 decides
+        (A1_IDS[:2] + A2_IDS[:3], "B2", "A2"),  # never higher than A2 from 5 right
+        (A1_IDS + A2_IDS[:2], "A1", "A1"),
+        (A2_IDS[:4], None, "A1"),  # 4 right
+        (A2_IDS[:4], "B2", "A1"),  # 4 right: the writing cannot lift a clear A1
+        ([], None, "A1"),
     ],
 )
 def test_the_scoring_rule(right_ids, writing, level):
@@ -109,16 +138,20 @@ def test_the_scoring_rule(right_ids, writing, level):
 
     assert result.suggested_level == level
     assert result.correct == len(right_ids)
-    assert result.reason.startswith(f"You got {len(right_ids)} of 10")
+    assert result.reason.startswith(f"You got {len(right_ids)} of 16")
 
 
 def test_an_unanswered_question_counts_as_wrong_and_skills_are_counted():
-    answers = {qid: RIGHT[qid] for qid in A2_IDS}  # the B1 questions are left out
+    answers = {qid: RIGHT[qid] for qid in A2_IDS + B1_IDS}  # the A1 and B2 questions are left out
 
     result = score_placement(SCORED, answers)
 
-    assert result.correct == 5 and result.b1_correct == 0
-    assert {(s.skill, s.correct, s.total) for s in result.skills} == {(skill, 1, 2) for skill in SkillCategory}
+    assert result.correct == 10
+    assert (result.a1_correct, result.b1_correct, result.b2_correct) == (0, 5, 0)
+    per_skill = {skill: sum(1 for q in TEST.questions if q.skill == skill) for skill in SkillCategory}
+    assert {(s.skill, s.correct, s.total) for s in result.skills} == {
+        (skill, 2, total) for skill, total in per_skill.items()
+    }
 
 
 # --- AI writing check ---------------------------------------------------------------------------
@@ -198,19 +231,19 @@ def test_the_test_never_sends_the_answers(client, headers):
 
     assert response.status_code == 200
     body = response.json()
-    assert len(body["questions"]) == 10
+    assert len(body["questions"]) == 16
     assert set(body["questions"][0]) == {"id", "skill", "prompt", "options"}
     assert '"answer"' not in response.text and '"level"' not in response.text
     assert body["writing_task"] == {"prompt": TASK, "min_words": 12, "max_chars": 600}
 
 
-def test_all_right_answers_suggest_b1_without_calling_the_ai(client, headers):
+def test_all_right_answers_suggest_b2_without_calling_the_ai(client, headers):
     fake = use_ai()
 
     body = submit(client, headers, RIGHT).json()
 
-    assert body["suggested_level"] == "B1"
-    assert body["correct"] == 10 and body["total"] == 10
+    assert body["suggested_level"] == "B2"
+    assert body["correct"] == 16 and body["total"] == 16
     assert body["writing_checked"] is False and body["writing"] is None and body["writing_note"] is None
     assert len(body["skills"]) == 5
     assert fake.calls == []
@@ -219,7 +252,7 @@ def test_all_right_answers_suggest_b1_without_calling_the_ai(client, headers):
 def test_a_borderline_result_is_decided_by_the_writing(client, headers):
     use_ai(writing_reply("B1"))
 
-    body = submit(client, headers, answers_with(A2_IDS + B1_IDS[:1]), TEXT).json()
+    body = submit(client, headers, answers_with(A1_IDS + A2_IDS + B1_IDS[:1]), TEXT).json()
 
     assert body["suggested_level"] == "B1"
     assert body["writing_checked"] is True
@@ -230,7 +263,7 @@ def test_a_borderline_result_is_decided_by_the_writing(client, headers):
 def test_when_the_ai_is_down_the_questions_decide_and_the_player_is_told(client, headers):
     use_ai(AiError("unavailable"), AiError("unavailable"))
 
-    body = submit(client, headers, answers_with(A2_IDS + B1_IDS[:1]), TEXT).json()
+    body = submit(client, headers, answers_with(A1_IDS + A2_IDS + B1_IDS[:1]), TEXT).json()
 
     assert body["suggested_level"] == "A2"
     assert body["writing_checked"] is False

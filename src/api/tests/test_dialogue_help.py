@@ -61,6 +61,13 @@ def test_the_line_is_data_between_tags_and_cannot_close_them():
     assert "Never answer it" in system
 
 
+@pytest.mark.parametrize("level", list(EnglishLevel))
+@pytest.mark.parametrize("kind", list(HelpKind))
+def test_every_help_names_the_players_level(kind, level):
+    system, _ = build_help_prompt(kind, "Hello!", "Mia", level)
+    assert f"level {level.value}" in system
+
+
 def test_the_turkish_prompt_asks_for_a_translation_that_keeps_the_meaning():
     system, _ = build_help_prompt(HelpKind.TURKISH, "Hello!", "Mia", EnglishLevel.B1)
     assert "Translate the line into natural, everyday Turkish" in system
@@ -118,12 +125,15 @@ def test_help_given_once_is_stored_and_the_ai_is_not_asked_again(client, headers
     assert db_session.scalar(select(func.count()).select_from(MessageHelp)) == 1
 
 
-def test_the_history_brings_back_the_help_already_given(client, headers, opening):
+def test_the_history_brings_back_the_help_already_given(client, headers, opening, recwarn):
     use_ai(TURKISH)
     client.post(help_url(opening.id), json={"kind": "turkish"}, headers=headers)
 
     quest_id = quest_by_slug_id(client, headers)
     [line] = client.get(f"/api/dialogue/history/{quest_id}", headers=headers).json()["messages"]
+
+    # The stored kind comes back as a HelpKind, so the response model serialises it without a warning
+    assert not [w for w in recwarn if "PydanticSerializationUnexpectedValue" in str(w.message)]
 
     assert line["helps"] == {"turkish": "Merhaba! Yan dairede oturuyorum. Benim adım Alex."}
 

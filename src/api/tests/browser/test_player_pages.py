@@ -58,7 +58,7 @@ def play_first_quest(game_api, use_ai) -> None:
 # --- level test (#95) ----------------------------------------------------------------------------
 
 
-def test_the_level_test_suggests_b1_and_the_character_form_takes_it(page: Page, console, game_api):
+def test_the_level_test_suggests_b2_and_the_character_form_takes_it(page: Page, console, game_api):
     game_api.register()
     log_in(page, EMAIL)
     expect(page).to_have_url(re.compile(r"/pages/character\.html$"))
@@ -67,22 +67,22 @@ def test_the_level_test_suggests_b1_and_the_character_form_takes_it(page: Page, 
     expect(page.get_by_role("heading", name="Find your level")).to_be_visible()
     # Sending before every question is answered is refused on the page
     page.get_by_role("button", name="See my level").click()
-    expect(page.get_by_text("Answer every question first (10 left)")).to_be_visible()
+    expect(page.get_by_text("Answer every question first (16 left)")).to_be_visible()
 
     answer_level_test(page, right=True)
     page.get_by_role("button", name="See my level").click()
 
-    expect(page.locator("#result-title")).to_have_text("B1")
-    expect(page.get_by_text("You got 10 of 10 questions right")).to_be_visible()
+    expect(page.locator("#result-title")).to_have_text("B2")
+    expect(page.get_by_text("You got 16 of 16 questions right")).to_be_visible()
     expect(page.get_by_text("Your skill scores now start from these results.")).to_be_visible()
-    page.get_by_role("link", name="Use B1").click()
+    page.get_by_role("link", name="Use B2").click()
 
-    expect(page).to_have_url(re.compile(r"/pages/character\.html\?level=B1$"))
-    expect(page.get_by_label("Your English level")).to_have_value("B1")
-    expect(page.get_by_text("B1 was suggested by your level test. You can still change it.")).to_be_visible()
+    expect(page).to_have_url(re.compile(r"/pages/character\.html\?level=B2$"))
+    expect(page.get_by_label("Your English level")).to_have_value("B2")
+    expect(page.get_by_text("B2 was suggested by your level test. You can still change it.")).to_be_visible()
     page.get_by_label("Character name").fill("Deniz")
     page.get_by_role("button", name="Move to London").click()
-    expect(page.get_by_text("Level 1 · B1")).to_be_visible()
+    expect(page.get_by_text("Level 1 · B2")).to_be_visible()
 
     # The result is where every skill starts, before the first conversation (#120)
     page.goto("/pages/progress.html")
@@ -106,7 +106,7 @@ def test_the_level_test_leaves_practised_skills_alone(page: Page, console, game_
     assert console.errors == []
 
 
-def test_a_weak_level_test_suggests_a2(page: Page, console, game_api):
+def test_a_weak_level_test_suggests_a1(page: Page, console, game_api):
     game_api.register()
     logged_in(page, landing="character")
     page.goto("/pages/placement.html?from=character")
@@ -114,8 +114,8 @@ def test_a_weak_level_test_suggests_a2(page: Page, console, game_api):
     answer_level_test(page, right=False)
     page.get_by_role("button", name="See my level").click()
 
-    expect(page.locator("#result-title")).to_have_text("A2")
-    expect(page.get_by_role("link", name="Use A2")).to_have_attribute("href", re.compile(r"level=A2$"))
+    expect(page.locator("#result-title")).to_have_text("A1")
+    expect(page.get_by_role("link", name="Use A1")).to_have_attribute("href", re.compile(r"level=A1$"))
     assert console.errors == []
 
 

@@ -59,6 +59,21 @@ def test_every_skill_category_and_only_this_quests_actions_are_listed():
     assert "viewing_positive" not in system  # an action of another quest
 
 
+@pytest.mark.parametrize("level", list(EnglishLevel))
+def test_every_level_gets_its_own_npc_language_and_no_other(level):
+    system = build_prompt(job_interview_context(level), "Hi").system
+
+    assert f"The player is {level.value}" in LEVEL_GUIDE[level]
+    assert LEVEL_GUIDE[level] in system
+    assert all(LEVEL_GUIDE[other] not in system for other in EnglishLevel if other != level)
+
+
+def test_a1_npcs_help_a_stuck_player_and_b2_npcs_do_not_simplify():
+    assert "one-word answers" in LEVEL_GUIDE[EnglishLevel.A1] and "stuck" in LEVEL_GUIDE[EnglishLevel.A1]
+    assert "Do not simplify" in LEVEL_GUIDE[EnglishLevel.B2]
+    assert len(set(LEVEL_GUIDE.values())) == len(EnglishLevel)
+
+
 def test_the_npc_language_depends_on_the_player_level():
     a2 = build_prompt(job_interview_context(EnglishLevel.A2), "Hi").system
     b1 = build_prompt(job_interview_context(EnglishLevel.B1), "Hi").system
