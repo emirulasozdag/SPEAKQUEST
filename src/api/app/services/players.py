@@ -11,7 +11,7 @@ from app.models.badge import PlayerBadge
 from app.models.content import QuestTemplate
 from app.models.dialogue import DialogueMessage, MessageHelp
 from app.models.learning import LanguageError, PlacementSkill, SkillObservation
-from app.models.player import PlayerProfile
+from app.models.player import DEFAULT_EXPLANATION_LANGUAGE, PlayerProfile
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
 from app.models.story import NpcRelationship, StoryDecision, StoryState
 from app.engines.learning import SkillScore
@@ -77,6 +77,11 @@ def _apply_character_fields(profile: PlayerProfile, data: ProfileUpdateRequest) 
     profile.avatar = data.avatar
     profile.english_level = data.english_level
     profile.learning_goal = data.learning_goal
+    # A request without the field never switches the language back to Turkish
+    if data.explanation_language is not None:
+        profile.explanation_language = data.explanation_language.value
+    elif profile.explanation_language is None:
+        profile.explanation_language = DEFAULT_EXPLANATION_LANGUAGE.value
 
 
 def delete_progress(db: Session, user_id: int) -> None:

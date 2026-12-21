@@ -66,6 +66,7 @@ Oyuncunun karakteri. Her hesabın en fazla bir profili olur.
 | avatar | smallint | 1–3 |
 | english_level | varchar(2) | `A1`, `A2`, `B1`, `B2` (#113) |
 | learning_goal | varchar(20) | `everyday`, `work`, `grammar` |
+| explanation_language | varchar(2) | `tr`, `en`; varsayılan `tr`, CHECK kısıtlı (#133). Hata açıklamalarının dili; NPC ve geri bildirim cümlesi her zaman İngilizce |
 | xp | int | varsayılan 0, yalnızca backend değiştirir |
 | level | int | varsayılan 1, yalnızca backend değiştirir |
 | created_at, updated_at | timestamptz | |
@@ -263,7 +264,8 @@ silinirken mesajlardan önce silinir.
 | category | varchar(30) | `present_simple`, `past_simple`, `question_formation`, `prepositions`, `vocabulary_usage` |
 | original | text | |
 | corrected | text | |
-| explanation | text | |
+| explanation | text | tek kısa cümle |
+| explanation_language | varchar(2) | `tr`, `en`; varsayılan `tr`, CHECK kısıtlı (#133). Açıklamanın yazıldığı dil, yani isteğin gönderildiği andaki oyuncu ayarı; ayar sonradan değişse de eski açıklama kendi diliyle gösterilir |
 | created_at | timestamptz | |
 
 ### `skill_observations` · uygulandı (#12; puanlar #16)
@@ -294,7 +296,7 @@ aşıyorsa `422`, karakter ya da aktif görev yoksa `409`. Dil modeline yalnızc
 kısa bir hikâye özeti, son mesajlar ve oyuncunun pratik odağı (bir beceri adı, #20) gider. Cevap doğrulandıktan sonra tek transaction'da oyuncu
 mesajı (`communication_success` ile) ve NPC cevabı saklanır, hatalar ve fırsatlar Learning Engine
 üzerinden yazılır (mesaj anlaşılmadıysa hiçbiri yazılmaz ve `corrections` boş döner, #125), önerilen hikâye aksiyonu Story Engine'e (`apply_suggested_action`) iletilir. Cevap
-`npc_reply`, `communication_success`, `corrections` (`original → corrected` + Türkçe açıklama),
+`npc_reply`, `communication_success`, `corrections` (`original → corrected` + açıklama ve `explanation_language`; #133),
 `feedback`, `story_action` (`suggested`, `accepted`) ve saklanan iki mesajı içerir. Dil modeli
 yapılandırılmamışsa, hata verirse ya da geçersiz cevap dönerse yine `200` döner ama
 `status: "ai_unavailable"` ve yedek NPC cümlesiyle; hiçbir şey saklanmaz, oyuncu mesajı tekrar

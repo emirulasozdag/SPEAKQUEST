@@ -37,7 +37,7 @@ class Mistake:
     category: SkillCategory
     original: str
     corrected: str
-    # Turkish, like the explanations the AI gives (#133)
+    # Turkish: demo mistakes are stored with the default explanation language, tr (#133)
     explanation: str
 
 

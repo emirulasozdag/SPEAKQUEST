@@ -12,6 +12,7 @@ from app.engines.learning import (
     TargetReason,
     example_sentence,
 )
+from app.models.player import ExplanationLanguage
 
 # What each target reason means, in the player's words. The engine only returns the code. The
 # sentences describe the skill itself, so they stay true for every place in the ranking, not only
@@ -105,8 +106,9 @@ class LanguageErrorOut(BaseModel):
     category: SkillCategory
     original: str
     corrected: str
-    # One short sentence in Turkish
+    # One short sentence, in the language named by explanation_language (#133)
     explanation: str
+    explanation_language: ExplanationLanguage = ExplanationLanguage.TR
     created_at: datetime
     quest_id: int
     quest_title: str

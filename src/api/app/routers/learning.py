@@ -47,6 +47,7 @@ def language_errors(
                 original=entry.error.original,
                 corrected=entry.error.corrected,
                 explanation=entry.error.explanation,
+                explanation_language=entry.error.explanation_language,
                 created_at=entry.error.created_at,
                 quest_id=entry.quest_id,
                 quest_title=entry.quest_title,

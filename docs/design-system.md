@@ -77,8 +77,9 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
 - **Konuşma balonları:** `.sq-bubble-npc` (soldaki küçük portre `.sq-bubble-row` ile) ve
   `.sq-bubble-player`. Düzeltmeler `.sq-wrong` / `.sq-right` ile gösterilir.
 - **Mesaj notları (#120):** `.sq-turn-feedback` içinde AI'ın cümlesi `.sq-feedback`, iyi kullanılan beceriler
-  `.sq-well-used`, yeniden yazılan düzeltilmiş cümlenin işareti `.sq-practice-note`. Türkçe açıklamalar
-  `components/explanation.js` ile yazılır: `lang="tr"` ve "Açıklama:" etiketi.
+  `.sq-well-used`, yeniden yazılan düzeltilmiş cümlenin işareti `.sq-practice-note`. Açıklamalar
+  `components/explanation.js` ile yazılır; her biri kendi dilini taşır (#133): Türkçe için `lang="tr"` ve
+  "Açıklama:", İngilizce için `lang="en"` ve "Explanation:" etiketi.
 - **Cümle yardımı (#137):** her NPC cümlesinin altındaki `.sq-line-tools` satırında **Listen** ve **Help**
   yan yanadır. **Help** (`aria-expanded`, `aria-controls`) iki seçeneği açar: "Say it more simply" ve
   "Türkçesi". Cevap `.sq-line-help-text` olarak cümlenin altına yazılır; Türkçesi `lang="tr"` taşır. Bir

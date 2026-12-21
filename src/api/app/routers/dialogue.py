@@ -81,7 +81,13 @@ def send_message(
         npc_reply=turn.npc_reply,
         communication_success=analysis.communication_success,
         corrections=[
-            CorrectionOut(category=e.category, original=e.original, corrected=e.corrected, explanation=e.explanation)
+            CorrectionOut(
+                category=e.category,
+                original=e.original,
+                corrected=e.corrected,
+                explanation=e.explanation,
+                explanation_language=turn.explanation_language,
+            )
             for e in analysis.detected_errors
         ],
         feedback=turn.player_message.feedback,

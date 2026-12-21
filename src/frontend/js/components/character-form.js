@@ -12,6 +12,7 @@ function characterFields(form) {
     avatar: form.querySelector("#avatar"),
     english_level: form.querySelector("#english-level"),
     learning_goal: form.querySelector("#learning-goal"),
+    explanation_language: form.querySelector("#explanation-language"),
   };
 }
 
@@ -22,6 +23,7 @@ function readCharacter(form) {
     avatar: Number(data.get("avatar")),
     english_level: data.get("english_level"),
     learning_goal: data.get("learning_goal"),
+    explanation_language: data.get("explanation_language"),
   };
 }
 
@@ -40,6 +42,7 @@ export function fillCharacterForm(form, profile) {
   form.querySelector(`#avatar-${profile.avatar}`).checked = true;
   form.querySelector("#english-level").value = profile.english_level;
   form.querySelector("#learning-goal").value = profile.learning_goal;
+  form.querySelector("#explanation-language").value = profile.explanation_language;
 }
 
 // Preselects the level the level test suggested (?level=A1 to B2, #95, #113) and says where it came from.

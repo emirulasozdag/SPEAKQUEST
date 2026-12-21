@@ -201,7 +201,7 @@ function correctionItem(fix) {
   right.className = "sq-right";
   right.textContent = fix.corrected;
   change.append(wrong, " → ", right);
-  item.append(category, change, explanationNote(fix.explanation));
+  item.append(category, change, explanationNote(fix.explanation, undefined, fix.explanation_language));
   return item;
 }
 
