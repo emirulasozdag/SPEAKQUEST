@@ -1,7 +1,7 @@
 """add explanation language to player profiles and language errors
 
 Revision ID: d2f8a61b7c35
-Revises: b5e81c3d9f27
+Revises: c8a4f1e6b2d0
 Create Date: 2026-12-21 12:00:00.000000
 """
 from typing import Sequence, Union
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 
 revision: str = 'd2f8a61b7c35'
-down_revision: Union[str, None] = 'b5e81c3d9f27'
+down_revision: Union[str, None] = 'c8a4f1e6b2d0'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

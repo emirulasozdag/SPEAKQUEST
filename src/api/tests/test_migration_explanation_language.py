@@ -19,7 +19,7 @@ from sqlalchemy.exc import IntegrityError
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "")
 API_DIR = Path(__file__).resolve().parents[1]
 
-BEFORE = "b5e81c3d9f27"  # the head before this migration
+BEFORE = "c8a4f1e6b2d0"  # the head before this migration
 THIS = "d2f8a61b7c35"
 
 pytestmark = pytest.mark.skipif(
