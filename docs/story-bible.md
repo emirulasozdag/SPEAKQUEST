@@ -281,6 +281,15 @@ Dashboard'daki "People you know" paneli dört NPC'yi aynı düzeyle gösterir (J
 know you / Friend ve güven puanı). Düzey `GET /api/story/state` cevabındaki `level` alanından gelir;
 böylece NPC'nin söyledikleriyle oyuncunun gördüğü aynıdır.
 
+### Serbest sohbet (#139)
+
+Bir görev bitince o görevin NPC'siyle yeniden konuşulabilir (`pages/chat.html`; haritada NPC'nin
+yanındaki "Chat" düğmesi ve son sayfasındaki bağlantı). Sohbetin hedefi, ödülü ve hikâyeye etkisi
+yoktur: NPC hikâye özetini ve oyuncuya karşı hissini bilir, ama sohbet güveni, kararları ya da sonu
+değiştirmez. Konu oyuncunun en zayıf becerisinden önerilir (`choose_practice_focus`), oyuncu
+değiştirebilir. NPC ilk cümleyi o konuya uygun bir soruyla açar (`OPENING_QUESTIONS`). Sohbet
+sekiz oyuncu mesajından sonra NPC'nin vedasıyla biter ve görevdeki gibi bir özet gösterir.
+
 Adaptive Quest Engine için iki karar da "yardım et" seçildiğinde bölüm 2 ve 3'te hem Past
 Simple (The Job Interview, The Missing Backpack) hem Question Formation (The Flat Viewing, The
 Missing Backpack) çalıştıran görevler açık olur. README'deki demo kuralı (iki farklı oyuncuya

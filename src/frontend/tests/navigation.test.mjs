@@ -43,6 +43,7 @@ test("the login address carries the page to come back to and whether the session
 
 test("pages without their own menu item mark the one they belong to", () => {
   assert.equal(menuPageFor("/pages/dialogue.html"), "/pages/map.html");
+  assert.equal(menuPageFor("/pages/chat.html"), "/pages/map.html");
   assert.equal(menuPageFor("/pages/report.html"), "/pages/progress.html");
   assert.equal(menuPageFor("/pages/ending.html"), "/pages/journal.html");
   assert.equal(menuPageFor("/pages/errors.html"), "/pages/progress.html");

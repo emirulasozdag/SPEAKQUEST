@@ -8,7 +8,7 @@ only ask about lines of their own conversations.
 import time
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -16,8 +16,9 @@ from app.core.config import get_settings
 from app.models.content import Npc, QuestTemplate
 from app.models.dialogue import DialogueMessage, HelpKind, MessageHelp, MessageRole
 from app.models.player import EnglishLevel, PlayerProfile
-from app.models.quest_progress import QuestProgress
+from app.models.free_chat import FreeChat
 from app.services.ai.client import AiClient
+from app.services.conversations import message_owner, with_place
 from app.services.ai.help import ask_for_help
 
 
@@ -48,17 +49,16 @@ class _Line:
 
 
 def _own_line(db: Session, user_id: int, message_id: int) -> _Line:
+    # A line of the player's quests or free chats (#139)
     row = db.execute(
-        select(DialogueMessage, Npc.name, PlayerProfile.english_level)
-        .join(QuestProgress, QuestProgress.id == DialogueMessage.quest_progress_id)
-        .join(QuestTemplate, QuestTemplate.id == QuestProgress.quest_template_id)
-        .join(Npc, Npc.id == QuestTemplate.npc_id)
-        .join(PlayerProfile, PlayerProfile.user_id == QuestProgress.user_id)
-        .where(DialogueMessage.id == message_id, QuestProgress.user_id == user_id)
+        with_place(select(DialogueMessage, func.coalesce(QuestTemplate.npc_id, FreeChat.npc_id)))
+        .where(DialogueMessage.id == message_id, message_owner(user_id))
     ).first()
-    if row is None:
+    level = db.scalar(select(PlayerProfile.english_level).where(PlayerProfile.user_id == user_id))
+    if row is None or level is None:
         raise HelpNotFoundError
-    message, npc, level = row
+    message, npc_id = row
+    npc = db.scalar(select(Npc.name).where(Npc.id == npc_id))
     if message.role != MessageRole.NPC:
         raise HelpRefusedError
     return _Line(message, npc, EnglishLevel(level))

@@ -1,0 +1,59 @@
+// Free chat wording (#139). Pure functions, so they are tested without a browser
+// (tests/chat.test.mjs).
+
+import { skillLabel } from "./skills.js";
+
+// "3 of 8 messages"
+export function messagesText(sent, max) {
+  return `${sent} of ${max} ${max === 1 ? "message" : "messages"}`;
+}
+
+// The line under the conversation header
+export function chatStatusText(chat) {
+  if (chat.status === "finished") return "This chat has ended.";
+  const left = chat.max_messages - chat.player_messages;
+  if (left === 1) return `You can send one more message. Then ${chat.npc_name} will say goodbye.`;
+  return `You've sent ${messagesText(chat.player_messages, chat.max_messages)}.`;
+}
+
+// Why no chat can start, or null when one can
+export function startBlockedText(options) {
+  if (!options.partners.length) {
+    return "Finish a quest first. Then you can chat with the person you met.";
+  }
+  if (options.quest_active) {
+    return "Finish your current quest before starting a chat.";
+  }
+  return null;
+}
+
+// The summary's line about mistakes. Mistakes are only counted in messages the NPC understood, so
+// "no mistakes" is not praise when the NPC did not understand the player.
+export function mistakesText(summary, npcName) {
+  if (summary.top_category) {
+    const where = summary.understood < summary.messages_sent
+      ? `Mistakes found in the messages ${npcName} understood`
+      : "Mistakes in this chat";
+    return `${where}: ${summary.mistakes}. Most common type: ${skillLabel(summary.top_category)}.`;
+  }
+  if (!summary.messages_sent) return "";
+  if (!summary.understood) return "Try shorter, clearer sentences next time.";
+  if (summary.understood < summary.messages_sent) return `No mistakes were found in the messages ${npcName} understood.`;
+  return "No mistakes found. Well done!";
+}
+
+// "Chat with Alex · 21 Dec" for the list of past chats
+export function pastChatTitle(chat, locale = undefined) {
+  const day = new Date(chat.started_at).toLocaleDateString(locale, { day: "numeric", month: "short" });
+  return `Chat with ${chat.npc_name} · ${day}`;
+}
+
+export function chatUrl(chatId) {
+  return `/pages/chat.html?chat=${encodeURIComponent(chatId)}`;
+}
+
+// The ?chat= id of the page's address, or null
+export function chatIdFrom(search) {
+  const value = new URLSearchParams(search).get("chat");
+  return value && /^\d+$/.test(value) ? Number(value) : null;
+}

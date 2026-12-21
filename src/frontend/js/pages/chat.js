@@ -1,0 +1,494 @@
+// Chat page (#139): free chats with the people of completed quests. No goals, XP or story; the
+// replies, corrections, message count and the end of a chat all come from the API.
+
+import {
+  ApiError,
+  finishChat,
+  getChat,
+  getChatOptions,
+  getChats,
+  handleApiError,
+  sendChatMessage,
+  startChat,
+} from "../api.js";
+import { chatIdFrom, chatStatusText, chatUrl, mistakesText, pastChatTitle, startBlockedText } from "../components/chat.js";
+import { conversationView } from "../components/conversation.js";
+import { showAlert } from "../components/form.js";
+import { isPractice } from "../components/notebook.js";
+import { emptyNote } from "../components/page-state.js";
+import { portraitUrl } from "../components/quests.js";
+import { SKILLS, skillLabel } from "../components/skills.js";
+import { aiUnavailableText } from "../components/status.js";
+import { createSpeaker } from "../components/voice.js";
+
+const loading = document.querySelector("#chat-loading");
+const alertBox = document.querySelector("#chat-alert");
+const content = document.querySelector("#chat-content");
+const conversation = document.querySelector("#conversation");
+const pendingBox = document.querySelector("#pending-turn");
+const form = document.querySelector("#chat-form");
+const input = document.querySelector("#chat-message");
+const counter = document.querySelector("#chat-count");
+const sendButton = document.querySelector("#chat-send");
+const endButton = document.querySelector("#chat-end");
+const retryBox = document.querySelector("#retry-box");
+
+const state = {
+  chat: null,
+  // Opening a chat, sending a message or ending a chat is running: the page does one at a time
+  busy: false,
+  // The corrected sentence "Write it correctly" put in the reply box, until a message is sent
+  practiceSentence: null,
+};
+
+const voice = createSpeaker();
+
+function portrait() {
+  const image = document.createElement("img");
+  image.className = "sq-portrait sq-portrait-sm";
+  image.src = portraitUrl(state.chat.npc_slug);
+  image.alt = "";
+  return image;
+}
+
+let view = null;
+
+function newView() {
+  return conversationView({
+    npcName: () => state.chat?.npc_name,
+    portrait,
+    voice,
+    isFinished: () => state.chat?.status !== "active",
+    onRewrite: (corrected) => {
+      input.value = corrected;
+      state.practiceSentence = corrected;
+      updateCounter();
+      input.focus();
+    },
+  });
+}
+
+function updateCounter() {
+  counter.textContent = `${input.value.length} / ${input.maxLength}`;
+}
+
+// --- the left page: who to talk to, and past chats --------------------------------------------
+
+function showOptions(options) {
+  const blocked = startBlockedText(options);
+  const blockedNote = document.querySelector("#start-blocked");
+  blockedNote.textContent = blocked ?? "";
+  blockedNote.hidden = !blocked;
+  const startForm = document.querySelector("#start-form");
+  startForm.hidden = Boolean(blocked);
+  if (blocked) return;
+
+  const topic = document.querySelector("#chat-topic");
+  topic.replaceChildren(
+    ...SKILLS.map(({ id, label }) => {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = id === options.suggested_topic ? `${label} (suggested for you)` : label;
+      option.selected = id === options.suggested_topic;
+      return option;
+    }),
+  );
+  document.querySelector("#chat-topic-note").textContent =
+    `We suggest practising ${skillLabel(options.suggested_topic)}. You can choose a different skill.`;
+  document.querySelector("#chat-max").textContent = options.max_messages;
+
+  const list = document.querySelector("#partner-list");
+  list.replaceChildren(
+    ...options.partners.map((partner) => {
+      const item = document.createElement("li");
+      item.className = "d-flex align-items-center gap-2";
+      const image = document.createElement("img");
+      image.className = "sq-portrait sq-portrait-sm";
+      image.src = portraitUrl(partner.npc_slug);
+      image.alt = "";
+      const who = document.createElement("span");
+      who.className = "flex-grow-1";
+      const name = document.createElement("strong");
+      name.textContent = partner.name;
+      who.append(name, ` · ${partner.role}, ${partner.location_name}`);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn-sm btn-primary";
+      if (partner.open_chat_id) {
+        button.textContent = "Continue the chat";
+        button.addEventListener("click", () => playerOpens(partner.open_chat_id));
+      } else {
+        button.textContent = "Start a chat";
+        button.setAttribute("aria-label", `Start a chat with ${partner.name}`);
+        button.addEventListener("click", () => beginChat(partner, topic.value, button));
+      }
+      item.append(image, who, button);
+      return item;
+    }),
+  );
+}
+
+function showPastChats(chats) {
+  const list = document.querySelector("#past-chats");
+  if (!chats.length) {
+    list.replaceChildren(emptyNote("No chats yet.", "li"));
+    return;
+  }
+  list.replaceChildren(
+    ...chats.map((chat) => {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = chatUrl(chat.id);
+      link.textContent = pastChatTitle(chat);
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        playerOpens(chat.id);
+      });
+      const note = document.createElement("span");
+      note.className = "small text-secondary";
+      note.textContent = chat.status === "active" ? " · still open" : ` · ${skillLabel(chat.topic)}`;
+      item.append(link, note);
+      return item;
+    }),
+  );
+}
+
+let leftPageReads = 0;
+
+async function refreshLeftPage() {
+  const read = ++leftPageReads;
+  const [options, chats] = await Promise.all([getChatOptions(), getChats()]);
+  // Only the latest read is shown: an older one that comes back late never replaces it
+  if (read === leftPageReads) {
+    showOptions(options);
+    showPastChats(chats.chats);
+  }
+  return options;
+}
+
+// Reads the left page again without making the right page wait for it, so a slow list never
+// keeps the reply box locked
+function refreshLeftPageSoon() {
+  refreshLeftPage().catch(() => {});
+}
+
+// --- the right page: one chat ------------------------------------------------------------------
+
+function showHeader(chat) {
+  document.querySelector("#chat-title").textContent = `Chat with ${chat.npc_name}`;
+  document.querySelector("#chat-topic-line").textContent = `Practising: ${skillLabel(chat.topic)}`;
+  document.querySelector("#chat-status").textContent = chatStatusText(chat);
+}
+
+function showMessages(messages) {
+  conversation.replaceChildren();
+  for (const message of messages) {
+    if (message.role === "npc") {
+      conversation.append(view.npcBubble(message.text, message));
+      continue;
+    }
+    const line = view.playerLine(message.text, message.corrections ?? []);
+    conversation.append(line);
+    if (message.communication_success !== null) {
+      conversation.append(view.feedbackBlock(message, message.corrections, line));
+    }
+  }
+  conversation.lastElementChild?.scrollIntoView({ block: "nearest" });
+}
+
+function showSummary(summary) {
+  const box = document.querySelector("#chat-summary");
+  const sent = summary.messages_sent;
+  document.querySelector("#chat-summary-numbers").textContent = sent
+    ? `You sent ${sent} ${sent === 1 ? "message" : "messages"}; ${state.chat.npc_name} understood ${summary.understood}.`
+    : "You did not send a message in this chat.";
+  document.querySelector("#chat-summary-top").textContent = mistakesText(summary, state.chat.npc_name);
+  const examples = document.querySelector("#chat-summary-examples");
+  examples.replaceChildren();
+  if (summary.examples.length) examples.append(view.correctionList(summary.examples, "Example corrections"));
+  document.querySelector("#chat-summary-note").hidden = true;
+  box.hidden = false;
+}
+
+function setOpen(open) {
+  form.hidden = !open;
+  if (!open) retryBox.hidden = true;
+}
+
+function setBusy(busy) {
+  state.busy = busy;
+  sendButton.disabled = busy;
+  endButton.disabled = busy;
+  input.readOnly = busy;
+  content.setAttribute("aria-busy", String(busy));
+}
+
+// One thing at a time: opening a chat, sending a message or ending a chat. While one runs, the
+// others are ignored, so an answer always lands in the chat it was sent in and the page never
+// shows one chat's header with another chat's lines.
+async function exclusively(action) {
+  if (state.busy) return;
+  setBusy(true);
+  try {
+    await action();
+  } finally {
+    setBusy(false);
+  }
+}
+
+// Opens a chat from a list, the address or a new start, and says so when it no longer exists
+async function openListedChat(chatId, options) {
+  const result = await openChat(chatId, options);
+  if (result === "missing") {
+    history.replaceState(null, "", "/pages/chat.html");
+    showAlert(alertBox, "This chat could not be found.", "warning");
+    refreshLeftPageSoon();
+  }
+  return result;
+}
+
+// A click on a chat in the lists
+function playerOpens(chatId) {
+  exclusively(() => openListedChat(chatId));
+}
+
+// The chat on the right page is gone (a reset in another tab): nothing is shown there any more
+function closeChatView() {
+  state.chat = null;
+  input.value = "";
+  state.practiceSentence = null;
+  updateCounter();
+  history.replaceState(null, "", "/pages/chat.html");
+  clearPending();
+  retryBox.hidden = true;
+  document.querySelector("#chat-view").hidden = true;
+  document.querySelector("#chat-placeholder").hidden = false;
+}
+
+// Shows a chat on the right page. Returns "ok", "missing" (it no longer exists) or "failed".
+async function openChat(chatId, { focus = true } = {}) {
+  alertBox.hidden = true;
+  let detail;
+  try {
+    detail = await getChat(chatId);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      if (state.chat?.id === chatId) closeChatView();
+      return "missing";
+    }
+    handleApiError(error);
+    return "failed";
+  }
+  if (state.chat?.id !== detail.chat.id) {
+    // Another chat: what was typed for the last one, and whether it was a practice sentence, go
+    // together. The same chat read again (after a 409) keeps both.
+    input.value = "";
+    state.practiceSentence = null;
+    updateCounter();
+  }
+  state.chat = detail.chat;
+  view = newView();
+  history.replaceState(null, "", chatUrl(chatId));
+  clearPending();
+  retryBox.hidden = true;
+  document.querySelector("#chat-placeholder").hidden = true;
+  document.querySelector("#chat-view").hidden = false;
+  document.querySelector("#chat-summary").hidden = true;
+  showHeader(detail.chat);
+  showMessages(detail.messages);
+  const open = detail.chat.status === "active";
+  setOpen(open);
+  if (!open) showSummary(detail.summary);
+  if (focus) (open ? input : document.querySelector("#chat-title")).focus();
+  return "ok";
+}
+
+function beginChat(partner, topic, button) {
+  exclusively(async () => {
+    button.disabled = true;
+    alertBox.hidden = true;
+    try {
+      const chat = await startChat(partner.npc_slug, topic);
+      await openListedChat(chat.id);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        showAlert(alertBox, error.message, "warning");
+      } else {
+        handleApiError(error);
+      }
+    } finally {
+      button.disabled = false;
+      refreshLeftPageSoon();
+    }
+  });
+}
+
+function showPending(text) {
+  pendingBox.replaceChildren(view.playerBubble(text));
+  pendingBox.hidden = false;
+}
+
+function clearPending() {
+  pendingBox.hidden = true;
+  pendingBox.replaceChildren();
+}
+
+const CHAT_GONE = "This chat no longer exists, for example because the game was reset.";
+const ENDED_NOT_SENT = "This chat has ended, so your message was not sent.";
+
+// A note next to the summary of an ended chat, so that it is seen with the focused summary
+function showSummaryNote(note) {
+  const summaryNote = document.querySelector("#chat-summary-note");
+  summaryNote.textContent = note;
+  summaryNote.hidden = false;
+}
+
+// The chat is known to be gone (the server said so): the view is cleared at once and the player
+// told why, without asking the server again
+function sayChatIsGone() {
+  closeChatView();
+  showAlert(alertBox, CHAT_GONE, "warning");
+  refreshLeftPageSoon();
+}
+
+// Reads the chat back from the server (its summary, or what another tab changed) and then says
+// why, when there is a note: next to the summary when the chat has ended, so that the note and
+// the focused summary are seen together, else above the chat. Returns what openChat returned.
+async function showStoredChat(chatId, note = null) {
+  const result = await openChat(chatId, { focus: false });
+  refreshLeftPageSoon();
+  if (result === "missing") {
+    showAlert(alertBox, note ? `${note} ${CHAT_GONE}` : CHAT_GONE, "warning");
+    return result;
+  }
+  if (result === "ok" && state.chat.status !== "active") {
+    if (note) showSummaryNote(note);
+    document.querySelector("#chat-summary-title").focus();
+    return result;
+  }
+  if (note) showAlert(alertBox, note, "warning");
+  return result;
+}
+
+async function sendCurrentMessage() {
+  if (state.busy || state.chat?.status !== "active") return;
+  const message = input.value.trim();
+  if (!message) {
+    showAlert(alertBox, "Write a message first.", "warning");
+    input.focus();
+    return;
+  }
+  await exclusively(() => sendMessage(message));
+  if (state.chat?.status === "active") input.focus({ preventScroll: true });
+}
+
+async function sendMessage(message) {
+  const chatId = state.chat.id;
+  const sentBefore = state.chat.player_messages;
+  alertBox.hidden = true;
+  retryBox.hidden = true;
+  showPending(message);
+  try {
+    const turn = await sendChatMessage(chatId, message, isPractice(message, state.practiceSentence));
+    clearPending();
+    if (turn.status !== "ok") {
+      if (turn.chat.status !== "active") {
+        // The chat ended meanwhile (another tab, a quest started): nothing was sent
+        await showStoredChat(chatId, ENDED_NOT_SENT);
+        return;
+      }
+      if (turn.chat.player_messages !== sentBefore) {
+        // Another tab sent a message meanwhile: show it before the player tries again (the text
+        // and its practice mark stay, as it is the same chat)
+        await showStoredChat(chatId);
+        // While it was read back the chat may have gone (showStoredChat said so) or ended: then
+        // there is nothing to retry
+        if (state.chat?.id !== chatId) return;
+        if (state.chat.status !== "active") {
+          showSummaryNote(ENDED_NOT_SENT);
+          return;
+        }
+      }
+      document.querySelector("#retry-text").textContent = aiUnavailableText(turn.ai_problem);
+      retryBox.hidden = false;
+      return;
+    }
+    state.chat = turn.chat;
+    showHeader(turn.chat);
+    const line = view.playerLine(turn.player_message.text, turn.corrections);
+    conversation.append(line, view.feedbackBlock(turn.player_message, turn.corrections, line));
+    conversation.append(view.npcBubble(turn.npc_reply, turn.npc_message));
+    conversation.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (voice.settings.autoRead) voice.speak(turn.npc_reply);
+    input.value = "";
+    state.practiceSentence = null;
+    updateCounter();
+    if (turn.chat.status !== "active") {
+      // The goodbye has been said: read the stored chat back for its summary
+      setOpen(false);
+      await showStoredChat(chatId);
+    }
+  } catch (error) {
+    clearPending();
+    if (error instanceof ApiError && (error.status === 409 || error.status === 404)) {
+      // The chat ended, changed or is gone (a quest was started, another tab, a reset): show what
+      // is stored first, then why nothing was saved
+      await showStoredChat(chatId, error.status === 409 ? error.message : "Your message was not sent.");
+    } else if (error instanceof ApiError && (error.status === 422 || error.status === 429)) {
+      showAlert(alertBox, error.message, "warning");
+    } else {
+      handleApiError(error);
+    }
+  }
+}
+
+function endChat() {
+  exclusively(async () => {
+    const chatId = state.chat.id;
+    try {
+      await finishChat(chatId);
+      setOpen(false);
+      await showStoredChat(chatId);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        // The chat is gone (a reset in another tab)
+        sayChatIsGone();
+      } else {
+        handleApiError(error);
+      }
+    }
+  });
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  sendCurrentMessage();
+});
+input.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    sendCurrentMessage();
+  }
+});
+input.addEventListener("input", updateCounter);
+endButton.addEventListener("click", endChat);
+
+async function loadPage() {
+  try {
+    const options = await refreshLeftPage();
+    loading.hidden = true;
+    content.hidden = false;
+    const wanted = chatIdFrom(location.search) ?? options.partners.find((p) => p.open_chat_id)?.open_chat_id;
+    if (wanted) await exclusively(() => openListedChat(wanted, { focus: false }));
+  } catch (error) {
+    loading.hidden = true;
+    if (error instanceof ApiError && error.status === 409) {
+      showAlert(alertBox, "Create your character first, then come back for a chat.", "warning");
+      return;
+    }
+    showAlert(alertBox, "Your chats could not be loaded. Refresh the page to try again.");
+    handleApiError(error);
+  }
+}
+
+loadPage();

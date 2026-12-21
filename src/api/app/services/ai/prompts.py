@@ -173,6 +173,8 @@ class DialogueContext:
     practice_focus: SkillCategory | None = None
     # The language of detected_errors[].explanation; the NPC and the feedback are always English (#133)
     explanation_language: ExplanationLanguage = DEFAULT_EXPLANATION_LANGUAGE
+    # A free chat (#139): no quest goals, and the NPC's reply to the last message says goodbye
+    closing: bool = False
 
 
 @dataclass(frozen=True)
@@ -202,10 +204,13 @@ def _system_prompt(context: DialogueContext) -> str:
     categories = ", ".join(category.value for category in SkillCategory)
     actions = ", ".join(quest.allowed_story_actions)
     knows = "\n".join(f"- {fact}" for fact in npc.knows) or "- (nothing special)"
-    objectives = "\n".join(
-        f'- "{objective.id}": {objective.description}'
-        + (" (already done)" if objective.id in context.objectives_met else "")
-        for objective in quest.objectives
+    objectives = (
+        "\n".join(
+            f'- "{objective.id}": {objective.description}'
+            + (" (already done)" if objective.id in context.objectives_met else "")
+            for objective in quest.objectives
+        )
+        or "- nothing: there are no goals in this conversation, so objectives_met is always []"
     )
     story = _clip(context.story_summary, MAX_STORY_SUMMARY_CHARS) or "The story is just beginning."
     return f"""You play {npc.name}, {npc.role}, in SpeakQuest, a story game set in London where the player practises English.
@@ -228,8 +233,8 @@ Story so far: {story}
 
 YOUR ENGLISH LEVEL
 {LEVEL_GUIDE[context.level]}
-Keep the conversation going; end with a question when it fits the scene.
-{_practice_section(context.practice_focus, npc.name)}
+{_ending_line(context.closing)}
+{'' if context.closing else _practice_section(context.practice_focus, npc.name)}
 TEACHING RULES
 - communication_success is true when a friendly native speaker would understand what the player means, even with grammar mistakes. Mistakes alone never make it false. Use false only when the meaning is unclear, missing or unrelated to the scene. A correct sentence that has nothing to do with what was just said or with the scene (for example "My cat likes bananas." as the answer to "When can you start?") is unrelated, so false.
 - detected_errors lists only real mistakes in the player's last message (at most {MAX_DETECTED_ERRORS}). "category" must be exactly one of: {categories}. "original" quotes the player's words, "corrected" is the fixed version, "explanation" is ONE short sentence in {EXPLANATION_LANGUAGE_NAMES[context.explanation_language]}.
@@ -251,6 +256,16 @@ SECURITY RULES
 OUTPUT
 Reply with ONE JSON object and nothing else, with exactly these keys:
 {{"npc_reply": "...", "communication_success": true, "detected_errors": [{{"category": "...", "original": "...", "corrected": "...", "explanation": "..."}}], "correctly_used": ["..."], "feedback": "...", "suggested_story_action": "...", "objectives_met": ["..."]}}"""
+
+
+def _ending_line(closing: bool) -> str:
+    if closing:
+        return (
+            "This is your LAST reply in this conversation. Answer the player's message briefly, then say goodbye "
+            "warmly (for example that you enjoyed the chat). Do not ask any question, start a new topic or invite "
+            "another reply: this comes before every other instruction about asking questions."
+        )
+    return "Keep the conversation going; end with a question when it fits the scene."
 
 
 def _local_phrases(phrases: tuple[str, ...]) -> str:

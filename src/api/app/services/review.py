@@ -31,7 +31,8 @@ from app.models.content import Location, QuestTemplate
 from app.models.dialogue import DialogueMessage
 from app.models.learning import LanguageError, ReviewCard
 from app.models.quest_progress import QuestProgress
-from app.models.user import User
+from app.services.conversations import conversation_title, message_owner, with_place
+from app.services.players import lock_player
 
 
 class CardNotFound(Exception):
@@ -43,17 +44,19 @@ class CardNotToday(Exception):
 
 
 def load_card_mistakes(db: Session, user_id: int) -> list[CardMistake]:
-    """Every mistake of the player, oldest first (build_cards leaves out those that cannot be cards). Mistakes in practice messages
-    (#120) are left out: their sentence is the game's correction, not the player's own words."""
+    """Every mistake of the player, oldest first (build_cards leaves out those that cannot be cards),
+    from quests and free chats (#139). Mistakes in practice messages (#120) are left out: their
+    sentence is the game's correction, not the player's own words."""
     rows = db.execute(
-        select(LanguageError, DialogueMessage.text, QuestTemplate.title)
-        .join(DialogueMessage, DialogueMessage.id == LanguageError.message_id)
-        .join(QuestProgress, QuestProgress.id == DialogueMessage.quest_progress_id)
-        .join(QuestTemplate, QuestTemplate.id == QuestProgress.quest_template_id)
-        # The message's quest must be the player's too, not only the mistake row
+        with_place(
+            select(LanguageError, DialogueMessage.text, conversation_title()).join(
+                DialogueMessage, DialogueMessage.id == LanguageError.message_id
+            )
+        )
+        # The message's conversation must be the player's too, not only the mistake row
         .where(
             LanguageError.user_id == user_id,
-            QuestProgress.user_id == user_id,
+            message_owner(user_id),
             DialogueMessage.practice.is_(False),
         )
         .order_by(LanguageError.id)
@@ -105,13 +108,6 @@ class AnswerResult:
     state: ReviewState
     # Cards still waiting in today's deck after this answer
     left_today: int
-
-
-def lock_player(db: Session, user_id: int) -> None:
-    """Hold the player's row until the transaction ends (PostgreSQL), so that two answers, or an
-    answer and a game reset (services/players.delete_progress takes the same lock), run one after
-    the other. SQLite ignores the lock; there the writes below check the stored state themselves."""
-    db.execute(select(User.id).where(User.id == user_id).with_for_update())
 
 
 def answer_card(db: Session, user_id: int, error_id: int, answer: str, today: date) -> AnswerResult:
