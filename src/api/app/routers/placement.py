@@ -27,7 +27,7 @@ def submit_test(
     db: Session = Depends(get_db),
     client: AiClient | None = Depends(get_ai_client),
 ) -> PlacementResultOut:
-    """Score the answers and suggest A2 or B1. The level is not saved: the player chooses it. The
+    """Score the answers and suggest a level from A1 to B2. The level is not saved: the player chooses it. The
     result of each skill is: it becomes the starting score of the skills not practised yet (#120).
 
     A written text is checked by the AI and shares the dialogue's limit on AI requests (429 when it

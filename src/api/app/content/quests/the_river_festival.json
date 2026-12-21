@@ -5,8 +5,8 @@
   "location": "market",
   "npc": "rosa",
   "target_skills": ["prepositions", "vocabulary_usage"],
-  "min_level": "A2",
-  "max_level": "B1",
+  "min_level": "A1",
+  "max_level": "B2",
   "summary": "It is Saturday morning and you kept your promise to Rosa. The River Festival opens in two hours. Help her set up the flower stall and tell the first visitors what they can find at the festival.",
   "locked_summary": "Something special is happening at the Riverside Market this weekend.",
   "npc_knows": [

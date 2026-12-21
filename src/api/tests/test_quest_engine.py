@@ -212,6 +212,19 @@ def test_a_quest_outside_the_players_level_loses_points():
     assert ranking[1].breakdown["level_fit"] < 0
 
 
+@pytest.mark.parametrize("level", [EnglishLevel.A1, EnglishLevel.B2])
+def test_the_story_quests_fit_a1_and_b2_players(level):
+    # The 8 quests are open from A1 to B2 (#113): no level penalty at the new ends of the range
+    story_quest = QuestCandidate(
+        slug="story", title="Story", npc="olivia", npc_name="Olivia", chapter=1,
+        target_skills=(PS,), min_level=EnglishLevel.A1, max_level=EnglishLevel.B2,
+    )
+
+    ranking = rank_quests(player(STRUGGLES_WITH_PAST_SIMPLE, story=StoryProgress(), level=level), [story_quest])
+
+    assert ranking[0].breakdown["level_fit"] > 0
+
+
 def test_more_trust_pulls_the_player_back_to_that_npc():
     def quest(slug: str, npc: str) -> QuestCandidate:
         return QuestCandidate(

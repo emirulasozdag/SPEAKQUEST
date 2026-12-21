@@ -130,8 +130,13 @@ Bir kategori, oyuncunun **son 10 mesajının** (REPEAT_WINDOW_MESSAGES) **en az 
    - Hiç çalışılmamış beceri sıralamada en az 50 sayılır; eşitlikte seviye testi sonucu düşük olan
      önce gelir (#120).
 3. **Eşitlikte seviyenin sırası** (LEVEL_ORDER). Yeni oyuncu da buna göre başlar:
+   - A1: Present Simple → Vocabulary Usage → Question Formation → Prepositions → Past Simple
    - A2: Present Simple → Vocabulary Usage → Question Formation → Prepositions → Past Simple
    - B1: Past Simple → Question Formation → Prepositions → Present Simple → Vocabulary Usage
+   - B2: Vocabulary Usage → Prepositions → Past Simple → Question Formation → Present Simple
+
+   A1 sırası A2 ile aynıdır: başlangıçta en çok geniş zaman ve temel kelime gerekir. B2'de temel zamanlar
+   çoğunlukla oturmuştur; hatalar daha çok kelime seçiminde ve edatlarda kalır, bu yüzden onlar önce gelir.
 
 Hedefin gerekçesi (`reason`) şunlardan biridir ve oyuncuya kısa bir cümleyle gösterilir:
 

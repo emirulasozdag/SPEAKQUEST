@@ -321,7 +321,7 @@ modelindedir. Bilinmeyen alan adı hatadır.
 | `chapter` | Hikâyedeki bölüm (1'den başlar). |
 | `location`, `npc` | Mekân ve NPC slug'ı. NPC o mekânda yaşamalıdır. |
 | `target_skills` | Görevin çalıştırdığı hata kategorileri (`app/engines/categories.py`). En az bir tane. |
-| `min_level`, `max_level` | Uygun İngilizce seviyesi aralığı (`A2`, `B1`). |
+| `min_level`, `max_level` | Uygun İngilizce seviyesi aralığı (`A1`, `A2`, `B1`, `B2`). Bugünkü 8 görevin hepsi A1–B2'dir; NPC oyuncunun seviyesine göre konuşur (#113). |
 | `summary` | Sahnenin kısa anlatımı; oyuncuya ve AI'ya bağlam olarak verilir. Görevi açan kararları anlatabilir, çünkü görev açıldığında gösterilir. |
 | `locked_summary` | Görev kilitliyken Quest Journal'da ve haritada `summary` yerine gösterilen kısa, tarafsız metin. Oyuncunun vermediği bir kararı varsaymaz. Ön koşulu olan her görevde zorunludur (#65). |
 | `npc_knows` | NPC'nin yalnızca bu görevde bildikleri; `knows` listesine eklenerek prompt'a girer, API'den hiç dönmez. Bu görevde olan hikâye olayları buraya yazılır (#64). İsteğe bağlı. |
@@ -368,8 +368,8 @@ aksiyonların geçerli olduğunu söyler; etkilerini Story Engine (`engines/stor
   "location": "apartment",
   "npc": "alex",
   "target_skills": ["question_formation"],
-  "min_level": "A2",
-  "max_level": "B1",
+  "min_level": "A1",
+  "max_level": "B2",
   "summary": "Alex remembers your help with the boxes and tells you that the bigger flat upstairs is free.",
   "locked_summary": "Something is changing in Linden House, and Alex may have news for you.",
   "npc_knows": [

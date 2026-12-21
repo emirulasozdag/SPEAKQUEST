@@ -5,8 +5,8 @@
   "location": "market",
   "npc": "rosa",
   "target_skills": ["prepositions", "question_formation"],
-  "min_level": "A2",
-  "max_level": "B1",
+  "min_level": "A1",
+  "max_level": "B2",
   "summary": "You need a few things for your new flat, so you walk down to the Riverside Market on the Thames. Rosa, the flower seller, knows every stall and every street. Ask her the way and find what you need.",
   "locked_summary": "There is a busy market by the Thames, a short walk from Linden Street.",
   "npc_knows": [

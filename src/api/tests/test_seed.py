@@ -64,7 +64,7 @@ def test_content_is_stored_as_the_files_describe_it(db_session):
 
     assert row.title == quest.title and row.chapter == quest.chapter
     assert row.target_skills == ["past_simple"]
-    assert (row.min_level, row.max_level) == ("A2", "B1")
+    assert (row.min_level, row.max_level) == ("A1", "B2")
     assert row.prerequisites == {"quests_completed": ["meet_your_neighbor"], "flags": [], "min_trust": {}}
     assert row.rewards["xp"] == quest.rewards.xp
     assert [o["id"] for o in row.objectives] == [o.id for o in quest.objectives]

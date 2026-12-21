@@ -5,8 +5,8 @@
   "location": "cafe",
   "npc": "mia",
   "target_skills": ["vocabulary_usage", "prepositions"],
-  "min_level": "A2",
-  "max_level": "B1",
+  "min_level": "A1",
+  "max_level": "B2",
   "summary": "Your first morning in London. Mia runs the Corner Café next to your building. Join the queue, order breakfast and chat about the neighbourhood.",
   "locked_summary": "Mia runs the Corner Café next to Linden House. Order breakfast and chat about the neighbourhood.",
   "culture_notes": [

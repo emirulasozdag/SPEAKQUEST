@@ -42,7 +42,7 @@ export function fillCharacterForm(form, profile) {
   form.querySelector("#learning-goal").value = profile.learning_goal;
 }
 
-// Preselects the level the level test suggested (?level=A2 or B1, #95) and says where it came from.
+// Preselects the level the level test suggested (?level=A1 to B2, #95, #113) and says where it came from.
 // The player can still change it before saving.
 export function applySuggestedLevel(form) {
   const level = new URLSearchParams(window.location.search).get("level");
