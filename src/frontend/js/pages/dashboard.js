@@ -9,6 +9,7 @@ import {
   getProfile,
   getProgress,
   getQuests,
+  getReviewDeck,
   getStoryEnding,
   handleApiError,
   startQuest,
@@ -28,6 +29,7 @@ import {
 import { emptyNote } from "../components/page-state.js";
 import { ACTION } from "../components/actions.js";
 import { showReminder } from "../components/reminder.js";
+import { cardsTodayText, doneText } from "../components/review.js";
 import { CHARACTER_PAGE } from "../session.js";
 
 const loading = document.querySelector("#dashboard-loading");
@@ -186,6 +188,27 @@ async function loadReminder(activeQuest) {
   }
 }
 
+// "3 cards today" from the review deck (#121). Like the reminder it is a bonus: without it the
+// dashboard works as before
+async function loadReview() {
+  try {
+    const deck = await getReviewDeck();
+    const panel = document.querySelector("#review-panel");
+    const count = deck.cards.length;
+    document.querySelector("#review-panel-count").textContent = cardsTodayText(count);
+    document.querySelector("#review-panel-text").textContent = count
+      ? "Your own mistakes, to write correctly again."
+      : doneText(deck);
+    const link = document.querySelector("#review-panel-link");
+    link.textContent = count ? "Start today's review" : "Open the review";
+    link.classList.toggle("btn-primary", count > 0);
+    link.classList.toggle("btn-outline-primary", count === 0);
+    panel.hidden = false;
+  } catch {
+    // Ignored on purpose
+  }
+}
+
 async function loadDashboard() {
   try {
     const [profile, activeQuest, quests, locations, badges] = await Promise.all([
@@ -207,7 +230,7 @@ async function loadDashboard() {
     showBadges(document.querySelector("#badge-list"), badges.badges);
     document.querySelector("#badge-count").textContent = `${badges.earned_count} of ${badges.badges.length} badges earned`;
     content.hidden = false;
-    await loadReminder(activeQuest);
+    await Promise.all([loadReminder(activeQuest), loadReview()]);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       // No character yet: creating one is the first step of the game

@@ -19,6 +19,8 @@ import { showDecisions } from "../components/decisions.js";
 import { clearDraft, loadDraft, saveDraft } from "../components/draft.js";
 import { createDictation, createSpeaker } from "../components/voice.js";
 import { explanationNote } from "../components/explanation.js";
+import { reducedMotion, wordCard } from "../components/word-card.js";
+import { ruleButton } from "../components/rule-card.js";
 import { lineHelp } from "../components/line-help.js";
 import { showAlert } from "../components/form.js";
 import { ACTION } from "../components/actions.js";
@@ -201,7 +203,13 @@ function correctionItem(fix) {
   right.className = "sq-right";
   right.textContent = fix.corrected;
   change.append(wrong, " → ", right);
-  item.append(category, change, explanationNote(fix.explanation, undefined, fix.explanation_language));
+  // The skill's short rule with two examples (#121)
+  item.append(
+    category,
+    change,
+    explanationNote(fix.explanation, undefined, fix.explanation_language),
+    ruleButton(fix.category),
+  );
   return item;
 }
 
@@ -405,47 +413,8 @@ function onQuestCall() {
   }
 }
 
-// London and British English notes of the quest (#27) as word cards: the phrase on the front,
-// its meaning on the back. The panel stays hidden when the quest has no notes.
-function wordCard(note) {
-  const item = document.createElement("li");
-  const card = document.createElement("button");
-  card.type = "button";
-  card.className = "sq-word-card";
-  card.setAttribute("aria-expanded", "false");
-  const phrase = document.createElement("span");
-  phrase.className = "sq-word-phrase";
-  phrase.textContent = note.phrase;
-  const turn = document.createElement("span");
-  turn.className = "sq-word-turn";
-  turn.textContent = "Turn to read";
-  const meaning = document.createElement("span");
-  meaning.className = "sq-word-meaning";
-  meaning.textContent = note.note;
-  meaning.hidden = true;
-  card.append(phrase, turn, meaning);
-  card.addEventListener("click", () => {
-    const open = card.getAttribute("aria-expanded") !== "true";
-    card.classList.remove("is-turning");
-    // Restart the half-turn, then swap the sides in its middle
-    void card.offsetWidth;
-    card.classList.add("is-turning");
-    window.setTimeout(() => {
-      // The back keeps the phrase as its title, so word and meaning are learned together
-      card.setAttribute("aria-expanded", String(open));
-      turn.hidden = open;
-      meaning.hidden = !open;
-    }, reducedMotion() ? 0 : 130);
-  });
-  card.addEventListener("animationend", () => card.classList.remove("is-turning"));
-  item.append(card);
-  return item;
-}
 
-function reducedMotion() {
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-}
-
+// The quest's London and British English notes (#27) as word cards; hidden when it has none
 function showCultureNotes(notes) {
   const list = document.querySelector("#culture-list");
   list.replaceChildren(...notes.map(wordCard));

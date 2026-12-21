@@ -409,3 +409,46 @@ def load_badges(content_dir: Path = CONTENT_DIR) -> tuple[Badge, ...]:
     badges = _BADGE_LIST.validate_python(json.loads((content_dir / "badges.json").read_text(encoding="utf-8")))
     _require_unique([badge.slug for badge in badges], "badge")
     return tuple(badges)
+
+
+# --- rule cards (#121) --------------------------------------------------------------------------
+
+RuleText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=400)]
+RuleExampleText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+RULE_EXAMPLES = 2
+
+
+class RuleExample(_ContentModel):
+    wrong: RuleExampleText
+    right: RuleExampleText
+
+    @model_validator(mode="after")
+    def check_example(self) -> "RuleExample":
+        if self.wrong.casefold() == self.right.casefold():
+            raise ValueError(f"rule example {self.right!r}: the wrong and the right sentence are the same")
+        return self
+
+
+class RuleCard(_ContentModel):
+    """The short rule of one skill (rules.json), opened from a correction and from "Practise next"."""
+
+    category: SkillCategory
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+    # In English, like the rest of the interface, and in Turkish, like the corrections' explanations
+    rule: RuleText
+    rule_tr: RuleText
+    examples: list[RuleExample] = Field(min_length=RULE_EXAMPLES, max_length=RULE_EXAMPLES)
+
+
+_RULE_LIST = TypeAdapter(list[RuleCard])
+
+
+def load_rules(content_dir: Path = CONTENT_DIR) -> tuple[RuleCard, ...]:
+    """Read and validate rules.json: one card per skill, in the order of SkillCategory."""
+    rules = _RULE_LIST.validate_python(json.loads((content_dir / "rules.json").read_text(encoding="utf-8")))
+    _require_unique([rule.category for rule in rules], "rule card")
+    missing = set(SkillCategory) - {rule.category for rule in rules}
+    if missing:
+        raise ValueError(f"rules.json has no card for {sorted(missing)}")
+    order = list(SkillCategory)
+    return tuple(sorted(rules, key=lambda rule: order.index(rule.category)))
