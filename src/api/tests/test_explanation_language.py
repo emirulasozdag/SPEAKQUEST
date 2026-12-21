@@ -73,6 +73,18 @@ def test_a_request_without_the_field_keeps_the_saved_language(client):
     assert response.json()["explanation_language"] == "en"
 
 
+def test_an_explicit_null_means_the_same_as_leaving_the_field_out(client):
+    """A deliberate choice: only a missing or null field keeps the saved language, any other
+    value that is not tr or en is refused."""
+    headers = login_headers(client, "new@example.com")
+    set_language(client, headers, "en")
+
+    response = client.put(PROFILE_URL, json={**VALID_PROFILE, "explanation_language": None}, headers=headers)
+
+    assert response.status_code == 200
+    assert response.json()["explanation_language"] == "en"
+
+
 @pytest.mark.parametrize("value", ["de", "TR", "", "turkish", 1, True, ["en"]])
 def test_an_unknown_language_is_rejected_and_nothing_changes(client, value):
     headers = login_headers(client, "new@example.com")

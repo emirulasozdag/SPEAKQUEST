@@ -3,7 +3,6 @@ from datetime import date, datetime
 from pydantic import BaseModel
 
 from app.engines.categories import SkillCategory
-from app.models.player import ExplanationLanguage
 from app.engines.learning import (
     LearningTarget,
     MistakeExample,
@@ -13,6 +12,7 @@ from app.engines.learning import (
     TargetReason,
     example_sentence,
 )
+from app.models.player import ExplanationLanguage
 
 # What each target reason means, in the player's words. The engine only returns the code. The
 # sentences describe the skill itself, so they stay true for every place in the ranking, not only
