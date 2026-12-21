@@ -10,10 +10,11 @@ from sqlalchemy.orm import Session
 from app.models.badge import PlayerBadge
 from app.models.content import QuestTemplate
 from app.models.dialogue import DialogueMessage, MessageHelp
-from app.models.learning import LanguageError, PlacementSkill, SkillObservation
+from app.models.learning import LanguageError, PlacementSkill, ReviewCard, SkillObservation
 from app.models.player import DEFAULT_EXPLANATION_LANGUAGE, PlayerProfile
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
 from app.models.story import NpcRelationship, StoryDecision, StoryState
+from app.models.user import User
 from app.engines.learning import SkillScore
 from app.schemas.player import ProfileUpdateRequest
 from app.services.learning import get_skill_scores
@@ -28,6 +29,7 @@ from app.services.story import get_story_state, new_story_state
 # keys (SQLite does not by default).
 PROGRESS_MODELS = (
     PlayerBadge,
+    ReviewCard,
     LanguageError,
     SkillObservation,
     PlacementSkill,
@@ -86,6 +88,8 @@ def _apply_character_fields(profile: PlayerProfile, data: ProfileUpdateRequest) 
 
 def delete_progress(db: Session, user_id: int) -> None:
     """Delete every progress row of this player (PROGRESS_MODELS). Does not commit."""
+    # A review answer running at the same moment waits, or finds the cards gone (services/review.py)
+    db.execute(select(User.id).where(User.id == user_id).with_for_update())
     for model in PROGRESS_MODELS:
         if model is QuestProgress:
             # Messages belong to quest_progress, not to users, so they go just before it, and the

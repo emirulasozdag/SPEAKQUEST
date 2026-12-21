@@ -469,6 +469,18 @@ NPC cevapları `speechSynthesis` ile sesli okunabilir: her satırda **Listen** d
 **Voice** bölümünden "Read replies aloud" (varsayılan kapalı), İngilizce ses ve hız seçilir. Bu ayarlar
 yalnızca tarayıcıda (`localStorage`) tutulur. Kod `src/frontend/js/components/voice.js` içindedir.
 
+## Tekrar destesi, My words ve kural kartları
+
+- **Review:** konuşmalardaki kendi hataların kart olur. Kartta kendi cümlen ve işaretli yanlış kelimeler
+  durur; doğrusunu yazarsın, cevap sunucuda kontrol edilir. Doğru cevap kartı her seferinde daha geç
+  getirir (1, 3, 7, 14 gün, sonra öğrenildi), yanlış cevap yarın getirir. Günde en fazla 10 kart.
+  Dashboard'da "N cards today" görünür. Tekrarlar beceri puanını değiştirmez
+  ([learning-engine.md](docs/learning-engine.md), "Tekrar destesi").
+- **My words:** oynadığın görevlerin London notes ifadeleri Quest journal'daki "My words" sekmesinde
+  kelime kartı olarak toplanır.
+- **Kural kartları:** her becerinin kısa kuralı (İngilizce ve Türkçe) ve iki örneği; diyalogdaki
+  düzeltmeden, Progress'teki "Practise next"ten ve tekrar kartından "See the rule" ile açılır.
+
 ## Rozetler ve günlük seri
 
 Dashboard'daki **Streak and badges** paneli oyuncunun kaç gündür art arda İngilizce pratik yaptığını ve
@@ -529,7 +541,7 @@ artık çalışmaz (`401`).
 | Locations | `GET /locations`, `GET /locations/{id}` |
 | Quests | `GET /quests`, `GET /quests/active`, `POST /quests/{id}/start`, `POST /quests/{id}/complete` (görevler `culture_notes` alanıyla döner) |
 | Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}`, `POST /dialogue/messages/{id}/help` (NPC cümlesinin kolay hâli / Türkçesi) |
-| Learning | `GET /learning/errors`, `GET /learning/skills`, `GET /learning/recommendations`, `GET /learning/timeline` |
+| Learning | `GET /learning/errors`, `GET /learning/skills`, `GET /learning/recommendations`, `GET /learning/timeline`, `GET /learning/review`, `POST /learning/review/{error_id}/answer`, `GET /learning/words`, `GET /learning/rules` |
 | Placement | `GET /placement/test`, `POST /placement/result` (seviye testi, [docs/placement-test.md](docs/placement-test.md)) |
 | Story | `GET /story/state`, `GET /story/decisions/{quest_id}`, `POST /story/decision`, `GET /story/ending` |
 

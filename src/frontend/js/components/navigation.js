@@ -7,7 +7,7 @@ export const LOGIN_PAGE = "/pages/login.html";
 // The game's own pages a player may be sent back to after logging in. Anything else, including
 // another site or the login and register pages themselves, is ignored (no open redirect).
 const RETURN_PAGES = new Set([
-  "dashboard", "map", "dialogue", "journal", "progress", "report", "ending", "profile", "placement",
+  "dashboard", "map", "dialogue", "journal", "progress", "report", "review", "ending", "profile", "placement",
 ]);
 
 /** The page to open after logging in, or null when `value` is not one of the game's own pages. */
@@ -31,6 +31,7 @@ export function loginUrl(here, { expired = false } = {}) {
 const SECTIONS = {
   "/pages/dialogue.html": "/pages/map.html",
   "/pages/report.html": "/pages/progress.html",
+  "/pages/review.html": "/pages/progress.html",
   "/pages/ending.html": "/pages/journal.html",
   "/pages/placement.html": "/pages/profile.html",
 };

@@ -232,6 +232,26 @@ export function getRecommendations() {
   return authRequest("/learning/recommendations");
 }
 
+// The review deck (#121): today's cards from the player's own mistakes. The answer is checked by the
+// server, which also decides when the card comes back.
+export function getReviewDeck() {
+  return authRequest("/learning/review");
+}
+
+export function answerReviewCard(errorId, answer) {
+  return authRequest(`/learning/review/${encodeURIComponent(errorId)}/answer`, { method: "POST", body: { answer } });
+}
+
+// The London notes of the quests the player has played (#121)
+export function getMyWords() {
+  return authRequest("/learning/words");
+}
+
+// A short rule with two examples for every skill (#121)
+export function getRules() {
+  return authRequest("/learning/rules");
+}
+
 // The level test (#95): questions without answers, and the scored suggestion
 export function getPlacementTest() {
   return authRequest("/placement/test");

@@ -1,0 +1,52 @@
+[
+  {
+    "category": "present_simple",
+    "title": "Habits, facts and he/she/it + -s",
+    "rule": "Use the Present Simple for habits, routines and facts. In positive sentences most verbs take -s or -es after he, she or it (she works, he goes); with I, you, we and they use the base form (they work). Most verbs make questions with do or does and negatives with don't or doesn't, and then the verb has no -s (Does she work? She doesn't work). Be is different: Is she happy? She isn't happy.",
+    "rule_tr": "Alışkanlık, rutin ve genel gerçekler için kullanılır. Olumlu cümlede çoğu fiil he, she, it ile -s ya da -es alır (she works, he goes); I, you, we, they ile yalın kalır (they work). Çoğu fiilde soru do/does, olumsuz don't/doesn't ile yapılır ve fiil yalın kalır (Does she work? She doesn't work). Be fiili farklıdır: Is she happy? She isn't happy.",
+    "examples": [
+      { "wrong": "Mia open the café at seven every morning.", "right": "Mia opens the café at seven every morning." },
+      { "wrong": "Does Alex works near here?", "right": "Does Alex work near here?" }
+    ]
+  },
+  {
+    "category": "past_simple",
+    "title": "Finished actions: -ed or the irregular form",
+    "rule": "Use the Past Simple for actions that finished in the past, often with yesterday, last week or ago. Regular verbs add -ed (I walked); many common verbs are irregular (go → went, see → saw). Most verbs make questions with did and negatives with didn't, and then the verb is in its base form (Did you go? I didn't go). With be, use was or were: Were you there? I wasn't there.",
+    "rule_tr": "Geçmişte bitmiş olaylar için kullanılır. Düzenli fiiller -ed alır (walked), düzensiz fiillerin kendi biçimi vardır (go → went). Çoğu fiilde soru did, olumsuz didn't ile yapılır ve fiil yalın kalır (Did you go? I didn't go). Be fiiliyle was ya da were kullanılır: Were you there? I wasn't there.",
+    "examples": [
+      { "wrong": "Yesterday I arrive in London by train.", "right": "Yesterday I arrived in London by train." },
+      { "wrong": "Did you saw my blue backpack?", "right": "Did you see my blue backpack?" }
+    ]
+  },
+  {
+    "category": "question_formation",
+    "title": "Word order in questions",
+    "rule": "In most questions the helper verb comes before the subject (Can I sit here?). With do, does or did, use (question word) + do/does/did + subject + base verb (Do you live here? Where do you live?). With be, put it before the subject (Where is the station?). When who or what is the subject, keep the usual order (Who lives here?).",
+    "rule_tr": "Çoğu soruda yardımcı fiil özneden önce gelir (Can I sit here?). Do, does ya da did ile sıra: (varsa soru kelimesi) + do/does/did + özne + yalın fiil (Do you live here? Where do you live?). Be fiili özneden önce gelir (Where is the station?). Who ya da what özne olduğunda normal sıra korunur (Who lives here?).",
+    "examples": [
+      { "wrong": "Where you live?", "right": "Where do you live?" },
+      { "wrong": "What time the market opens?", "right": "What time does the market open?" }
+    ]
+  },
+  {
+    "category": "prepositions",
+    "title": "at, on, in for time and place",
+    "rule": "Time: at + a clock time (at seven) and at night; on + a day or date (on Monday, on Monday morning); in + a month or year (in May) and in the morning, afternoon or evening. Place: at a point (at the station), in a space (in the kitchen), on a surface (on the table) and on a floor of a building (on the second floor). Next to, behind and opposite say where something is.",
+    "rule_tr": "Zaman: saat ve gece için at (at seven, at night); gün ve tarih için on (on Monday, on Monday morning); ay, yıl ve sabah, öğleden sonra, akşam için in (in May, in the morning). Yer: bir nokta için at, bir alanın içi için in, bir yüzey ve binanın katı için on (on the second floor). Next to (yanında), behind (arkasında) ve opposite (karşısında) da yer bildirir.",
+    "examples": [
+      { "wrong": "The festival starts in Saturday.", "right": "The festival starts on Saturday." },
+      { "wrong": "My flat is in the second floor.", "right": "My flat is on the second floor." }
+    ]
+  },
+  {
+    "category": "vocabulary_usage",
+    "title": "The right word in the right place",
+    "rule": "Some words often go together. We say make a mistake, do homework, take a photo and have breakfast. Some English words look like Turkish words but mean something different. Learn words in short phrases, not alone.",
+    "rule_tr": "Bazı kelimeler sık sık birlikte kullanılır: make a mistake, do homework, take a photo, have breakfast. Bazı İngilizce kelimeler Türkçedeki kelimelere benzer ama anlamları farklıdır. Kelimeleri tek başına değil, kısa öbekler içinde öğren.",
+    "examples": [
+      { "wrong": "Can I do a photo of the river?", "right": "Can I take a photo of the river?" },
+      { "wrong": "I did a mistake on the form.", "right": "I made a mistake on the form." }
+    ]
+  }
+]

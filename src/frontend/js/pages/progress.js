@@ -12,6 +12,7 @@ import {
 import { emptyNote } from "../components/page-state.js";
 import { showAlert } from "../components/form.js";
 import { explanationNote } from "../components/explanation.js";
+import { ruleButton } from "../components/rule-card.js";
 import { SKILLS, STATUS_LABELS, bandRange, hasScore, skillLabel, statusText } from "../components/skills.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -84,6 +85,10 @@ function showTarget(target) {
   panel.innerHTML = '<p class="small mb-1">Practise next</p><p class="fw-bold mb-1"></p><p class="small mb-0"></p>';
   panel.querySelector(".fw-bold").textContent = skillLabel(target.category);
   panel.querySelector("p.mb-0").textContent = target.message;
+  // The skill's short rule with two examples (#121)
+  const rule = ruleButton(target.category);
+  rule.classList.add("mt-2");
+  panel.append(rule);
   panel.hidden = false;
 }
 

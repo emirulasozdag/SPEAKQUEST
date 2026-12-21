@@ -33,6 +33,7 @@ users 1──1 player_profiles
   ├──* story_decisions    *──1 quest_templates
   ├──* player_badges      (badges.json'daki slug)
   ├──* placement_skills   (seviye testinin beceri sonuçları)
+  ├──* review_cards       (tekrar destesindeki kartların durumu, anahtarla language_errors'a bağlı)
   ├──* quest_progress     *──1 quest_templates
   │        └──* dialogue_messages
   │                 ├──* language_errors
@@ -319,6 +320,43 @@ Seviye testinin beceri başına sonucu: o becerinin **başlangıç puanı** bura
 Satırları yalnızca `services/placement.save_start_scores()` yazar ve yalnızca henüz pratik yapılmamış
 beceriler için. Oyun sıfırlanınca silinir.
 
+### `review_cards` · uygulandı (#121)
+
+Tekrar destesindeki bir kartın aralıklı tekrar durumu ([learning-engine.md](learning-engine.md), "Tekrar
+destesi"). Kart, oyuncunun **ayrı bir hatasıdır**: kategori, yanlış kelimeler ve düzeltmesi. Aynı hata
+birkaç mesajda yapılmışsa tek karttır. Hatalar `language_errors`'ta kalır; bu tablo yalnızca kartın
+nerede durduğunu tutar ve satır, kart **ilk kez cevaplandığında** yazılır. Hiç cevaplanmamış kartın
+satırı yoktur.
+
+| Alan | Tip | Not |
+|---|---|---|
+| id | int PK | |
+| user_id | int FK → users | cascade, `(user_id, card_key)` unique |
+| card_key | varchar(300) | `kategori ␟ yanlış ␟ doğru`, büyük-küçük harf, boşluk ve uçtaki noktalama olmadan (`engines/review.card_key()`) |
+| streak | smallint | son yanlıştan beri art arda doğru cevap |
+| due_on | date null | kartın yeniden geleceği gün, oyuncunun kendi gününde; öğrenilen kartta null |
+| last_reviewed_on | date | son cevabın günü; bir kart günde bir kez cevaplanır |
+| reviews | int | toplam cevap (en az 1) |
+| correct_reviews | int | doğru cevap, 0 ile `reviews` arası |
+| updated_at | timestamptz | |
+
+`language_errors`'a yabancı anahtarla değil anahtarla bağlıdır: kart aynı hatanın en yeni örneğini
+gösterir ve oyuncu hatayı yeniden yapınca kartın durumu kaybolmaz. Satırları yalnızca
+`services/review.answer_card()` yazar. Oyun sıfırlanınca ya da hesap silinince silinir
+(`PROGRESS_MODELS`).
+
+**API:** `GET /api/learning/review` bugünün kartlarını (`cards`: `error_id`, `category`, `original`,
+`sentence`, `quest_title`, `is_new`, `streak`; düzeltme gönderilmez) ve sayıları (`answered_today`,
+`cards_per_day`, `later`, `over_limit`, `learned`, `next_due_on`) döner. `POST
+/api/learning/review/{error_id}/answer` (`{"answer": "..."}`, 1–500 karakter) cevabı sunucuda kontrol
+eder, kartın yeni gününü yazar ve düzeltmeyi açıklamasıyla döner; oyuncunun olmayan ya da kart
+olamayan hata `404`, bugünün destesinde olmayan kart (bugün cevaplanmış, sonraki güne kalmış,
+öğrenilmiş ya da günlük sınırın dışında) `409`. Günler `X-Time-Zone` başlığındaki saat dilimiyle
+sayılır. `GET /api/learning/words` oyuncunun başladığı görevlerin London notes ifadelerini
+(`quests`: `quest_id`, `quest_title`, `chapter`, `chapter_title`, `location_name`, `notes`) başladığı
+sırayla döner. `GET /api/learning/rules` her beceri için kural kartını (`app/content/rules.json`)
+döner.
+
 ### Beceri puanları · uygulandı (#16, tablo yok)
 
 Planda bir `skill_scores` tablosu vardı. Uygulamada **tablo yoktur**: puanlar, tekrar eden hatalar
@@ -418,6 +456,7 @@ silindiği için seri de sıfırlanır; rozetler de `PROGRESS_MODELS` listesinde
 |---|---|---|---|
 | AI servisi (`services/ai`) | Prompt için verilen bağlam | Hiçbir tablo | Evet. Sadece doğrulanmış `DialogueAnalysis` döner |
 | Learning Engine (`engines/learning.py`) | `skill_observations`, `language_errors`, `placement_skills`, oyuncunun `dialogue_messages` | `language_errors`, `skill_observations` | Hayır |
+| Tekrar destesi (`engines/review.py`, `services/review.py`) | `language_errors`, oyuncunun `dialogue_messages`, `review_cards` | `review_cards` | Hayır. Cevap Python'da, kayıtlı düzeltmeyle karşılaştırılır |
 | Story Engine (`engines/story.py`) | `story_states`, `npc_relationships`, `story_decisions`, `quest_progress`, `quest_templates` | `story_states`, `npc_relationships`, `story_decisions` | Hayır. AI'nın önerdiği aksiyonu şablonun whitelist'ine göre kabul ya da reddeder |
 | Adaptive Quest Engine (`engines/quest.py`) | Learning ve Story Engine'in sonuçları, `quest_templates` | Hiçbir tablo | Hayır. Sadece öneri ve gerekçe döner |
 | Progression (`engines/progression.py`) | `quest_progress`, `player_profiles` | `player_profiles.xp`, `level`, `quest_progress.xp_awarded` | Hayır |

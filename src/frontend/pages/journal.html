@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Your SpeakQuest quest journal: active, completed and locked quests.">
+  <meta name="description" content="Your SpeakQuest quest journal: active, completed and locked quests, and the London words you have met.">
   <title>Quest journal – SpeakQuest</title>
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,8 +23,14 @@
     <div id="journal-alert" role="alert" hidden></div>
     <p id="journal-loading" class="sq-loading" role="status">Loading your quests…</p>
 
+    <!-- Two tabs (#121): the quests, and the London words of the quests played so far -->
+    <div id="journal-tabs" class="sq-tabs" role="tablist" aria-label="Journal" hidden>
+      <button id="tab-quests" class="sq-tab" type="button" role="tab" aria-selected="true" aria-controls="journal-content">Quests</button>
+      <button id="tab-words" class="sq-tab" type="button" role="tab" aria-selected="false" aria-controls="words-panel" tabindex="-1">My words</button>
+    </div>
+
     <!-- The journal is the story's table of contents: one chapter after another (#122) -->
-    <div id="journal-content" class="sq-book" hidden>
+    <div id="journal-content" class="sq-book" role="tabpanel" aria-labelledby="tab-quests" hidden>
       <div class="sq-book-page sq-book-left">
         <section aria-labelledby="journal-title">
           <h1 id="journal-title" class="sq-chapter-title">Quest journal</h1>
@@ -45,6 +51,13 @@
 
       <div id="journal-chapters" class="sq-book-page sq-book-right"></div>
     </div>
+
+    <section id="words-panel" class="sq-sheet sq-sheet-full" role="tabpanel" aria-labelledby="tab-words" hidden>
+      <h1 class="sq-chapter-title">My words</h1>
+      <p class="sq-sheet-intro">The London notes of every quest you have played: British English words and local tips. Turn a card to read it.</p>
+      <p id="words-loading" class="sq-loading" role="status" hidden>Loading your words…</p>
+      <div id="words-list"></div>
+    </section>
   </main>
 
   <footer data-component="footer"></footer>

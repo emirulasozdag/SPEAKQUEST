@@ -1463,3 +1463,122 @@
     display: none;
   }
 }
+
+/* ---------- Review deck, My words and rule cards (#121) ---------- */
+
+/* Journal tabs: two index tabs on top of the book */
+.sq-tabs {
+  display: flex;
+  gap: var(--sq-space-2);
+  margin-bottom: calc(-1 * var(--sq-space-1));
+  padding-left: var(--sq-space-3);
+}
+
+.sq-tab {
+  padding: var(--sq-space-2) var(--sq-space-3);
+  font-family: var(--sq-font-book);
+  color: var(--sq-ink-soft);
+  background: var(--sq-desk);
+  border: 1px solid var(--sq-page-edge);
+  border-bottom: 0;
+  border-radius: var(--sq-radius-sm) var(--sq-radius-sm) 0 0;
+}
+
+.sq-tab[aria-selected="true"] {
+  color: var(--sq-ink);
+  background: var(--sq-page);
+  box-shadow: inset 0 3px 0 var(--sq-pen);
+}
+
+.sq-tab:hover {
+  color: var(--sq-ink);
+}
+
+.sq-words-quest + .sq-words-quest {
+  margin-top: var(--sq-space-5);
+}
+
+/* "3 cards today" on the dashboard and the review page */
+.sq-review-count {
+  font-family: var(--sq-font-book);
+  font-size: var(--sq-text-lg);
+}
+
+.sq-review-card {
+  padding: var(--sq-space-4);
+  background: var(--sq-surface);
+  border: 1px solid var(--sq-page-edge);
+  border-left: 0.35rem solid var(--sq-pencil);
+  border-radius: 0.3rem;
+  box-shadow: 0 1px 2px rgba(27, 42, 74, 0.12);
+}
+
+/* The player's own sentence, with the mistake under the red pencil */
+.sq-review-sentence {
+  font-family: var(--sq-font-hand);
+  font-size: 1.25rem;
+  color: var(--sq-pen);
+}
+
+.sq-review-sentence mark {
+  padding: 0;
+  color: inherit;
+  background: none;
+}
+
+.sq-review-input {
+  flex: 1 1 14rem;
+  width: auto;
+}
+
+.sq-review-result {
+  margin-top: var(--sq-space-3);
+  padding: var(--sq-space-3);
+  border-radius: 0.3rem;
+}
+
+.sq-review-result:focus {
+  outline: 2px solid var(--sq-pen);
+  outline-offset: 2px;
+}
+
+.sq-review-result.is-right {
+  background: var(--sq-apartment-tint);
+}
+
+.sq-review-result.is-right > p:first-child {
+  color: var(--sq-fix);
+}
+
+.sq-review-result.is-wrong {
+  background: var(--sq-highlight-soft);
+}
+
+.sq-review-result.is-wrong > p:first-child {
+  color: var(--sq-error);
+}
+
+/* A rule card over the page: a native dialog, so focus and Escape work without extra code */
+.sq-rule-card {
+  width: min(34rem, calc(100% - 2rem));
+  padding: var(--sq-space-4);
+  color: var(--sq-ink);
+  background: var(--sq-page);
+  border: 1px solid var(--sq-page-edge);
+  border-top: 0.35rem solid var(--sq-pen);
+  border-radius: 0.3rem;
+  box-shadow: 0 12px 32px rgba(27, 42, 74, 0.25);
+}
+
+.sq-rule-card::backdrop {
+  background: rgba(30, 42, 71, 0.45);
+}
+
+.sq-rule-card .sq-fix-item + .sq-fix-item {
+  margin-top: var(--sq-space-2);
+}
+
+.sq-rule-link {
+  display: inline-block;
+  margin-top: var(--sq-space-1);
+}
