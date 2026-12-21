@@ -3,6 +3,7 @@
 // only reads: replaying mistakes belongs to the review deck.
 
 import { getLearningErrors, handleApiError } from "../api.js";
+import { ACTION } from "../components/actions.js";
 import { ERRORS_PAGE_SIZE, categoryFromSearch, countText, hasMore, searchFor } from "../components/error-list.js";
 import { formatDate } from "../components/dates.js";
 import { explanationNote } from "../components/explanation.js";
@@ -52,7 +53,7 @@ function errorItem(error) {
   time.textContent = formatDate(error.created_at);
   const link = document.createElement("a");
   link.href = dialogueUrl(error.quest_id);
-  link.textContent = "Open conversation";
+  link.textContent = ACTION.viewConversation;
   const hidden = document.createElement("span");
   hidden.className = "visually-hidden";
   hidden.textContent = ` ${error.quest_title}`;

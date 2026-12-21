@@ -113,7 +113,7 @@ def test_an_unknown_skill_in_the_address_shows_all_skills(page: Page, console, m
 def test_a_mistake_leads_back_to_its_conversation(page: Page, console, many_mistakes):
     open_list(page, "?category=present_simple")
 
-    page.get_by_role("link", name="Open conversation Meet Your Neighbour").click()
+    page.get_by_role("link", name="View conversation Meet Your Neighbour").click()
 
     expect(page).to_have_url(re.compile(r"/pages/dialogue\.html\?quest=\d+$"))
     expect(page.locator(".sq-wrong", has_text="my name are Deniz")).to_be_visible()
