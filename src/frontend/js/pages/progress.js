@@ -11,6 +11,7 @@ import {
 } from "../api.js";
 import { emptyNote } from "../components/page-state.js";
 import { showAlert } from "../components/form.js";
+import { errorsUrl } from "../components/error-list.js";
 import { explanationNote } from "../components/explanation.js";
 import { SKILLS, STATUS_LABELS, bandRange, hasScore, skillLabel, statusText } from "../components/skills.js";
 
@@ -89,6 +90,19 @@ function showTarget(target) {
 
 // ---------- Mistakes ----------
 
+// Opens every mistake of one skill (#134)
+function seeAllLink(category) {
+  const link = document.createElement("a");
+  link.className = "small";
+  link.href = errorsUrl(category);
+  link.textContent = "See all";
+  const hidden = document.createElement("span");
+  hidden.className = "visually-hidden";
+  hidden.textContent = ` ${skillLabel(category)} mistakes`;
+  link.append(hidden);
+  return link;
+}
+
 function showMistakes(errors, skills) {
   const list = document.querySelector("#mistake-list");
   const groups = new Map();
@@ -127,6 +141,7 @@ function showMistakes(errors, skills) {
       note.append(explanationNote(error.explanation, "d-block", error.explanation_language), error.quest_title);
       item.append(example, note);
     }
+    item.append(seeAllLink(category));
     list.append(item);
   }
 }

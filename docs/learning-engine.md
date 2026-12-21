@@ -184,7 +184,11 @@ kendiliğinden yeni formüle uyar.
 
 - `GET /api/learning/skills`: her kategorinin puanı, durumu, sayaçları ve tekrar eden hatalar.
 - `GET /api/learning/recommendations`: öğrenme hedefi, gerekçesi ve tam sıralama.
-- `GET /api/learning/errors`: oyuncunun hataları, en yeniden eskiye, görev adıyla.
+- `GET /api/learning/errors`: oyuncunun hataları, en yeniden eskiye, görev adıyla. `category`
+  (beceri), `limit` (en çok 100) ve `offset` ile süzülür ve sayfalanır; `total` süzgece uyan tüm hatadır.
+  Her oyuncu yalnızca kendi hatalarını görür. Learning Progress'teki _See all_ bağlantısı açtığı
+  `/pages/errors.html?category=...` sayfası (#134) bunu 20'şerli sayfalarla okur; sayfa hiçbir şey
+  yazmaz, puanlar ve sayılar değişmez.
 - `GET /api/learning/timeline`: her becerinin, oyuncunun pratik yaptığı her günün sonundaki puanı
   (en eskiden yeniye, en fazla son 30 gün). `score_timeline()` aynı formülü kullanır, son nokta
   her zaman güncel puana eşittir. Learning Progress ekranındaki grafik bunu çizer.

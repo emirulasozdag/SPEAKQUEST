@@ -220,8 +220,12 @@ export function getSkills() {
   return authRequest("/learning/skills");
 }
 
-export function getLearningErrors(limit = 100) {
-  return authRequest(`/learning/errors?limit=${limit}`);
+// The player's mistakes, newest first. `category` and `offset` filter and page them (#134).
+export function getLearningErrors(limit = 100, { category = null, offset = 0 } = {}) {
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (category) params.set("category", category);
+  if (offset) params.set("offset", String(offset));
+  return authRequest(`/learning/errors?${params}`);
 }
 
 export function getLearningTimeline() {
