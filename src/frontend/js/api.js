@@ -7,7 +7,7 @@ import { clearSession, getSession } from "./state.js";
 const API_BASE = "/api";
 export const LOGIN_PAGE = "/pages/login.html";
 
-export async function apiRequest(path, { method = "GET", body, token } = {}) {
+function requestHeaders(token) {
   const headers = { "Content-Type": "application/json" };
   // The server counts the streak and the reminder in the player's own days (#131)
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -17,6 +17,11 @@ export async function apiRequest(path, { method = "GET", body, token } = {}) {
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
+  return headers;
+}
+
+export async function apiRequest(path, { method = "GET", body, token } = {}) {
+  const headers = requestHeaders(token);
 
   let response;
   try {
@@ -132,6 +137,26 @@ export function resetProgress() {
 
 export function deleteAccount(password) {
   return authRequest("/auth/me", { method: "DELETE", body: { password } });
+}
+
+// Download my data (#135): the file the server builds for this request, and the name it gave it
+export async function downloadPlayerData() {
+  let response;
+  try {
+    response = await fetch(`${API_BASE}/player/export`, { headers: requestHeaders(getSession().token) });
+  } catch {
+    throw new ApiError(0, "The server could not be reached.");
+  }
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    if (response.status === 401) {
+      redirectToLogin();
+    }
+    throw new ApiError(response.status, data?.detail);
+  }
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "speakquest-my-data.json";
+  return { blob: await response.blob(), filename };
 }
 
 export function getProfile() {

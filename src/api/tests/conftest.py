@@ -10,18 +10,21 @@ from app.core.database import get_db
 from app.main import app
 from app.routers.auth import login_limiter, password_check_limiter, register_limiter
 from app.routers.dialogue import message_limiter
+from app.routers.player import export_limiter
 from app.models import Base
 from app.services.ai.client import get_ai_client
 from app.services.ai.status import ai_status_tracker
+
+RATE_LIMITERS = (login_limiter, register_limiter, message_limiter, password_check_limiter, export_limiter)
 
 
 @pytest.fixture(autouse=True)
 def reset_rate_limits():
     """Rate limit counters are process-wide, so each test starts with empty ones."""
-    for limiter in (login_limiter, register_limiter, message_limiter, password_check_limiter):
+    for limiter in RATE_LIMITERS:
         limiter.clear()
     yield
-    for limiter in (login_limiter, register_limiter, message_limiter, password_check_limiter):
+    for limiter in RATE_LIMITERS:
         limiter.clear()
 
 

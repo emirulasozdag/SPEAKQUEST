@@ -518,7 +518,17 @@ Oyunun hangi verileri sakladığı, mesajların hangi AI servisine gönderildiğ
 kayıt sayfasından bağlantılı) sade İngilizceyle anlatılır. Kayıt formunda ve diyalog ekranında mesaj
 kutusunun altında "gerçek kişisel bilgi yazma" uyarısı vardır.
 
-**Profile** sayfasında _Delete account_ butonuna basın, mevcut şifrenizi girin ve onay kutusunu
+**Verilerimin kopyasını almak:** **Profile** sayfasındaki _Download my data_ butonu (`GET /api/player/export`)
+oyunun size ait sakladığı her şeyi tek bir JSON dosyası olarak indirir: hesap (e-posta ve kayıt tarihi),
+karakter, hikâye durumu, görevler ve her görevin konuşması (istenen basit ya da Türkçe satırlar dahil),
+dil hataları, beceri kayıtları, seviye testi sonucu, kararlar, NPC güveni, tekrar kartları ve rozetler.
+Dosya istek anında üretilir, sunucuda saklanmaz ve hiçbir kaydı değiştirmez. Şifre özeti, token sürümü ve
+başka oyunculara ait hiçbir bilgi dosyada yoktur. Oyuncu başına deneme sınırı vardır; sınır aşılınca `429`
+döner (`EXPORT_RATE_LIMIT`, `.env.example`). Hesap silme penceresi silmeden önce bu kopyayı almayı hatırlatır.
+Yeni bir oyuncu tablosu eklenip dışa aktarmaya (`app/services/player_export.py`) konmazsa
+`tests/test_player_export.py` düşer.
+
+**Hesabı silmek:** **Profile** sayfasında _Delete account_ butonuna basın, mevcut şifrenizi girin ve onay kutusunu
 işaretleyin. Hesabınız, karakteriniz ve size ait tüm oyun ve öğrenme verisi (görev ilerlemesi,
 diyaloglar, dil hataları, beceri puanları, hikâye durumu, kararlar ve rozetler) kalıcı olarak silinir; oturumunuz
 kapanır ve landing page'e yönlendirilirsiniz. Bu işlem geri alınamaz.
@@ -541,7 +551,7 @@ artık çalışmaz (`401`).
 | Alan | Endpoint |
 |---|---|
 | Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `DELETE /auth/me`, `POST /auth/change-password` |
-| Player | `GET /player/profile`, `PUT /player/profile`, `GET /player/progress`, `GET /player/badges`, `POST /player/reset` |
+| Player | `GET /player/profile`, `PUT /player/profile`, `GET /player/progress`, `GET /player/badges`, `GET /player/export`, `POST /player/reset` |
 | Locations | `GET /locations`, `GET /locations/{id}` |
 | Quests | `GET /quests`, `GET /quests/active`, `POST /quests/{id}/start`, `POST /quests/{id}/complete` (görevler `culture_notes` alanıyla döner) |
 | Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}`, `POST /dialogue/messages/{id}/help` (NPC cümlesinin kolay hâli / Türkçesi) |

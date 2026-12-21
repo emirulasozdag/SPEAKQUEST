@@ -470,3 +470,13 @@ Bu adımlar tek transaction içinde yapılır. AI hata verirse hiçbir tablo de�
 
 Tüm oyuncu tabloları `users`'a `ON DELETE CASCADE` ile bağlıdır. Bir hesabı silmek, ona ait tüm
 oyun ve öğrenme verisini siler. Hesabı koruyup yalnızca ilerlemeyi sıfırlamak için `POST /api/player/reset` kullanılır (#29).
+
+## Kullanıcı verisini dışa aktarma
+
+`GET /api/player/export` (#135) oyuncunun bütün satırlarını tek bir JSON belgesinde döner
+(`app/services/player_export.py`). Satırların her sütunu kopyalanır, yani mevcut bir tabloya eklenen yeni
+sütun kendiliğinden dosyaya girer. Yeni bir tablo ise girmez: `tests/test_player_export.py`, içerik
+tabloları (`locations`, `npcs`, `quest_templates`) ve `users` dışındaki her tablonun bir bölümde
+(`SINGLE_ROW_SECTIONS`, `LIST_SECTIONS`) ya da bir görevin içinde (`NESTED_MODELS`) dışa aktarıldığını
+denetler. `users`'tan yalnızca `email` ve `created_at` alınır; `password_hash`, `token_version` ve
+`user_id` hiçbir satırda yoktur. Tarihler UTC'dir. Belge istek anında üretilir, saklanmaz.

@@ -1,10 +1,11 @@
 // Profile page: shows the saved character and account email, saves character changes, changes
-// the password, resets the game progress and deletes the account.
+// the password, downloads the player's data, resets the game progress and deletes the account.
 
 import {
   ApiError,
   changePassword,
   deleteAccount,
+  downloadPlayerData,
   getCurrentUser,
   getProfile,
   handleApiError,
@@ -175,6 +176,47 @@ resetForm.addEventListener("submit", async (event) => {
     }
   }
   resetButton.disabled = false;
+});
+
+// ---------- Download my data (#135) ----------
+
+// The same download from the account section and from the delete dialog; the message appears
+// next to the button that was pressed
+async function downloadMyData(button, alertElement) {
+  alertElement.hidden = true;
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = "Preparing your file…";
+  try {
+    const { blob, filename } = await downloadPlayerData();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    // The browser has the file once the click is handled
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    showAlert(alertElement, `Your data was downloaded as ${filename}.`, "success");
+  } catch (error) {
+    // 429: downloaded several times just now, the message says how long to wait
+    if (error instanceof ApiError && error.status === 429) {
+      showAlert(alertElement, error.message);
+    } else if (error instanceof ApiError && error.status !== 401) {
+      showAlert(alertElement, "Your data could not be downloaded. Please try again.");
+    } else {
+      handleApiError(error);
+    }
+  }
+  button.disabled = false;
+  button.textContent = label;
+}
+
+document.querySelector("#download-data").addEventListener("click", (event) => {
+  downloadMyData(event.currentTarget, accountAlert);
+});
+document.querySelector("#delete-download-data").addEventListener("click", (event) => {
+  downloadMyData(event.currentTarget, deleteAlert);
 });
 
 clearErrorsOnEdit(form);
