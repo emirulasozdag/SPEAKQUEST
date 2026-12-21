@@ -3,8 +3,8 @@
   "description": "Labelled A2-B1 learner sentences for measuring the AI language analysis (#20). Each sentence answers the NPC line before it, in one of the five MVP quests. 'errors' lists every mistake category a teacher would mark; 'understood' says whether a friendly native speaker would understand the meaning. Labelling rules: docs/evaluation/README.md.",
   "labelling": {
     "drafted_by": "ilhannisanur",
-    "reviewed_by": [],
-    "status": "draft: every label needs a second team member's review before the results are final"
+    "reviewed_by": ["emirulasozdag"],
+    "status": "reviewed: a second team member checked every label; the changes are listed in docs/evaluation/README.md"
   },
   "sentences": [
     {"id": "ps1", "kind": "error", "scene": "meet_your_neighbor", "level": "A2", "npc_line": "So, what do you do?", "player": "I works in a small shop near the station.", "errors": ["present_simple"], "correctly_used": ["prepositions", "vocabulary_usage"], "understood": true, "note": "'I works': no -s with I."},
@@ -42,8 +42,8 @@
     {"id": "vu1", "kind": "error", "scene": "the_job_interview", "level": "B1", "npc_line": "Why should we hire you?", "player": "I can make a good job for your company.", "errors": ["vocabulary_usage"], "correctly_used": ["prepositions"], "understood": true, "note": "Collocation: 'do a good job'."},
     {"id": "vu2", "kind": "error", "scene": "the_flat_viewing", "level": "A2", "npc_line": "Why do you need a quiet room?", "player": "Because I make my homework every evening.", "errors": ["vocabulary_usage"], "correctly_used": ["present_simple"], "understood": true, "note": "Collocation: 'do my homework'."},
     {"id": "vu3", "kind": "error", "scene": "the_missing_backpack", "level": "A2", "npc_line": "You look worried. What's wrong?", "player": "Can you make me a favour?", "errors": ["vocabulary_usage"], "correctly_used": ["question_formation"], "understood": true, "note": "Collocation: 'do me a favour'."},
-    {"id": "vu4", "kind": "error", "scene": "morning_at_the_cafe", "level": "B1", "npc_line": "How is your new job going?", "player": "It is very funny and I learn a lot.", "errors": ["vocabulary_usage"], "correctly_used": ["present_simple"], "understood": true, "note": "'funny' (makes you laugh) for 'fun' or 'interesting'."},
-    {"id": "vu5", "kind": "error", "scene": "meet_your_neighbor", "level": "B1", "npc_line": "How was your trip here?", "player": "The travel was very long and boring.", "errors": ["vocabulary_usage"], "correctly_used": ["past_simple"], "understood": true, "note": "Countable noun needed: 'the journey' or 'the trip'."},
+    {"id": "vu4", "kind": "error", "scene": "morning_at_the_cafe", "level": "B1", "npc_line": "How is your new job going?", "player": "My boss is very kind and I take a lot of experience.", "errors": ["vocabulary_usage"], "correctly_used": ["present_simple"], "understood": true, "note": "You 'gain' or 'get' experience, not 'take' it (Turkish 'deneyim almak')."},
+    {"id": "vu5", "kind": "error", "scene": "meet_your_neighbor", "level": "B1", "npc_line": "How was your trip here?", "player": "The travel was very long and boring.", "errors": ["vocabulary_usage"], "correctly_used": ["past_simple"], "understood": true, "note": "For one particular trip, 'the journey' or 'the trip'; 'travel' is travelling in general."},
     {"id": "vu6", "kind": "error", "scene": "the_job_interview", "level": "B1", "npc_line": "Tell me about your last job.", "player": "It was very hard, but I won a lot of money.", "errors": ["vocabulary_usage"], "correctly_used": ["past_simple"], "understood": true, "note": "Money from work is 'earned', not 'won'."},
     {"id": "vu7", "kind": "error", "scene": "the_flat_viewing", "level": "A2", "npc_line": "Please sign here.", "player": "Can you borrow me your pen?", "errors": ["vocabulary_usage"], "correctly_used": ["question_formation"], "understood": true, "note": "'lend me your pen'."},
 
