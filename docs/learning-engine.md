@@ -15,6 +15,9 @@ Her oyuncu mesajı, dokunduğu her kategori için bir **fırsat** üretir (`skil
 - kategoriye hiç dokunmayan mesaj o kategori için fırsat değildir. Geçmiş zaman içermeyen bir cümle
   Past Simple puanını değiştirmez.
 
+Neyin doğru kullanım sayıldığı prompt'ta her kategori için yazılıdır (`CORRECT_USE_GUIDE`).
+`vocabulary_usage` geniştir: kelime hatası olmayan, anlaşılan her mesaj bu beceriye fırsat verir.
+
 Aynı mesajda aynı kategoride hem hata hem doğru kullanım varsa sonuç `incorrect` olur. Bir mesaj
 bir kategori için tek fırsattır.
 

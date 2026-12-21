@@ -74,6 +74,36 @@ def test_a1_npcs_help_a_stuck_player_and_b2_npcs_do_not_simplify():
     assert len(set(LEVEL_GUIDE.values())) == len(EnglishLevel)
 
 
+def correct_use_rules() -> dict[str, str]:
+    """The correctly_used rule of the prompt the model gets: its intro and one line per category."""
+    system = build_prompt(job_interview_context(), "x").system
+    block = system.split("- correctly_used lists", 1)[1].split("\n- ", 1)[0]
+    intro, *lines = block.split("\n  - ")
+    return {"intro": intro, **dict(line.split(": ", 1) for line in lines)}
+
+
+def test_every_category_has_its_own_rule_for_correct_use():
+    # A category without one was never reported, so its score could only fall (#126)
+    rules = correct_use_rules()
+
+    assert list(rules) == ["intro", *(category.value for category in SkillCategory)]
+    assert all(rules.values())
+
+
+def test_the_correct_use_rules_match_the_labelling_rules():
+    # docs/evaluation/README.md: what the evaluation counts as a correct use
+    rules = correct_use_rules()
+
+    assert "detected_errors has no mistake in it" in rules["intro"]
+    assert "If communication_success is false, it is []" in rules["intro"]
+    assert "Goal ids never go here, only into objectives_met" in rules["intro"]
+    assert "Not can, could or will" in rules["present_simple"] and "such as was" in rules["present_simple"]
+    assert "was/were" in rules["past_simple"]
+    assert "its verb does not count as present_simple or past_simple" in rules["question_formation"]
+    assert "Not the \"to\" of a verb" in rules["prepositions"]
+    assert "every understood message without a vocabulary_usage mistake" in rules["vocabulary_usage"]
+
+
 def test_the_npc_language_depends_on_the_player_level():
     a2 = build_prompt(job_interview_context(EnglishLevel.A2), "Hi").system
     b1 = build_prompt(job_interview_context(EnglishLevel.B1), "Hi").system

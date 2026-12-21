@@ -22,6 +22,9 @@ host, so the key never reaches a file or the console:
     cd src/api && python scripts/evaluate_analysis.py compare \
         ../../docs/evaluation/runs/before.json ../../docs/evaluation/runs/after.json   # no AI call
 
+When the sentences changed between two runs, --dataset and --before-dataset score both runs again on
+only the sentences that stayed the same.
+
 JSON goes to stdout, a short readable summary to stderr. The script is not part of the app, and CI
 does not run it because it calls the real provider (the free Gemini tier is enough). Its dataset
 check and scoring are pure functions, tested in tests/test_evaluation.py.
@@ -53,7 +56,7 @@ from app.services.ai.prompts import (  # noqa: E402
     QuestBrief,
     build_prompt,
 )
-from app.services.dialogue import learnable_analysis, well_used  # noqa: E402
+from app.services.dialogue import _feeling, learnable_analysis, well_used  # noqa: E402
 
 KINDS = ("error", "correct", "unclear")
 MIN_SENTENCES = 40
@@ -65,6 +68,9 @@ DEFAULT_DELAY_SECONDS = 4.5
 TRANSIENT_REASONS = frozenset({"rate_limited", "unavailable", "timeout", "network"})
 RETRY_PAUSE_SECONDS = 15
 RETRY_ATTEMPTS = 6
+# What must be identical for a sentence to count as the same one in two runs. The correct-use and
+# American labels were added later and do not change what the AI was asked.
+SAME_SENTENCE_FIELDS = ("kind", "scene", "level", "npc_line", "player", "errors", "understood")
 
 
 # --- dataset ---------------------------------------------------------------------------------
@@ -152,6 +158,8 @@ def context_for(sentence: Sentence, content=None, practice_focus: SkillCategory 
         npc=NpcProfile.from_content(npc, quest),
         quest=QuestBrief.from_template(quest),
         level=sentence.level,
+        # What the game tells the NPC about a player it has only just met, in this quest's chapter (#123)
+        story_summary=f"Chapter {quest.chapter}. {_feeling(npc, 0)}",
         history=(HistoryLine(speaker="npc", text=sentence.npc_line),),
         practice_focus=practice_focus,
     )
@@ -478,6 +486,41 @@ def compare_markdown(before: dict, after: dict) -> str:
     return "\n".join(lines)
 
 
+def _sentence_signatures(data: Mapping) -> dict[str, tuple]:
+    signatures: dict[str, tuple] = {}
+    try:
+        for raw in data["sentences"]:
+            sid = raw["id"]
+            if sid in signatures:
+                raise ValueError(f"{sid}: duplicate id")
+            signatures[sid] = tuple(
+                sorted(raw[field]) if field == "errors" else raw[field] for field in SAME_SENTENCE_FIELDS
+            )
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise ValueError(f"not a sentence set: {exc!r}") from None
+    return signatures
+
+
+def restrict_runs(before: dict, after: dict, old_data: Mapping, new_data: Mapping) -> tuple[dict, dict, list[str]]:
+    """Both runs scored again on only the sentences that are the same in the old and the new set
+    and that both runs have. Also returns the ids of the current set that are left out."""
+    old, new = _sentence_signatures(old_data), _sentence_signatures(new_data)
+    # A hand-edited file can hold any JSON: whatever breaks on it is reported, not a crash
+    try:
+        sentences = load_dataset(new_data, min_sentences=1)
+        ran = [{record["id"] for record in run["records"]} for run in (before, after)]
+        kept = {sid for sid in new if old.get(sid) == new[sid]} & ran[0] & ran[1]
+        if not kept:
+            raise ValueError("no unchanged sentence is in both runs")
+        before, after = (
+            {**run, "metrics": score(sentences, [r for r in run["records"] if r["id"] in kept])}
+            for run in (before, after)
+        )
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise ValueError(f"not a sentence set and two run files: {exc!r}") from None
+    return before, after, [s.id for s in sentences if s.id not in kept]
+
+
 def prompt_fingerprint(sentences: Sequence[Sentence]) -> str:
     """A short hash of the system prompt for the first sentence, so two runs show whether the
     prompt changed between them."""
@@ -528,6 +571,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     compare = sub.add_parser("compare", help="Markdown comparison of two analyse runs (no AI call)")
     compare.add_argument("before")
     compare.add_argument("after")
+    compare.add_argument("--dataset", help="the current sentence set; needs --before-dataset")
+    compare.add_argument("--before-dataset", help="the sentence set the first run used; needs --dataset")
     args = parser.parse_args(argv)
     # The reports contain Turkish letters and arrows; a Windows console would otherwise fail on them
     for stream in (sys.stdout, sys.stderr):
@@ -535,7 +580,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8")
 
     if args.command == "compare":
-        before, after = (json.loads(Path(p).read_text(encoding="utf-8")) for p in (args.before, args.after))
+        def read(path: str):
+            return json.loads(Path(path).read_text(encoding="utf-8"))
+
+        before, after = read(args.before), read(args.after)
+        if bool(args.dataset) != bool(args.before_dataset):
+            parser.error("--dataset and --before-dataset go together")
+        if args.dataset:
+            try:
+                before, after, left_out = restrict_runs(before, after, read(args.before_dataset), read(args.dataset))
+            except ValueError as exc:
+                parser.error(str(exc))
+            total = before["metrics"]["records"], after["metrics"]["records"]
+            print(f"Yalnızca iki ölçümde de aynı olan cümleler ({total[0]} ve {total[1]} cevap). "
+                  f"Dışarıda kalan: {', '.join(left_out) or 'yok'}.\n")
         print(compare_markdown(before, after))
         return 0
 
