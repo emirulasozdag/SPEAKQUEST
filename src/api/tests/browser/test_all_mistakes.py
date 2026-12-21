@@ -54,9 +54,11 @@ def test_see_all_opens_the_skill_and_the_skill_stays_in_the_address(page: Page, 
     log_in(page, EMAIL)
     expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
     page.goto("/pages/progress.html")
-    # One link per skill on the page, so the name is enough
-    assert page.get_by_role("link", name="See all Past Simple mistakes").count() == 1
-    page.get_by_role("link", name="See all Past Simple mistakes").click()
+    # One link per skill on the page, so the name is enough. The links are drawn after the data
+    # arrives, so expect() waits for them; a plain count() fails on a slow machine
+    see_all = page.get_by_role("link", name="See all Past Simple mistakes")
+    expect(see_all).to_have_count(1)
+    see_all.click()
 
     expect(page).to_have_url(re.compile(r"/pages/errors\.html\?category=past_simple$"))
     expect(page.get_by_label("Skill")).to_have_value("past_simple")
