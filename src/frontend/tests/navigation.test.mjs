@@ -13,6 +13,7 @@ test("the logo opens the game for a logged-in player and the landing page for ev
 test("only the game's own pages are accepted as the page to come back to", () => {
   assert.equal(safeNextPage("/pages/dialogue.html?quest=3"), "/pages/dialogue.html?quest=3");
   assert.equal(safeNextPage("/pages/placement.html?from=profile"), "/pages/placement.html?from=profile");
+  assert.equal(safeNextPage("/pages/errors.html?category=past_simple"), "/pages/errors.html?category=past_simple");
   for (const bad of [
     "https://evil.example/pages/map.html",
     "//evil.example/pages/map.html",
@@ -44,5 +45,6 @@ test("pages without their own menu item mark the one they belong to", () => {
   assert.equal(menuPageFor("/pages/dialogue.html"), "/pages/map.html");
   assert.equal(menuPageFor("/pages/report.html"), "/pages/progress.html");
   assert.equal(menuPageFor("/pages/ending.html"), "/pages/journal.html");
+  assert.equal(menuPageFor("/pages/errors.html"), "/pages/progress.html");
   assert.equal(menuPageFor("/pages/journal.html"), "/pages/journal.html");
 });

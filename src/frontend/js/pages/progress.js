@@ -11,6 +11,7 @@ import {
 } from "../api.js";
 import { emptyNote } from "../components/page-state.js";
 import { showAlert } from "../components/form.js";
+import { errorsUrl } from "../components/error-list.js";
 import { explanationNote } from "../components/explanation.js";
 import { ruleButton } from "../components/rule-card.js";
 import { SKILLS, STATUS_LABELS, bandRange, hasScore, skillLabel, statusText } from "../components/skills.js";
@@ -25,6 +26,20 @@ const emptyBox = document.querySelector("#progress-empty");
 const content = document.querySelector("#progress-content");
 
 // ---------- Skills ----------
+
+// Opens every mistake of one skill (#134). Every skill has one, also when its mistakes are older than
+// the newest ones this page loads: the list says so when there are none.
+function seeAllLink(category) {
+  const link = document.createElement("a");
+  link.className = "small";
+  link.href = errorsUrl(category);
+  link.textContent = "See all";
+  const hidden = document.createElement("span");
+  hidden.className = "visually-hidden";
+  hidden.textContent = ` ${skillLabel(category)} mistakes`;
+  link.append(hidden);
+  return link;
+}
 
 function skillItem(skill) {
   const item = document.createElement("li");
@@ -56,6 +71,7 @@ function skillItem(skill) {
   }
   if (skill.repeated) parts.push("a mistake you keep making");
   item.querySelector(".skill-detail").textContent = parts.join(" · ");
+  item.append(seeAllLink(skill.category));
   return item;
 }
 

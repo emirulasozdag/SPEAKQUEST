@@ -6,6 +6,8 @@ export const ACTION = Object.freeze({
   startQuest: "Start quest",
   // The active quest: back to its conversation (dashboard, journal, map, reminder)
   continueQuest: "Continue quest",
+  // A mistake in the list of all mistakes: read the conversation it was made in (errors)
+  viewConversation: "View conversation",
   // All goals done: the two last steps of a quest (dialogue)
   makeChoice: "Make your choice",
   completeQuest: "Complete quest",

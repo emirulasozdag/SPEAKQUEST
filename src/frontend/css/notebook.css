@@ -1627,3 +1627,8 @@
   display: inline-block;
   margin-top: var(--sq-space-1);
 }
+
+/* The skill filter of the full mistake list (#134): a select that does not stretch across the page */
+.sq-filter {
+  max-width: 20rem;
+}

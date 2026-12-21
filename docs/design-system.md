@@ -148,6 +148,7 @@ Her eylemin tek adı vardır; adlar `js/components/actions.js` içindeki `ACTION
 | Aktif görevin konuşmasına dönmek | **Continue quest** | dashboard, günlük, harita, hatırlatma notu |
 | Hedefler bitti, karar kaldı | **Make your choice** | diyalog |
 | Görevi bitirmek | **Complete quest** | diyalog |
+| Bir hatanın geçtiği konuşmayı okumak | **View conversation** | bütün hatalarım |
 | Haritaya gitmek | **Open the city map** | dashboard, günlük, diyalog, ilerleme, profil, hatırlatma notu |
 | Günlüğe gitmek | **Open the quest journal** | dashboard, son |
 | Dashboard'a dönmek | **Back to dashboard** | diyalog, kutlama penceresi, son |

@@ -432,7 +432,11 @@ içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
    görev _"Why this quest was suggested for you"_ açıklamasıyla, kilitli görevler de neyi beklediğiyle
    birlikte gösterilir.
 7. **Learning Progress** ekranında hata kategorilerinizi, sık yaptığınız hataları ve zaman içindeki
-   gelişiminizi takip edin.
+   gelişiminizi takip edin. Her becerideki _See all_ bağlantısı, `/pages/errors.html` adresindeki
+   **Bütün hatalarım** listesini o beceriye süzülmüş olarak açar: yanlış ve doğru hali, açıklama, görev adı
+   ve tarihiyle, en yeni üstte. Beceri adreste (`?category=...`) durur, _Load more_ sonraki 20 hatayı
+   getirir, _View conversation_ hatanın geçtiği görevin konuşmasına götürür. Liste yalnızca okur;
+   puanlar değişmez.
    Sayfadaki _Learning report_ bağlantısı, `/pages/report.html` adresindeki yazdırılabilir **öğrenme
    raporunu** açar: karakter, seviye ve XP, tamamlanan görevler, beceri puanları, son hatalar ve önerilen
    çalışma odağı. Puanlar API'den geldiği gibi gösterilir. _Print or save as PDF_ düğmesi tarayıcının
