@@ -11,7 +11,8 @@ birebir aynı çıktı (bkz. [Gerçek AI ile oynanış](#gerçek-ai-ile-oynanı�
 > **Not:** Ekran görüntüleri ve [gerçek AI oynanışları](#gerçek-ai-ile-oynanış), Riverside Market
 > eklenmeden önceki beş görevlik sürümle kaydedildi. Bugün iki oyuncunun önüne ayrıca **A Walk to
 > the Market** ve **First Day at Work** de çıkar; hikâye bunlar da oynandıktan sonra biter. Bu iki
-> görevin mesajları ve kararları [5. bölümdedir](#5-riverside-market-sonrası-iki-yeni-görev). Ayşe
+> görevin mesajları ve kararları [5. bölümdedir](#5-riverside-market-sonrası-iki-yeni-görev); karar
+> istemeyen **The House Meeting** ve **A Weekend Away** [6. bölümdedir](#6-karar-istemeyen-iki-görev-the-house-meeting-ve-a-weekend-away). Ayşe
 > bu görevlerde "hayır" derse yine **Home at Last**'a, Burak yalnızca işte yardım ederse **A Place
 > in the City**'ye ulaşır. Sonların kuralları: [story-bible.md](story-bible.md#sonlar).
 >
@@ -28,7 +29,7 @@ hikâyenin üç farklı noktasında duran üç hazır oyuncu var:
 |---|---|---|
 | Elif · New player | Hiçbir görev oynanmadı | Karşılama, ilk görev rehberi, kilitli harita ve kilit nedenleri |
 | Ayşe · Halfway through | 3 görev bitti, 4. görev (_A Walk to the Market_) yarım | Açık harita, görev günlüğü, Past Simple zayıflığı, rozetler, yarım kalan sohbet |
-| Burak · Story finished | 8 görevin hepsi bitti | Hikâyenin sonu (_Heart of the Neighbourhood_), seçimler, öğrenme raporu, 6 rozet |
+| Burak · Story finished | 10 görevin hepsi bitti | Hikâyenin sonu (_Heart of the Neighbourhood_), seçimler, öğrenme raporu, 6 rozet |
 
 Kurulum:
 
@@ -199,18 +200,52 @@ traveller to come back tomorrow morning."_ seçin.
 | 2 | A customer assistant checks the emails, prints the tickets and answers the phone. Yesterday I **practise** this with my sister. | A customer assistant checks the emails, prints the tickets and answers the phone. **What time the office opens?** |
 | 3 | The weekend in Lisbon is two nights and it costs £320 per person. Last month my friend **go** there and she **love** it. | The train tour of the Scottish Highlands is five days and it costs £590 per person. **When you want** to travel? |
 
-Sonuç: Ayşe yedi görevden sonra **Home at Last**'a, Burak altı görevden sonra **New in Town**'a ulaşır.
+Bu iki görevden sonra iki oyuncunun önünde, karar istemeyen iki görev daha kalır
+([6. bölüm](#6-karar-istemeyen-iki-görev-the-house-meeting-ve-a-weekend-away)).
 1 Aralık 2026'da gerçek Gemini ile `scripts/measure_demo_cost.py --live` üzerinden oynandı: 39 mesajın
 hepsi anlaşıldı, her görevin bütün hedefleri üç mesajla tamamlandı ve iki son da beklendiği gibi çıktı
 ([ölçüm](evaluation/results.md#bir-demo-oturumunun-istek-sayısı-ve-maliyeti), #24). Bu iki görevin
 ekran görüntüsü henüz yok.
 
-## 6. Gösterilecek farklar
+## 6. Karar istemeyen iki görev: The House Meeting ve A Weekend Away
+
+Bu iki görev (#140) her yolda açılır: The House Meeting ilk görevden, A Weekend Away First Day at
+Work'ten sonra. İçlerinde karar yoktur, bu yüzden sonları değiştirmezler. Kararlarda "hayır" diyen
+oyuncu da Present Simple ve Question Formation'ı ayrıca çalışabilir. İki oyuncu da onları en sona
+bırakır.
+
+**The House Meeting** (Linden House, Alex). Haftalık düzen, "how often" ve bir ev kuralı.
+
+| # | Ayşe yazar | Burak yazar |
+|---|---|---|
+| 1 | I usually leave home at half past eight and I come back at six. Yesterday I **miss** my bus! | I usually leave home at eight and I take the bus to London Bridge. |
+| 2 | I always do my washing on Saturday morning, and I never play music after ten. | I always do my washing on Sunday. **When you do** your washing? |
+| 3 | OK, the bins go out on Wednesday evening. Last week I **forget** them, sorry! | OK, the bins go out on Wednesday evening. **What time start** the quiet hours? |
+
+**A Weekend Away** (Bright Path Travel, Olivia). Oyuncu soruları sorar, Olivia her soruya yalnızca o sorunun cevabını verir; dört hedef olduğu için bu görev dört mesajdır.
+
+| # | Ayşe yazar | Burak yazar |
+|---|---|---|
+| 1 | When does your sister want to travel, and how long can she stay? | **When your sister wants** to travel? And how long can she stay? |
+| 2 | How many people are going? How much do you want to spend? | How many people are going? **How much you want** to spend? |
+| 3 | What does Grace like? Does she prefer the sea or a big city? | **What Grace likes?** **She prefers** the sea or a city? |
+| 4 | Then I suggest Brighton. Last year I **visit** it and I **love** the seaside. | I think Brighton is perfect: the train takes one hour and there is a nice B&B. |
+
+Sonuç: Ayşe dokuz görevden sonra **Home at Last**'a, Burak sekiz görevden sonra **New in Town**'a ulaşır.
+Bir oyuncunun hikâyesi bu iki görev eklenmeden önce bittiyse, sonu aynı kalır; yeni görevleri ek
+pratik olarak oynayabilir.
+
+22 Aralık 2026'da gerçek Gemini ile `scripts/measure_demo_cost.py --live` üzerinden oynandı: 53 mesajın
+hepsi anlaşıldı, iki görevin bütün hedefleri tamamlandı ve iki son da beklendiği gibi çıktı
+([ölçüm](evaluation/results.md#bir-demo-oturumunun-istek-sayısı-ve-maliyeti)). İlk denemede A Weekend
+Away üç mesajda bitmedi; nedeni ve düzeltmesi ölçüm sayfasındadır.
+
+## 7. Gösterilecek farklar
 
 | | Ayşe | Burak |
 |---|---|---|
 | İlk görevden sonraki öneri | The Job Interview | The Flat Viewing |
-| Oynanan görevler | 7 (5 + Riverside Market'teki 2) | 6 (4 + Riverside Market'teki 2) |
+| Oynanan görevler | 9 (5 + Riverside Market'teki 2 + karar istemeyen 2) | 8 (4 + Riverside Market'teki 2 + karar istemeyen 2) |
 | En zayıf beceri (Learning Progress) | Past Simple (37/100, tekrar eden hata) | Question Formation (8/100, tekrar eden hata) |
 | Son | Home at Last | New in Town |
 

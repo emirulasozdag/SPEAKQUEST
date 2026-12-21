@@ -255,6 +255,42 @@ BURAK = DemoPlayer(
             decision=("late_customer", "stay_and_help"),
         ),
         QuestPlay(
+            "the_house_meeting",
+            (
+                Turn(
+                    "I usually leave home at eight and I take the bus to London Bridge.",
+                    "Early bird! So the washing machine is free for you in the evenings?",
+                    correctly_used=(PS,),
+                ),
+                Turn(
+                    "Yes, I always do my washing on Sunday. We put the bins out on Wednesday evening, right?",
+                    "Exactly, bin day is Thursday. Let's write that on the house rules.",
+                    correctly_used=(PS, QF),
+                ),
+            ),
+        ),
+        QuestPlay(
+            "a_weekend_away",
+            (
+                Turn(
+                    "When does your sister want to travel? And how many people are going?",
+                    "On her birthday weekend, the 14th. Just Grace and her partner Tom.",
+                    correctly_used=(QF,),
+                ),
+                Turn(
+                    "How much you want to spend? Does she like the sea?",
+                    "About four hundred pounds, and yes, she loves the seaside!",
+                    mistakes=(Mistake(QF, "How much you want to spend?", "How much do you want to spend?", QF_TR),),
+                    correctly_used=(QF,),
+                ),
+                Turn(
+                    "Then I suggest a weekend in Brighton. The train takes one hour and there is a nice B&B.",
+                    "Brighton is perfect. Grace will love it, thank you!",
+                    correctly_used=(PS, VOCAB),
+                ),
+            ),
+        ),
+        QuestPlay(
             "the_flat_viewing",
             (
                 Turn(

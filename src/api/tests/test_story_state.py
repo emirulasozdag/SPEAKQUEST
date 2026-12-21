@@ -162,6 +162,9 @@ def test_the_chapter_follows_the_earliest_quest_still_open(client, headers, db_s
     assert client.get(STATE_URL, headers=headers).json()["chapter"] == 2
 
     play(client, headers, db_session, "the_job_interview")
+    # The House Meeting is chapter 2 too and opens with the first quest
+    assert client.get(STATE_URL, headers=headers).json()["chapter"] == 2
+    play(client, headers, db_session, "the_house_meeting")
 
     # Only The Missing Backpack (chapter 3) is left
     assert client.get(STATE_URL, headers=headers).json()["chapter"] == 3

@@ -8,10 +8,11 @@ stores its result; the client never sends XP or a level.
 
 from dataclasses import dataclass
 
-# XP needed to reach each level, starting at level 1. The eight quests give 720 XP in total and a
-# player's path through the story plays six to eight of them, so the last level (560 XP) comes
-# with one of the last quests, not halfway through the story (#119). The first quest (50 XP)
-# already earns level 2. A new threshold list is the only change a longer game needs.
+# XP needed to reach each level, starting at level 1. The ten quests give 880 XP in total and a
+# player's path through the story plays seven to ten of them, so the last level (560 XP) comes
+# late in the story, not halfway through it (#119, #140). A player who says no to every decision
+# plays seven (540 XP) and ends just below it. The first quest (50 XP) already earns level 2.
+# A new threshold list is the only change a longer game needs.
 LEVEL_THRESHOLDS = (0, 50, 140, 260, 400, 560)
 MAX_LEVEL = len(LEVEL_THRESHOLDS)
 

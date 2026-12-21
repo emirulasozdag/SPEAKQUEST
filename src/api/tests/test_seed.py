@@ -30,7 +30,7 @@ def test_first_run_creates_everything_from_the_content_files(db_session):
     report = seed_content(db_session)
 
     assert counts(db_session) == (len(content.locations), len(content.npcs), len(content.quests))
-    assert report.created == {"location": 4, "npc": 4, "quest": 8}
+    assert report.created == {"location": 4, "npc": 4, "quest": 10}
     assert report.updated == {} and report.unchanged == {}
 
 
@@ -42,7 +42,7 @@ def test_running_it_twice_creates_no_duplicates_and_changes_nothing(db_session):
 
     assert counts(db_session) == WORLD
     assert report.created == {} and report.updated == {}
-    assert report.unchanged == {"location": 4, "npc": 4, "quest": 8}
+    assert report.unchanged == {"location": 4, "npc": 4, "quest": 10}
     assert {row.slug: row.id for row in db_session.scalars(select(QuestTemplate))} == ids
 
 

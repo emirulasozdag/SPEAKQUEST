@@ -80,7 +80,13 @@ STRUGGLES_WITH_QUESTIONS = scores(*[(PS, True)] * 3, *[(QF, False)] * 4)
 def test_only_unlocked_quests_not_started_yet_are_candidates():
     slugs = {quest.slug for quest in candidates_for(player(), QUESTS)}
 
-    assert slugs == {"the_flat_viewing", "the_job_interview", "the_missing_backpack", "a_walk_to_the_market"}
+    assert slugs == {
+        "the_flat_viewing",
+        "the_job_interview",
+        "the_missing_backpack",
+        "a_walk_to_the_market",
+        "the_house_meeting",
+    }
 
 
 def test_a_quest_behind_a_decision_the_player_did_not_make_is_never_chosen():
@@ -97,6 +103,29 @@ def test_nothing_to_start_means_no_recommendation():
 
 
 # --- the README demo rule ---------------------------------------------------------------------
+
+
+def test_after_the_two_present_simple_quests_there_is_still_one_for_that_skill():
+    """#140: a player who said no everywhere and is weak in the Present Simple used to get a quest
+    for another skill once Meet Your Neighbour and First Day at Work were done."""
+    present = SkillCategory.PRESENT_SIMPLE
+    weak = scores(*[(present, False)] * 4, (PS, True), (QF, True))
+    story = StoryProgress(completed_quests=frozenset({"meet_your_neighbor", "the_job_interview", "first_day_at_work"}))
+
+    chosen = choose_next_quest(player(weak, story=story), QUESTS)
+
+    assert chosen.slug == "the_house_meeting"
+    assert "Present Simple" in chosen.reason
+
+
+def test_a_player_who_said_no_everywhere_still_gets_a_question_formation_quest():
+    weak = scores(*[(QF, False)] * 4, (PS, True), (SkillCategory.PRESENT_SIMPLE, True))
+    done = {"meet_your_neighbor", "the_job_interview", "first_day_at_work", "morning_at_the_cafe", "a_walk_to_the_market"}
+
+    chosen = choose_next_quest(player(weak, story=StoryProgress(completed_quests=frozenset(done))), QUESTS)
+
+    assert chosen.slug == "a_weekend_away"
+    assert "Question Formation" in chosen.reason
 
 
 def test_a_player_struggling_with_the_past_simple_gets_the_missing_backpack():
@@ -370,7 +399,7 @@ DECISIONS = {
 }
 SAY_YES_TO_EVERYTHING = frozenset(DECISIONS)
 NEIGHBOUR_DECISIONS = frozenset({"meet_your_neighbor", "morning_at_the_cafe"})
-TOTAL_XP = 50 + 60 + 80 + 100 + 120 + 100 + 70 + 140
+TOTAL_XP = 50 + 60 + 80 + 100 + 120 + 100 + 70 + 140 + 70 + 90
 
 
 def play_through(client, db_session, headers, *, say_yes_in=frozenset()) -> dict:
@@ -407,7 +436,7 @@ def story_player(client, db_session, seeded):
     return headers
 
 
-def test_saying_yes_to_everyone_plays_all_eight_quests_and_reaches_the_best_ending(
+def test_saying_yes_to_everyone_plays_all_ten_quests_and_reaches_the_best_ending(
     client, db_session, story_player
 ):
     assert client.get("/api/story/ending", headers=story_player).status_code == 404
@@ -415,12 +444,12 @@ def test_saying_yes_to_everyone_plays_all_eight_quests_and_reaches_the_best_endi
     last = play_through(client, db_session, story_player, say_yes_in=SAY_YES_TO_EVERYTHING)
 
     statuses = quest_statuses(client, story_player)
-    assert set(statuses.values()) == {"completed"} and len(statuses) == 8
+    assert set(statuses.values()) == {"completed"} and len(statuses) == 10
     assert last["ending"]["slug"] == "heart_of_the_neighbourhood"
     assert client.get("/api/story/state", headers=story_player).json()["ending"] == "heart_of_the_neighbourhood"
     ending = client.get("/api/story/ending", headers=story_player).json()
     assert ending["title"] == "Heart of the Neighbourhood" and ending["summary"]
-    assert ending["quests_completed"] == 8
+    assert ending["quests_completed"] == 10
     assert ending["xp"] == TOTAL_XP
     choices = {d["quest_title"]: d["choice"] for d in ending["decisions"]}
     assert choices == {
@@ -450,7 +479,7 @@ def test_helping_only_the_neighbours_at_home_reaches_home_at_last(client, db_ses
     assert statuses["the_flat_viewing"] == statuses["the_missing_backpack"] == "completed"
     assert statuses["the_river_festival"] == "locked"
     assert last["ending"]["slug"] == "home_at_last"
-    assert client.get("/api/story/ending", headers=story_player).json()["quests_completed"] == 7
+    assert client.get("/api/story/ending", headers=story_player).json()["quests_completed"] == 9
 
 
 def test_skipping_the_festival_party_still_reaches_home_at_last(client, db_session, story_player):
@@ -472,7 +501,9 @@ def test_helping_only_at_work_reaches_a_place_in_the_city(client, db_session, st
     assert last["ending"]["slug"] == "a_place_in_the_city"
     ending = client.get("/api/story/ending", headers=story_player).json()
     assert ending["title"] == "A Place in the City"
-    assert ending["quests_completed"] == 5
+    # The House Meeting and A Weekend Away need no decision, so they are on this path too (#140)
+    assert statuses["the_house_meeting"] == statuses["a_weekend_away"] == "completed"
+    assert ending["quests_completed"] == 7
 
 
 def test_the_ending_names_the_skill_that_improved_most(client, db_session, story_player):
@@ -494,7 +525,9 @@ def test_saying_no_to_everyone_skips_three_quests_and_reaches_new_in_town(client
     assert statuses["the_river_festival"] == "locked"
     assert last["ending"]["slug"] == "new_in_town"
     ending = client.get("/api/story/ending", headers=story_player).json()
-    assert ending["quests_completed"] == 5 and ending["most_improved_skill"] is None
+    # Seven of the ten: The House Meeting and A Weekend Away open without a "yes" (#140)
+    assert statuses["the_house_meeting"] == statuses["a_weekend_away"] == "completed"
+    assert ending["quests_completed"] == 7 and ending["most_improved_skill"] is None
     assert {d["choice"] for d in ending["decisions"]} == {
         "Say you are too tired after the journey.",
         "Say sorry, you are in a hurry.",
@@ -521,6 +554,30 @@ def test_after_the_ending_the_story_is_closed(client, db_session, story_player):
     # The decision was already made, but even a new one would be refused now
     assert client.post("/api/story/decision", json=payload, headers=story_player).status_code == 409
     assert recommended(client, story_player) == []
+
+
+def test_a_story_that_ended_before_the_new_quests_keeps_its_ending(client, db_session, story_player):
+    """#140: a player whose story closed with eight quests still has that ending. The new quests
+    open for them as extra practice, and finishing one never picks an ending again."""
+    starter = quest_by_slug(db_session, "meet_your_neighbor")
+    client.post(f"/api/quests/{starter.id}/start", headers=story_player)
+    meet_objectives(db_session, EMAIL, starter)
+    client.post(f"/api/quests/{starter.id}/complete", headers=story_player)
+    # The ending stored when nothing was left to play in the old content
+    uid = db_session.scalar(select(User.id).where(User.email == EMAIL))
+    db_session.scalar(select(StoryState).where(StoryState.user_id == uid)).ending = "home_at_last"
+    db_session.commit()
+
+    meeting = quest_by_slug(db_session, "the_house_meeting")
+    assert quest_statuses(client, story_player)["the_house_meeting"] == "available"
+    assert client.post(f"/api/quests/{meeting.id}/start", headers=story_player).status_code == 201
+    meet_objectives(db_session, EMAIL, meeting)
+    completed = client.post(f"/api/quests/{meeting.id}/complete", headers=story_player)
+
+    assert completed.status_code == 200 and completed.json()["ending"] is None
+    assert client.get("/api/story/state", headers=story_player).json()["ending"] == "home_at_last"
+    ending = client.get("/api/story/ending", headers=story_player).json()
+    assert ending["slug"] == "home_at_last" and ending["quests_completed"] == 2
 
 
 def test_a_reset_opens_the_story_again(client, db_session, story_player):

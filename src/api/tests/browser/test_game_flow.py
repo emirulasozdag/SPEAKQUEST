@@ -183,11 +183,11 @@ def test_quest_journal_lists_every_chapter_and_the_recommended_quest(page: Page,
     contents = page.get_by_role("navigation", name="Contents")
     expect(contents.get_by_role("link")).to_have_text([
         re.compile(r"^Chapter 1 · A New Address\s*1 of 1 done$"),
-        re.compile(r"^Chapter 2 · Settling In\s*0 of 3 done$"),
-        re.compile(r"^Chapter 3 · Finding My Feet\s*0 of 3 done$"),
+        re.compile(r"^Chapter 2 · Settling In\s*0 of 4 done$"),
+        re.compile(r"^Chapter 3 · Finding My Feet\s*0 of 4 done$"),
         re.compile(r"^Chapter 4 · The River Festival\s*0 of 1 done$"),
     ])
-    expect(page.get_by_text("1 completed · 4 open · 3 locked")).to_be_visible()
+    expect(page.get_by_text("1 completed · 5 open · 4 locked")).to_be_visible()
 
     # Up next is the quest the Adaptive Quest Engine suggests, and its entry says why
     expect(page.locator("#journal-next").get_by_text(recommended["title"], exact=True)).to_be_visible()
@@ -201,8 +201,8 @@ def test_quest_journal_lists_every_chapter_and_the_recommended_quest(page: Page,
     expect(first.get_by_role("link", name="Read the conversation")).to_be_visible()
     third = page.get_by_role("region", name="Chapter 3 · Finding My Feet")
     expect(third.get_by_role("heading", name="The Missing Backpack")).to_be_visible()
-    expect(page.get_by_text("What opens it:")).to_have_count(3)
-    expect(page.get_by_role("article")).to_have_count(8)
+    expect(page.get_by_text("What opens it:")).to_have_count(4)
+    expect(page.get_by_role("article")).to_have_count(10)
     assert console.errors == []
 
 
