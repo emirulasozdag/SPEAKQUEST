@@ -143,7 +143,6 @@ function showMistakes(errors, skills) {
       note.append(explanationNote(error.explanation, "d-block", error.explanation_language), error.quest_title);
       item.append(example, note);
     }
-    item.append(seeAllLink(category));
     list.append(item);
   }
 }

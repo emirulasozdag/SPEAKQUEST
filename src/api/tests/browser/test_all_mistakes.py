@@ -54,8 +54,9 @@ def test_see_all_opens_the_skill_and_the_skill_stays_in_the_address(page: Page, 
     log_in(page, EMAIL)
     expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
     page.goto("/pages/progress.html")
-    mistakes = page.locator("section", has=page.get_by_role("heading", name="Mistakes you make most"))
-    mistakes.get_by_role("link", name="See all Past Simple mistakes").click()
+    # One link per skill on the page, so the name is enough
+    assert page.get_by_role("link", name="See all Past Simple mistakes").count() == 1
+    page.get_by_role("link", name="See all Past Simple mistakes").click()
 
     expect(page).to_have_url(re.compile(r"/pages/errors\.html\?category=past_simple$"))
     expect(page.get_by_label("Skill")).to_have_value("past_simple")
@@ -251,4 +252,51 @@ def test_a_mistake_made_while_paging_is_not_listed_twice(page: Page, console, br
     expect(page.get_by_text("Showing 25 of 26 mistakes")).to_be_visible()
     originals = page.locator("#errors-list .sq-wrong").all_text_contents()
     assert len(originals) == len(set(originals))
+    assert console.errors == []
+
+
+def test_an_old_answer_does_not_replace_the_list_of_the_new_skill(page: Page, console, many_mistakes):
+    open_list(page)
+    items = page.locator("#errors-list > li")
+    expect(items).to_have_count(20)
+    held = []
+    # The second page of all skills is held back until the player has chosen another skill
+    page.route("**/api/learning/errors?*offset=20*", lambda route: held.append(route))
+    page.get_by_role("button", name="Load more").click()
+    expect(page.get_by_role("button", name="Load more")).to_have_attribute("aria-disabled", "true")
+
+    page.get_by_label("Skill").select_option("prepositions")
+    expect(items).to_have_count(EXTRA)
+    # The held request may not have reached the route yet on a slow machine
+    for _ in range(100):
+        if held:
+            break
+        page.wait_for_timeout(50)
+    assert held, "the second page was never requested"
+    held[0].continue_()
+    page.wait_for_timeout(500)
+
+    expect(items).to_have_count(EXTRA)
+    expect(page.get_by_text(f"Showing {EXTRA} of {EXTRA} mistakes")).to_be_visible()
+    assert page.locator("#errors-list .sq-wrong").all_text_contents().count("my name are Deniz") == 0
+    assert console.errors == []
+
+
+def test_when_load_more_finds_nothing_new_the_focus_stays_on_the_page(page: Page, console, browser_database, many_mistakes):
+    open_list(page)
+    items = page.locator("#errors-list > li")
+    expect(items).to_have_count(20)
+    # The five oldest mistakes disappear (an account reset in another tab) before Load more
+    with Session(browser_database) as db:
+        for old in db.scalars(select(LanguageError).order_by(LanguageError.id.desc()).offset(20)):
+            db.delete(old)
+        db.commit()
+    more = page.get_by_role("button", name="Load more")
+    more.focus()
+
+    page.keyboard.press("Enter")
+
+    expect(more).to_be_hidden()
+    expect(page.locator("#errors-list")).to_be_focused()
+    expect(items).to_have_count(20)
     assert console.errors == []
