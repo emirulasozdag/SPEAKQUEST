@@ -26,7 +26,7 @@ def test_content_loads_with_the_whole_city():
 
     assert {location.slug for location in content.locations} == {"cafe", "apartment", "office", "market"}
     assert {npc.slug for npc in content.npcs} == {"mia", "alex", "olivia", "rosa"}
-    assert len(content.quests) == 8
+    assert len(content.quests) == 10
     assert [ending.slug for ending in content.endings] == [
         "heart_of_the_neighbourhood",
         "home_at_last",
@@ -197,6 +197,49 @@ def test_story_events_are_known_only_in_their_own_quest():
     # Olivia knows the player got the job only after the interview
     assert not any("got the" in fact for fact in npcs["olivia"].knows)
     assert any("got the" in fact for fact in first_day.npc_knows)
+    # The house meeting and Olivia's sister belong to their own quests (#140)
+    meeting = next(q for q in content.quests if q.slug == "the_house_meeting")
+    weekend = next(q for q in content.quests if q.slug == "a_weekend_away")
+    assert not any("meeting" in fact or "Bin day" in fact for fact in npcs["alex"].knows)
+    assert any("meeting" in fact for fact in meeting.npc_knows) and any("Bin day" in fact for fact in meeting.npc_knows)
+    assert not any("Grace" in fact for fact in npcs["olivia"].knows)
+    assert any("Grace" in fact for fact in weekend.npc_knows)
+
+
+# --- the two quests that need no decision (#140) ------------------------------------------------
+
+OPEN_TO_EVERYONE = ("the_house_meeting", "a_weekend_away")
+
+
+@pytest.mark.parametrize("slug", OPEN_TO_EVERYONE)
+def test_the_new_quests_open_for_a_player_who_said_no_everywhere(slug):
+    """No flag to unlock and no decision inside: a player whose story has already ended can play
+    them too, and a decision there would be refused (story_ended)."""
+    template = next(q for q in load_content().quests if q.slug == slug)
+
+    assert template.prerequisites.flags == [] and template.prerequisites.min_trust == {}
+    assert template.decision_points == []
+    assert 3 <= len(template.objectives) <= 4
+
+
+@pytest.mark.parametrize("slug", OPEN_TO_EVERYONE)
+def test_the_new_quests_never_assume_a_choice_the_player_did_not_make(slug):
+    """#65: what the player reads and what the NPC knows must hold on every path through the story."""
+    template = next(q for q in load_content().quests if q.slug == slug)
+    told = " ".join([template.summary, template.locked_summary or "", template.npc_opening, *template.npc_knows]).lower()
+
+    for hint in ("helped", "you said yes", "thanks again", "late customer", "festival team", "backpack", "boxes"):
+        assert hint not in told, f"{slug} mentions {hint!r}"
+
+
+def test_the_present_simple_and_question_quests_are_no_longer_behind_decisions():
+    """#140: for both skills there is a quest that every path through the story reaches."""
+    for skill in (SkillCategory.PRESENT_SIMPLE, SkillCategory.QUESTION_FORMATION):
+        open_quests = [
+            q.slug for q in load_content().quests
+            if q.target_skills[0] == skill and not q.prerequisites.flags and q.prerequisites.quests_completed
+        ]
+        assert open_quests, skill
 
 
 def test_new_story_actions_can_raise_trust():

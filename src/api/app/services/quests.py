@@ -25,12 +25,13 @@ from app.engines.quest import PlayerSnapshot, QuestCandidate, QuestRecommendatio
 from app.engines.story import StoryProgress, current_chapter, is_unlocked, unmet_conditions
 from app.models.content import Npc, QuestTemplate
 from app.models.dialogue import DialogueMessage, MessageRole
+from app.models.free_chat import FreeChat, FreeChatStatus
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
 from app.models.player import EnglishLevel, LearningGoal
 from app.models.story import StoryDecision
 from app.services.badges import award_after
 from app.services.learning import get_skill_scores, load_last_mistakes
-from app.services.players import get_profile
+from app.services.players import get_profile, lock_player
 from app.services.story import add_trust, ending_for, get_story_state, load_story_progress, open_decision_ids
 
 
@@ -171,9 +172,22 @@ def get_active_quest(db: Session, user_id: int) -> PlayerQuest | None:
     return None if progress is None else PlayerQuest(progress.quest, QuestStatus.ACTIVE, progress)
 
 
+def finish_open_chats(db: Session, user_id: int) -> None:
+    """End the player's open free chat, if any (#139): a quest and a chat never run together.
+    Does not commit."""
+    db.execute(
+        update(FreeChat)
+        .where(FreeChat.user_id == user_id, FreeChat.status == FreeChatStatus.ACTIVE)
+        .values(status=FreeChatStatus.FINISHED, finished_at=datetime.now(timezone.utc))
+        .execution_options(synchronize_session=False)
+    )
+
+
 def start_quest(db: Session, user_id: int, quest_id: int) -> PlayerQuest:
     """Start a quest for this player or raise why it cannot be started."""
     quest = _load_quest(db, quest_id)
+    # A chat opening, or a reset, at the same moment waits until this quest is stored (#139)
+    lock_player(db, user_id)
 
     existing = db.scalar(
         select(QuestProgress).where(QuestProgress.user_id == user_id, QuestProgress.quest_template_id == quest.id)
@@ -193,6 +207,7 @@ def start_quest(db: Session, user_id: int, quest_id: int) -> PlayerQuest:
         db.add(DialogueMessage(quest_progress_id=progress.id, role=MessageRole.NPC, text=quest.npc_opening))
         if (story := get_story_state(db, user_id)) is not None:
             story.current_location_id = quest.location_id
+        finish_open_chats(db, user_id)
         db.commit()
     except IntegrityError:
         # Two requests raced past the checks above; the database constraints decide who won

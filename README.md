@@ -13,7 +13,7 @@ kullanmayı gerektiren yeni bir görev açılır.
 
 > **Proje durumu:** MVP uçtan uca oynanabilir: kayıt ve giriş, karakter, şehir haritası ve 4 mekân,
 > AI destekli NPC diyaloğu ve hata analizi, Learning Engine, Story Engine, Adaptive Quest Engine,
-> 8 görev ve 4 hikâye sonu. Kalan iş `v1.0.0` sürümüdür (#23).
+> 10 görev ve 4 hikâye sonu. Kalan iş `v1.0.0` sürümüdür (#23).
 
 ---
 
@@ -58,7 +58,7 @@ görevleri kişiselleştiren ve kararlarını hatırlayan bir öğrenme oyunudur
 
 ## Hedef Kitle
 
-- A1–B2 seviyesinde İngilizce öğrenenler. Dört seviyede de aynı 8 görev oynanır; NPC oyuncunun seviyesine
+- A1–B2 seviyesinde İngilizce öğrenenler. Dört seviyede de aynı 10 görev oynanır; NPC oyuncunun seviyesine
   göre konuşur: A1'de çok kısa ve basit cümleler kurar, takılan oyuncuya kolay bir soruyla yardım eder; B2'de
   doğal hızda, deyimlerle konuşur (#113).
 - Üniversite öğrencileri.
@@ -185,8 +185,11 @@ ama küçük hatalı cümlelerin hiçbiri yanlışlıkla "anlaşılmadı" sayıl
   toplam 4 farklı son; diyalogda tarayıcı üzerinden sesli giriş ve NPC seslendirmesi
 - MVP'den sonra eklenen: **Londra teması** (hikâye Londra'da geçer, NPC'ler İngiliz İngilizcesi konuşur,
   her görevde Londra notları; ayrıntı [docs/story-bible.md](docs/story-bible.md#londra-notları))
-- MVP'den sonra eklenen: **dört İngilizce seviyesi** (A1, A2, B1, B2). Aynı 8 görev her seviyede oynanır,
+- MVP'den sonra eklenen: **dört İngilizce seviyesi** (A1, A2, B1, B2). Aynı 10 görev her seviyede oynanır,
   NPC oyuncunun seviyesine göre konuşur; seviye testi de dört seviyeden birini önerir (#113)
+- MVP'den sonra eklenen: Present Simple ve Question Formation için karar istemeyen iki görev,
+  **The House Meeting** (Alex) ve **A Weekend Away** (Olivia). Kararlarda "hayır" diyen oyuncuya da
+  açılırlar ve sonları değiştirmezler (#140)
 - Yapay zekâ destekli yazılı diyalog ve İngilizce hata analizi
 - Learning Engine ve Story Engine
 - Kullanıcıya göre görev seçimi

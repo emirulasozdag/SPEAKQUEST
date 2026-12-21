@@ -286,6 +286,31 @@ export function getRules() {
   return authRequest("/learning/rules");
 }
 
+// Free chats (#139): talking again with the NPCs of completed quests, with no goals
+export function getChatOptions() {
+  return authRequest("/chats/options");
+}
+
+export function getChats() {
+  return authRequest("/chats");
+}
+
+export function getChat(chatId) {
+  return authRequest(`/chats/${encodeURIComponent(chatId)}`);
+}
+
+export function startChat(npcSlug, topic = null) {
+  return authRequest("/chats", { method: "POST", body: { npc_slug: npcSlug, topic } });
+}
+
+export function sendChatMessage(chatId, message, practice = false) {
+  return authRequest(`/chats/${encodeURIComponent(chatId)}/messages`, { method: "POST", body: { message, practice } });
+}
+
+export function finishChat(chatId) {
+  return authRequest(`/chats/${encodeURIComponent(chatId)}/finish`, { method: "POST" });
+}
+
 // The level test (#95): questions without answers, and the scored suggestion
 export function getPlacementTest() {
   return authRequest("/placement/test");

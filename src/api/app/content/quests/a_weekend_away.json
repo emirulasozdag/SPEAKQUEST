@@ -1,0 +1,35 @@
+{
+  "slug": "a_weekend_away",
+  "title": "A Weekend Away",
+  "chapter": 3,
+  "location": "office",
+  "npc": "olivia",
+  "target_skills": ["question_formation"],
+  "min_level": "A1",
+  "max_level": "B2",
+  "summary": "It is a quiet afternoon at Bright Path Travel. Olivia wants to book a surprise weekend away for her sister's birthday, and as the newest travel assistant you find out what she needs, one question at a time.",
+  "locked_summary": "Things are getting busy at the Bright Path Travel front desk.",
+  "npc_knows": [
+    "Olivia's sister Grace has her thirtieth birthday on the 14th of next month, a Saturday.",
+    "The trip is a surprise for two people, Grace and her partner Tom. They can leave on Friday evening and must be back on Sunday night.",
+    "The budget is about £400 in total. Grace loves the sea and good food, but she does not like long flights.",
+    "Trips in the brochure: Brighton by train (an hour from London Bridge, a seaside B&B for £180 a night), Edinburgh by sleeper train (£250 per person) and Bruges by Eurostar (£190 per person, hotel extra).",
+    "Olivia wants the player to practise asking, so she answers only the question the player asked and gives each detail only when the player asks about it. She waits for the player to suggest a trip."
+  ],
+  "culture_notes": [
+    { "phrase": "B&B", "note": "Bed and breakfast: a small guest house where breakfast is in the price. Very popular at the British seaside." },
+    { "phrase": "the seaside", "note": "The coast, where people go for a day out or a short holiday. Brighton is London's nearest big seaside town." },
+    { "phrase": "sleeper train", "note": "A night train with beds. The Caledonian Sleeper leaves London in the evening and arrives in Scotland in the morning." }
+  ],
+  "npc_opening": "Have you got a minute? I need a travel assistant, and today that's you! My sister's birthday is coming up and I want to book her a surprise weekend away. Go on, ask me anything you need to know.",
+  "objectives": [
+    { "id": "ask_dates", "description": "Ask when they want to travel and for how long." },
+    { "id": "ask_people_and_budget", "description": "Ask how many people are going and how much they want to spend." },
+    { "id": "ask_preferences", "description": "Ask what Olivia's sister likes, for example the sea, the mountains or a city." },
+    { "id": "suggest_trip", "description": "Suggest a trip that fits the answers." }
+  ],
+  "prerequisites": { "quests_completed": ["first_day_at_work"] },
+  "rewards": { "xp": 90, "trust": { "olivia": 5 } },
+  "allowed_story_actions": ["continue", "npc_pleased", "npc_confused", "customer_helped"],
+  "decision_points": []
+}

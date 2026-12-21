@@ -23,7 +23,8 @@ class HelpKind(StrEnum):
 
 
 class DialogueMessage(Base):
-    """One line of a quest's conversation. The quest_progress row is the dialogue session."""
+    """One line of a conversation. The conversation is a quest (its quest_progress row) or a free
+    chat (#139); every message belongs to exactly one of them, and through it to one player."""
 
     __tablename__ = "dialogue_messages"
     __table_args__ = (
@@ -31,11 +32,18 @@ class DialogueMessage(Base):
             f"role IN ({', '.join(repr(r.value) for r in MessageRole)})",
             name="ck_dialogue_messages_role",
         ),
+        CheckConstraint(
+            "(quest_progress_id IS NULL) <> (free_chat_id IS NULL)",
+            name="ck_dialogue_messages_one_conversation",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    quest_progress_id: Mapped[int] = mapped_column(
+    quest_progress_id: Mapped[int | None] = mapped_column(
         ForeignKey("quest_progress.id", ondelete="CASCADE"), index=True
+    )
+    free_chat_id: Mapped[int | None] = mapped_column(
+        ForeignKey("free_chats.id", ondelete="CASCADE", name="fk_dialogue_messages_free_chat_id"), index=True
     )
     role: Mapped[str] = mapped_column(String(6))
     text: Mapped[str] = mapped_column(Text)

@@ -30,7 +30,7 @@ from app.models.content import QuestTemplate
 from app.models.dialogue import DialogueMessage, MessageRole
 from app.models.learning import LanguageError, ObservationResult, PlacementSkill, SkillObservation
 from app.models.player import EnglishLevel
-from app.models.quest_progress import QuestProgress
+from app.services.conversations import conversation_title, message_owner, owned_messages, with_place
 
 # Enough of the player's latest messages for both windows of the engine
 RECENT_WINDOW = max(REPEAT_WINDOW_MESSAGES, RECENT_PRACTICE_MESSAGES)
@@ -55,15 +55,14 @@ def load_observations(db: Session, user_id: int) -> list[Observation]:
 
 
 def recent_message_ids(db: Session, user_id: int, limit: int = RECENT_WINDOW) -> list[int]:
-    """The ids of the player's own latest messages, newest first, across all quests. Practice
-    messages (#120) are left out, so repeating corrected sentences cannot push a mistake out of
-    the window."""
+    """The ids of the player's own latest messages, newest first, across all quests and free
+    chats (#139). Practice messages (#120) are left out, so repeating corrected sentences cannot
+    push a mistake out of the window."""
     return list(
         db.scalars(
-            select(DialogueMessage.id)
-            .join(QuestProgress, QuestProgress.id == DialogueMessage.quest_progress_id)
+            owned_messages(select(DialogueMessage.id))
             .where(
-                QuestProgress.user_id == user_id,
+                message_owner(user_id),
                 DialogueMessage.role == MessageRole.PLAYER,
                 DialogueMessage.practice.is_(False),
             )
@@ -109,23 +108,26 @@ def get_learning_targets(db: Session, user_id: int, level: EnglishLevel) -> list
 @dataclass(frozen=True)
 class ErrorEntry:
     error: LanguageError
-    quest_id: int
+    # None for a mistake made in a free chat (#139); the title is then "Chat with <NPC>"
+    quest_id: int | None
     quest_title: str
 
 
 def get_errors(
     db: Session, user_id: int, category: SkillCategory | None, limit: int, offset: int
 ) -> tuple[list[ErrorEntry], int]:
-    """The player's mistakes, newest first, with the quest they were made in, and the total."""
+    """The player's mistakes, newest first, with the quest or free chat they were made in (#139),
+    and the total."""
     conditions = [LanguageError.user_id == user_id]
     if category is not None:
         conditions.append(LanguageError.category == category)
     total = db.scalar(select(func.count()).select_from(LanguageError).where(*conditions))
     rows = db.execute(
-        select(LanguageError, QuestTemplate.id, QuestTemplate.title)
-        .join(DialogueMessage, DialogueMessage.id == LanguageError.message_id)
-        .join(QuestProgress, QuestProgress.id == DialogueMessage.quest_progress_id)
-        .join(QuestTemplate, QuestTemplate.id == QuestProgress.quest_template_id)
+        with_place(
+            select(LanguageError, QuestTemplate.id, conversation_title()).join(
+                DialogueMessage, DialogueMessage.id == LanguageError.message_id
+            )
+        )
         .where(*conditions)
         .order_by(LanguageError.id.desc())
         .limit(limit)

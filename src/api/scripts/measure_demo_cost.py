@@ -1,6 +1,6 @@
 """Count the AI requests and tokens of one demo session and estimate what it costs (#24).
 
-Both players of docs/demo.md (Ayşe: seven quests, Burak: six) play their scenario through the app's
+Both players of docs/demo.md (Ayşe: nine quests, Burak: eight) play their scenario through the app's
 own API, in-process, on an empty in-memory SQLite database. Every AI call goes through the app's
 real path (prompt, validation, the one correction attempt, the client's retry), so the numbers are
 the ones a real demo produces: long conversations send more history, retries count as requests.
@@ -74,6 +74,48 @@ NEIGHBOR_DECISION = ("help_alex_move", "help")
 # River Festival stays closed and neither reaches A Place in the City: their endings do not change
 MARKET_DECISION = ("festival_volunteer", "busy_weekend")
 WORK_DECISION = ("late_customer", "come_back_tomorrow")
+# docs/demo.md, section 6: the two quests without a decision, open on every path (#140). Both
+# players play them last, so their endings do not change
+AFTER_WORK = {
+    "Ayşe": (
+        QuestPlay(
+            "the_house_meeting",
+            (
+                "I usually leave home at half past eight and I come back at six. Yesterday I miss my bus!",
+                "I always do my washing on Saturday morning, and I never play music after ten.",
+                "OK, the bins go out on Wednesday evening. Last week I forget them, sorry!",
+            ),
+        ),
+        QuestPlay(
+            "a_weekend_away",
+            (
+                "When does your sister want to travel, and how long can she stay?",
+                "How many people are going? How much do you want to spend?",
+                "What does Grace like? Does she prefer the sea or a big city?",
+                "Then I suggest Brighton. Last year I visit it and I love the seaside.",
+            ),
+        ),
+    ),
+    "Burak": (
+        QuestPlay(
+            "the_house_meeting",
+            (
+                "I usually leave home at eight and I take the bus to London Bridge.",
+                "I always do my washing on Sunday. When you do your washing?",
+                "OK, the bins go out on Wednesday evening. What time start the quiet hours?",
+            ),
+        ),
+        QuestPlay(
+            "a_weekend_away",
+            (
+                "When your sister wants to travel? And how long can she stay?",
+                "How many people are going? How much you want to spend?",
+                "What Grace likes? She prefers the sea or a city?",
+                "I think Brighton is perfect: the train takes one hour and there is a nice B&B.",
+            ),
+        ),
+    ),
+}
 AYSE = DemoPlayer(
     name="Ayşe",
     expected_ending="home_at_last",
@@ -140,6 +182,7 @@ AYSE = DemoPlayer(
             ),
             WORK_DECISION,
         ),
+        *AFTER_WORK["Ayşe"],
     ),
 )
 BURAK = DemoPlayer(
@@ -198,6 +241,7 @@ BURAK = DemoPlayer(
             ),
             WORK_DECISION,
         ),
+        *AFTER_WORK["Burak"],
     ),
 )
 DEMO_PLAYERS = (AYSE, BURAK)

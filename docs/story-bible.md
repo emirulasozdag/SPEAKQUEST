@@ -104,13 +104,18 @@ Bölüm adları `src/api/app/content/chapters.json`'dadır ve arayüzde "Chapter
 | 2 · Settling In | Morning at the Café | Café · Mia | vocabulary_usage, prepositions | Meet Your Neighbour |
 | 2 · Settling In | The Flat Viewing | Apartment · Alex | question_formation | Meet Your Neighbour + `helped_alex` |
 | 2 · Settling In | The Job Interview | Office · Olivia | past_simple | Meet Your Neighbour |
+| 2 · Settling In | The House Meeting | Apartment · Alex | present_simple | Meet Your Neighbour |
 | 3 · Finding My Feet | The Missing Backpack | Café · Mia | past_simple, question_formation | Morning at the Café + `watched_mia_bag` |
 | 3 · Finding My Feet | First Day at Work | Office · Olivia | present_simple, vocabulary_usage | The Job Interview |
 | 3 · Finding My Feet | A Walk to the Market | Market · Rosa | prepositions, question_formation | Meet Your Neighbour |
+| 3 · Finding My Feet | A Weekend Away | Office · Olivia | question_formation | First Day at Work |
 | 4 · The River Festival | The River Festival | Market · Rosa | prepositions, vocabulary_usage | A Walk to the Market + `joined_festival_team` |
 
 Beş hata kategorisinin hepsi en az bir görevde hedeflenir; en az çalışılan iki kategori olan
-Prepositions ve Vocabulary Usage, pazar görevleriyle ikişer görev daha kazanır. Spec'teki görev adlarıyla
+Prepositions ve Vocabulary Usage, pazar görevleriyle ikişer görev daha kazanır. Present Simple ve
+Question Formation da birer görev daha kazanır (The House Meeting, A Weekend Away, #140). İkisinde de karar
+yoktur ve ön koşulları bir karar bayrağı istemez; kararlarda "hayır" diyen oyuncu da bu iki beceriyi
+hikâyenin sonuna kadar çalışabilir. Spec'teki görev adlarıyla
 karşılıkları: _A New Beginning_ → Meet Your Neighbour (Londra temasından önce _Meet Your Neighbor_; slug `meet_your_neighbor` aynı kaldı), _Coffee and Conversations_ → Morning at
 the Café, _Finding a Place to Stay_ → The Flat Viewing.
 
@@ -204,9 +209,36 @@ birini tanıyor musun?" Oyuncunun aklına Alex'in bitkileri ve Mia'nın tarçın
   Rosa +10, Alex +5, Mia +5.
 - _Say you are happy to focus on the flower stall today._ → etkisi yok.
 
+### 9. The House Meeting
+
+Linden House'un aylık ev toplantısı. Komşular çöp günü, bodrumdaki ortak çamaşır makinesi ve
+sessiz saatler için bir düzen kurmak ister; Alex oyuncunun haftasını sorar (present simple, sıklık
+zarfları). **Hedefler:** hafta içi genelde ne yaptığını anlat; evde bir şeyi ne sıklıkla yaptığını
+söyle (always, usually, sometimes, never); Alex'le bir ev kuralında anlaş.
+
+Yalnızca başlangıç görevini ister: oyuncunun Alex'e kutularda yardım edip etmediğini varsaymaz.
+Alex toplantıyı, çöp gününü ve Mrs Green'i yalnızca bu görevde bilir (`npc_knows`). Karar yoktur.
+
+### 10. A Weekend Away
+
+First Day at Work'ten sonra açılır. Olivia kız kardeşi Grace'in 30. yaş günü için sürpriz bir hafta
+sonu tatili ayarlamak ister ve en yeni seyahat asistanından, yani oyuncudan, yardım ister. Bu kez
+soruları oyuncu sorar (soru kurma). **Hedefler:** ne zaman ve ne kadar süre gitmek istediklerini
+sor; kaç kişi gideceğini ve ne kadar harcamak istediklerini sor; Grace'in neyi sevdiğini sor (deniz,
+dağ ya da şehir); cevaplara uyan bir gezi öner.
+
+Ön koşulda `helped_late_customer` yoktur: geç gelen yolcuya yardım etmeyen oyuncuya da açılır ve
+metinleri o kararı anmaz. Grace, bütçe (yaklaşık £400) ve broşürdeki üç seçenek (Brighton, Edinburgh,
+Bruges) yalnızca bu görevin `npc_knows` listesindedir. Karar yoktur.
+
+**Neden karar yok?** Son, açık görev kalmayınca seçilir ve bir kez seçildikten sonra değişmez.
+Hikâyesi bu iki görev eklenmeden önce bitmiş bir oyuncu onları yine oynayabilir, ama kararlar
+hikâye bittikten sonra kabul edilmez (`story_ended`). Karar olmadığı için bu oyuncular görevleri
+ek pratik olarak sonuna kadar oynar ve sonları aynı kalır.
+
 ## Kararlar ve dallanma
 
-Beş karar var. Üçü bir görevin kilidini açar, ikisi yalnızca hangi sona gidileceğini değiştirir:
+Beş karar var (The House Meeting ve A Weekend Away'de karar yoktur). Üçü bir görevin kilidini açar, ikisi yalnızca hangi sona gidileceğini değiştirir:
 
 | Karar | Seçim | Açtığı içerik |
 |---|---|---|
@@ -249,6 +281,15 @@ Dashboard'daki "People you know" paneli dört NPC'yi aynı düzeyle gösterir (J
 know you / Friend ve güven puanı). Düzey `GET /api/story/state` cevabındaki `level` alanından gelir;
 böylece NPC'nin söyledikleriyle oyuncunun gördüğü aynıdır.
 
+### Serbest sohbet (#139)
+
+Bir görev bitince o görevin NPC'siyle yeniden konuşulabilir (`pages/chat.html`; haritada NPC'nin
+yanındaki "Chat" düğmesi ve son sayfasındaki bağlantı). Sohbetin hedefi, ödülü ve hikâyeye etkisi
+yoktur: NPC hikâye özetini ve oyuncuya karşı hissini bilir, ama sohbet güveni, kararları ya da sonu
+değiştirmez. Konu oyuncunun en zayıf becerisinden önerilir (`choose_practice_focus`), oyuncu
+değiştirebilir. NPC ilk cümleyi o konuya uygun bir soruyla açar (`OPENING_QUESTIONS`). Sohbet
+sekiz oyuncu mesajından sonra NPC'nin vedasıyla biter ve görevdeki gibi bir özet gösterir.
+
 Adaptive Quest Engine için iki karar da "yardım et" seçildiğinde bölüm 2 ve 3'te hem Past
 Simple (The Job Interview, The Missing Backpack) hem Question Formation (The Flat Viewing, The
 Missing Backpack) çalıştıran görevler açık olur. README'deki demo kuralı (iki farklı oyuncuya
@@ -261,7 +302,7 @@ sonudur. Son, oyuncunun açabileceği bütün görevler tamamlandığında değe
 
 | Son | Koşullar |
 |---|---|
-| **Heart of the Neighbourhood** | Sekiz görevin hepsi tamamlandı (The Flat Viewing, The Missing Backpack, First Day at Work ve The River Festival ile birlikte); beş "evet" bayrağının hepsi (`helped_alex`, `watched_mia_bag`, `helped_late_customer`, `joined_festival_team`, `invited_neighbours`); Alex, Mia, Olivia ve Rosa güveni ≥ 30 |
+| **Heart of the Neighbourhood** | On görevin hepsi tamamlandı (The Flat Viewing, The Missing Backpack, First Day at Work, The River Festival, The House Meeting ve A Weekend Away ile birlikte); beş "evet" bayrağının hepsi (`helped_alex`, `watched_mia_bag`, `helped_late_customer`, `joined_festival_team`, `invited_neighbours`); Alex, Mia, Olivia ve Rosa güveni ≥ 30 |
 | **Home at Last** | The Flat Viewing ve The Missing Backpack tamamlandı; `helped_alex` ve `watched_mia_bag`; Alex güveni ≥ 30, Mia güveni ≥ 30 |
 | **A Place in the City** | First Day at Work tamamlandı; `helped_late_customer`; Olivia güveni ≥ 30 |
 | **New in Town** | Koşul yok: diğer bütün oyuncular bu sona ulaşır |
@@ -275,10 +316,14 @@ Güven eşikleri ulaşılabilirdir:
 
 | NPC | Kazanılabilecek güven (sohbet bonusu hariç) |
 |---|---|
-| Alex | 5 (Meet Your Neighbour) + 15 (yardım) + 10 (Flat Viewing) + 5 (festival daveti) = 35 |
+| Alex | 5 (Meet Your Neighbour) + 15 (yardım) + 10 (Flat Viewing) + 5 (festival daveti) + 5 (House Meeting) = 40 |
 | Mia | 5 (Morning at the Café) + 15 (çanta) + 15 (Missing Backpack) + 5 (festival daveti) = 40 |
-| Olivia | 10 (Job Interview) + 15 (geç gelen yolcu) + 10 (First Day at Work) = 35 |
+| Olivia | 10 (Job Interview) + 15 (geç gelen yolcu) + 10 (First Day at Work) + 5 (A Weekend Away) = 40 |
 | Rosa | 5 (A Walk to the Market) + 15 (gönüllü) + 10 (festival daveti) + 10 (River Festival) = 40 |
+
+Karar istemeyen iki yeni görev Alex ve Olivia'ya +5 verir (#140). New in Town dışındaki her sonun
+koşulunda güven eşiğinin yanında bir "evet" bayrağı da vardır. Bu yüzden ek güven hiçbir sonu "hayır"
+diyen oyuncuya açmaz; yeni görevler de bayrak gerektirmediği için hiçbir sonu kapatmaz.
 
 - **Heart of the Neighbourhood:** Festivalin sonunda Alex, Mia, Rosa ve Olivia oyuncuyla eski taş
   köprüde oturup Thames'teki Londra ışıklarını izler. Oyuncu komşularına, yeni ekibine ve bütün pazara yardım
@@ -330,6 +375,12 @@ içermez, bu yüzden kilitli görevlerde de API'den döner. Bir ifade yalnızca 
 | The River Festival | stall | A table or small stand where people sell things at a market. |
 | The River Festival | a fiver | A five-pound note. A tenner is ten pounds. |
 | The River Festival | Do you fancy …? | A friendly British way to say 'Would you like …?', as in 'Do you fancy a cup of tea?' |
+| The House Meeting | bin day | The day the council collects the rubbish. People put their bins out on the pavement the evening before. |
+| The House Meeting | a cuppa | A cup of tea. 'Fancy a cuppa?' is a friendly way to offer one, at home or at work. |
+| The House Meeting | fortnight | Two weeks. In many London streets the recycling is collected once a fortnight. |
+| A Weekend Away | B&B | Bed and breakfast: a small guest house where breakfast is in the price. Very popular at the British seaside. |
+| A Weekend Away | the seaside | The coast, where people go for a day out or a short holiday. Brighton is London's nearest big seaside town. |
+| A Weekend Away | sleeper train | A night train with beds. The Caledonian Sleeper leaves London in the evening and arrives in Scotland in the morning. |
 
 ## Görev şablonu formatı
 
@@ -344,7 +395,7 @@ modelindedir. Bilinmeyen alan adı hatadır.
 | `chapter` | Hikâyedeki bölüm (1'den başlar). |
 | `location`, `npc` | Mekân ve NPC slug'ı. NPC o mekânda yaşamalıdır. |
 | `target_skills` | Görevin çalıştırdığı hata kategorileri (`app/engines/categories.py`). En az bir tane. |
-| `min_level`, `max_level` | Uygun İngilizce seviyesi aralığı (`A1`, `A2`, `B1`, `B2`). Bugünkü 8 görevin hepsi A1–B2'dir; NPC oyuncunun seviyesine göre konuşur (#113). |
+| `min_level`, `max_level` | Uygun İngilizce seviyesi aralığı (`A1`, `A2`, `B1`, `B2`). Bugünkü 10 görevin hepsi A1–B2'dir; NPC oyuncunun seviyesine göre konuşur (#113). |
 | `summary` | Sahnenin kısa anlatımı; oyuncuya ve AI'ya bağlam olarak verilir. Görevi açan kararları anlatabilir, çünkü görev açıldığında gösterilir. |
 | `locked_summary` | Görev kilitliyken Quest Journal'da ve haritada `summary` yerine gösterilen kısa, tarafsız metin. Oyuncunun vermediği bir kararı varsaymaz. Ön koşulu olan her görevde zorunludur (#65). |
 | `npc_knows` | NPC'nin yalnızca bu görevde bildikleri; `knows` listesine eklenerek prompt'a girer, API'den hiç dönmez. Bu görevde olan hikâye olayları buraya yazılır (#64). İsteğe bağlı. |

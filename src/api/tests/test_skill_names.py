@@ -43,8 +43,9 @@ def test_explanations_are_marked_with_their_language_and_labelled():
 
     assert "note.lang = lang" in component
     assert '"Açıklama: "' in component and '"Explanation: "' in component
-    for page in ("dialogue", "progress"):
-        script = read(f"js/pages/{page}.js")
+    # The conversation lines of the quest dialogue and the free chat are built in one component (#139)
+    for page in ("components/conversation", "pages/progress"):
+        script = read(f"js/{page}.js")
         explanations = re.findall(r"\w*\(?\w+\.explanation\b", script)
         assert explanations and all(use.startswith("explanationNote(") for use in explanations), page
         # Each note gets the language stored with its own mistake (#133)

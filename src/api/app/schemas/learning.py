@@ -113,7 +113,8 @@ class LanguageErrorOut(BaseModel):
     explanation: str
     explanation_language: ExplanationLanguage = ExplanationLanguage.TR
     created_at: datetime
-    quest_id: int
+    # null for a mistake made in a free chat (#139); quest_title is then "Chat with <NPC>"
+    quest_id: int | None
     quest_title: str
 
 

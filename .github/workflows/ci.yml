@@ -12,9 +12,9 @@ jobs:
       run:
         working-directory: src/api
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -51,9 +51,9 @@ jobs:
       run:
         working-directory: src/api
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -81,13 +81,15 @@ jobs:
   # against a live server with a test database and a fake AI
   browser-tests:
     runs-on: ubuntu-latest
+    # Normally about 5 minutes; a job that hangs stops here instead of after GitHub's 6 hours
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: src/api
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -96,15 +98,17 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
 
+      # Without --with-deps: the runner image already has every library Chromium needs, and the extra
+      # fonts came from an Ubuntu mirror that sometimes takes many minutes
       - name: Install Chromium for Playwright
-        run: python -m playwright install --with-deps chromium
+        run: python -m playwright install chromium
 
       - name: Run the browser tests
         run: pytest -m browser -v --screenshot only-on-failure --output test-results
 
       - name: Upload screenshots of failed tests
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: browser-test-screenshots
           path: src/api/test-results/
@@ -114,9 +118,9 @@ jobs:
   frontend-tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -128,9 +132,9 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -143,7 +147,7 @@ jobs:
         working-directory: src/api
         run: ruff check . --output-format github
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
@@ -162,9 +166,9 @@ jobs:
       run:
         working-directory: src/api
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip

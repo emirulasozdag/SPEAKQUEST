@@ -34,6 +34,8 @@ users 1──1 player_profiles
   ├──* player_badges      (badges.json'daki slug)
   ├──* placement_skills   (seviye testinin beceri sonuçları)
   ├──* review_cards       (tekrar destesindeki kartların durumu, anahtarla language_errors'a bağlı)
+  ├──* free_chats         *──1 npcs   (görevsiz serbest sohbet, #139)
+  │        └──* dialogue_messages
   ├──* quest_progress     *──1 quest_templates
   │        └──* dialogue_messages
   │                 ├──* language_errors
@@ -183,8 +185,9 @@ seviye atlanıp atlanmadığını döner. Aynı görev için gelen ikinci istek,
 güncellemede satır bulamadığı için XP almaz. Şablondaki güven ödülü (`rewards.trust`) aynı transaction'da Story Engine ile eklenir (#13).
 
 **XP ve seviye:** `engines/progression.py`. Seviye eşikleri `LEVEL_THRESHOLDS = (0, 50, 140, 260, 400,
-560)`. Sekiz görevin toplamı 720 XP'dir ve bir oyuncu hikâyede yoluna göre 6–8 görev oynar; son seviye
-olan 6'ya (560 XP) son görevlerden biriyle ulaşılır, en büyük beş ödül (540 XP) yetmez (#119). Görev tamamlanırken
+560)`. On görevin toplamı 880 XP'dir ve bir oyuncu hikâyede yoluna göre 7–10 görev oynar; son seviye
+olan 6'ya (560 XP) hikâyenin sonlarına doğru ulaşılır, en büyük beş ödül (550 XP) yetmez (#119, #140).
+Her kararda "hayır" diyen oyuncu yedi görevle 540 XP toplar ve seviye 5'te kalır. Görev tamamlanırken
 `add_xp()` sonucu `player_profiles.xp/level` ve `quest_progress.xp_awarded` alanlarına yazılır.
 
 ### `dialogue_messages` · uygulandı (#11)
@@ -192,7 +195,8 @@ olan 6'ya (560 XP) son görevlerden biriyle ulaşılır, en büyük beş ödül 
 | Alan | Tip | Not |
 |---|---|---|
 | id | int PK | |
-| quest_progress_id | int FK → quest_progress | cascade, index |
+| quest_progress_id | int FK → quest_progress, null | cascade, index; görev mesajı |
+| free_chat_id | int FK → free_chats, null | cascade, index; serbest sohbet mesajı (#139) |
 | role | varchar(6) | `player`, `npc` |
 | text | text | oyuncu mesajı en fazla 500 karakter |
 | communication_success | bool, null | yalnızca oyuncu mesajlarında |
@@ -202,6 +206,12 @@ olan 6'ya (560 XP) son görevlerden biriyle ulaşılır, en büyük beş ödül 
 | created_at | timestamptz | |
 
 Prompt'a yalnızca son N mesaj girer. Tüm geçmiş sadece oyuncunun kendisine gösterilir.
+
+Her mesaj tek bir konuşmaya aittir: `ck_dialogue_messages_one_conversation` kısıtı
+`quest_progress_id` ile `free_chat_id`'den tam birinin dolu olmasını ister (#139). Mesajın sahibini
+ve yerini (görev adı ya da "Chat with Alex") bulan sorgular `services/conversations.py`
+yardımcılarını kullanır: hata listesi, tekrar destesi, NPC cümlesine yardım, son 10 mesaj penceresi,
+son etkinlik zamanı ve sıfırlama.
 
 **Hedef işaretleme (#31):** AI cevabındaki `objectives_met`, bu mesajın karşıladığını düşündüğü
 hedef id'lerinin listesidir (prompt görevin hedeflerini id ve açıklamayla verir). Bu yalnızca bir
@@ -231,6 +241,48 @@ hesap silinirken mesajlar `quest_progress` satırlarından önce açıkça silin
 gönderilirse NPC normal cevap verir ve hedefler işaretlenebilir, ama `skill_observations` satırı
 yazılmaz, mesaj "son 10 mesaj" penceresine girmez ve hatasız mesaj rozetine sayılmaz. Pratik cümlesinde
 yeni bir hata varsa gösterilmek üzere `language_errors`'a yazılır.
+
+### `free_chats` · uygulandı (#139)
+
+Görevi biten bir NPC ile hedefsiz, ödülsüz bir sohbet. Mesajlar `dialogue_messages`'a `free_chat_id`
+ile yazılır; düzeltme, beceri gözlemi ve NPC cümlesine yardım görevdeki gibi çalışır.
+
+| Alan | Tip | Not |
+|---|---|---|
+| id | int PK | |
+| user_id | int FK → users | cascade, index |
+| npc_id | int FK → npcs | |
+| topic | varchar(30) | beş beceriden biri; varsayılan `choose_practice_focus` önerisi, oyuncu değiştirebilir |
+| status | varchar(10) | `active`, `finished` |
+| player_messages | int | 0–8; oyuncu mesajı sayısı |
+| started_at | timestamptz | |
+| finished_at | timestamptz, null | |
+
+**Kurallar** (`engines/free_chat.py`, `services/free_chat.py`):
+
+- Yalnızca tamamlanmış bir görevin NPC'siyle sohbet açılır; görev aktifken sohbet açılmaz.
+- Oyuncunun aynı anda tek açık sohbeti olur (`uq_free_chats_one_active_per_user`, `status = 'active'`
+  koşullu tekil indeks). Aynı anda iki istek gelirse indeks birini reddeder (`409`).
+- Görev başlatmak açık sohbeti bitirir (`services/quests.finish_open_chats`).
+- Aynı oyuncunun yazma işlemleri önce oyuncunun `users` satırını kilitler (`services/players.lock_player`):
+  sohbet açma, AI cevabından sonra sohbet mesajını yazma, görev başlatma, tekrar kartı cevabı,
+  sıfırlama ve hesap silme. Böylece görev ile sohbet aynı anda açık kalamaz, sıfırlamanın ortasında
+  sohbet açılamaz ve mesaj ile sıfırlama birbirini ters sırada beklemez (deadlock olmaz).
+  Sıra her zaman önce oyuncu, sonra sohbet ya da görev satırıdır.
+- Sekizinci oyuncu mesajında prompt NPC'ye vedalaşmasını söyler (`DialogueContext.closing`) ve sohbet
+  biter. Oyuncu sohbeti erken de bitirebilir; bitirme iki kez çağrılırsa bir şey değişmez.
+- XP, güven, bayrak, karar, hedef ve bölüm değişmez; AI'ın önerdiği hikâye aksiyonu yok sayılır
+  (prompt yalnızca `continue`'ya izin verir). Rozetler ve seri yalnızca görev mesajlarını sayar.
+- AI cevap veremezse hiçbir şey yazılmaz. AI beklenirken başka bir mesaj sohbeti değiştirdiyse
+  (`player_messages` ya da `status` farklıysa) ikinci mesaj yazılmaz, `409` döner.
+- Hata listesi ve tekrar destesi sohbet hatalarını da gösterir; yer adı "Chat with Alex",
+  `quest_id` `null`'dır.
+
+**API:** `GET /api/chats/options` (sohbet edilebilecek NPC'ler, önerilen konu, aktif görev var mı),
+`GET /api/chats` (yeniden eskiye), `POST /api/chats` (`201`), `GET /api/chats/{id}` (mesajlar,
+düzeltmeler, yardımlar ve özet), `POST /api/chats/{id}/messages` (görev mesajlarıyla aynı hız
+sınırı), `POST /api/chats/{id}/finish`. Başka oyuncunun sohbeti `404`'tür. Sıfırlama ve hesap silme
+sohbetleri ve mesajlarını siler.
 
 ### `message_helps` · uygulandı (#137)
 

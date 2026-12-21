@@ -10,6 +10,7 @@ from app.models import Base
 from app.models.badge import PlayerBadge
 from app.models.content import Npc, QuestTemplate
 from app.models.dialogue import DialogueMessage, MessageHelp
+from app.models.free_chat import FreeChat
 from app.models.learning import LanguageError, PlacementSkill, ReviewCard, SkillObservation
 from app.models.quest_progress import QuestProgress
 from app.models.story import NpcRelationship, StoryDecision
@@ -52,10 +53,16 @@ def fill_every_table(db_session, email: str, marker: str) -> None:
         communication_success=True, feedback=f"{marker} feedback", correctly_used=["vocabulary"],
     )
     npc_line = DialogueMessage(quest_progress_id=progress.id, role="npc", text=f"{marker} Oh, really?")
-    db_session.add_all([player_line, npc_line])
+    chat = FreeChat(user_id=uid, npc_id=npc.id, topic="past_simple", status="finished", player_messages=1)
+    db_session.add_all([player_line, npc_line, chat])
+    db_session.flush()
+    chat_player_line = DialogueMessage(free_chat_id=chat.id, role="player", text=f"{marker} I like London.")
+    chat_npc_line = DialogueMessage(free_chat_id=chat.id, role="npc", text=f"{marker} Me too!")
+    db_session.add_all([chat_player_line, chat_npc_line])
     db_session.flush()
     db_session.add_all([
         MessageHelp(message_id=npc_line.id, kind="simpler", text=f"{marker} Is that true?"),
+        MessageHelp(message_id=chat_npc_line.id, kind="simpler", text=f"{marker} I like it too!"),
         LanguageError(
             user_id=uid, message_id=player_line.id, category="past_simple", original="I go",
             corrected="I went", explanation=f"{marker} explanation", explanation_language="tr",
@@ -112,6 +119,13 @@ def test_the_file_has_every_part_of_the_players_data(client, db_session):
     assert data["decisions"][0]["quest_title"] == quest["quest_title"]
     assert data["trust"][0]["npc_name"] and data["trust"][0]["trust"] == 2
     assert data["badges"][0]["badge_slug"] == "first_words"
+    # Free chats (#139) carry their own messages; quest messages stay in the quest
+    chat = data["chats"][0]
+    assert chat["npc_name"] == data["trust"][0]["npc_name"] and chat["topic"] == "past_simple"
+    assert [message["text"] for message in chat["messages"]] == ["alpha I like London.", "alpha Me too!"]
+    assert chat["messages"][1]["help"][0]["text"] == "alpha I like it too!"
+    for message in quest["messages"] + chat["messages"]:
+        assert "quest_progress_id" not in message and "free_chat_id" not in message
 
 
 def test_the_password_hash_the_token_version_and_other_players_are_never_in_the_file(client, db_session):
@@ -121,7 +135,12 @@ def test_the_password_hash_the_token_version_and_other_players_are_never_in_the_
     fill_every_table(db_session, B_EMAIL, "bravo")
     user = user_of(db_session, A_EMAIL)
 
-    text = export(client, headers).text
+    response = export(client, headers)
+    text = response.text
+
+    # The chats carry no marker of their own: their ids show that only A's are in the file
+    mine = db_session.scalars(select(FreeChat.id).where(FreeChat.user_id == user.id).order_by(FreeChat.id)).all()
+    assert [chat["id"] for chat in response.json()["chats"]] == mine
 
     assert "password" not in text and "token_version" not in text
     assert user.password_hash not in text
@@ -213,5 +232,6 @@ def test_rows_below_a_quest_are_exported_inside_it():
         return {t.name for t in Base.metadata.sorted_tables if any(fk.column.table.name == name for fk in t.foreign_keys)}
 
     assert referencing("quest_progress") == {"dialogue_messages"}
+    assert referencing("free_chats") == {"dialogue_messages"}
     below_messages = {name for name in referencing("dialogue_messages") if "user_id" not in Base.metadata.tables[name].c}
     assert below_messages == {"message_helps"}

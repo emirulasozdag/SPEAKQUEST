@@ -1,8 +1,9 @@
 // City map: draws each place's state from the API, lists its characters and quests,
 // and starts a quest. Quest status and locks are decided by the backend only.
 
-import { ApiError, getLocations, getQuests, handleApiError, startQuest } from "../api.js";
+import { ApiError, getChatOptions, getLocations, getQuests, handleApiError, startQuest } from "../api.js";
 import { ACTION } from "../components/actions.js";
+import { chatUrl } from "../components/chat.js";
 import { showAlert } from "../components/form.js";
 import { QUEST_STATUS_LABELS, dialogueUrl, portraitUrl } from "../components/quests.js";
 
@@ -16,6 +17,8 @@ let places = new Map();
 let recommended = null;
 // Every quest from GET /api/quests by id: the place list has no lock reason (#119)
 let questsById = new Map();
+// The people the player can chat with again (#139), by NPC slug; empty when unknown
+let chatPartners = new Map();
 
 // The place of the suggested quest is marked on the map and in the list (#119)
 function isSuggestedPlace(place) {
@@ -146,6 +149,16 @@ function showPlace(slug) {
     item.innerHTML = `<img class="sq-portrait sq-portrait-sm sq-${place.slug}" src="${portraitUrl(npc.slug)}" alt=""><span><strong></strong> · <span class="npc-role"></span></span>`;
     item.querySelector("strong").textContent = npc.name;
     item.querySelector(".npc-role").textContent = npc.role;
+    const partner = chatPartners.get(npc.slug);
+    if (partner) {
+      // A finished quest's character can be talked to again, with no goals (#139)
+      const chat = document.createElement("a");
+      chat.className = "btn btn-sm btn-outline-primary ms-auto";
+      chat.href = partner.open_chat_id ? chatUrl(partner.open_chat_id) : "/pages/chat.html";
+      chat.textContent = partner.open_chat_id ? "Continue chat" : "Chat";
+      chat.setAttribute("aria-label", `${chat.textContent} with ${npc.name}`);
+      item.append(chat);
+    }
     npcs.append(item);
   }
 
@@ -192,7 +205,13 @@ document.addEventListener("click", (event) => {
 
 async function loadMap() {
   try {
-    const [locations, quests] = await Promise.all([getLocations(), getQuests()]);
+    // The map works without the chat list: a failed request only hides the Chat buttons
+    const [locations, quests, chats] = await Promise.all([
+      getLocations(),
+      getQuests(),
+      getChatOptions().catch(() => null),
+    ]);
+    chatPartners = new Map((chats?.partners ?? []).map((partner) => [partner.npc_slug, partner]));
     recommended = quests.find((quest) => quest.recommended) ?? null;
     questsById = new Map(quests.map((quest) => [quest.id, quest]));
     places = new Map(locations.map((place) => [place.slug, place]));
