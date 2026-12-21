@@ -119,7 +119,7 @@ def test_a_mistake_leads_back_to_its_conversation(page: Page, console, many_mist
     assert console.errors == []
 
 
-def test_a_skill_without_mistakes_and_a_new_player_see_an_explanation(page: Page, console, game_api, many_mistakes):
+def test_a_skill_without_mistakes_gets_an_explanation(page: Page, console, many_mistakes):
     open_list(page)
     page.get_by_label("Skill").select_option("vocabulary_usage")
     expect(page.get_by_text("No mistakes in Vocabulary Usage yet.")).to_be_visible()
@@ -166,4 +166,89 @@ def test_the_list_fits_a_phone(page: Page, console, many_mistakes):
 
     overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     assert overflow <= 0
+    assert console.errors == []
+
+
+def test_every_skill_in_the_skill_list_has_a_see_all_link(page: Page, console, many_mistakes):
+    log_in(page, EMAIL)
+    expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
+    page.goto("/pages/progress.html")
+    skills = page.locator("section", has=page.get_by_role("heading", name="Skills"))
+    expect(skills.get_by_role("link", name=re.compile(r"^See all .* mistakes$"))).to_have_count(5)
+
+    # A skill with no group in the mistake list is still reachable, and says it has no mistakes
+    skills.get_by_role("link", name="See all Vocabulary Usage mistakes").click()
+
+    expect(page).to_have_url(re.compile(r"\?category=vocabulary_usage$"))
+    expect(page.get_by_text("No mistakes in Vocabulary Usage yet.")).to_be_visible()
+    assert console.errors == []
+
+
+def test_the_progress_menu_item_is_marked_on_the_mistake_list(page: Page, console, many_mistakes):
+    open_list(page)
+
+    expect(page.get_by_role("navigation").get_by_role("link", name="Progress")).to_have_attribute("aria-current", "page")
+    assert console.errors == []
+
+
+def test_a_failed_first_load_can_be_tried_again(page: Page, console, many_mistakes):
+    log_in(page, EMAIL)
+    expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
+    page.route("**/api/learning/errors*", lambda route: route.abort())
+    page.goto("/pages/errors.html")
+
+    expect(page.get_by_text("Your mistakes could not be loaded.")).to_be_visible()
+    expect(page.locator("#errors-list > li")).to_have_count(0)
+    page.unroute("**/api/learning/errors*")
+    page.get_by_role("button", name="Try again").click()
+
+    expect(page.locator("#errors-list > li")).to_have_count(20)
+    expect(page.get_by_text("Your mistakes could not be loaded.")).to_be_hidden()
+    expect(page.get_by_role("button", name="Load more")).to_be_visible()
+
+
+def test_a_failed_load_more_keeps_the_focus_and_can_be_repeated(page: Page, console, many_mistakes):
+    open_list(page)
+    items = page.locator("#errors-list > li")
+    expect(items).to_have_count(20)
+    more = page.get_by_role("button", name="Load more")
+    page.route("**/api/learning/errors*", lambda route: route.abort())
+
+    more.focus()
+    page.keyboard.press("Enter")
+
+    expect(page.get_by_text("Your mistakes could not be loaded.")).to_be_visible()
+    expect(more).to_be_focused()
+    expect(items).to_have_count(20)
+    page.unroute("**/api/learning/errors*")
+    page.keyboard.press("Enter")
+    expect(items).to_have_count(25)
+
+
+def test_a_mistake_made_while_paging_is_not_listed_twice(page: Page, console, browser_database, many_mistakes):
+    open_list(page)
+    items = page.locator("#errors-list > li")
+    expect(items).to_have_count(20)
+    with Session(browser_database) as db:
+        first = db.scalars(select(LanguageError)).first()
+        db.add(
+            LanguageError(
+                user_id=first.user_id,
+                message_id=first.message_id,
+                category="vocabulary_usage",
+                original="brand new wrong",
+                corrected="brand new right",
+                explanation="new note",
+                explanation_language="en",
+            )
+        )
+        db.commit()
+
+    page.get_by_role("button", name="Load more").click()
+
+    # The new mistake shifts every row by one: row 20 comes again, and is skipped
+    expect(items).to_have_count(25)
+    expect(page.get_by_text("Showing 25 of 26 mistakes")).to_be_visible()
+    originals = page.locator("#errors-list .sq-wrong").all_text_contents()
+    assert len(originals) == len(set(originals))
     assert console.errors == []

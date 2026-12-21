@@ -26,6 +26,20 @@ const content = document.querySelector("#progress-content");
 
 // ---------- Skills ----------
 
+// Opens every mistake of one skill (#134). Every skill has one, also when its mistakes are older than
+// the newest ones this page loads: the list says so when there are none.
+function seeAllLink(category) {
+  const link = document.createElement("a");
+  link.className = "small";
+  link.href = errorsUrl(category);
+  link.textContent = "See all";
+  const hidden = document.createElement("span");
+  hidden.className = "visually-hidden";
+  hidden.textContent = ` ${skillLabel(category)} mistakes`;
+  link.append(hidden);
+  return link;
+}
+
 function skillItem(skill) {
   const item = document.createElement("li");
   item.className = "sq-skill-row";
@@ -56,6 +70,7 @@ function skillItem(skill) {
   }
   if (skill.repeated) parts.push("a mistake you keep making");
   item.querySelector(".skill-detail").textContent = parts.join(" · ");
+  item.append(seeAllLink(skill.category));
   return item;
 }
 
@@ -89,19 +104,6 @@ function showTarget(target) {
 }
 
 // ---------- Mistakes ----------
-
-// Opens every mistake of one skill (#134)
-function seeAllLink(category) {
-  const link = document.createElement("a");
-  link.className = "small";
-  link.href = errorsUrl(category);
-  link.textContent = "See all";
-  const hidden = document.createElement("span");
-  hidden.className = "visually-hidden";
-  hidden.textContent = ` ${skillLabel(category)} mistakes`;
-  link.append(hidden);
-  return link;
-}
 
 function showMistakes(errors, skills) {
   const list = document.querySelector("#mistake-list");

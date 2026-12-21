@@ -4,6 +4,7 @@
 
 import { getLocations, getQuests, getStoryEnding, handleApiError } from "../api.js";
 import { ACTION } from "../components/actions.js";
+import { formatDate } from "../components/dates.js";
 import { showAlert } from "../components/form.js";
 import { emptyNote } from "../components/page-state.js";
 import {
@@ -20,10 +21,6 @@ import { skillLabel } from "../components/skills.js";
 const loading = document.querySelector("#journal-loading");
 const content = document.querySelector("#journal-content");
 const alertBox = document.querySelector("#journal-alert");
-
-function formatDate(value) {
-  return new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
 
 function questMeta(quest, place) {
   const npc = place?.npcs.find((item) => item.slug === quest.npc_slug);

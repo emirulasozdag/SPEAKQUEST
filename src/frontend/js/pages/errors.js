@@ -4,6 +4,7 @@
 
 import { getLearningErrors, handleApiError } from "../api.js";
 import { ERRORS_PAGE_SIZE, categoryFromSearch, countText, hasMore, searchFor } from "../components/error-list.js";
+import { formatDate } from "../components/dates.js";
 import { explanationNote } from "../components/explanation.js";
 import { showAlert } from "../components/form.js";
 import { emptyNote } from "../components/page-state.js";
@@ -19,14 +20,15 @@ const loadMore = document.querySelector("#load-more");
 
 const state = {
   category: categoryFromSearch(window.location.search),
+  // Mistakes on the page, and how many rows the API has already given: a new mistake made meanwhile
+  // pushes rows down, so the next page can start with one already shown (those are skipped)
   shown: 0,
+  fetched: 0,
+  seen: new Set(),
   // Answers of an older request are dropped when the player changed the skill meanwhile
   request: 0,
+  busy: false,
 };
-
-function formatDate(value) {
-  return new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
 
 function errorItem(error) {
   const item = document.createElement("li");
@@ -74,21 +76,33 @@ function buildFilter() {
   filter.value = state.category ?? "";
 }
 
+// Not `disabled`: a disabled button loses the keyboard focus while it waits for the API
+function setBusy(busy) {
+  state.busy = busy;
+  loadMore.setAttribute("aria-disabled", String(busy));
+  loadMore.classList.toggle("disabled", busy);
+}
+
 async function load({ append }) {
   const request = ++state.request;
   alertBox.hidden = true;
-  loadMore.disabled = true;
+  setBusy(true);
   loading.hidden = false;
   if (!append) {
     list.replaceChildren();
     state.shown = 0;
+    state.fetched = 0;
+    state.seen.clear();
     loadMore.hidden = true;
     count.textContent = "";
   }
   try {
-    const page = await getLearningErrors(ERRORS_PAGE_SIZE, { category: state.category, offset: state.shown });
+    const page = await getLearningErrors(ERRORS_PAGE_SIZE, { category: state.category, offset: state.fetched });
     if (request !== state.request) return;
-    const items = page.errors.map(errorItem);
+    state.fetched += page.errors.length;
+    const fresh = page.errors.filter((error) => !state.seen.has(error.id));
+    fresh.forEach((error) => state.seen.add(error.id));
+    const items = fresh.map(errorItem);
     list.append(...items);
     state.shown += items.length;
     if (!state.shown) {
@@ -101,18 +115,21 @@ async function load({ append }) {
       count.textContent = countText(state.shown, page.total);
     }
     // After "Load more", keyboard and screen reader users continue with the first new mistake
-    if (append) items[0]?.focus();
-    loadMore.hidden = !hasMore(state.shown, page.total) || !items.length;
+    // (when nothing new arrived the button may disappear, so the list takes the focus)
+    if (append) (items[0] ?? list).focus();
+    loadMore.textContent = "Load more";
+    loadMore.hidden = !hasMore(state.fetched, page.total) || !page.errors.length;
   } catch (error) {
     if (request !== state.request) return;
     showAlert(alertBox, "Your mistakes could not be loaded. Try again.");
     handleApiError(error);
-    // A failed "Load more" can be tried again
-    loadMore.hidden = !append;
+    // The same button repeats the request that failed: the next page, or the first one
+    loadMore.textContent = state.shown ? "Load more" : "Try again";
+    loadMore.hidden = false;
   } finally {
     if (request === state.request) {
       loading.hidden = true;
-      loadMore.disabled = false;
+      setBusy(false);
     }
   }
 }
@@ -122,7 +139,10 @@ filter.addEventListener("change", () => {
   history.replaceState(null, "", window.location.pathname + searchFor(state.category));
   load({ append: false });
 });
-loadMore.addEventListener("click", () => load({ append: true }));
+loadMore.addEventListener("click", () => {
+  if (!state.busy) load({ append: true });
+});
 
+list.tabIndex = -1;
 buildFilter();
 load({ append: false });
