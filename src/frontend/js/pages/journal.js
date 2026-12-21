@@ -2,7 +2,7 @@
 // ("Chapter 2 · Settling In"), with its status, reward, why a locked quest is still locked and why
 // the Adaptive Quest Engine suggests the next one. Everything shown comes from the API.
 
-import { getLocations, getQuests, getStoryEnding, handleApiError } from "../api.js";
+import { getLocations, getMyWords, getQuests, getStoryEnding, handleApiError } from "../api.js";
 import { ACTION } from "../components/actions.js";
 import { formatDate } from "../components/dates.js";
 import { showAlert } from "../components/form.js";
@@ -17,6 +17,7 @@ import {
   groupByChapter,
 } from "../components/quests.js";
 import { skillLabel } from "../components/skills.js";
+import { wordCard } from "../components/word-card.js";
 
 const loading = document.querySelector("#journal-loading");
 const content = document.querySelector("#journal-content");
@@ -151,6 +152,85 @@ function showNext(quests, ending) {
   }
 }
 
+// ---------- My words (#121): the London notes of the quests played so far ----------
+
+const tabs = [...document.querySelectorAll("#journal-tabs [role=tab]")];
+// The request for My words: kept while it runs or after it worked, dropped when it fails so that
+// opening the tab again tries once more
+let wordsRequest = null;
+
+function wordsSection(quest) {
+  const section = document.createElement("section");
+  section.className = "sq-words-quest";
+  const id = `words-${quest.quest_id}`;
+  section.setAttribute("aria-labelledby", id);
+  const heading = document.createElement("h2");
+  heading.className = "sq-page-heading";
+  heading.id = id;
+  heading.textContent = quest.quest_title;
+  const where = document.createElement("p");
+  where.className = "small text-secondary mb-2";
+  where.textContent = [chapterName({ chapter: quest.chapter, chapter_title: quest.chapter_title }), quest.location_name]
+    .filter(Boolean)
+    .join(" · ");
+  const list = document.createElement("ul");
+  list.className = "sq-word-cards list-unstyled mb-0";
+  list.append(...quest.notes.map(wordCard));
+  section.append(heading, where, list);
+  return section;
+}
+
+function loadWords() {
+  wordsRequest ??= showWords();
+  return wordsRequest;
+}
+
+async function showWords() {
+  const list = document.querySelector("#words-list");
+  const wait = document.querySelector("#words-loading");
+  wait.hidden = false;
+  try {
+    const { quests } = await getMyWords();
+    list.replaceChildren(
+      ...(quests.length ? quests.map(wordsSection) : [emptyNote("No words yet. Start a quest and its London notes will be collected here.")]),
+    );
+  } catch (error) {
+    wordsRequest = null;
+    list.replaceChildren(emptyNote("Your words could not be loaded. Open this tab again to try once more."));
+    handleApiError(error);
+  } finally {
+    wait.hidden = true;
+  }
+}
+
+function selectTab(tab, { focus = false } = {}) {
+  for (const item of tabs) {
+    const selected = item === tab;
+    item.setAttribute("aria-selected", String(selected));
+    item.tabIndex = selected ? 0 : -1;
+    document.getElementById(item.getAttribute("aria-controls")).hidden = !selected;
+  }
+  if (focus) tab.focus();
+  // The address says which tab is open, so a link (or the Back button) can come back to it
+  history.replaceState(null, "", tab.id === "tab-words" ? "#words" : window.location.pathname);
+  if (tab.id === "tab-words") loadWords();
+}
+
+function setUpTabs() {
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => selectTab(tab));
+    // Arrow keys move between the tabs (the ARIA tabs pattern)
+    tab.addEventListener("keydown", (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      selectTab(tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length], { focus: true });
+    });
+  }
+  document.querySelector("#journal-tabs").hidden = false;
+  if (window.location.hash === "#words") selectTab(document.querySelector("#tab-words"));
+}
+
 async function loadJournal() {
   try {
     const [quests, locations] = await Promise.all([getQuests(), getLocations()]);
@@ -162,6 +242,7 @@ async function loadJournal() {
     showTotals(quests);
     showNext(quests, ending);
     content.hidden = false;
+    setUpTabs();
   } catch (error) {
     showAlert(alertBox, "Your quests could not be loaded. Refresh the page to try again.");
     handleApiError(error);

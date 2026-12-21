@@ -1,11 +1,13 @@
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 
 from sqlalchemy import (
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     SmallInteger,
     String,
     Text,
@@ -41,6 +43,9 @@ class LanguageError(Base):
         # PostgreSQL does not index foreign keys by itself: corrections are read by message, and
         # deleting a message (account deletion) must find its rows without a full table scan
         Index("ix_language_errors_message_id", "message_id"),
+        # SQLite would give a deleted row's id to the next new row; a review answer read before a
+        # game reset could then match a new mistake (services/review.py). PostgreSQL never reuses ids.
+        {"sqlite_autoincrement": True},
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -101,3 +106,38 @@ class SkillObservation(Base):
     category: Mapped[str] = mapped_column(String(30))
     result: Mapped[str] = mapped_column(String(9))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ReviewCard(Base):
+    """Where one card of the player's review deck stands (#121, engines/review.py).
+
+    A card is a distinct mistake of the player, found by its key (category and the normalized
+    wrong and corrected words); the mistakes themselves stay in language_errors. A row is written
+    the first time the card is answered, so a card never reviewed has none. Reviews never change
+    a skill score.
+    """
+
+    __tablename__ = "review_cards"
+    __table_args__ = (
+        CheckConstraint(
+            "streak >= 0 AND reviews >= 1 AND correct_reviews BETWEEN 0 AND reviews",
+            name="ck_review_cards_counts",
+        ),
+        UniqueConstraint("user_id", "card_key", name="uq_review_cards_user_key"),
+        # As for language_errors: ids are never given again, also on SQLite
+        {"sqlite_autoincrement": True},
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    card_key: Mapped[str] = mapped_column(String(300))
+    # Correct answers in a row since the last wrong one
+    streak: Mapped[int] = mapped_column(SmallInteger)
+    # The player's own day the card comes back; null once the card is learned
+    due_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    last_reviewed_on: Mapped[date] = mapped_column(Date)
+    reviews: Mapped[int] = mapped_column(Integer)
+    correct_reviews: Mapped[int] = mapped_column(Integer)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )

@@ -71,6 +71,11 @@ class StoryActionOut(BaseModel):
 
     suggested: str
     accepted: bool
+    # What the player sees under the NPC's reply, e.g. "Alex smiles." (#123); null when the action
+    # was refused or is a plain "continue"
+    reaction: str | None = None
+    # Trust the action added to the quest's NPC (0 when nothing changed)
+    trust_change: int = 0
 
 
 class ObjectiveStateOut(BaseModel):

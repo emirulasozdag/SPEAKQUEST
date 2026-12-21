@@ -122,7 +122,8 @@ def test_helping_alex_sets_the_flag_raises_trust_and_unlocks_the_flat_viewing(cl
     assert response.status_code == 201
     body = response.json()
     assert "helped_alex" in body["flags"]
-    assert body["npcs"] == [{"slug": "alex", "name": "Alex", "trust": alex_before + 15}]
+    # 15 trust is "acquaintance" (10-29), the level the dashboard and the AI prompt both use (#123)
+    assert body["npcs"] == [{"slug": "alex", "name": "Alex", "trust": alex_before + 15, "level": "acquaintance"}]
     assert trust_of(client, headers, "alex") == alex_before + 15
     # The flag counts once the quest itself is finished
     completed = finish(client, headers, db_session, quest_id).json()

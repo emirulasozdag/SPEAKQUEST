@@ -27,7 +27,8 @@ from app.engines.learning import (
     skill_observations,
 )
 from app.engines.objectives import apply_objectives
-from app.engines.story import StoryActionOutcome, StoryProgress
+from app.engines.story import StoryActionOutcome, StoryProgress, story_reaction
+from app.engines.trust import trust_level
 from app.models.content import Npc, QuestTemplate
 from app.models.dialogue import PLAYER_MESSAGE_MAX_LENGTH, DialogueMessage, MessageRole
 from app.models.learning import LanguageError, ObservationResult
@@ -48,7 +49,7 @@ from app.services.badges import award_after
 from app.services.learning import get_skill_scores
 from app.services.players import get_profile
 from app.services.quests import get_active_quest
-from app.services.story import apply_suggested_action, get_story_state, load_story_progress
+from app.services.story import apply_suggested_action, get_story_state, load_story_progress, made_decisions
 
 logger = logging.getLogger("speakquest.dialogue")
 
@@ -85,6 +86,8 @@ class DialogueTurn:
     player_message: DialogueMessage | None = None
     npc_message: DialogueMessage | None = None
     story: StoryActionOutcome | None = None
+    # The NPC's reaction to an accepted story action, e.g. "Alex smiles." (#123); None for none
+    reaction: str | None = None
     # Every objective of the quest with its state after this message; empty when the AI was unavailable
     objectives: tuple["ObjectiveState", ...] = ()
     newly_met: tuple[str, ...] = ()
@@ -300,6 +303,7 @@ def send_message(
         player_message=player_message,
         npc_message=npc_message,
         story=story,
+        reaction=story_reaction(story, quest.npc.name),
         objectives=tuple(
             ObjectiveState(objective["id"], objective["description"], objective["id"] in outcome.met)
             for objective in quest.objectives
@@ -362,10 +366,19 @@ def practice_focus(db: Session, user_id: int, quest: QuestTemplate, level: Engli
 
 
 def _story_summary(db: Session, user_id: int, npc: Npc) -> str:
-    """A few plain sentences about the story so far, without spoilers of what comes next."""
+    """A few plain sentences about the story so far, without spoilers of what comes next.
+
+    The most useful facts come first, since the prompt keeps only the start of a long summary: how
+    the NPC feels about the player, then the player's decisions (#123), this NPC's own first, and
+    last the quests already done.
+    """
     state = get_story_state(db, user_id)
     progress: StoryProgress = load_story_progress(db, user_id)
-    sentences = [f"Chapter {state.chapter if state else 1}."]
+    sentences = [f"Chapter {state.chapter if state else 1}.", _feeling(npc, progress.trust.get(npc.slug, 0))]
+    decisions = made_decisions(db, user_id)
+    # sorted() keeps the order the decisions were made in within each group
+    for decision in sorted(decisions, key=lambda made: npc.slug not in made.npcs):
+        sentences.append(decision.note)
     if progress.completed_quests:
         titles = db.scalars(
             select(QuestTemplate.title)
@@ -373,14 +386,16 @@ def _story_summary(db: Session, user_id: int, npc: Npc) -> str:
             .order_by(QuestTemplate.chapter, QuestTemplate.id)
         )
         sentences.append(f"The player has already done: {', '.join(titles)}.")
-    trust = progress.trust.get(npc.slug, 0)
-    if trust >= 30:
-        sentences.append(f"{npc.name} trusts the player and sees them as a friend.")
-    elif trust >= 10:
-        sentences.append(f"{npc.name} knows the player a little and likes them.")
-    else:
-        sentences.append(f"{npc.name} has only just met the player.")
     return " ".join(sentences)
+
+
+def _feeling(npc: Npc, trust: int) -> str:
+    level = trust_level(trust)
+    if level == "friend":
+        return f"{npc.name} trusts the player and sees them as a friend."
+    if level == "acquaintance":
+        return f"{npc.name} knows the player a little and likes them."
+    return f"{npc.name} has only just met the player."
 
 
 def _messages_of(db: Session, quest_progress_id: int) -> list[DialogueMessage]:

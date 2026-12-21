@@ -25,16 +25,18 @@
   "decision_points": [
     {
       "id": "help_alex_move",
-      "prompt": "Alex is struggling with a heavy box of plant pots. Do you offer to help?",
+      "prompt": "Alex is struggling with heavy boxes of plant pots. Do you offer to help?",
       "options": [
         {
           "id": "help",
           "label": "Help Alex carry the boxes upstairs.",
+          "story_note": "The player helped Alex carry the heavy boxes of plant pots upstairs.",
           "effects": { "flags": ["helped_alex"], "trust": { "alex": 15 } }
         },
         {
           "id": "not_now",
           "label": "Say you are too tired after the journey.",
+          "story_note": "The player told Alex they were too tired after the journey to help carry the boxes.",
           "effects": {}
         }
       ]

@@ -60,19 +60,56 @@ function decisionItem(decision, questId, panel) {
   return item;
 }
 
-// Fills the panel with the quest's decisions; leaves it hidden when the quest has none.
-// Resolves to the number of decisions still open (a quest cannot be completed while one is).
-export async function showDecisions(panel, questId) {
+// Where the keyboard goes after "Try again": the new "Try again" or the first choice; the panel's
+// heading when every choice was already made; the reply box when the panel is hidden again.
+function retryFocusTarget(panel, body) {
+  if (panel.hidden) {
+    const reply = document.querySelector("#player-message");
+    return reply && !reply.disabled ? reply : null;
+  }
+  const button = body.querySelector("button");
+  if (button) return button;
+  const heading = panel.querySelector("h2");
+  heading?.setAttribute("tabindex", "-1");
+  return heading;
+}
+
+// Fills the panel with the quest's decisions. The page decides when the panel is shown
+// (story-view.js). Resolves to how many decisions the quest has and how many are still open
+// (a quest cannot be completed while one is), or { failed: true } when they could not be loaded:
+// the panel then says so and offers to try again, and onRetry gets the new counts.
+export async function showDecisions(panel, questId, onRetry = () => {}) {
+  const body = panel.querySelector("[data-decision-list]");
   try {
     const decisions = await getDecisions(questId);
-    if (!decisions.length) return 0;
-    const body = panel.querySelector("[data-decision-list]");
+    if (!decisions.length) {
+      body.replaceChildren();
+      return { failed: false, total: 0, open: 0 };
+    }
     body.replaceChildren(...decisions.map((decision) => decisionItem(decision, questId, panel)));
-    panel.hidden = false;
-    return decisions.filter((decision) => !decision.chosen).length;
+    return { failed: false, total: decisions.length, open: decisions.filter((decision) => !decision.chosen).length };
   } catch (error) {
     // The conversation still works without this panel; the server still refuses to complete
-    if (!(error instanceof ApiError && error.status === 409)) handleApiError(error);
-    return 0;
+    if (error instanceof ApiError && error.status === 409) return { failed: false, total: 0, open: 0 };
+    if (!(error instanceof ApiError) || error.status === 401) handleApiError(error);
+    const note = document.createElement("p");
+    note.className = "small mb-2";
+    note.textContent = "Your choices for this quest could not be loaded.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "btn btn-outline-primary btn-sm";
+    retry.textContent = "Try again";
+    retry.addEventListener("click", async () => {
+      retry.disabled = true;
+      const result = await showDecisions(panel, questId, onRetry);
+      onRetry(result);
+      // Only when the keyboard was left nowhere (its button is gone) is it moved; a player who went
+      // on to type meanwhile keeps their place, so Enter never picks a choice by surprise
+      if (document.activeElement === retry || !document.activeElement || document.activeElement === document.body) {
+        retryFocusTarget(panel, body)?.focus();
+      }
+    });
+    body.replaceChildren(note, retry);
+    return { failed: true, total: 0, open: 0 };
   }
 }

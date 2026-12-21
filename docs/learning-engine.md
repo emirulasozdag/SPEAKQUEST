@@ -174,6 +174,63 @@ Hata sayısı her mesajdan sonra yeniden hesaplandığı için odak konuşma iç
 üste üç edat hatası yaparsa sonraki NPC cevabı edatlara yönelir. Etkisinin ölçümü
 [evaluation/results.md](evaluation/results.md) içindedir.
 
+## Tekrar destesi (#121)
+
+Oyuncunun hataları görev bitince kaybolmasın diye tekrar destesine **kart** olur. Kod
+`src/api/app/engines/review.py` içindedir; saf Python'dur ve yapay zekâ çağırmaz. Tüm sayılar dosyanın
+başında sabittir.
+
+**Kart:** oyuncunun bir hatası, yani kategori, yanlış kelimeler (`original`) ve düzeltmesi
+(`corrected`). Aynı hata birkaç mesajda yapıldıysa **tek karttır**; büyük-küçük harf, fazla boşluk,
+kıvrık tırnak ve uçtaki noktalama farkı saymaz. Kart hatanın en yeni örneğini, oyuncunun o cümlesiyle
+gösterir. Kart olmayanlar:
+
+- pratik mesajlarındaki hatalar (#120): cümle oyunun düzeltmesidir, oyuncunun kendi cümlesi değildir,
+- düzeltmesi yanlışıyla aynı olan, boş olan ya da 120 karakterden uzun hatalar (CARD_MAX_CHARS).
+
+Anlaşılmayan mesajlar (#125) zaten hata kaydı üretmez, kart da olmaz.
+
+**Cevap kontrolü:** oyuncu işaretli kelimelerin doğrusunu yazar. Cevap, normalleştirilmiş hâliyle
+düzeltmeye eşitse doğrudur. Hatanın düzeltildiği **bütün cümle** de doğru sayılır (yanlış kelimeler
+cümlede aynen geçiyorsa). Kontrol sunucuda yapılır; düzeltme sayfaya cevaptan önce gönderilmez.
+Cevap kontrolü bilerek katıdır: eş anlamlı başka bir doğru cevap yanlış sayılır, kart yarın yeniden
+gelir. Bunun bedeli küçüktür ve kural açıklanabilir kalır.
+
+**Aralıklı tekrar (Leitner kutusuna benzer):**
+
+| Durum | Kart ne zaman gelir |
+|---|---|
+| Yeni kart | Bugün |
+| 1. doğru cevap | 1 gün sonra |
+| 2. doğru cevap (art arda) | 3 gün sonra |
+| 3. doğru cevap | 7 gün sonra |
+| 4. doğru cevap | 14 gün sonra |
+| 5. doğru cevap | Öğrenildi, desteden çıkar |
+| Yanlış cevap | Yarın; art arda doğru sayısı 0'a döner |
+
+(REVIEW_INTERVALS_DAYS, RETRY_AFTER_DAYS.) Bir kart günde bir kez cevaplanır. Günler oyuncunun saat
+dilimine göre sayılır, seri ve hatırlatma (#131) gibi.
+
+**Bugünün destesi:** önce günü gelmiş kartlar (en eski günü gelen önce), sonra yeni kartlar (en eski
+hata önce). Günde en fazla **10 kart** cevaplanır (CARDS_PER_DAY); fazlası ertesi güne kalır. Böylece çok
+hatası olan oyuncu bir günde boğulmaz. Dashboard'da "Bugün N kart" bu destenin uzunluğudur.
+
+**Beceri puanına katkısı yok.** Tekrar sonuçları puanı, tekrar eden hatayı ve öğrenme hedefini
+değiştirmez. Neden: kart oyuncuya kendi hatasını ve o hatanın düzeltmesi daha önce gösterilmiş
+olarak gelir; doğrusunu yeniden yazmak, pratik mesajları gibi (#120), oyuncunun yeni bir cümlede
+yapıyı kullanabildiğinin kanıtı değildir. Puan yalnızca konuşmalardaki kendi cümlelerinden gelir; bu
+yüzden aynı formül ve aynı açıklama geçerli kalır. Tekrarın etkisi dolaylıdır: oyuncu yapıyı
+konuşmada doğru kullanınca puan yükselir.
+
+**My words:** oyuncunun başladığı ya da bitirdiği görevlerin London notes ifadeleri günlükte "My
+words" sekmesinde, görevin kelime kartlarıyla toplanır. Kilitli ya da hiç başlanmamış görevin notları
+gösterilmez.
+
+**Kural kartları:** her beceri için kısa bir kural (İngilizce ve Türkçe) ve iki yanlış → doğru örnek
+`app/content/rules.json` içindedir; içerik doğrulaması her beceriye tam bir kart ve kartta tam iki örnek
+ister. Kart diyalogdaki düzeltmeden, Learning Progress'teki "Practise next"ten ve tekrar kartının
+sonucundan açılır.
+
 ## Saklama
 
 Puanlar **ayrı bir tabloda saklanmaz**, her istekte kayıtlardan hesaplanır
@@ -189,6 +246,8 @@ kendiliğinden yeni formüle uyar.
   Her oyuncu yalnızca kendi hatalarını görür. Learning Progress'teki _See all_ bağlantısı açtığı
   `/pages/errors.html?category=...` sayfası (#134) bunu 20'şerli sayfalarla okur; sayfa hiçbir şey
   yazmaz, puanlar ve sayılar değişmez.
+- `GET /api/learning/review`, `POST /api/learning/review/{error_id}/answer`: tekrar destesi (#121).
+- `GET /api/learning/words`: My words; `GET /api/learning/rules`: kural kartları.
 - `GET /api/learning/timeline`: her becerinin, oyuncunun pratik yaptığı her günün sonundaki puanı
   (en eskiden yeniye, en fazla son 30 gün). `score_timeline()` aynı formülü kullanır, son nokta
   her zaman güncel puana eşittir. Learning Progress ekranındaki grafik bunu çizer.

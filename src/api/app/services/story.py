@@ -201,6 +201,10 @@ class MadeDecision:
     point: DecisionPoint
     # The label of the option the player chose
     choice: str
+    # The same choice as one sentence about "the player", for the AI's story summary (#123)
+    note: str
+    # NPCs the choice is about: the quest's NPC and every NPC whose trust it changed
+    npcs: frozenset[str]
 
 
 def made_decisions(db: Session, user_id: int) -> list[MadeDecision]:
@@ -217,7 +221,8 @@ def made_decisions(db: Session, user_id: int) -> list[MadeDecision]:
         option = next((o for o in point.options if o.id == decision.choice), None) if point else None
         # A decision whose point was later removed from the content is left out
         if option is not None:
-            made.append(MadeDecision(quest, point, option.label))
+            npcs = frozenset({quest.npc.slug, *option.effects.trust})
+            made.append(MadeDecision(quest, point, option.label, option.story_note, npcs))
     return made
 
 

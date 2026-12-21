@@ -9,7 +9,9 @@ import {
   getProfile,
   getProgress,
   getQuests,
+  getReviewDeck,
   getStoryEnding,
+  getStoryState,
   handleApiError,
   startQuest,
 } from "../api.js";
@@ -28,6 +30,8 @@ import {
 import { emptyNote } from "../components/page-state.js";
 import { ACTION } from "../components/actions.js";
 import { showReminder } from "../components/reminder.js";
+import { cardsTodayText, doneText } from "../components/review.js";
+import { showRelationships } from "../components/relationships.js";
 import { CHARACTER_PAGE } from "../session.js";
 
 const loading = document.querySelector("#dashboard-loading");
@@ -186,6 +190,40 @@ async function loadReminder(activeQuest) {
   }
 }
 
+// "3 cards today" from the review deck (#121). Like the reminder it is a bonus: without it the
+// dashboard works as before
+async function loadReview() {
+  try {
+    const deck = await getReviewDeck();
+    const panel = document.querySelector("#review-panel");
+    const count = deck.cards.length;
+    document.querySelector("#review-panel-count").textContent = cardsTodayText(count);
+    document.querySelector("#review-panel-text").textContent = count
+      ? "Your own mistakes, to write correctly again."
+      : doneText(deck);
+    const link = document.querySelector("#review-panel-link");
+    link.textContent = count ? "Start today's review" : "Open the review";
+    link.classList.toggle("btn-primary", count > 0);
+    link.classList.toggle("btn-outline-primary", count === 0);
+    panel.hidden = false;
+  } catch {
+    // Ignored on purpose
+  }
+}
+
+// The people panel loads on its own: when it fails, the rest of the dashboard still works
+async function loadPeople() {
+  const list = document.querySelector("#people-list");
+  try {
+    const story = await getStoryState();
+    showRelationships(list, story.npcs);
+  } catch (error) {
+    list.replaceChildren(emptyNote("The people you know could not be loaded. Refresh the page to try again.", "li"));
+    // The note says what happened; only a lost login or a bug needs the usual handling
+    if (!(error instanceof ApiError) || error.status === 401) handleApiError(error);
+  }
+}
+
 async function loadDashboard() {
   try {
     const [profile, activeQuest, quests, locations, badges] = await Promise.all([
@@ -207,7 +245,7 @@ async function loadDashboard() {
     showBadges(document.querySelector("#badge-list"), badges.badges);
     document.querySelector("#badge-count").textContent = `${badges.earned_count} of ${badges.badges.length} badges earned`;
     content.hidden = false;
-    await loadReminder(activeQuest);
+    await Promise.all([loadReminder(activeQuest), loadReview(), loadPeople()]);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       // No character yet: creating one is the first step of the game
