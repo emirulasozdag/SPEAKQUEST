@@ -70,6 +70,7 @@ Oyuncunun karakteri. Her hesabın en fazla bir profili olur.
 | english_level | varchar(2) | `A1`, `A2`, `B1`, `B2` (#113) |
 | learning_goal | varchar(20) | `everyday`, `work`, `grammar` |
 | explanation_language | varchar(2) | `tr`, `en`; varsayılan `tr`, CHECK kısıtlı (#133). Hata açıklamalarının dili; NPC ve geri bildirim cümlesi her zaman İngilizce |
+| weekly_goal | smallint | `2`, `3`, `5` ya da boş (hedef yok, varsayılan); CHECK kısıtlı (#141). Haftanın günleri saklanmaz, mesajlardan hesaplanır |
 | xp | int | varsayılan 0, yalnızca backend değiştirir |
 | level | int | varsayılan 1, yalnızca backend değiştirir |
 | created_at, updated_at | timestamptz | |

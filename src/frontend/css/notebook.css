@@ -764,6 +764,80 @@
   font-size: 1.5rem;
 }
 
+/* The week against the player's goal (#141): seven days, the practised ones stamped. A day without
+   practice stays an empty circle, never red or crossed out. */
+.sq-week-title {
+  font-family: var(--sq-font-book);
+  font-size: 1rem;
+  font-weight: 400;
+  margin-bottom: var(--sq-space-2);
+}
+
+.sq-week-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--sq-space-1);
+  max-width: 24rem;
+  margin-bottom: var(--sq-space-3);
+}
+
+.sq-week-day {
+  /* The hidden label is positioned against its own day */
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--sq-space-1);
+  color: var(--sq-ink-soft);
+  font-size: var(--sq-text-sm);
+}
+
+.sq-week-day.is-today {
+  color: var(--sq-ink);
+  font-weight: 700;
+}
+
+.sq-week-stamp {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px dashed var(--sq-locked);
+  border-radius: 50%;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sq-week-day.is-practised .sq-week-stamp {
+  border: 3px double var(--sq-pen);
+  background: color-mix(in srgb, var(--sq-pen) 10%, var(--sq-page));
+  color: var(--sq-pen);
+  transform: rotate(-8deg);
+}
+
+.sq-week-day.is-today .sq-week-stamp {
+  outline: 2px solid var(--sq-ink);
+  outline-offset: 2px;
+}
+
+.sq-week-text {
+  font-size: var(--sq-text-sm);
+  color: var(--sq-ink-soft);
+}
+
+.sq-week-text.is-reached {
+  padding: var(--sq-space-2) var(--sq-space-3);
+  border-radius: 0.4rem;
+  background: var(--sq-highlight-soft);
+  color: var(--sq-ink);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sq-week-text.is-reached {
+    animation: sq-celebration-pop 500ms ease-out both;
+  }
+}
+
 .sq-stamps {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));

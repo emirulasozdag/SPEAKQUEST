@@ -6,7 +6,14 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, computed_f
 from app.engines.categories import SkillCategory
 from app.engines.learning import SkillStatus
 from app.engines.progression import progress_in_level
-from app.models.player import AVATAR_COUNT, CHARACTER_NAME_MAX_LENGTH, EnglishLevel, ExplanationLanguage, LearningGoal
+from app.models.player import (
+    AVATAR_COUNT,
+    CHARACTER_NAME_MAX_LENGTH,
+    EnglishLevel,
+    ExplanationLanguage,
+    LearningGoal,
+    WeeklyGoal,
+)
 
 CharacterName = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=CHARACTER_NAME_MAX_LENGTH)
@@ -25,6 +32,8 @@ class ProfileUpdateRequest(BaseModel):
     learning_goal: LearningGoal
     # Left out: a new character explains in Turkish and an existing one keeps its choice (#133)
     explanation_language: ExplanationLanguage | None = None
+    # Left out: the saved goal stays. An explicit null removes it, because "no goal" is a choice (#141)
+    weekly_goal: WeeklyGoal | None = None
 
 
 class ProfileResponse(BaseModel):
@@ -35,6 +44,8 @@ class ProfileResponse(BaseModel):
     english_level: EnglishLevel
     learning_goal: LearningGoal
     explanation_language: ExplanationLanguage
+    # Practice days a week; None when the player has no weekly goal
+    weekly_goal: WeeklyGoal | None
     xp: int
     level: int
     created_at: datetime
