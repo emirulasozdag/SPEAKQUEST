@@ -21,7 +21,8 @@ from app.services.ai.schemas import MAX_DETECTED_ERRORS, AnalysisFailure
 # Limits keep the prompt small and bound what any one message can inject
 MAX_HISTORY_MESSAGES = 8
 MAX_HISTORY_LINE_CHARS = 300
-MAX_STORY_SUMMARY_CHARS = 400
+# Chapter, the NPC's feeling, up to five decisions and the quests done fit in this (#123)
+MAX_STORY_SUMMARY_CHARS = 800
 MAX_PLAYER_MESSAGE_CHARS = 500
 MAX_FAILURE_DETAIL_CHARS = 300
 

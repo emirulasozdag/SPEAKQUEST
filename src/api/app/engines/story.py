@@ -32,6 +32,21 @@ TRUST_RAISING_ACTIONS = frozenset(
         "visitor_helped",
     }
 )
+# What the player sees under the NPC's reply when the Story Engine accepts an action (#123): one
+# short line about the NPC, filled with the NPC's name. "continue" has none: nothing happened.
+STORY_REACTIONS = {
+    "npc_pleased": "{npc} smiles.",
+    "npc_confused": "{npc} looks a little confused.",
+    "order_taken": "{npc} writes down your order.",
+    "viewing_positive": "{npc} looks happy with the viewing.",
+    "interview_positive": "{npc} nods and makes a note.",
+    "interview_concern": "{npc} looks a little unsure and makes a note.",
+    "clue_found": "{npc} looks hopeful. That could be a clue!",
+    "directions_understood": "{npc} is glad you know the way now.",
+    "customer_helped": "{npc} is pleased you helped the customer.",
+    "stall_ready": "{npc} is happy: the stall is ready.",
+    "visitor_helped": "{npc} smiles. You helped a visitor.",
+}
 # The most trust one AI-suggested action can add. Decisions (+15) and quest rewards (+5/+10) are
 # what move the story; a pleased NPC is only a small bonus on top.
 ACTION_TRUST_STEP = 2
@@ -109,6 +124,14 @@ def apply_story_action(
     updated = apply_trust_changes(progress, {quest.npc: step})
     change = updated.trust.get(quest.npc, 0) - progress.trust.get(quest.npc, 0)
     return StoryActionOutcome(action=action, accepted=True, progress=updated, trust_change=change)
+
+
+def story_reaction(outcome: StoryActionOutcome, npc_name: str) -> str | None:
+    """The line shown under the NPC's reply, or None for a refused action or plain "continue"."""
+    if not outcome.accepted:
+        return None
+    template = STORY_REACTIONS.get(outcome.action)
+    return template.format(npc=npc_name) if template else None
 
 
 def apply_trust_changes(progress: StoryProgress, changes: Mapping[str, int]) -> StoryProgress:

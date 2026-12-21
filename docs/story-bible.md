@@ -226,6 +226,29 @@ ekranı hedefler bitse de karar açıkken "Complete quest" yerine karar paneline
 oyuncu bir dalı yalnızca seçerek kaybeder, kararı atlayarak değil. Kararın açtığı görev, görev
 tamamlanınca cevaptaki `unlocked_quests` alanında bildirilir.
 
+Karar paneli sohbette görevin **en az bir hedefi tamamlanınca** görünür (#123): oyuncu daha tek
+kelime yazmadan seçim yapmaz. Verilmiş bir karar ve bitmiş görev, seçileni göstermek için paneli
+açık tutar. Kural `js/components/story-view.js` içindedir; API kararı yine her an kabul eder.
+
+### NPC'ler kararları hatırlar (#123)
+
+Her seçeneğin içerik dosyasında bir `story_note` cümlesi vardır: oyuncunun ne yaptığını "the player"
+diye anlatan, geçmiş zamanlı tek cümle (_The player helped Alex carry the heavy boxes of plant pots upstairs._). AI'a
+giden hikâye özeti (`services/dialogue.py`, `_story_summary`) şu sırayla kurulur, çünkü prompt uzun
+bir özetin yalnızca başını tutar (en fazla 800 karakter):
+
+1. Bölüm.
+2. NPC'nin oyuncuya karşı hissi: güven 0–9 "has only just met the player", 10–29 "knows the player
+   a little and likes them", 30+ "trusts the player and sees them as a friend"
+   (`engines/trust.py`, `trust_level`).
+3. Oyuncunun kararları: önce bu NPC'yi ilgilendirenler (görevin NPC'si ya da güvenini değiştirdiği
+   NPC), sonra ötekiler; her grup verildiği sırayla. "Hayır" kararları da anlatılır.
+4. Tamamlanan görevler.
+
+Dashboard'daki "People you know" paneli dört NPC'yi aynı düzeyle gösterir (Just met / Getting to
+know you / Friend ve güven puanı). Düzey `GET /api/story/state` cevabındaki `level` alanından gelir;
+böylece NPC'nin söyledikleriyle oyuncunun gördüğü aynıdır.
+
 Adaptive Quest Engine için iki karar da "yardım et" seçildiğinde bölüm 2 ve 3'te hem Past
 Simple (The Job Interview, The Missing Backpack) hem Question Formation (The Flat Viewing, The
 Missing Backpack) çalıştıran görevler açık olur. README'deki demo kuralı (iki farklı oyuncuya
@@ -331,7 +354,7 @@ modelindedir. Bilinmeyen alan adı hatadır.
 | `prerequisites` | `quests_completed` (tamamlanmış görevler), `flags` (kararlarla açılan bayraklar), `min_trust` (`{npc: 0–100}`). Hepsi sağlanmalıdır. Boşsa görev başlangıç görevidir; tam bir tane olabilir. |
 | `rewards` | `xp` ve `trust` (`{npc: değişim}`). Görev tamamlanınca backend tarafından verilir. |
 | `allowed_story_actions` | AI'ın bu görevde önerebileceği hikâye aksiyonları. Story Engine bu listede olmayanı reddeder. |
-| `decision_points` | `[{id, prompt, options[{id, label, effects{flags, trust}}]}]`. Oyuncunun verdiği kararlar ve sonuçları. En az iki seçenek. |
+| `decision_points` | `[{id, prompt, options[{id, label, story_note, effects{flags, trust}}]}]`. Oyuncunun verdiği kararlar ve sonuçları. En az iki seçenek. `story_note`: seçimin "The player …" diye başlayan, en fazla 120 karakterlik tek cümlelik özeti; her NPC'ye anlatılabilir olmalıdır (#123). |
 
 ### Hikâye aksiyonları
 
@@ -357,6 +380,10 @@ aksiyonların geçerli olduğunu söyler; etkilerini Story Engine (`engines/stor
   ve görev ödülleridir; bu tavandan etkilenmezler ve sohbet yalnızca küçük bir bonustur.
 - `continue`, `npc_confused`, `interview_concern`: kabul edilir ama durumu değiştirmez. Dil
   öğrenen oyuncu anlaşılmadığı için hikâyede cezalandırılmaz.
+- Kabul edilen her aksiyon (`continue` hariç) sohbette NPC'nin cevabının altında küçük bir satır
+  olarak görünür: _Alex smiles._ ve güven arttıysa _+2 trust_ (#123). Metinler
+  `engines/story.py` içindeki `STORY_REACTIONS` tablosundadır; içerikte izin verilen her aksiyonun
+  bir satırı olması testle denetlenir. Reddedilen aksiyon hiçbir şey göstermez.
 
 ### Örnek
 

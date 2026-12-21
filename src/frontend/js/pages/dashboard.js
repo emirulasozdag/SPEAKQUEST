@@ -11,6 +11,7 @@ import {
   getQuests,
   getReviewDeck,
   getStoryEnding,
+  getStoryState,
   handleApiError,
   startQuest,
 } from "../api.js";
@@ -30,6 +31,7 @@ import { emptyNote } from "../components/page-state.js";
 import { ACTION } from "../components/actions.js";
 import { showReminder } from "../components/reminder.js";
 import { cardsTodayText, doneText } from "../components/review.js";
+import { showRelationships } from "../components/relationships.js";
 import { CHARACTER_PAGE } from "../session.js";
 
 const loading = document.querySelector("#dashboard-loading");
@@ -209,6 +211,19 @@ async function loadReview() {
   }
 }
 
+// The people panel loads on its own: when it fails, the rest of the dashboard still works
+async function loadPeople() {
+  const list = document.querySelector("#people-list");
+  try {
+    const story = await getStoryState();
+    showRelationships(list, story.npcs);
+  } catch (error) {
+    list.replaceChildren(emptyNote("The people you know could not be loaded. Refresh the page to try again.", "li"));
+    // The note says what happened; only a lost login or a bug needs the usual handling
+    if (!(error instanceof ApiError) || error.status === 401) handleApiError(error);
+  }
+}
+
 async function loadDashboard() {
   try {
     const [profile, activeQuest, quests, locations, badges] = await Promise.all([
@@ -230,7 +245,7 @@ async function loadDashboard() {
     showBadges(document.querySelector("#badge-list"), badges.badges);
     document.querySelector("#badge-count").textContent = `${badges.earned_count} of ${badges.badges.length} badges earned`;
     content.hidden = false;
-    await Promise.all([loadReminder(activeQuest), loadReview()]);
+    await Promise.all([loadReminder(activeQuest), loadReview(), loadPeople()]);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       // No character yet: creating one is the first step of the game

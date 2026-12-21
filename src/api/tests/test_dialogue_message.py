@@ -143,7 +143,13 @@ def test_an_allowed_story_action_goes_through_the_story_engine(client, headers, 
 
     body = send(client, headers, README_EXAMPLE).json()
 
-    assert body["story_action"] == {"suggested": "interview_positive", "accepted": True}
+    # The player sees the NPC's reaction and the trust it added under the reply (#123)
+    assert body["story_action"] == {
+        "suggested": "interview_positive",
+        "accepted": True,
+        "reaction": "Olivia nods and makes a note.",
+        "trust_change": ACTION_TRUST_STEP,
+    }
     trust = client.get("/api/story/state", headers=headers).json()["npcs"]
     assert {n["slug"]: n["trust"] for n in trust}["olivia"] == ACTION_TRUST_STEP
 
@@ -153,7 +159,8 @@ def test_a_story_action_the_quest_does_not_allow_is_refused(client, headers, int
 
     body = send(client, headers, README_EXAMPLE).json()
 
-    assert body["story_action"] == {"suggested": "clue_found", "accepted": False}
+    # A refused action shows nothing to the player
+    assert body["story_action"] == {"suggested": "clue_found", "accepted": False, "reaction": None, "trust_change": 0}
     assert count(db_session, NpcRelationship) == 0
 
 

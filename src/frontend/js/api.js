@@ -195,6 +195,11 @@ export function getLineHelp(messageId, kind) {
   return authRequest(`/dialogue/messages/${messageId}/help`, { method: "POST", body: { kind } });
 }
 
+// The player's chapter, flags and trust with every NPC; 404 until the character is created
+export function getStoryState() {
+  return authRequest("/story/state");
+}
+
 export function getDecisions(questId) {
   return authRequest(`/story/decisions/${questId}`);
 }

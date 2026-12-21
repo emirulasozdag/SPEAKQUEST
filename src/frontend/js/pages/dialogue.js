@@ -16,6 +16,7 @@ import {
 } from "../api.js";
 import { announceBadges } from "../components/badges.js";
 import { showDecisions } from "../components/decisions.js";
+import { decisionPanelVisible, reactionParts } from "../components/story-view.js";
 import { clearDraft, loadDraft, saveDraft } from "../components/draft.js";
 import { createDictation, createSpeaker } from "../components/voice.js";
 import { explanationNote } from "../components/explanation.js";
@@ -68,8 +69,12 @@ const state = {
   sending: false,
   finished: false,
   objectives: [],
-  // Story decisions of this quest not made yet; "Complete quest" waits for them
+  // How many story decisions the quest has, and how many are not made yet; "Complete quest"
+  // waits for them, and the panel shows once a goal is met (#123)
+  decisions: 0,
   openDecisions: 0,
+  // The decisions could not be loaded: the panel says so, and "Complete quest" stays hidden
+  decisionsFailed: false,
   // The corrected sentence "Write it correctly" put in the reply box, until a message is sent
   practiceSentence: null,
   // Whether this conversation has already shown a correction: only its first one starts open (#120)
@@ -334,6 +339,8 @@ function addTurn(turn) {
   conversation.append(line);
   conversation.append(feedbackBlock(turn.player_message, turn.corrections, line));
   conversation.append(npcBubble(turn.npc_reply, turn.npc_message));
+  const reaction = reactionLine(turn.story_action);
+  if (reaction) conversation.append(reaction);
   scrollToLatest();
   if (voice.settings.autoRead) voice.speak(turn.npc_reply);
   helpWhenUnclear(turn.communication_success);
@@ -384,11 +391,41 @@ function showObjectives(objectives, newlyMet = []) {
   document.querySelector("#objective-text").textContent = `${done} of ${objectives.length} goals done`;
   state.objectives = objectives;
   const allDone = !state.finished && objectives.length > 0 && done === objectives.length;
-  // A quest cannot be completed with a decision left open, so point to the choice instead
-  completeBox.hidden = !allDone || state.openDecisions > 0;
+  // A quest cannot be completed with a decision left open, so point to the choice instead. While
+  // the decisions are not loaded it is not known whether one is open.
+  completeBox.hidden = !allDone || state.openDecisions > 0 || state.decisionsFailed;
   document.querySelector("#decision-note").hidden = !allDone || state.openDecisions === 0;
-  updateQuestCall(allDone);
+  // Both ways to finish (here and next to the reply box) wait for the choices to be loaded
+  updateQuestCall(allDone && !state.decisionsFailed);
   updateHint();
+  updateDecisionPanel();
+}
+
+function updateDecisionPanel() {
+  document.querySelector("#decision-panel").hidden = !decisionPanelVisible({
+    failed: state.decisionsFailed,
+    decisions: state.decisions,
+    chosen: state.decisions - state.openDecisions,
+    goalsMet: state.objectives.filter((objective) => objective.met).length,
+    finished: state.finished || state.quest?.status === "completed",
+  });
+}
+
+// What the NPC did after the player's message ("Alex smiles. +2 trust"), under the reply (#123)
+function reactionLine(storyAction) {
+  const parts = reactionParts(storyAction);
+  if (!parts) return null;
+  const line = document.createElement("p");
+  line.className = "sq-reaction";
+  line.textContent = parts.text;
+  if (parts.trust) {
+    const trust = document.createElement("span");
+    trust.className = "sq-reaction-trust";
+    trust.textContent = parts.trust;
+    // A real space, so the line reads (and is copied) as "Alex smiles. +2 trust"
+    line.append(" ", trust);
+  }
+  return line;
 }
 
 // "Your choice" and "Complete quest" are in the left column, far from the reply box in a long
@@ -494,6 +531,8 @@ function lockConversation(note) {
   input.placeholder = note;
   completeBox.hidden = true;
   questCall.hidden = true;
+  // What was chosen stays readable on a finished page
+  updateDecisionPanel();
   hintButton.hidden = true;
   hintPanel.hidden = true;
   // A finished page cannot be written on again
@@ -680,6 +719,8 @@ async function goOn(next, button) {
 }
 
 async function finishQuest() {
+  // The server refuses a quest with an open choice anyway; do not even ask while one may be open
+  if (state.decisionsFailed || state.openDecisions > 0) return;
   completeButton.disabled = true;
   completeButton.textContent = "Completing…";
   questCallButton.disabled = true;
@@ -789,7 +830,15 @@ async function loadDialogue() {
 
     showHistory(history.messages);
     const decisionPanel = document.querySelector("#decision-panel");
-    state.openDecisions = await showDecisions(decisionPanel, summary.id);
+    const useDecisions = (decisions) => {
+      state.decisionsFailed = decisions.failed;
+      state.decisions = decisions.total;
+      state.openDecisions = decisions.open;
+      // After "Try again" the goals decide again whether "Complete quest" may show
+      if (state.objectives.length) showObjectives(state.objectives);
+      updateDecisionPanel();
+    };
+    useDecisions(await showDecisions(decisionPanel, summary.id, useDecisions));
     decisionPanel.addEventListener("decision-made", () => {
       state.openDecisions = Math.max(0, state.openDecisions - 1);
       showObjectives(state.objectives);

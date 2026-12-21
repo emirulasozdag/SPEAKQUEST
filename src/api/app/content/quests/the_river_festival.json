@@ -39,11 +39,13 @@
         {
           "id": "invite",
           "label": "Call Alex and Mia and invite them to share the empty table.",
+          "story_note": "The player called Alex and Mia and invited them to share the empty table at the River Festival.",
           "effects": { "flags": ["invited_neighbours"], "trust": { "rosa": 10, "alex": 5, "mia": 5 } }
         },
         {
           "id": "keep_it_simple",
           "label": "Say you are happy to focus on the flower stall today.",
+          "story_note": "The player chose to focus on the flower stall at the River Festival.",
           "effects": {}
         }
       ]

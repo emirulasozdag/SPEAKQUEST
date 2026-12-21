@@ -212,6 +212,51 @@
   background: var(--sq-page);
 }
 
+/* ---------- People you know (#123) ---------- */
+
+.sq-people {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.sq-person {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sq-person-photo {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--sq-rule);
+  background: var(--sq-page);
+}
+
+.sq-person-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.sq-person-name {
+  font-weight: 600;
+}
+
+/* What the NPC did after the player's message, under the reply in the conversation */
+.sq-reaction {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--bs-secondary-color);
+}
+
+.sq-reaction-trust {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--sq-ink);
+}
+
 /* ---------- London notes as word cards ---------- */
 
 .sq-word-cards {
