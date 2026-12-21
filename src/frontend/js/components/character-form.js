@@ -1,5 +1,6 @@
 // The character form shared by character creation and the profile page.
-// Both pages use the same field ids, so this module reads, fills, checks and saves them.
+// Both pages use the same field ids, so this module reads, fills, checks and saves them. Only the
+// profile has the weekly goal (#141); without its field the request leaves the goal out.
 
 import { handleApiError, saveProfile } from "../api.js";
 import { applyFieldErrors, setFieldError, showAlert } from "./form.js";
@@ -7,24 +8,29 @@ import { applyFieldErrors, setFieldError, showAlert } from "./form.js";
 const NAME_MAX_LENGTH = 30;
 
 function characterFields(form) {
-  return {
+  const fields = {
     character_name: form.querySelector("#character-name"),
     avatar: form.querySelector("#avatar"),
     english_level: form.querySelector("#english-level"),
     learning_goal: form.querySelector("#learning-goal"),
     explanation_language: form.querySelector("#explanation-language"),
   };
+  const weeklyGoal = form.querySelector("#weekly-goal");
+  return weeklyGoal ? { ...fields, weekly_goal: weeklyGoal } : fields;
 }
 
 function readCharacter(form) {
   const data = new FormData(form);
-  return {
+  const character = {
     character_name: data.get("character_name").trim(),
     avatar: Number(data.get("avatar")),
     english_level: data.get("english_level"),
     learning_goal: data.get("learning_goal"),
     explanation_language: data.get("explanation_language"),
   };
+  // "No goal" is sent as null, which removes a saved goal
+  if (data.has("weekly_goal")) character.weekly_goal = Number(data.get("weekly_goal")) || null;
+  return character;
 }
 
 function validateCharacter(character) {
@@ -43,6 +49,8 @@ export function fillCharacterForm(form, profile) {
   form.querySelector("#english-level").value = profile.english_level;
   form.querySelector("#learning-goal").value = profile.learning_goal;
   form.querySelector("#explanation-language").value = profile.explanation_language;
+  const weeklyGoal = form.querySelector("#weekly-goal");
+  if (weeklyGoal) weeklyGoal.value = profile.weekly_goal ?? "";
 }
 
 // Preselects the level the level test suggested (?level=A1 to B2, #95, #113) and says where it came from.

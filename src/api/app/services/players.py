@@ -83,6 +83,9 @@ def _apply_character_fields(profile: PlayerProfile, data: ProfileUpdateRequest) 
     profile.avatar = data.avatar
     profile.english_level = data.english_level
     profile.learning_goal = data.learning_goal
+    # null removes the goal, so only a request that has the field may change it (#141)
+    if "weekly_goal" in data.model_fields_set:
+        profile.weekly_goal = data.weekly_goal
     # A request without the field never switches the language back to Turkish
     if data.explanation_language is not None:
         profile.explanation_language = data.explanation_language.value

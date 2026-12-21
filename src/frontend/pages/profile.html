@@ -82,6 +82,18 @@
               <p id="explanation-language-help" class="small text-secondary mt-1 mb-0">The language of the short note under each mistake. Notes you already have keep their language.</p>
             </div>
 
+            <div class="mb-4">
+              <label for="weekly-goal" class="form-label">Weekly goal</label>
+              <select class="form-select" id="weekly-goal" name="weekly_goal" aria-describedby="weekly-goal-help weekly-goal-error">
+                <option value="" selected>No goal</option>
+                <option value="2">2 days a week</option>
+                <option value="3">3 days a week</option>
+                <option value="5">5 days a week</option>
+              </select>
+              <div id="weekly-goal-error" class="invalid-feedback"></div>
+              <p id="weekly-goal-help" class="small text-secondary mt-1 mb-0">How many days you want to practise each week. Your dashboard shows how it is going.</p>
+            </div>
+
             <button type="submit" class="btn btn-primary">Save changes</button>
           </fieldset>
         </form>

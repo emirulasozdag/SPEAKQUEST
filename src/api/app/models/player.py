@@ -1,5 +1,6 @@
 from datetime import datetime
 from enum import StrEnum
+from typing import Literal, get_args
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, SmallInteger, String, func
 from sqlalchemy.orm import Mapped, mapped_column
@@ -31,6 +32,10 @@ class ExplanationLanguage(StrEnum):
 
 DEFAULT_EXPLANATION_LANGUAGE = ExplanationLanguage.TR
 
+# How many days a week the player wants to practise (#141); no goal is NULL
+WeeklyGoal = Literal[2, 3, 5]
+WEEKLY_GOALS: tuple[int, ...] = get_args(WeeklyGoal)
+
 AVATAR_COUNT = 3
 CHARACTER_NAME_MAX_LENGTH = 30
 
@@ -50,6 +55,9 @@ class PlayerProfile(Base):
         CheckConstraint(
             _one_of("explanation_language", ExplanationLanguage), name="ck_player_profiles_explanation_language"
         ),
+        CheckConstraint(
+            f"weekly_goal IN ({', '.join(map(str, WEEKLY_GOALS))})", name="ck_player_profiles_weekly_goal"
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -62,6 +70,8 @@ class PlayerProfile(Base):
     explanation_language: Mapped[str] = mapped_column(
         String(2), default=DEFAULT_EXPLANATION_LANGUAGE.value, server_default=DEFAULT_EXPLANATION_LANGUAGE.value
     )
+    # Only the goal is stored: the days of the week are worked out from the messages (engines/badges.py)
+    weekly_goal: Mapped[int | None] = mapped_column(SmallInteger)
     xp: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     level: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
