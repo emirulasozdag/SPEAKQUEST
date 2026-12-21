@@ -215,8 +215,8 @@ def test_an_invalid_reply_marks_nothing(client, headers, interview, db_session):
     assert stored_objectives(db_session) == []
 
 
-def test_all_objectives_met_through_the_conversation_lets_the_player_complete_the_quest(  # noqa: F811
-    client, headers, interview, db_session
+def test_all_objectives_met_through_the_conversation_lets_the_player_complete_the_quest(
+    client, headers, interview, db_session  # noqa: F811
 ):
     use_ai(reply_json(objectives_met=list(IDS)))
     send(client, headers, "Hello, I am Deniz. I worked in a restaurant and I love travelling.")

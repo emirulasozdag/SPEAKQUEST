@@ -29,7 +29,7 @@ def seeded(db_session):
     seed_content(db_session)
 
 
-def game_state(client, headers) -> dict[str, object]:
+def game_state(client, headers) -> dict[str, object]:  # noqa: F811
     return {url: client.get(url, headers=headers).json() for url in STATE_URLS}
 
 
@@ -56,7 +56,7 @@ def assert_fallback(response) -> None:
     assert body["player_message"] is None and body["npc_message"] is None
 
 
-def history_length(client, headers, quest) -> int:
+def history_length(client, headers, quest) -> int:  # noqa: F811
     return len(client.get(f"/api/dialogue/history/{quest.id}", headers=headers).json()["messages"])
 
 

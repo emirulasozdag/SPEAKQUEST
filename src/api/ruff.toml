@@ -1,0 +1,21 @@
+# Ruff for the backend (#136): only rules that catch bugs, no formatting or import order.
+# Run in src/api with `ruff check .` (README, Test section); CI runs the same in the `lint` job.
+target-version = "py312"
+
+[lint]
+select = [
+    "E9",   # syntax errors
+    "F",    # pyflakes: undefined names, unused imports and variables, redefinitions
+    "B",    # bugbear: mutable defaults, loop variable closures, assert False, ...
+    "PLE",  # pylint errors: wrong format strings, bad `__all__`, ...
+]
+ignore = [
+    # `Depends(...)` in a parameter default is how FastAPI declares dependencies
+    "B008",
+    # zip(xs, xs[1:]) pairs neighbours: the lists are meant to differ in length
+    "B905",
+]
+
+[lint.per-file-ignores]
+# Alembic's migration template always imports sqlalchemy, also in migrations that only use op
+"alembic/versions/*.py" = ["F401"]

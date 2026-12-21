@@ -14,7 +14,7 @@ from dataclasses import dataclass, field, replace
 
 from app.content.schema import Conditions, Effects, Ending
 # Re-exported so callers of the Story Engine find the trust bounds here
-from app.engines.trust import TRUST_MAX, TRUST_MIN, clamp_trust
+from app.engines.trust import TRUST_MAX, TRUST_MIN, clamp_trust  # noqa: F401 (re-exported)
 
 # Story actions that make the quest's NPC like the player a little more. Every other allowed action
 # (continue, npc_confused, interview_concern) only colours the conversation and changes nothing:
