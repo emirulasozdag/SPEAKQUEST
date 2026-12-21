@@ -81,6 +81,8 @@ jobs:
   # against a live server with a test database and a fake AI
   browser-tests:
     runs-on: ubuntu-latest
+    # Normally about 5 minutes; a job that hangs stops here instead of after GitHub's 6 hours
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: src/api
@@ -96,8 +98,10 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
 
+      # Without --with-deps: the runner image already has every library Chromium needs, and the extra
+      # fonts came from an Ubuntu mirror that sometimes takes many minutes
       - name: Install Chromium for Playwright
-        run: python -m playwright install --with-deps chromium
+        run: python -m playwright install chromium
 
       - name: Run the browser tests
         run: pytest -m browser -v --screenshot only-on-failure --output test-results
