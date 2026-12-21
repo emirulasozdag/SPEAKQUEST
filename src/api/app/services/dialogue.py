@@ -47,6 +47,7 @@ from app.services.ai.prompts import (
 from app.services.ai.schemas import DialogueAnalysis
 from app.services.badges import award_after
 from app.services.learning import get_skill_scores
+from app.services.locks import lock_player
 from app.services.players import get_profile
 from app.services.quests import get_active_quest
 from app.services.story import apply_suggested_action, get_story_state, load_story_progress, made_decisions
@@ -221,7 +222,8 @@ def send_message(
     stored, but teaches the Learning Engine nothing (learnable_analysis).
 
     The AI call can take many seconds, so no transaction (and no database connection) is held
-    while it runs. Afterwards the quest's progress row is locked and read again: objectives met by
+    while it runs. Afterwards the player and the quest's progress row are locked, in that order
+    (services/locks.py), and the row is read again: objectives met by
     another message in the meantime are kept, and if the quest was completed, reset or deleted
     meanwhile, nothing is written and MessageRefusedError("quest_changed") is raised.
     """
@@ -251,6 +253,7 @@ def send_message(
         )
 
     analysis = learnable_analysis(result.analysis)
+    lock_player(db, user_id)
     progress = _lock_active_progress(db, progress_id)
     if progress is None:
         db.rollback()

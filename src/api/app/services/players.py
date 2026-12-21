@@ -15,11 +15,11 @@ from app.models.learning import LanguageError, PlacementSkill, ReviewCard, Skill
 from app.models.player import DEFAULT_EXPLANATION_LANGUAGE, PlayerProfile
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
 from app.models.story import NpcRelationship, StoryDecision, StoryState
-from app.models.user import User
 from app.engines.learning import SkillScore
 from app.schemas.player import ProfileUpdateRequest
 from app.services.conversations import message_owner, owned_messages
 from app.services.learning import get_skill_scores
+from app.services.locks import lock_player
 from app.services.story import get_story_state, new_story_state
 
 
@@ -93,19 +93,9 @@ def _apply_character_fields(profile: PlayerProfile, data: ProfileUpdateRequest) 
         profile.explanation_language = DEFAULT_EXPLANATION_LANGUAGE.value
 
 
-def lock_player(db: Session, user_id: int) -> None:
-    """Hold the player's row until the transaction ends (PostgreSQL), so that writes to the same
-    player's game run one after the other: review answers, starting a quest or a chat, chat messages
-    and a reset or account deletion (#121, #139). Every writer takes this lock FIRST, before any
-    other row of the player, so that two of them never wait for each other the other way round.
-    SQLite ignores the lock; the writers also check the stored state themselves."""
-    db.execute(select(User.id).where(User.id == user_id).with_for_update())
-
-
 def delete_progress(db: Session, user_id: int) -> None:
     """Delete every progress row of this player (PROGRESS_MODELS). Does not commit."""
-    # A review answer, a quest or chat start or a chat message running at the same moment waits,
-    # or finds the rows gone
+    # A write that takes the same lock (services/locks.py) waits, or finds the rows gone
     lock_player(db, user_id)
     for model in PROGRESS_MODELS:
         if model is QuestProgress:
@@ -130,6 +120,8 @@ def reset_progress(db: Session, user_id: int) -> PlayerProfile | None:
 
     Returns None (and changes nothing) when the player has no character yet.
     """
+    # Before the profile is read: XP a quest pays at the same moment is then seen and cleared too
+    lock_player(db, user_id)
     profile = get_profile(db, user_id)
     if profile is None:
         return None
@@ -137,8 +129,10 @@ def reset_progress(db: Session, user_id: int) -> PlayerProfile | None:
     db.add(new_story_state(user_id))
     profile.xp = 0
     profile.level = 1
-    db.commit()
+    # Written and read back before the commit lets a waiting account deletion go ahead
+    db.flush()
     db.refresh(profile)
+    db.commit()
     return profile
 
 

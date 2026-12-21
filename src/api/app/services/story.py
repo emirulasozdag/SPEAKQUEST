@@ -27,6 +27,7 @@ from app.engines.story import (
 from app.models.content import Npc, QuestTemplate
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
 from app.models.story import NpcRelationship, StoryDecision, StoryState
+from app.services.locks import lock_player
 
 
 def new_story_state(user_id: int) -> StoryState:
@@ -166,6 +167,8 @@ def list_decisions(db: Session, user_id: int, quest_id: int) -> list[QuestDecisi
 
 def make_decision(db: Session, user_id: int, quest_id: int, decision_id: str, option_id: str) -> DecisionResult:
     """Record a decision once and apply its flags and trust through the Story Engine. Commits."""
+    # Before anything is read: a reset at the same moment is then either finished or still waiting
+    lock_player(db, user_id)
     quest = _load_started_quest(db, user_id, quest_id)
     point = next((p for p in _decision_points(quest) if p.id == decision_id), None)
     option = next((o for o in point.options if o.id == option_id), None) if point else None
