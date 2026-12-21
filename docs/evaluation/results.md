@@ -217,9 +217,30 @@ Aynı senaryolar 1 Aralık 2026'da tarayıcıda gerçek Gemini ile elle de denen
 
 Reddedilen anahtar oyuncuya geçici bir aksaklık gibi gösteriliyor ve `/api/health` bunu göstermiyor; bu #105'te ele alınıyor.
 
+## A1 ve B2 seviyelerinde NPC dili (#113)
+
+A1 ve B2 eklendiğinde NPC talimatı (`LEVEL_GUIDE`, `src/api/app/services/ai/prompts.py`) gerçek AI ile
+denendi (21 Aralık 2026, `gemini-3.1-flash-lite`). Bu bir ölçüm değil, örnek kontrolüdür: A1 ve B2 cümleleri
+yukarıdaki setlerde yok.
+
+| Seviye | Görev | Oyuncu | NPC |
+|---|---|---|---|
+| A1 | Meet Your Neighbour | My name is Elif. I live in flat 2. | Oh, that is very close! I like to read books in my flat. Do you like to read books too? |
+| A1 | Meet Your Neighbour | Yes. Box heavy. | Oh, let me help you! Are these boxes heavy? Cheers! |
+| B2 | A Walk to the Market | Hi Rosa, I'm looking for somewhere that sells decent kitchen stuff, ideally not too pricey. Any ideas? | Oh, you'll want the hardware stall for that, love! It's tucked away behind the fruit stalls, right next to the old book stall; they've got all sorts of bits and bobs for a new flat. Before you moved to this neighbourhood, where did you live and what was your old kitchen like? |
+| B2 | A Walk to the Market | That sounds perfect, though I've got to admit I'm hopeless with directions. Could you tell me how to get there from here? | Don't you worry, love, everyone gets turned around at first! Just walk past the flower stall, keep the river on your left, and when you see the fruit stalls, turn right behind them—you'll spot the hardware stall right next to the books. […] |
+
+A1 cevapları kısa, basit cümlelerden oluşuyor ve bir soruyla bitiyor; "Box heavy." gibi yarım bir cevap
+anlaşılıp konuşma sürüyor (düzeltme: *The box is heavy*). B2 cevapları doğal hızda ve deyimli (*bits and bobs*,
+*turned around*). Takılan bir A1 oyuncuya ("Sorry... I don't know. English hard.") NPC'nin nasıl yardım ettiği
+o gün görülemedi: sağlayıcı isteklerin çoğuna 5xx döndü (A1 ve A2'de aynı oranda, yani talimatla ilgisi yok).
+Bu kontrol #126'nın son ölçümünden önce tekrarlanmalı.
+
 ## Sınırlar
 
 - **Etiketler tek kişiden.** İkinci bir ekip üyesinin incelemesi bekleniyor.
+- **Yalnızca A2 ve B1.** Setlerdeki cümleler A2–B1 düzeyinde. A1 ve B2 eklendi (#113) ama bu seviyelerde
+  hata analizi ölçülmedi; yalnızca yukarıdaki örnek kontrolü yapıldı.
 - **Küçük gruplar.** 8 hatasız ve 5 anlaşılmaz cümlede tek bir cevap oranı 6–10 puan oynatır. Bu
   yüzden her ölçüm 2 tur yapıldı ve önemli bulgular kontrol setiyle de sınandı.
 - **Kurallar ana setteki hatalara bakılarak yazıldı.** Ana setteki "sonra" sonucu bu nedenle iyimser

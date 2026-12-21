@@ -153,8 +153,12 @@ def test_practice_still_moves_the_quest_but_is_not_a_clean_message(client, heade
 # --- the level test as a starting score -------------------------------------------------------
 
 
+# right_per_skill value for "every question of this skill right": skills have 2 to 4 questions (#113)
+ALL = 99
+
+
 def take_test(client, headers, right_per_skill: dict[str, int]) -> dict:  # noqa: F811
-    """Submits the level test with this many right answers (0-2) in each skill; the others get 0."""
+    """Submits the level test with this many right answers in each skill (ALL: all of them); the others get 0."""
     answers, given = {}, dict.fromkeys(SkillCategory, 0)
     for question in TEST.questions:
         is_right = given[question.skill] < right_per_skill.get(question.skill, 0)
@@ -171,7 +175,8 @@ def test_the_start_score_stays_near_the_middle():
 
 
 def test_the_level_test_sets_the_start_of_every_skill(client, headers):  # noqa: F811
-    result = take_test(client, headers, {"past_simple": 2, "prepositions": 1})
+    # vocabulary_usage has 4 questions (A1, A2, B1, B2): 2 right is the middle
+    result = take_test(client, headers, {"past_simple": ALL, "vocabulary_usage": 2})
 
     assert result["starting_skills"] == [category.value for category in SkillCategory]
     skills = skills_by_category(client, headers)
@@ -179,8 +184,8 @@ def test_the_level_test_sets_the_start_of_every_skill(client, headers):  # noqa:
         "present_simple": 30,
         "past_simple": 70,
         "question_formation": 30,
-        "prepositions": 50,
-        "vocabulary_usage": 30,
+        "prepositions": 30,
+        "vocabulary_usage": 50,
     }
     assert all(skill["from_level_test"] and skill["status"] == "not_practised" for skill in skills.values())
 
@@ -188,7 +193,7 @@ def test_the_level_test_sets_the_start_of_every_skill(client, headers):  # noqa:
 def test_the_level_test_works_before_the_character_exists(client):
     new = login_headers(client, "new@example.com")
 
-    take_test(client, new, {"past_simple": 2})
+    take_test(client, new, {"past_simple": ALL})
 
     assert skills_by_category(client, new)["past_simple"]["score"] == 70
 
@@ -200,14 +205,14 @@ def test_without_a_level_test_a_skill_starts_in_the_middle(client, headers):  # 
 
 
 def test_the_latest_test_counts_until_the_skill_is_practised(client, headers, interview, db_session):  # noqa: F811
-    take_test(client, headers, {"past_simple": 2})
-    take_test(client, headers, {"past_simple": 0, "prepositions": 2})
+    take_test(client, headers, {"past_simple": ALL})
+    take_test(client, headers, {"past_simple": 0, "prepositions": ALL})
     assert skills_by_category(client, headers)["past_simple"]["score"] == 30
     talk(client, headers, wrong("past_simple"))
     practised = skills_by_category(client, headers)["past_simple"]
     assert practised["score"] == skill_score([False], start_score=30)
 
-    result = take_test(client, headers, dict.fromkeys(SkillCategory, 2))
+    result = take_test(client, headers, dict.fromkeys(SkillCategory, ALL))
 
     assert "past_simple" not in result["starting_skills"] and len(result["starting_skills"]) == 4
     skills = skills_by_category(client, headers)
@@ -223,7 +228,7 @@ def test_a_refused_test_saves_nothing(client, headers, db_session):  # noqa: F81
 
 def test_the_test_result_belongs_to_one_player_and_goes_with_a_reset(client, headers, db_session):  # noqa: F811
     other = login_headers(client, "other@example.com")
-    take_test(client, headers, {"past_simple": 2})
+    take_test(client, headers, {"past_simple": ALL})
     take_test(client, other, {"past_simple": 0})
     assert skills_by_category(client, headers)["past_simple"]["score"] == 70
     assert skills_by_category(client, other)["past_simple"]["score"] == 30
@@ -236,7 +241,7 @@ def test_the_test_result_belongs_to_one_player_and_goes_with_a_reset(client, hea
 
 
 def test_a_low_test_result_is_the_next_learning_target(client, headers):  # noqa: F811
-    take_test(client, headers, {**dict.fromkeys(SkillCategory, 2), "prepositions": 0})
+    take_test(client, headers, {**dict.fromkeys(SkillCategory, ALL), "prepositions": 0})
 
     target = client.get(f"{LEARNING}/recommendations", headers=headers).json()["target"]
 
@@ -266,7 +271,7 @@ def test_the_dialogue_focus_stays_on_the_players_own_mistakes_after_a_low_test()
 
 
 def test_the_timeline_ends_at_the_current_score_after_a_level_test(client, headers, interview):  # noqa: F811
-    take_test(client, headers, {"past_simple": 2})
+    take_test(client, headers, {"past_simple": ALL})
     talk(client, headers, right("past_simple"))
 
     last = client.get(f"{LEARNING}/timeline", headers=headers).json()["points"][-1]

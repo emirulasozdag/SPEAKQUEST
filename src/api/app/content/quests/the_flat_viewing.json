@@ -5,8 +5,8 @@
   "location": "apartment",
   "npc": "alex",
   "target_skills": ["question_formation"],
-  "min_level": "A2",
-  "max_level": "B1",
+  "min_level": "A1",
+  "max_level": "B2",
   "summary": "Alex remembers your help with the boxes and tells you that the bigger flat upstairs is free. Ask the right questions before you decide.",
   "locked_summary": "Something is changing in Linden House, and Alex may have news for you.",
   "npc_knows": [

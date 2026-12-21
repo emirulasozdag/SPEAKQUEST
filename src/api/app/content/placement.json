@@ -6,6 +6,30 @@
   },
   "questions": [
     {
+      "id": "ps_a1",
+      "skill": "present_simple",
+      "level": "A1",
+      "prompt": "I ___ from Turkey, and my flat is in London.",
+      "options": ["am", "is", "are", "be"],
+      "answer": 0
+    },
+    {
+      "id": "question_a1",
+      "skill": "question_formation",
+      "level": "A1",
+      "prompt": "___ you new here?",
+      "options": ["Is", "Are", "Do", "Am"],
+      "answer": 1
+    },
+    {
+      "id": "vocab_a1",
+      "skill": "vocabulary_usage",
+      "level": "A1",
+      "prompt": "It is cold in here. Can you close the ___, please?",
+      "options": ["sun", "bread", "shoe", "window"],
+      "answer": 3
+    },
+    {
       "id": "ps_a2",
       "skill": "present_simple",
       "level": "A2",
@@ -88,6 +112,30 @@
       "level": "B1",
       "prompt": "Could you ___ me to call the landlord tomorrow morning?",
       "options": ["recall", "memorise", "remind", "remember"],
+      "answer": 2
+    },
+    {
+      "id": "past_b2",
+      "skill": "past_simple",
+      "level": "B2",
+      "prompt": "I ___ in Manchester for three years before I moved to London.",
+      "options": ["lived", "have lived", "am living", "live"],
+      "answer": 0
+    },
+    {
+      "id": "prep_b2",
+      "skill": "prepositions",
+      "level": "B2",
+      "prompt": "She apologised ___ being late and bought everyone a coffee.",
+      "options": ["about", "for", "of", "to"],
+      "answer": 1
+    },
+    {
+      "id": "vocab_b2",
+      "skill": "vocabulary_usage",
+      "level": "B2",
+      "prompt": "After a long talk, the landlord agreed to ___ the rent by fifty pounds.",
+      "options": ["fall", "sink", "lower", "descend"],
       "answer": 2
     }
   ]

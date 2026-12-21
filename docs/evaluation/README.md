@@ -90,6 +90,19 @@ kimin gözden geçirdiğini kaydeder. Issue ekipçe etiketlenmiş bir set ister:
 etiketlere bakıp `reviewed_by` alanına adını ekler. Değiştirilen her etiketten sonra ölçüm yeniden
 çalıştırılır.
 
+İlk inceleme (emirulasozdag, 2026-12-21; GPT ön okumasıyla, 65 cümlenin hepsi): 62 cümleye
+dokunulmadı. Değişenler:
+
+- `vu4`: *It is very funny and I learn a lot.* iki anlama da gelebiliyordu (*funny* "komik" de
+  olabilir), bu yüzden tartışmasız bir kelime hatasıyla değiştirildi: *My boss is very kind and I take a
+  lot of experience.* (*gain/get experience*).
+- `h-vu3`: *sympathetic* bu bağlamda doğru bir anlamla da okunabiliyordu; yerine aynı türden bir
+  yanıltıcı kelime kondu: *She is so sensible that she cries at every sad film.* (*sensitive*).
+- `vu5`: etiket aynı, yalnızca gerekçe düzeltildi (*travel* genel olarak yolculuk; belirli bir yolculuk
+  için *journey/trip*).
+- `pr7` (*at the city centre*) olduğu gibi kaldı: *in* beklenir, ama *at* da savunulabilir; ölçümde bu
+  cümlenin sonucu buna göre okunmalı.
+
 ## Metrikler
 
 Hata kategorisi metrikleri yalnızca `error` ve `correct` cümleler üzerinden hesaplanır. Her kategori için

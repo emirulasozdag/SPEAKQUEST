@@ -58,6 +58,14 @@ def test_later_put_updates_the_same_profile(client, headers):
     assert body["avatar"] == 3
 
 
+@pytest.mark.parametrize("level", ["A1", "A2", "B1", "B2"])
+def test_every_game_level_can_be_chosen(client, headers, level):
+    response = client.put(PROFILE_URL, json={**VALID_PROFILE, "english_level": level}, headers=headers)
+
+    assert response.status_code in (200, 201)
+    assert client.get(PROFILE_URL, headers=headers).json()["english_level"] == level
+
+
 @pytest.mark.parametrize("field", ["xp", "level"])
 def test_client_cannot_change_xp_or_level(client, headers, field):
     client.put(PROFILE_URL, json=VALID_PROFILE, headers=headers)
@@ -80,9 +88,10 @@ def test_client_cannot_change_xp_or_level(client, headers, field):
         {"avatar": 4},
         {"avatar": "2"},
         {"english_level": "C2"},
+        {"english_level": "C1"},
         {"learning_goal": "Everyday conversation"},
     ],
-    ids=["empty-name", "blank-name", "long-name", "avatar-0", "avatar-4", "avatar-text", "level", "goal"],
+    ids=["empty-name", "blank-name", "long-name", "avatar-0", "avatar-4", "avatar-text", "level", "level-c1", "goal"],
 )
 def test_invalid_profile_is_rejected(client, headers, changes):
     response = client.put(PROFILE_URL, json={**VALID_PROFILE, **changes}, headers=headers)

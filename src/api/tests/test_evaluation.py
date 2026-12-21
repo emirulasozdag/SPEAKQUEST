@@ -79,7 +79,8 @@ def test_every_category_has_enough_error_sentences_and_there_are_clean_and_uncle
 def test_the_dataset_covers_both_levels_and_every_quest():
     sentences = load_dataset(dataset())
 
-    assert {s.level for s in sentences} == set(EnglishLevel)
+    # The set measures A2 and B1; A1 and B2 joined the game later (#113) and are not measured yet
+    assert {s.level for s in sentences} == {EnglishLevel.A2, EnglishLevel.B1}
     assert {s.scene for s in sentences} == {
         "meet_your_neighbor",
         "morning_at_the_cafe",

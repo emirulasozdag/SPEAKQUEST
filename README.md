@@ -58,7 +58,9 @@ görevleri kişiselleştiren ve kararlarını hatırlayan bir öğrenme oyunudur
 
 ## Hedef Kitle
 
-- A1–B2 seviyesinde İngilizce öğrenenler (ilk sürüm **A2–B1** seviyesine odaklanır).
+- A1–B2 seviyesinde İngilizce öğrenenler. Dört seviyede de aynı 8 görev oynanır; NPC oyuncunun seviyesine
+  göre konuşur: A1'de çok kısa ve basit cümleler kurar, takılan oyuncuya kolay bir soruyla yardım eder; B2'de
+  doğal hızda, deyimlerle konuşur (#113).
 - Üniversite öğrencileri.
 - İngilizce konuşma pratiği yapmak isteyenler.
 - Oyunlaştırılmış öğrenmeyi tercih eden kullanıcılar.
@@ -183,6 +185,8 @@ doğru kategori bulunur. Yöntem, önce/sonra karşılaştırması ve sınırlar
   toplam 4 farklı son; diyalogda tarayıcı üzerinden sesli giriş ve NPC seslendirmesi
 - MVP'den sonra eklenen: **Londra teması** (hikâye Londra'da geçer, NPC'ler İngiliz İngilizcesi konuşur,
   her görevde Londra notları; ayrıntı [docs/story-bible.md](docs/story-bible.md#londra-notları))
+- MVP'den sonra eklenen: **dört İngilizce seviyesi** (A1, A2, B1, B2). Aynı 8 görev her seviyede oynanır,
+  NPC oyuncunun seviyesine göre konuşur; seviye testi de dört seviyeden birini önerir (#113)
 - Yapay zekâ destekli yazılı diyalog ve İngilizce hata analizi
 - Learning Engine ve Story Engine
 - Kullanıcıya göre görev seçimi
@@ -435,10 +439,10 @@ içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
 ## Seviye testi
 
 Seviyesinden emin olmayan oyuncu, karakter ya da profil formundaki **"Not sure? Take a 3-minute level
-test"** bağlantısıyla kısa bir test yapar: beş beceri için 10 çoktan seçmeli soru ve isteğe bağlı kısa bir
-yazma görevi. Sorular ve doğru cevaplar backend'dedir; doğru cevaplar tarayıcıya hiç gönderilmez. Yazıyı
+test"** bağlantısıyla kısa bir test yapar: beş beceri için 16 çoktan seçmeli soru (her beceri A2 ve B1
+düzeyinde, ayrıca üç A1 ve üç B2 soru) ve isteğe bağlı kısa bir yazma görevi. Sorular ve doğru cevaplar backend'dedir; doğru cevaplar tarayıcıya hiç gönderilmez. Yazıyı
 AI değerlendirir (CEFR tahmini, yorum ve en fazla üç düzeltme); AI yoksa öneri yalnızca sorulardan çıkar.
-Sonuç A2 ya da B1 **önerisidir**: **Use B1** oyuncuyu forma seviye seçili olarak döndürür, son karar
+Sonuç A1, A2, B1 ya da B2 **önerisidir**: örneğin **Use B2** oyuncuyu forma seviye seçili olarak döndürür, son karar
 oyuncunundur. Beceri sonuçları, henüz pratik yapılmamış becerilerin başlangıç puanı olur. Puanlama kuralı ve
 ayrıntılar: [docs/placement-test.md](docs/placement-test.md).
 
@@ -530,8 +534,8 @@ artık çalışmaz (`401`).
 | Story | `GET /story/state`, `GET /story/decisions/{quest_id}`, `POST /story/decision`, `GET /story/ending` |
 
 **Oyuncu profili:** `PUT /api/player/profile` gövdesi `character_name` (1–30 karakter), `avatar`
-(1–3), `english_level` (`A2`, `B1`), `learning_goal` (`everyday`, `work`, `grammar`) ve isteğe bağlı
-`explanation_language` (`tr`, `en`) alır. `explanation_language`, hata açıklamalarının dilini seçer:
+(1–3), `english_level` (`A1`, `A2`, `B1`, `B2`), `learning_goal` (`everyday`, `work`, `grammar`) ve isteğe
+bağlı `explanation_language` (`tr`, `en`) alır. `explanation_language`, hata açıklamalarının dilini seçer:
 gönderilmezse yeni karakterde `tr` olur, mevcut karakterde kayıtlı değer korunur; başka bir değer `422`
 alır. İlk çağrı karakteri oluşturur (`201`), sonraki çağrılar günceller (`200`). `xp` ve `level` istemciden
 gönderilirse istek `422` ile reddedilir; bu değerleri yalnızca backend kuralları değiştirir.

@@ -35,7 +35,7 @@ PRIOR_WEIGHT = 2.0
 WEAK_BELOW = 50
 STRONG_FROM = 75
 # The level test (#95) gives a skill its starting score instead of PRIOR_SCORE: from the first value
-# (no question right) to the second (all right). Two questions are weak evidence, so the range
+# (no question right) to the second (all right). Two or three questions are weak evidence, so the range
 # stays close to the middle and the test alone never makes a skill "strong".
 PLACEMENT_START_SCORES = (30, 70)
 
@@ -54,6 +54,13 @@ RECENT_PRACTICE_PENALTY = 15
 # Ties (and new players without data) follow a fixed order per level: the skills a learner at
 # that level most needs first. Every category appears exactly once in each order.
 LEVEL_ORDER: Mapping[EnglishLevel, tuple[SkillCategory, ...]] = {
+    EnglishLevel.A1: (
+        SkillCategory.PRESENT_SIMPLE,
+        SkillCategory.VOCABULARY_USAGE,
+        SkillCategory.QUESTION_FORMATION,
+        SkillCategory.PREPOSITIONS,
+        SkillCategory.PAST_SIMPLE,
+    ),
     EnglishLevel.A2: (
         SkillCategory.PRESENT_SIMPLE,
         SkillCategory.VOCABULARY_USAGE,
@@ -67,6 +74,13 @@ LEVEL_ORDER: Mapping[EnglishLevel, tuple[SkillCategory, ...]] = {
         SkillCategory.PREPOSITIONS,
         SkillCategory.PRESENT_SIMPLE,
         SkillCategory.VOCABULARY_USAGE,
+    ),
+    EnglishLevel.B2: (
+        SkillCategory.VOCABULARY_USAGE,
+        SkillCategory.PREPOSITIONS,
+        SkillCategory.PAST_SIMPLE,
+        SkillCategory.QUESTION_FORMATION,
+        SkillCategory.PRESENT_SIMPLE,
     ),
 }
 

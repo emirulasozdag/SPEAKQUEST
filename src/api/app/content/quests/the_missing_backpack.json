@@ -5,8 +5,8 @@
   "location": "cafe",
   "npc": "mia",
   "target_skills": ["past_simple", "question_formation"],
-  "min_level": "A2",
-  "max_level": "B1",
+  "min_level": "A1",
+  "max_level": "B2",
   "summary": "Mia's blue backpack disappeared from the café yesterday afternoon. You watched it for her for a while. Tell her what you saw and ask the right questions to find out what happened.",
   "locked_summary": "Something has gone missing at the Corner Café, and Mia needs help.",
   "npc_knows": [
