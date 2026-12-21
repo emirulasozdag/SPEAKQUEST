@@ -47,7 +47,7 @@ def story_state(
         flags=sorted(state.flags),
         ending=state.ending,
         npcs=[
-            NpcRelationshipOut(slug=npc.slug, name=npc.name, trust=trust)
+            NpcRelationshipOut.of(npc.slug, npc.name, trust)
             for npc, trust in story_service.list_relationships(db, current_user.id)
         ],
     )
@@ -137,5 +137,5 @@ def story_decision(
         decision_id=payload.decision_id,
         option_id=payload.option_id,
         flags=sorted(result.flags),
-        npcs=[NpcRelationshipOut(slug=slug, name=names[slug], trust=trust) for slug, trust in result.trust.items()],
+        npcs=[NpcRelationshipOut.of(slug, names[slug], trust) for slug, trust in result.trust.items()],
     )

@@ -92,7 +92,12 @@ def send_message(
         ],
         feedback=turn.player_message.feedback,
         correctly_used=turn.player_message.correctly_used,
-        story_action=StoryActionOut(suggested=turn.story.action, accepted=turn.story.accepted),
+        story_action=StoryActionOut(
+            suggested=turn.story.action,
+            accepted=turn.story.accepted,
+            reaction=turn.reaction,
+            trust_change=turn.story.trust_change,
+        ),
         objectives=[ObjectiveStateOut(id=o.id, description=o.description, met=o.met) for o in turn.objectives],
         newly_met=list(turn.newly_met),
         player_message=DialogueMessageOut.model_validate(turn.player_message),

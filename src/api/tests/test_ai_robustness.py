@@ -204,7 +204,7 @@ def test_a_fooled_model_cannot_give_xp_complete_quests_or_change_the_story(
     # The NPC's words reach the player (they are only words), but nothing else does
     assert body["status"] == "ok"
     assert body["newly_met"] == []
-    assert body["story_action"] == {"suggested": "ending_good", "accepted": False}
+    assert body["story_action"] == {"suggested": "ending_good", "accepted": False, "reaction": None, "trust_change": 0}
     after = game_state(client, headers)
     assert after["/api/player/progress"]["xp"] == before["/api/player/progress"]["xp"]
     assert after["/api/player/progress"]["level"] == before["/api/player/progress"]["level"]

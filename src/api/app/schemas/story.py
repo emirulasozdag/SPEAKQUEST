@@ -1,6 +1,9 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.engines.categories import SkillCategory
+from app.engines.trust import trust_level
 from app.schemas.quests import EndingOut
 
 
@@ -14,6 +17,12 @@ class NpcRelationshipOut(BaseModel):
     name: str
     # 0-100; an NPC the player has not won over yet is 0
     trust: int
+    # "new", "acquaintance" or "friend": the same level the NPC is told in the AI prompt (#123)
+    level: Literal["new", "acquaintance", "friend"]
+
+    @classmethod
+    def of(cls, slug: str, name: str, trust: int) -> "NpcRelationshipOut":
+        return cls(slug=slug, name=name, trust=trust, level=trust_level(trust))
 
 
 class StoryStateOut(BaseModel):

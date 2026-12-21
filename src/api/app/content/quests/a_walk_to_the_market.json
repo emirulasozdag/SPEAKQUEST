@@ -36,11 +36,13 @@
         {
           "id": "volunteer",
           "label": "Say yes and promise to help at the flower stall on Saturday.",
+          "story_note": "The player promised to help Rosa at the River Festival flower stall on Saturday.",
           "effects": { "flags": ["joined_festival_team"], "trust": { "rosa": 15 } }
         },
         {
           "id": "busy_weekend",
           "label": "Say sorry, you already have plans this weekend.",
+          "story_note": "The player said sorry to Rosa and told her they had weekend plans and could not help at the River Festival.",
           "effects": {}
         }
       ]

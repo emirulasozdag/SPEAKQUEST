@@ -32,11 +32,13 @@
         {
           "id": "watch",
           "label": "Say yes and watch the backpack until Mia comes back.",
+          "story_note": "The player watched Mia's blue backpack at the café until she came back.",
           "effects": { "flags": ["watched_mia_bag"], "trust": { "mia": 15 } }
         },
         {
           "id": "in_a_hurry",
           "label": "Say sorry, you are in a hurry.",
+          "story_note": "The player said sorry to Mia and told her they were in a hurry and could not watch her backpack.",
           "effects": {}
         }
       ]

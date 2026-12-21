@@ -86,6 +86,9 @@ MAX_CULTURE_NOTES = 3
 class DecisionOption(_ContentModel):
     id: Slug
     label: Text
+    # What the player did, as one short past-tense sentence about "the player". NPCs are told it
+    # in the story summary (#123), so it must make sense to every NPC, not only the quest's own.
+    story_note: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
     effects: Effects = Effects()
 
 
