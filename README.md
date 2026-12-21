@@ -253,7 +253,8 @@ Bir mesajın yolculuğu:
 ```
 SPEAKQUEST/
 ├── .github/
-│   ├── workflows/ci.yml            # her PR'da testleri ve migration'ları kontrol eden GitHub Actions
+│   ├── workflows/ci.yml            # her PR'da testleri, migration'ları ve kod denetimini çalıştıran GitHub Actions
+│   ├── dependabot.yml              # aylık, gruplanmış bağımlılık güncelleme PR'ları
 │   ├── ISSUE_TEMPLATE/             # görev ve hata şablonları
 │   └── pull_request_template.md
 ├── src/
@@ -272,7 +273,8 @@ SPEAKQUEST/
 │   │   ├── tests/                  # pytest testleri
 │   │   ├── Dockerfile
 │   │   ├── requirements.txt        # çalışma bağımlılıkları
-│   │   └── requirements-dev.txt    # test bağımlılıkları
+│   │   ├── requirements-dev.txt    # test ve kod denetimi bağımlılıkları
+│   │   └── ruff.toml               # backend kod denetimi kuralları
 │   └── frontend/                   # HTML, CSS, JS, Bootstrap
 │       ├── index.html              # landing sayfası
 │       ├── pages/                  # diğer sayfalar
@@ -289,6 +291,8 @@ SPEAKQUEST/
 │   ├── decisions/                  # mimari kararlar (ör. AI sağlayıcısı seçimi)
 │   ├── evaluation/                 # hata analizi değerlendirme seti ve sonuçları
 │   └── screenshots/                # demo ekran görüntüleri
+├── scripts/lint.sh                 # CI'daki kod denetimleri tek komutta
+├── eslint.config.js, package.json  # yalnızca geliştirme için ESLint (frontend'in derleme adımı yok)
 ├── docker-compose.yml              # PostgreSQL + API geliştirme ortamı
 ├── .env.example                    # örnek ortam değişkenleri (gerçek anahtar içermez)
 └── README.md
@@ -623,11 +627,12 @@ yalnızca testlere ayrılmış boş bir veritabanı verin (her testte tablolar s
 TEST_DATABASE_URL=postgresql+psycopg://speakquest:speakquest@localhost:5433/speakquest_test pytest
 ```
 
-CI'da dört iş vardır: `api-tests` testleri SQLite'ta çalıştırır. `postgres` işi ise gerçek bir
+CI'da altı iş vardır: `api-tests` testleri SQLite'ta çalıştırır. `postgres` işi ise gerçek bir
 PostgreSQL'de tek bir migration head olduğunu kontrol eder, boş veritabanında `alembic upgrade head`,
 `alembic check` ve `alembic downgrade base` çalıştırır ve testleri PostgreSQL'de koşar. Üçüncü iş
 `browser-tests` tarayıcı duman testlerini koşar (aşağıda). Dördüncü iş `frontend-tests` ön yüz
 modüllerinin Node birim testlerini koşar (yukarıda).
+`lint` ve `dependency-audit` işleri aşağıdaki kod denetimlerini çalıştırır.
 `tests/test_access_control.py` her korumalı endpoint'in token istediğini ve bir oyuncunun başka bir
 oyuncunun verisini okuyup değiştiremediğini doğrular.
 
@@ -649,6 +654,29 @@ pytest -m browser
 Tarayıcıyı görerek izlemek için `pytest -m browser --headed --slowmo 300`. CI'daki `browser-tests`
 işi bu testleri ayrı koşar; bir test kırılırsa ekran görüntüsü `browser-test-screenshots` artifact'i
 olarak yüklenir (yerelde `--screenshot only-on-failure --output test-results`).
+
+**Kod denetimi ve bağımlılık taraması:** CI'daki `lint` işi backend'de `ruff check`, frontend'de
+ESLint çalıştırır. Yalnızca hata yakalayan kurallar açıktır (tanımsız isim, kullanılmayan import ya da
+değişken, ulaşılamayan kod, yinelenen anahtar…); biçim ve stil kuralı yoktur, kodu toplu biçimlendirmez.
+Bir bulgu işi kırmızı yapar. Kurallar ve bilinçli istisnalar gerekçeleriyle `src/api/ruff.toml` ve
+`eslint.config.js` içindedir. Satırlık bir istisna gerekirse sebebiyle birlikte `# noqa: <kod>` ya da
+`// eslint-disable-next-line <kural> -- <sebep>` yazılır. ESLint yalnızca geliştirme aracıdır; kökteki
+`package.json` frontend'e derleme adımı eklemez, tarayıcı bu paketleri hiç yüklemez.
+
+`dependency-audit` işi `pip-audit` ile `requirements*.txt` içindeki sürümlerde bilinen güvenlik açığı
+arar. Şimdilik yalnızca uyarır, PR'ı engellemez: bulgular işin özetinde (Summary) ve uyarı olarak görünür.
+Açık bulunursa: açığın uygulamayı gerçekten etkileyip etkilemediğine bakılır, düzeltilmiş sürüme geçen
+bir PR açılır (çoğunlukla Dependabot'un aylık PR'ı yeterlidir) ve testler yeşilse merge edilir. Hemen
+yükseltilemiyorsa sebebi ve takip issue'su PR'da ya da issue'da yazılır. Dependabot `pip` ve GitHub
+Actions için ayda bir, ekosistem başına tek gruplanmış PR açar (`.github/dependabot.yml`).
+
+Aynı denetimleri yerelde tek komutla çalıştırmak için (Python ortamında `requirements-dev.txt` kurulu,
+Node 20+; ESLint için repo kökünde bir kez `npm ci`):
+
+```bash
+npm ci
+./scripts/lint.sh
+```
 
 Testlerde öncelik verilen alanlar:
 

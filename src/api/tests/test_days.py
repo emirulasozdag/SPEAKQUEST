@@ -127,7 +127,7 @@ def played_around_midnight(client, headers, interview, db_session, monkeypatch):
     return headers
 
 
-def answers(client, headers, zone: str | None) -> tuple[int, int, list[str]]:
+def answers(client, headers, zone: str | None) -> tuple[int, int, list[str]]:  # noqa: F811
     sent = {**headers, TIME_ZONE_HEADER: zone} if zone else headers
     badges = client.get("/api/player/badges", headers=sent).json()
     progress = client.get("/api/player/progress", headers=sent).json()

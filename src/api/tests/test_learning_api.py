@@ -100,7 +100,7 @@ def test_skills_never_include_another_players_messages(client, headers, intervie
 
 
 def test_recommendations_need_a_character(client):
-    headers = login_headers(client, "nochar@example.com")
+    headers = login_headers(client, "nochar@example.com")  # noqa: F811
 
     assert client.get(f"{LEARNING}/recommendations", headers=headers).status_code == 404
 

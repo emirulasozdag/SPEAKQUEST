@@ -122,3 +122,63 @@ jobs:
 
       - name: Run the frontend unit tests
         run: node --test "src/frontend/tests/*.test.mjs"
+
+  # Code checks (#136): ruff for the backend and ESLint for the frontend, bug-catching rules only
+  # (src/api/ruff.toml, eslint.config.js). A finding fails the job.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: src/api/requirements*.txt
+
+      - name: Install ruff
+        run: pip install "$(grep '^ruff==' src/api/requirements-dev.txt)"
+
+      - name: Ruff (backend)
+        working-directory: src/api
+        run: ruff check . --output-format github
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install ESLint
+        run: npm ci --no-fund --no-audit
+
+      - name: ESLint (frontend)
+        run: npm run lint
+
+  # Known vulnerabilities in the pinned Python dependencies (pip-audit). For now it only warns and
+  # never blocks a PR (#136); what to do with a finding is in the README (Test section).
+  dependency-audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: src/api/requirements*.txt
+
+      - name: Install pip-audit
+        run: pip install "$(grep '^pip-audit==' requirements-dev.txt)"
+
+      - name: Audit the dependencies
+        run: |
+          if pip-audit -r requirements-dev.txt --progress-spinner off -f markdown > audit.md; then
+            echo "No known vulnerabilities." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning title=pip-audit::Known vulnerabilities in the dependencies; see the job summary and the README (Test section)"
+            { echo "## Known vulnerabilities (pip-audit)"; echo; cat audit.md; } >> "$GITHUB_STEP_SUMMARY"
+            cat audit.md
+          fi

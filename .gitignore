@@ -35,3 +35,6 @@ Thumbs.db
 
 # Playwright output (screenshots of failed browser tests)
 test-results/
+
+# Node is only used for the frontend checks (ESLint, package.json)
+node_modules/

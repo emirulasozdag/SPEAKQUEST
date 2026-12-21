@@ -1,0 +1,14 @@
+{
+  "name": "speakquest-dev-tools",
+  "private": true,
+  "description": "Development-only tools (ESLint). The frontend has no build step and never loads these.",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint src/frontend"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.0"
+  }
+}
