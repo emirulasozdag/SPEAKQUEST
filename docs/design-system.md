@@ -13,7 +13,7 @@ ham renk ve ölçü yerine bu token'ları kullanır. Yeni bir renk veya ölçü 
 | Mekân renkleri | `--sq-cafe`, `--sq-apartment`, `--sq-office`, `--sq-market` ve her biri için `-tint` | Renk çizgi, nokta, buton içindir; `-tint` arka plandır |
 | Geri bildirim | `--sq-error`, `--sq-fix`, `--sq-ok` ve koyu zemin sürümleri (`-on-dark`) | Yanlış kelime üstü çizili kırmızı, doğrusu kalın yeşil |
 | Yalnızca şekil | `--sq-locked`, `--sq-park` | Kontrastı metin için yeterli değildir, metinde kullanılmaz |
-| Tipografi | `--sq-font-display` (Bricolage Grotesque), `--sq-font-body` (Atkinson Hyperlegible), `--sq-text-sm/base/lg` | Gövde fontu okunabilirlik için seçildi |
+| Tipografi | `--sq-font-display` (Young Serif), `--sq-font-body` (Atkinson Hyperlegible), `--sq-text-sm/base/lg` | Gövde fontu okunabilirlik için seçildi |
 | Boşluk | `--sq-space-1` … `--sq-space-6` (0.25rem → 3rem) | |
 | Köşe | `--sq-radius-sm/md/lg/pill` | Paneller `md`, konuşma balonları `lg` |
 | Gölge | `--sq-shadow-sm`, `--sq-shadow-md` | Paneller `sm`, sahnedeki isim kartı `md` |
@@ -223,7 +223,7 @@ Hareket yalnızca oyuncunun bir eylemine cevaptır (tik, kart çevirme, düzeltm
 ## Erişilebilirlik
 
 - Metin renk çiftleri WCAG AA'yı (normal metin için 4.5:1) karşılar. En düşük metin çifti `--sq-error`
-  beyaz üzerinde 5.1:1'dir. Odak halkası (`--sq-cafe`) metin dışı öğeler için gereken 3:1'i karşılar.
+  beyaz üzerinde 5.1:1'dir. Odak halkası (`--sq-pen`, lacivert üst menüde `--sq-cafe`) metin dışı öğeler için gereken 3:1'i karşılar.
   Bootstrap'ın buton ve form alanlarındaki kendi mavi odak gölgesi kapatılır; her öğede aynı halka görünür.
 - Bootstrap linkleri ve `.text-secondary` rengi `-rgb` değişkenlerinden okur (`--bs-link-color-rgb`,
   `--bs-secondary-rgb`). Bunlar `:root` içinde token renklerine bağlıdır; yalnızca `--bs-link-color`

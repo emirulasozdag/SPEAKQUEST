@@ -161,7 +161,7 @@ function svg(name, attributes = {}) {
 }
 
 function dayLabel(day) {
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
 // The same numbers as a table, for screen readers and as a fallback

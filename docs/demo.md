@@ -72,7 +72,7 @@ kurulum AI'a hiç istek atmaz. Oyuncuların şifresi rastgeledir ve hiçbir yerd
 > Diyalog ekranında oyuncu başına dakikada en fazla 10 mesaj gönderilebilir. Normal hızda yazarken bu
 > sınıra takılmazsınız.
 
-## 1. Ortak başlangıç: Meet Your Neighbor
+## 1. Ortak başlangıç: Meet Your Neighbour
 
 İki oyuncuya da ilk olarak aynı görev önerilir: _"It continues your story and practises Present
 Simple."_ Haritadan **Linden House**'a girin. Sağdaki **Your choice** panelinde Alex'e yardım etmeyi
@@ -258,6 +258,21 @@ Away üç mesajda bitmedi; nedeni ve düzeltmesi ölçüm sayfasındadır.
 | ![Ayşe'nin sonu: Home at Last](screenshots/demo/08-ayse-ending-home-at-last.png) | ![Burak'ın sonu: New in Town](screenshots/demo/09-burak-ending-new-in-town.png) |
 
 ![Burak'ın Quest Journal'ı: kalıcı olarak kapanan The Missing Backpack](screenshots/demo/07-burak-journal-locked.png)
+
+## 8. Sesli özellikler
+
+Kısa bir gösterim için **Elif** ile girip ilk görevi açın:
+
+1. Alex'in ilk cümlesinin altındaki **Listen**'a basın. Açılış cümleleri önceden kaydedilmiştir: hemen çalar,
+   anahtar ve günlük hak kullanmaz.
+2. Yan paneldeki **Voice** bölümünden **Listening mode**'u açıp bir mesaj gönderin. Yeni cevap önce yalnızca
+   duyulur, yazısı **Show text** ile açılır.
+3. Bir düzeltmenin altındaki **Say it** ile doğru cümleyi söyleyin; oyun hangi kelimeleri duyduğunu yazar.
+   Mikrofon izni gerekir. Ses sunucuya gönderilmez ve bu bir telaffuz notu değildir.
+
+> Ücretsiz Gemini planında günde toplam 20, dakikada model başına 3 yeni cümle karakterin kendi sesiyle okunur.
+> Hak bitince cümleyi tarayıcının sesi okur, oyun durmaz. Hakkı sunuma saklamak için provada **Character
+> voices**'ı kapatın.
 
 ## Gerçek AI ile oynanış
 

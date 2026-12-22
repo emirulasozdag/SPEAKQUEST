@@ -30,7 +30,9 @@ gelir.
 - Yeterli veri varsa (toplam en az 5 beceri fırsatı, `MIN_OBSERVATIONS`), odak Learning Engine'in
   `choose_learning_target()` sonucudur: tekrar eden hata, en zayıf beceri, hiç çalışılmamış beceri
   ya da tekrar ([learning-engine.md](learning-engine.md)).
-- Yeterli veri yoksa, karakter oluşturulurken seçilen öğrenme hedefi (`learning_goal`) yön verir:
+- Yeterli veri yoksa ama oyuncunun kendi hataları bir beceriyi şimdiden zayıf gösteriyorsa odak yine o
+  beceridir. Demo senaryosunda önerilerin ilk görevden sonra ayrılması buna dayanır.
+- İkisi de yoksa, karakter oluşturulurken seçilen öğrenme hedefi (`learning_goal`) yön verir:
 
 | Öğrenme hedefi | Odak beceriler | Örnek öneri |
 |---|---|---|
@@ -71,7 +73,7 @@ yalnızca kararlar ve görev ödülleri belirler; sohbetten gelen güven görev 
 - `GET /api/story/ending` ulaşılan sonu döner; hikâye sürerken `404` döner. Cevap son ekranı
   için şunları da taşır: toplam `xp`, `level`, `quests_completed`, verilen kararlar (`decisions`:
   görev, soru ve seçilen seçeneğin metni, verildiği sırayla) ve en çok gelişen beceri
-  (`most_improved_skill`: başlangıç puanı `PRIOR_SCORE` = 50'nin en çok üstüne çıkan pratik
+  (`most_improved_skill`: kendi başlangıç puanının en çok üstüne çıkan pratik
   yapılmış beceri; hiçbiri çıkmadıysa `null`, Learning Engine'in `most_improved_skill()`).
 - Hikâye kapandıktan sonra yeni karar verilemez (`409`). `POST /api/player/reset` hikâyeyi yeniden
   açar.
@@ -88,5 +90,5 @@ Kilitli görevlerde `locked_reason` oyuncuya neyin eksik olduğunu söyler. Meti
 - Eksik bir bayrak (flag): yalnızca hangi görevdeki seçimin açtığı söylenir, hangi seçenek olduğu
   söylenmez: _"Opens through a choice you make in Meet Your Neighbour."_
 - O seçim zaten diğer yönde yapıldıysa görev kalıcı olarak kapalıdır: _"Your choice in Meet Your
-  Neighbor took the story another way, so this quest stays closed."_
+  Neighbour took the story another way, so this quest stays closed."_
 - Eksik güven: _"Alex needs to trust you more (10 of 30)."_ (şu anki içerikte kullanılmıyor)

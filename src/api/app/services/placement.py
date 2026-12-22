@@ -1,6 +1,7 @@
 """The level test (#95): serves the questions without their answers, scores a submission and keeps
 the result of each skill as the skill's starting score (#120)."""
 
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -11,6 +12,7 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from app.content.schema import PlacementTest, load_placement
+from app.core.config import get_settings
 from app.engines.categories import SkillCategory
 from app.engines.placement import PlacementResult, ScoredQuestion, SkillResult, score_placement
 from app.models.learning import PlacementSkill, SkillObservation
@@ -62,7 +64,8 @@ def score_submission(answers: dict[str, int], writing: str | None, client: AiCli
         task = test.writing_task
         if word_count(text) < task.min_words:
             raise PlacementRefusedError(f"Write at least {task.min_words} words, or leave the writing task empty.")
-        assessment = assess_writing(client, task.prompt, text, task.max_chars)
+        deadline = time.monotonic() + get_settings().ai_message_budget_seconds
+        assessment = assess_writing(client, task.prompt, text, task.max_chars, deadline=deadline)
 
     scored = [ScoredQuestion(q.id, q.skill, q.level, q.answer) for q in test.questions]
     result = score_placement(scored, answers, assessment.level if assessment else None)

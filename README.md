@@ -72,7 +72,8 @@ görevleri kişiselleştiren ve kararlarını hatırlayan bir öğrenme oyunudur
 ## Nasıl Çalışır
 
 1. Kullanıcı kayıt olur ve karakterini oluşturur (ad, avatar, İngilizce seviyesi, öğrenme hedefi).
-2. Başlangıç görevini tamamlar ve Güneydoğu Londra'daki mahallesinin 2D haritasına erişir.
+2. Güneydoğu Londra'daki mahallesinin 2D haritasından ya da dashboard'dan başlangıç görevini oynar; görev
+   bitince yeni görevler ve mekânlar açılır.
 3. Haritadan bir mekâna girer (Apartment, Café, Office, Market) ve oradaki NPC ile İngilizce yazışır.
    NPC'ler İngiliz İngilizcesi konuşur; ekrandaki **London notes** paneli görevin yerel kelimelerini
    (flat, queue, council tax…) kısaca açıklar.
@@ -175,9 +176,9 @@ ama küçük hatalı cümlelerin hiçbiri yanlışlıkla "anlaşılmadı" sayıl
 
 ## Kapsam (MVP)
 
-İlk sürüm küçük ama uçtan uca çalışan bir oyun olarak hedeflenmiştir.
+İlk sürüm küçük ama uçtan uca çalışan bir oyundur.
 
-**MVP'de olacaklar**
+**MVP'de olanlar** (hepsi tamamlandı)
 
 - Kayıt, giriş ve oturum yönetimi
 - Karakter oluşturma
@@ -203,7 +204,7 @@ ama küçük hatalı cümlelerin hiçbiri yanlışlıkla "anlaşılmadı" sayıl
 - XP ve seviye sistemi
 - Öğrenme gelişimi (Learning Progress) ekranı
 - Quest Journal (aktif, tamamlanan ve kilitli görevler)
-- İki farklı hikâye sonu
+- İki farklı hikâye sonu (bugün dört)
 
 **MVP dışında bırakılanlar** (sonraki sürümlere)
 
@@ -253,7 +254,8 @@ Bir mesajın yolculuğu:
 1. Frontend, kullanıcının mesajını `POST /dialogue/message` ile gönderir.
 2. Backend aktif görevi, NPC'yi ve hikâye durumunu veritabanından alır.
 3. Yapay zekâya yalnızca gerekli bağlam gönderilir.
-4. Gelen JSON doğrulanır; geçersizse güvenli bir varsayılan cevap kullanılır.
+4. Gelen JSON doğrulanır; geçersizse bir kez daha istenir. Yine olmazsa hiçbir şey kaydedilmez ve oyuncudan
+   mesajını yeniden göndermesi istenir.
 5. Learning Engine hataları kaydeder ve beceri puanlarını günceller.
 6. Story Engine önerilen aksiyonun kurallara uygun olup olmadığını kontrol eder ve durumu günceller.
 7. Frontend NPC cevabını ve varsa geri bildirimi gösterir.
@@ -394,8 +396,8 @@ hata verir) ve çalışan bir PostgreSQL (örneğin `docker compose up -d db`, 5
 ```bash
 cp .env.example .env            # Windows: copy .env.example .env
 cd src/api
-python -m venv .venv
-.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
+python3.12 -m venv .venv        # Windows: py -3.12 -m venv .venv
+source .venv/bin/activate       # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 alembic upgrade head
 python -m app.content.seed
@@ -450,7 +452,7 @@ içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
 2. **Character Creation** ekranında karakter adınızı, avatarınızı, İngilizce seviyenizi ve öğrenme
    hedefinizi seçin.
 3. **Dashboard** üzerinden seviyenizi, XP'nizi, aktif görevinizi ve öğrenme gelişiminizi görün.
-   _Continue Adventure_ ile kaldığınız yerden devam edin.
+   _Continue quest_ ile kaldığınız yerden devam edin.
 4. **City Map** üzerinden bir mekâna tıklayın.
 5. **Dialogue** ekranında NPC ile İngilizce yazışın. Görev hedefi ve ilerleme göstergesi ekranda yer
    alır; hata yaptığınızda düzeltme ve kısa açıklama gösterilir.
@@ -461,7 +463,8 @@ içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
    gelişiminizi takip edin. Her becerideki _See all_ bağlantısı, `/pages/errors.html` adresindeki
    **Bütün hatalarım** listesini o beceriye süzülmüş olarak açar: yanlış ve doğru hali, açıklama, görev adı
    ve tarihiyle, en yeni üstte. Beceri adreste (`?category=...`) durur, _Load more_ sonraki 20 hatayı
-   getirir, _View conversation_ hatanın geçtiği görevin konuşmasına götürür. Liste yalnızca okur;
+   getirir, _View conversation_ hatanın geçtiği görevin konuşmasına (serbest sohbetteki hatada sohbet
+   sayfasına) götürür. Liste yalnızca okur;
    puanlar değişmez.
    Sayfadaki _Learning report_ bağlantısı, `/pages/report.html` adresindeki yazdırılabilir **öğrenme
    raporunu** açar: karakter, seviye ve XP, tamamlanan görevler, beceri puanları, son hatalar ve önerilen
@@ -520,7 +523,8 @@ cihazda ses varken kendiliğinden seçilmezler.
 
 **Listening mode** (#138, varsayılan kapalı) aynı bölümdedir: NPC'nin yeni cümlesi önce yalnızca ses olarak
 gelir, yazısı **Show text** ile açılır. Eski mesajlar hep yazılıdır. Tarayıcıda İngilizce ses yoksa ya da cümle
-okunamazsa yazı kendiliğinden görünür. Ayar serbest sohbette de geçerlidir.
+okunamazsa yazı kendiliğinden görünür. Ayar serbest sohbette de geçerlidir; sesli okuma açıkken orada bir not
+çıkar ve **Turn off** ile kapatılabilir.
 
 Düzeltme kartındaki **Listen** doğru cümleyi okur, **Say it** ise oyuncunun söylediğini kelime kelime doğru
 cümleyle karşılaştırır, duyduğunu yazar ve eksik ya da farklı kelimeleri gösterir (`js/components/say-it.js`). Bu bir telaffuz
@@ -592,7 +596,7 @@ kutusunun altında "gerçek kişisel bilgi yazma" uyarısı vardır.
 **Verilerimin kopyasını almak:** **Profile** sayfasındaki _Download my data_ butonu (`GET /api/player/export`)
 oyunun size ait sakladığı her şeyi tek bir JSON dosyası olarak indirir: hesap (e-posta ve kayıt tarihi),
 karakter, hikâye durumu, görevler ve her görevin konuşması (istenen basit ya da Türkçe satırlar dahil),
-dil hataları, beceri kayıtları, seviye testi sonucu, kararlar, NPC güveni, tekrar kartları ve rozetler.
+serbest sohbetler, dil hataları, beceri kayıtları, seviye testi sonucu, kararlar, NPC güveni, tekrar kartları ve rozetler.
 Dosya istek anında üretilir, sunucuda saklanmaz ve hiçbir kaydı değiştirmez. Şifre özeti, token sürümü ve
 başka oyunculara ait hiçbir bilgi dosyada yoktur. Oyuncu başına deneme sınırı vardır; sınır aşılınca `429`
 döner (`EXPORT_RATE_LIMIT`, `.env.example`). Hesap silme penceresi silmeden önce bu kopyayı almayı hatırlatır.
@@ -688,7 +692,7 @@ stil niteliği kullanılmaz, sayfa başka bir sitede çerçeve içinde açılama
 
 Backend testleri `pytest` ile yazılır. Her Pull Request'te GitHub Actions üzerinde otomatik çalışır.
 Tarayıcı olmadan çalışabilen ön yüz modüllerinin (ör. ses bileşeni) birim testleri Node'un kendi test
-aracıyla yazılır ve CI'da `frontend-tests` işinde çalışır; yerelde Node 20+ ile:
+aracıyla yazılır ve CI'da `frontend-tests` işinde çalışır; yerelde Node 22.13+ ile:
 `node --test "src/frontend/tests/*.test.mjs"`.
 Yerelde çalıştırmak için:
 
@@ -713,6 +717,12 @@ docker compose exec db createdb -U speakquest speakquest_test
 TEST_DATABASE_URL=postgresql+psycopg://speakquest:speakquest@localhost:5433/speakquest_test pytest
 ```
 
+Windows PowerShell'de ikinci satır yerine:
+
+```powershell
+$env:TEST_DATABASE_URL="postgresql+psycopg://speakquest:speakquest@localhost:5433/speakquest_test"; pytest
+```
+
 CI'da altı iş vardır: `api-tests` testleri SQLite'ta çalıştırır. `postgres` işi ise gerçek bir
 PostgreSQL'de tek bir migration head olduğunu kontrol eder, boş veritabanında `alembic upgrade head`,
 `alembic check` ve `alembic downgrade base` çalıştırır ve testleri PostgreSQL'de koşar. Üçüncü iş
@@ -726,7 +736,7 @@ oyuncunun verisini okuyup değiştiremediğini doğrular.
 Chromium) dener: kayıt → giriş → karakter → dashboard, harita → görev başlatma → diyalog (mesaj,
 düzeltme rozeti, karar, görevi tamamlama ve özet), Quest Journal sekmeleri ve Learning Progress.
 Sonradan eklenen sayfalar da kapsanır: seviye testi, rozetler ve seri, yazdırılabilir rapor, hikâye
-sonu, serbest sohbet, haftalık hedef, dinleme modu (sahte ses ve mikrofonla), gizlilik sayfası ve profildeki şifre değiştirme, ilerlemeyi sıfırlama ve hesap silme.
+sonu, serbest sohbet, haftalık hedef, dinleme modu (sahte ses ve mikrofonla), tarayıcının Geri tuşuyla ya da başka sekmeden sonra sayfaya dönüş, gizlilik sayfası ve profildeki şifre değiştirme, ilerlemeyi sıfırlama ve hesap silme.
 Testler sunucuyu kendisi başlatır; her test boş bir test veritabanı ve sahte AI istemcisi kullanır,
 gerçek AI çağrılmaz. Her test sayfada JavaScript ya da konsol hatası olmadığını da kontrol eder.
 Normal `pytest` bu testleri atlar, tarayıcı gerekmez. Çalıştırmak için `src/api` klasöründe:
@@ -757,11 +767,11 @@ yükseltilemiyorsa sebebi ve takip issue'su PR'da ya da issue'da yazılır. Depe
 Actions için ayda bir, ekosistem başına tek gruplanmış PR açar (`.github/dependabot.yml`).
 
 Aynı denetimleri yerelde tek komutla çalıştırmak için (Python ortamında `requirements-dev.txt` kurulu,
-Node 20+; ESLint için repo kökünde bir kez `npm ci`):
+Node 22.13+; ESLint için repo kökünde bir kez `npm ci`):
 
 ```bash
 npm ci
-./scripts/lint.sh
+./scripts/lint.sh               # Windows: Git Bash içinde
 ```
 
 Testlerde öncelik verilen alanlar:
@@ -818,6 +828,6 @@ Kalıcı roller yoktur; tablo her üyenin ağırlıklı çalıştığı alanlar�
 
 ---
 
-Bu proje **SENG461 – Web Programming with Python and Git** dersi kapsamında geliştirilmektedir.
+Bu proje **SENG461 – Web Programming with Python and Git** dersi kapsamında geliştirilmiştir.
 
 Kod [MIT lisansı](LICENSE) ile paylaşılır.

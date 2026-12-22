@@ -33,16 +33,19 @@ def submit_test(
     A written text is checked by the AI and shares the dialogue's limit on AI requests (429 when it
     is used up). 422 for an unknown question or option, or a text shorter than the task asks for.
     """
+    user_id = current_user.id
     wrote_text = bool((payload.writing or "").strip())
     if wrote_text:
         settings = get_settings()
-        key = str(current_user.id)
+        key = str(user_id)
         window = settings.dialogue_rate_window_seconds
         raise_if_limited(message_limiter, key, settings.dialogue_rate_limit, window, detail=TOO_MANY_MESSAGES)
         message_limiter.hit(key, window)
+    # Nothing is written yet: no database connection is held while the AI reads the text
+    db.rollback()
     try:
         outcome = score_submission(payload.answers, payload.writing, client)
     except PlacementRefusedError as refused:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=refused.message) from None
-    started = save_start_scores(db, current_user.id, outcome.result.skills)
+    started = save_start_scores(db, user_id, outcome.result.skills)
     return PlacementResultOut.from_outcome(outcome, wrote_text, started)

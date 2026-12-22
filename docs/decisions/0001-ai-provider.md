@@ -131,7 +131,7 @@ ikinci uygulaması olarak eklendi ve `AI_PROVIDER=anthropic` ile seçilebiliyor
   oyuncu metni olmaz. Claude güvenlik nedeniyle cevap vermezse (`refusal`) oyun güvenli yedek cevaba düşer;
   destekleyen modellerde API reddedilen isteği kendisi bir yedek modelde tekrar dener (server-side fallbacks).
 - **Varsayılanın değişmesi:** iki sağlayıcı bu belgedeki aynı değerlendirme setiyle ölçüldükten sonra ekip
-  karar verir. Sonuçlar bu bölüme eklenecek.
+  karar verir. `v1.0.0` itibarıyla Claude bu setle ölçülmedi; varsayılan Gemini'dir.
 
 ## Geri dönüş yolu
 

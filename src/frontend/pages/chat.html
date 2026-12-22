@@ -68,7 +68,13 @@
             <p id="retry-text" class="mb-0"></p>
           </div>
 
+          <p id="typing-status" class="visually-hidden" role="status"></p>
+
           <form id="chat-form" class="sq-writing" novalidate>
+            <div id="chat-voice" class="small d-flex flex-wrap align-items-center gap-2 mb-2" hidden>
+              <span id="chat-voice-text"></span>
+              <button id="chat-voice-off" type="button" class="btn btn-link btn-sm p-0" aria-describedby="chat-voice-text">Turn off</button>
+            </div>
             <label for="chat-message" class="form-label sq-page-heading mb-1">Your reply</label>
             <textarea class="form-control sq-lined mb-1" id="chat-message" name="message" rows="3" maxlength="500" aria-describedby="chat-privacy" placeholder="Write in English. Enter sends, Shift+Enter adds a new line."></textarea>
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">

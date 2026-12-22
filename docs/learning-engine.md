@@ -87,18 +87,20 @@ oradan açıklar (#120).
 
 ### Seviye testinden başlangıç puanı (#120)
 
-Seviye testi ([placement-test.md](placement-test.md)) her beceri için iki soru sorar. Sonuç, becerinin
-başlangıç puanı olur (PLACEMENT_START_SCORES):
+Seviye testi ([placement-test.md](placement-test.md)) her beceri için 3 soru sorar (kelime kullanımı
+için 4). Sonuç, becerinin başlangıç puanı olur: `30 + 40 × doğru / toplam` (`PLACEMENT_START_SCORES`,
+`placement_start_score()`):
 
 | Doğru | Başlangıç puanı |
 |---|---|
-| 0 / 2 | 30 |
-| 1 / 2 | 50 |
-| 2 / 2 | 70 |
+| 0 / 3 | 30 |
+| 1 / 3 | 43 |
+| 2 / 3 | 57 |
+| 3 / 3 | 70 |
 
-- İki soru zayıf bir kanıttır: puan ortaya yakın kalır, test tek başına bir beceriyi `strong` yapmaz ve
+- Üç dört soru zayıf bir kanıttır: puan ortaya yakın kalır, test tek başına bir beceriyi `strong` yapmaz ve
   başlangıç puanı pratikle birlikte söner.
-- Sonuç yalnızca **henüz pratik yapılmamış** becerilere işlenir. Oyuncunun kendi cümleleri iki sorudan
+- Sonuç yalnızca **henüz pratik yapılmamış** becerilere işlenir. Oyuncunun kendi cümleleri birkaç sorudan
   daha iyi bir kanıttır ve test tekrarlanarak puan yükseltilemez. O ana kadar en son test geçerlidir.
 - Durum ilk mesaja kadar `not_practised` kalır; testte zayıf çıkan beceri, pratik
   yapılmamış beceriler arasında hedef sıralamasında önce gelir. Oyuncunun kendi mesajlarında görülen bir

@@ -170,8 +170,7 @@ rutinini ya da günlük düzenini anlat; müşteri asistanının her gün ne yap
 müşterinin tur, fiyat ya da tarih sorusunu cevapla.
 
 Mülakat ödülü Olivia'ya her zaman +10 güven verdiği için bu görevde ayrıca güven eşiği yoktur.
-Eşik koyulsaydı Quest Journal'daki kilit gerekçesi güven puanını gösterirdi; güven oyuncuya
-sayı olarak gösterilmez.
+Güven puanını oyuncu dashboard'daki "People you know" panelinde görür.
 
 **Karar · `late_customer`:** Kapanışa beş dakika kala treni iptal olmuş yorgun bir yolcu gelir.
 - _Stay a little longer and help the traveller book a new ticket._ → `helped_late_customer`,

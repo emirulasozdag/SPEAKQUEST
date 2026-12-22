@@ -9,6 +9,7 @@ is left, and a retry that could not finish in time is not tried. One player mess
 longer than its budget, however slow the provider is.
 """
 
+import http.client
 import json
 import logging
 import socket
@@ -61,14 +62,21 @@ Transport = Callable[[str, dict[str, str], bytes, float], tuple[int, bytes]]
 def urllib_transport(url: str, headers: dict[str, str], body: bytes, timeout: float) -> tuple[int, bytes]:
     request = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            return response.status, response.read()
-    except urllib.error.HTTPError as exc:
-        return exc.code, exc.read()
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return response.status, response.read()
+        except urllib.error.HTTPError as exc:
+            return exc.code, exc.read()
     except urllib.error.URLError as exc:
         if isinstance(exc.reason, (TimeoutError, socket.timeout)):
             raise TimeoutError from None
         raise AiError("network", type(exc.reason).__name__) from None
+    except TimeoutError:
+        raise
+    except (OSError, http.client.HTTPException) as exc:
+        # urllib wraps only what fails while sending: a connection that breaks while the answer is
+        # awaited or read arrives here as it is
+        raise AiError("network", type(exc).__name__) from None
 
 
 class GeminiClient:

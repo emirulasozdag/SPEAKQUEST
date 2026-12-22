@@ -12,7 +12,7 @@ import {
   startChat,
 } from "../api.js";
 import { chatIdFrom, chatStatusText, chatUrl, mistakesText, pastChatTitle, startBlockedText } from "../components/chat.js";
-import { conversationView } from "../components/conversation.js";
+import { conversationView, pendingTurn } from "../components/conversation.js";
 import { showAlert } from "../components/form.js";
 import { isPractice } from "../components/notebook.js";
 import { emptyNote } from "../components/page-state.js";
@@ -25,7 +25,6 @@ const loading = document.querySelector("#chat-loading");
 const alertBox = document.querySelector("#chat-alert");
 const content = document.querySelector("#chat-content");
 const conversation = document.querySelector("#conversation");
-const pendingBox = document.querySelector("#pending-turn");
 const form = document.querySelector("#chat-form");
 const input = document.querySelector("#chat-message");
 const counter = document.querySelector("#chat-count");
@@ -51,11 +50,20 @@ function portrait() {
   return image;
 }
 
+const pending = pendingTurn({
+  box: document.querySelector("#pending-turn"),
+  status: document.querySelector("#typing-status"),
+  npcName: () => state.chat?.npc_name,
+  portrait,
+});
+
 let view = null;
 
 function newView() {
-  // "Say it" in the chat shown until now has no place for its result any more
+  // "Say it" in the chat shown until now has no place for its result any more, and a line still being
+  // read would have no Stop button
   stopListening();
+  voice.stop();
   return conversationView({
     npcName: () => state.chat?.npc_name,
     portrait,
@@ -73,6 +81,27 @@ function newView() {
 function updateCounter() {
   counter.textContent = `${input.value.length} / ${input.maxLength}`;
 }
+
+// --- reading aloud: turned on in a quest's Voice section, and turned off here too ----------------
+
+const voiceNote = document.querySelector("#chat-voice");
+
+function showVoiceNote() {
+  const { listening, autoRead } = voice.settings;
+  voiceNote.hidden = !voice.supported || !(listening || autoRead);
+  document.querySelector("#chat-voice-text").textContent = listening
+    ? "Listening mode is on: you hear a new reply before you read it."
+    : "New replies are read aloud.";
+}
+
+document.querySelector("#chat-voice-off").addEventListener("click", () => {
+  voice.update({ listening: false, autoRead: false });
+  voice.stop();
+  view.showHeardText();
+  showVoiceNote();
+  // The button is gone
+  input.focus();
+});
 
 // --- the left page: who to talk to, and past chats --------------------------------------------
 
@@ -222,6 +251,8 @@ function setBusy(busy) {
   sendButton.disabled = busy;
   endButton.disabled = busy;
   input.readOnly = busy;
+  // These write into the reply box, which is cleared when the answer arrives
+  conversation.querySelectorAll(".sq-rewrite").forEach((button) => (button.disabled = busy));
   content.setAttribute("aria-busy", String(busy));
 }
 
@@ -261,7 +292,7 @@ function closeChatView() {
   state.practiceSentence = null;
   updateCounter();
   history.replaceState(null, "", "/pages/chat.html");
-  clearPending();
+  pending.clear();
   retryBox.hidden = true;
   document.querySelector("#chat-view").hidden = true;
   document.querySelector("#chat-placeholder").hidden = false;
@@ -291,7 +322,7 @@ async function openChat(chatId, { focus = true } = {}) {
   state.chat = detail.chat;
   view = newView();
   history.replaceState(null, "", chatUrl(chatId));
-  clearPending();
+  pending.clear();
   retryBox.hidden = true;
   document.querySelector("#chat-placeholder").hidden = true;
   document.querySelector("#chat-view").hidden = false;
@@ -323,16 +354,6 @@ function beginChat(partner, topic, button) {
       refreshLeftPageSoon();
     }
   });
-}
-
-function showPending(text) {
-  pendingBox.replaceChildren(view.playerBubble(text));
-  pendingBox.hidden = false;
-}
-
-function clearPending() {
-  pendingBox.hidden = true;
-  pendingBox.replaceChildren();
 }
 
 const CHAT_GONE = "This chat no longer exists, for example because the game was reset.";
@@ -372,7 +393,30 @@ async function showStoredChat(chatId, note = null) {
   return result;
 }
 
+// The last answer has just arrived: the chat stays as it is, with the goodbye still being read, and
+// its summary is added under it
+async function showEnding(chatId) {
+  let detail;
+  try {
+    detail = await getChat(chatId);
+  } catch {
+    // Reading the whole chat back says what is wrong
+    await showStoredChat(chatId);
+    return;
+  }
+  state.chat = detail.chat;
+  showHeader(detail.chat);
+  // An ended chat cannot be written on again
+  conversation.querySelectorAll(".sq-rewrite").forEach((button) => button.remove());
+  showSummary(detail.summary);
+  refreshLeftPageSoon();
+  document.querySelector("#chat-summary-title").focus();
+}
+
 async function sendCurrentMessage() {
+  // The reply comes later, and may then be read aloud: browsers allow that only from the click or key
+  // itself, so this comes before anything that waits
+  voice.unlock();
   if (state.busy || state.chat?.status !== "active") return;
   const message = input.value.trim();
   if (!message) {
@@ -389,10 +433,11 @@ async function sendMessage(message) {
   const sentBefore = state.chat.player_messages;
   alertBox.hidden = true;
   retryBox.hidden = true;
-  showPending(message);
+  sendButton.textContent = "Sending…";
+  pending.show(view.playerBubble(message));
   try {
     const turn = await sendChatMessage(chatId, message, isPractice(message, state.practiceSentence));
-    clearPending();
+    pending.clear();
     if (turn.status !== "ok") {
       if (turn.chat.status !== "active") {
         // The chat ended meanwhile (another tab, a quest started): nothing was sent
@@ -425,12 +470,11 @@ async function sendMessage(message) {
     state.practiceSentence = null;
     updateCounter();
     if (turn.chat.status !== "active") {
-      // The goodbye has been said: read the stored chat back for its summary
       setOpen(false);
-      await showStoredChat(chatId);
+      await showEnding(chatId);
     }
   } catch (error) {
-    clearPending();
+    pending.clear();
     if (error instanceof ApiError && (error.status === 409 || error.status === 404)) {
       // The chat ended, changed or is gone (a quest was started, another tab, a reset): show what
       // is stored first, then why nothing was saved
@@ -440,6 +484,8 @@ async function sendMessage(message) {
     } else {
       handleApiError(error);
     }
+  } finally {
+    sendButton.textContent = "Send";
   }
 }
 
@@ -462,8 +508,6 @@ function endChat() {
 }
 
 form.addEventListener("submit", (event) => {
-  // The reply comes later, and may then be read aloud
-  voice.unlock();
   event.preventDefault();
   sendCurrentMessage();
 });
@@ -499,4 +543,5 @@ async function loadPage() {
   }
 }
 
+showVoiceNote();
 loadPage();

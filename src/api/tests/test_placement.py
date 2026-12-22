@@ -2,11 +2,13 @@
 
 import copy
 import json
+import time
 
 import pytest
 from pydantic import ValidationError
 
 from app.content.schema import CONTENT_DIR, PlacementTest, load_placement
+from app.core.config import get_settings
 from app.engines.categories import SkillCategory
 from app.engines.placement import ScoredQuestion, score_placement
 from app.main import app
@@ -190,6 +192,14 @@ def test_an_unusable_answer_means_no_writing_level(replies):
     assert assess_writing(FakeAiClient(*replies), TASK, TEXT, 600) is None
 
 
+def test_both_questions_to_the_ai_share_one_deadline():
+    fake = FakeAiClient("not json", writing_reply("B1"))
+
+    assess_writing(fake, TASK, TEXT, 600, deadline=1234.5)
+
+    assert fake.deadlines == [1234.5, 1234.5]
+
+
 def test_without_an_ai_client_the_writing_is_not_checked():
     assert assess_writing(None, TASK, TEXT, 600) is None
 
@@ -268,6 +278,25 @@ def test_when_the_ai_is_down_the_questions_decide_and_the_player_is_told(client,
     assert body["suggested_level"] == "A2"
     assert body["writing_checked"] is False
     assert "could not be checked" in body["writing_note"]
+
+
+def test_the_writing_check_has_the_time_limit_of_a_message_and_holds_no_connection(client, headers, db_session):
+    class WatchingClient(FakeAiClient):
+        def complete(self, system, user, deadline=None):
+            in_transaction.append(db_session.in_transaction())
+            return super().complete(system, user, deadline)
+
+    in_transaction = []
+    fake = WatchingClient("not json", writing_reply("B1"))
+    app.dependency_overrides[get_ai_client] = lambda: fake
+
+    before = time.monotonic()
+    response = submit(client, headers, answers_with(A1_IDS + A2_IDS + B1_IDS[:1]), TEXT)
+
+    assert response.json()["writing_checked"] is True
+    assert in_transaction == [False, False]
+    budget = get_settings().ai_message_budget_seconds
+    assert all(before + budget <= deadline <= time.monotonic() + budget for deadline in fake.deadlines)
 
 
 @pytest.mark.parametrize(

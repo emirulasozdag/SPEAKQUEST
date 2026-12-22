@@ -19,7 +19,7 @@ import { decisionPanelVisible, reactionParts } from "../components/story-view.js
 import { clearDraft, loadDraft, saveDraft } from "../components/draft.js";
 import { createDictation, createSpeaker, stopListening, voiceLabel } from "../components/voice.js";
 import { reducedMotion, wordCard } from "../components/word-card.js";
-import { conversationView } from "../components/conversation.js";
+import { conversationView, pendingTurn } from "../components/conversation.js";
 import { showAlert } from "../components/form.js";
 import { ACTION } from "../components/actions.js";
 import { nextStep, showCelebration } from "../components/celebration.js";
@@ -40,8 +40,6 @@ const alertBox = document.querySelector("#dialogue-alert");
 const emptyBox = document.querySelector("#dialogue-empty");
 const content = document.querySelector("#dialogue-content");
 const conversation = document.querySelector("#conversation");
-const pendingBox = document.querySelector("#pending-turn");
-const typingStatus = document.querySelector("#typing-status");
 const form = document.querySelector("#message-form");
 const input = document.querySelector("#player-message");
 const counter = document.querySelector("#message-count");
@@ -105,10 +103,6 @@ const view = conversationView({
 });
 const { npcBubble, newNpcBubble, playerBubble, playerLine, feedbackBlock, correctionList } = view;
 
-// A reply slower than this is still normal (the AI has up to 30 seconds), so the page says so
-const SLOW_REPLY_MS = 8000;
-let slowTimer;
-
 function npcPortrait() {
   const portrait = document.createElement("img");
   portrait.className = `sq-portrait sq-portrait-sm sq-${state.quest.location_slug}`;
@@ -117,39 +111,12 @@ function npcPortrait() {
   return portrait;
 }
 
-// The player's line and "Alex is writing…" while the answer is on its way. Only a preview: it is
-// removed whatever the answer is, so nothing the server has not confirmed stays in the conversation.
-function showPending(text) {
-  const name = state.npc?.name ?? "Character";
-  const row = document.createElement("div");
-  row.className = "sq-bubble-row";
-  // Screen readers hear it once, from the status line
-  row.setAttribute("aria-hidden", "true");
-  const bubble = document.createElement("div");
-  bubble.className = "sq-bubble sq-bubble-npc sq-typing";
-  const words = document.createElement("span");
-  words.textContent = `${name} is writing…`;
-  const dots = document.createElement("span");
-  dots.className = "sq-typing-dots";
-  dots.append(...[1, 2, 3].map(() => document.createElement("span")));
-  bubble.append(words, dots);
-  row.append(npcPortrait(), bubble);
-
-  pendingBox.replaceChildren(playerBubble(text), row);
-  pendingBox.hidden = false;
-  typingStatus.textContent = `${name} is writing…`;
-  slowTimer = window.setTimeout(() => {
-    words.textContent = `Still thinking… ${name} sometimes needs a little longer.`;
-  }, SLOW_REPLY_MS);
-  pendingBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
-}
-
-function clearPending() {
-  window.clearTimeout(slowTimer);
-  pendingBox.hidden = true;
-  pendingBox.replaceChildren();
-  typingStatus.textContent = "";
-}
+const pending = pendingTurn({
+  box: document.querySelector("#pending-turn"),
+  status: document.querySelector("#typing-status"),
+  npcName: () => state.npc?.name,
+  portrait: npcPortrait,
+});
 
 function addTurn(turn) {
   const line = playerLine(turn.player_message.text, turn.corrections);
@@ -176,7 +143,6 @@ function showHistory(messages) {
   }
   const last = messages.findLast((message) => message.role === "player");
   if (last) helpWhenUnclear(last.communication_success !== false);
-  scrollToLatest();
 }
 
 // newlyMet: the goals the last message met for the first time; their tick is drawn in once
@@ -357,7 +323,8 @@ function lockConversation(note) {
 
 function setSending(sending) {
   state.sending = sending;
-  sendButton.disabled = sending;
+  // A quest found to be over (another tab) stays closed for writing
+  sendButton.disabled = sending || state.finished;
   sendButton.textContent = sending ? "Sending…" : "Send";
   sendButton.setAttribute("aria-busy", String(sending));
   input.readOnly = sending;
@@ -368,6 +335,9 @@ function setSending(sending) {
 }
 
 async function sendCurrentMessage() {
+  // The reply comes later, and may then be read aloud: browsers allow that only from the click or key
+  // itself, so this comes before anything that waits
+  voice.unlock();
   const message = input.value.trim();
   if (state.sending || state.finished) return;
   if (!message) {
@@ -381,10 +351,10 @@ async function sendCurrentMessage() {
   setSending(true);
   dictation.stop();
   keepDraft(true);
-  showPending(message);
+  pending.show(playerBubble(message));
   try {
     const turn = await sendDialogueMessage(message, isPractice(message, state.practiceSentence));
-    clearPending();
+    pending.clear();
     if (turn.status === "ai_unavailable") {
       // Nothing was saved, so the text stays in the box and can be sent again
       keepDraft();
@@ -396,6 +366,12 @@ async function sendCurrentMessage() {
       retryBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
       return;
     }
+    if (turn.quest_id !== state.quest.id) {
+      // Another quest was started in another tab, and its character got the message: go there
+      clearDraft(playerId, state.quest.id);
+      window.location.replace(dialogueUrl(turn.quest_id));
+      return;
+    }
     input.value = "";
     state.practiceSentence = null;
     replyChanged();
@@ -405,7 +381,7 @@ async function sendCurrentMessage() {
     showObjectives(turn.objectives, turn.newly_met);
     announceBadges(turn.badges_earned);
   } catch (error) {
-    clearPending();
+    pending.clear();
     // Without an answer (status 0) the server may still have the message; a refusal means it has not
     if (error instanceof ApiError && error.status !== 0) keepDraft();
     if (error instanceof ApiError && error.status !== 0 && error.status !== 401) {
@@ -523,6 +499,7 @@ async function goOn(next, button) {
     window.location.assign("/pages/dashboard.html");
     return;
   }
+  document.querySelector("#celebration-problem").hidden = true;
   button.disabled = true;
   button.textContent = "Starting…";
   try {
@@ -531,7 +508,18 @@ async function goOn(next, button) {
   } catch (error) {
     // For example, the quest was started in another tab: the dashboard shows where things stand
     if (error instanceof ApiError && error.status === 409) window.location.assign("/pages/dashboard.html");
-    else handleApiError(error);
+    else {
+      button.disabled = false;
+      button.textContent = next.label;
+      if (error instanceof ApiError && error.status === 401) {
+        handleApiError(error);
+        return;
+      }
+      // Inside the window: a toast would be hidden behind it
+      const problem = document.querySelector("#celebration-problem");
+      problem.textContent = "The quest could not be started. Please try again.";
+      problem.hidden = false;
+    }
   }
 }
 
@@ -677,6 +665,9 @@ async function loadDialogue() {
       await showSummary();
     }
     content.hidden = false;
+    // Only now can the page scroll. A conversation the player is in goes on at its last line; one
+    // that is over is read from the top.
+    if (isActive && history.messages.some((message) => message.role === "player")) scrollToLatest();
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       showEmpty("This conversation could not be found. Start a quest from the city map.");
@@ -766,8 +757,6 @@ window.addEventListener("pagehide", () => {
 });
 
 form.addEventListener("submit", (event) => {
-  // The reply comes later, and may then be read aloud
-  voice.unlock();
   event.preventDefault();
   sendCurrentMessage();
 });
