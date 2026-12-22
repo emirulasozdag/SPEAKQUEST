@@ -1,0 +1,269 @@
+[
+  {
+    "id": "pr_b2_01",
+    "type": "choice",
+    "sentence": "The new rules will come ___ effect next month.",
+    "answer": "into",
+    "distractors": ["in", "to", "on"],
+    "explanation": "Come into effect means start to be used. Rules that are already used are in effect.",
+    "explanation_tr": "Come into effect yürürlüğe girmek demektir. Yürürlükte olan kurallar için in effect denir."
+  },
+  {
+    "id": "pr_b2_02",
+    "type": "choice",
+    "sentence": "She got the job ___ her lack of experience.",
+    "answer": "despite",
+    "distractors": ["although", "in spite", "however"],
+    "explanation": "Despite comes before a noun. Although needs a clause, and in spite needs of.",
+    "explanation_tr": "Despite bir isimden önce gelir. Although cümlecik ister, in spite ise of ister."
+  },
+  {
+    "id": "pr_b2_03",
+    "type": "choice",
+    "sentence": "He was accused ___ stealing the documents.",
+    "answer": "of",
+    "distractors": ["for", "with", "about"],
+    "explanation": "You are accused of something, but charged with it.",
+    "explanation_tr": "Suçlanmak accused of, resmen itham edilmek charged with ile söylenir."
+  },
+  {
+    "id": "pr_b2_04",
+    "type": "choice",
+    "sentence": "There has been a sharp rise ___ rents this year.",
+    "answer": "in",
+    "distractors": ["on", "at", "from"],
+    "explanation": "A rise or a fall in something: in shows what is changing.",
+    "explanation_tr": "A rise ya da a fall'dan sonra gelen in, neyin değiştiğini gösterir."
+  },
+  {
+    "id": "pr_b2_05",
+    "type": "choice",
+    "sentence": "The council is ___ pressure to repair the bridge.",
+    "answer": "under",
+    "distractors": ["in", "on", "below"],
+    "explanation": "Say under pressure when somebody is being pushed to act.",
+    "explanation_tr": "Biri harekete geçmeye zorlanıyorsa under pressure denir."
+  },
+  {
+    "id": "pr_b2_06",
+    "type": "choice",
+    "sentence": "The room was far ___ clean.",
+    "answer": "from",
+    "distractors": ["of", "off", "to"],
+    "explanation": "Far from clean means not clean at all.",
+    "explanation_tr": "Far from clean \"hiç de temiz değil\" demektir."
+  },
+  {
+    "id": "pr_b2_07",
+    "type": "choice",
+    "sentence": "Dogs are not allowed, ___ the exception of guide dogs.",
+    "answer": "with",
+    "distractors": ["by", "in", "for"],
+    "explanation": "The fixed phrase is with the exception of, which means except for.",
+    "explanation_tr": "Kalıp with the exception of biçimindedir ve \"dışında\" anlamına gelir."
+  },
+  {
+    "id": "pr_b2_08",
+    "type": "choice",
+    "sentence": "By chance I ran ___ an old friend at the airport.",
+    "answer": "into",
+    "distractors": ["onto", "for", "of"],
+    "explanation": "Run into somebody means meet them by chance.",
+    "explanation_tr": "Run into somebody, biriyle tesadüfen karşılaşmak demektir."
+  },
+  {
+    "id": "pr_b2_09",
+    "type": "gap",
+    "sentence": "Nobody could ___ a better idea at yesterday's meeting, so we kept the old plan.",
+    "hint": "(come up)",
+    "answer": "come up with",
+    "explanation": "Come up with an idea means think of it.",
+    "explanation_tr": "Come up with an idea, bir fikir bulmak demektir; with olmadan bu anlamı vermez."
+  },
+  {
+    "id": "pr_b2_10",
+    "type": "gap",
+    "sentence": "After a week of careful thought, she decided ___ accepting the offer and sent a polite refusal.",
+    "hint": "(against, of or at)",
+    "answer": "against",
+    "explanation": "Decide against something means decide not to do it. Against is a preposition, so the verb after it takes -ing.",
+    "explanation_tr": "Decide against, bir şeyi yapmamaya karar vermek demektir. Against bir edattır, bu yüzden ardından gelen fiil -ing alır."
+  },
+  {
+    "id": "pr_b2_11",
+    "type": "gap",
+    "sentence": "Are you aware ___ the risks?",
+    "hint": "(one preposition)",
+    "answer": "of",
+    "explanation": "Aware goes with of: aware of the risks.",
+    "explanation_tr": "Aware, of ile kullanılır: aware of the risks."
+  },
+  {
+    "id": "pr_b2_12",
+    "type": "gap",
+    "sentence": "The company is ___ a new office manager.",
+    "hint": "(search)",
+    "answer": "searching for",
+    "also": ["in search of"],
+    "explanation": "You search for the person you want to find. In search of has the same meaning.",
+    "explanation_tr": "Bulunmak istenen kişi için search for denir. In search of da aynı anlamdadır."
+  },
+  {
+    "id": "pr_b2_13",
+    "type": "gap",
+    "sentence": "Two of the doctors specialise ___ sports injuries.",
+    "hint": "(one preposition)",
+    "answer": "in",
+    "explanation": "Specialise goes with in: specialise in sports injuries.",
+    "explanation_tr": "Specialise, in ile kullanılır: specialise in sports injuries."
+  },
+  {
+    "id": "pr_b2_14",
+    "type": "gap",
+    "sentence": "I object ___ being treated like a child.",
+    "hint": "(one preposition)",
+    "answer": "to",
+    "explanation": "In object to, to is a preposition. A verb after it takes -ing: object to being treated.",
+    "explanation_tr": "Object to içindeki to bir edattır. Ardından fiil gelirse -ing alır: object to being treated."
+  },
+  {
+    "id": "pr_b2_15",
+    "type": "gap",
+    "sentence": "The storm resulted ___ long delays at every station.",
+    "hint": "(one preposition)",
+    "answer": "in",
+    "explanation": "Result in is followed by the effect; result from is followed by the cause.",
+    "explanation_tr": "Result in'den sonra sonuç, result from'dan sonra neden gelir."
+  },
+  {
+    "id": "pr_b2_16",
+    "type": "gap",
+    "sentence": "He has a talent ___ making people laugh.",
+    "hint": "(one preposition)",
+    "answer": "for",
+    "explanation": "Talent goes with for, and the verb after it takes -ing.",
+    "explanation_tr": "Talent, for ile kullanılır; ardından gelen fiil -ing alır."
+  },
+  {
+    "id": "pr_b2_17",
+    "type": "order",
+    "answer": "On behalf of the team I thank you.",
+    "also": ["I thank you on behalf of the team.", "I on behalf of the team thank you."],
+    "explanation": "On behalf of means in the name of. The phrase usually stands at the start or at the end.",
+    "explanation_tr": "On behalf of \"adına\" demektir. Bu bölüm genellikle başta ya da sonda durur."
+  },
+  {
+    "id": "pr_b2_18",
+    "type": "order",
+    "answer": "To what extent do you agree?",
+    "also": ["Do you agree to what extent?", "You do agree to what extent?"],
+    "explanation": "To what extent means how far or how much. It usually comes first; at the end, it asks somebody to repeat or explain what they said.",
+    "explanation_tr": "To what extent \"ne ölçüde\" demektir. Genellikle başta durur; sonda durursa karşıdakinin söylediğini yeniden sorar."
+  },
+  {
+    "id": "pr_b2_19",
+    "type": "order",
+    "answer": "She is used to working at night.",
+    "also": ["At night she is used to working.", "Working at night she is used to."],
+    "explanation": "Be used to means find something normal. To is a preposition here, so the verb takes -ing.",
+    "explanation_tr": "Be used to alışkın olmak demektir. Buradaki to bir edattır, bu yüzden fiil -ing alır."
+  },
+  {
+    "id": "pr_b2_20",
+    "type": "order",
+    "answer": "The man he was talking to left.",
+    "also": ["He was left talking to the man."],
+    "explanation": "Here the man left, and \"he was talking to\" says which man. In \"He was left talking to the man\", the others went and he stayed with the man.",
+    "explanation_tr": "Burada giden, onun konuştuğu adamdır. \"He was left talking to the man\" ise ötekiler gidince onun adamla konuşmaya devam ettiğini anlatır."
+  },
+  {
+    "id": "pr_b2_21",
+    "type": "order",
+    "answer": "In spite of the noise we slept.",
+    "also": ["We slept in spite of the noise.", "We, in spite of the noise, slept."],
+    "explanation": "In spite of means despite. This part usually comes first or last; in the middle it is unusual, but possible.",
+    "explanation_tr": "In spite of \"-e rağmen\" demektir. Bu bölüm genellikle başta ya da sonda durur; ortada seyrek görülür ama olabilir."
+  },
+  {
+    "id": "pr_b2_22",
+    "type": "order",
+    "answer": "It is beyond my control now.",
+    "also": ["It is now beyond my control.", "Now it is beyond my control.", "It now is beyond my control."],
+    "explanation": "Beyond my control means that I cannot change it. Now can stand in several places in the sentence.",
+    "explanation_tr": "Beyond my control \"elimde değil\" demektir. Now cümlede birkaç ayrı yerde durabilir."
+  },
+  {
+    "id": "pr_b2_23",
+    "type": "order",
+    "answer": "Apart from Rosa everyone was late.",
+    "also": ["Everyone was late apart from Rosa.", "Everyone apart from Rosa was late."],
+    "explanation": "Here apart from means except for: Rosa was not late. In other sentences it can also mean \"as well as\".",
+    "explanation_tr": "Burada apart from \"dışında\" demektir: Rosa geç kalmamıştır. Başka cümlelerde \"yanı sıra\" anlamına da gelebilir."
+  },
+  {
+    "id": "pr_b2_24",
+    "type": "fix",
+    "sentence": "Despite of the rain, we went out.",
+    "mistake": "Despite of",
+    "answer": "Despite",
+    "also": ["In spite of", "Notwithstanding", "Even with", "For all", "Regardless of"],
+    "explanation": "Despite takes no of, but in spite of needs it. Regardless of the rain is right too: the rain did not change our plan.",
+    "explanation_tr": "Despite of almaz, in spite of ise of ile kullanılır. Regardless of the rain de doğrudur: yağmur kararımızı değiştirmemiştir."
+  },
+  {
+    "id": "pr_b2_25",
+    "type": "fix",
+    "sentence": "He has no intention at selling the house.",
+    "mistake": "at",
+    "answer": "of",
+    "explanation": "The usual phrase is have no intention of doing something: he does not plan to sell the house.",
+    "explanation_tr": "Yaygın kalıp have no intention of doing something biçimindedir: evi satmaya niyeti yoktur."
+  },
+  {
+    "id": "pr_b2_26",
+    "type": "fix",
+    "sentence": "She was deprived from sleep for two days.",
+    "mistake": "from",
+    "answer": "of",
+    "explanation": "Deprive somebody of something means take it away from them.",
+    "explanation_tr": "Deprive somebody of something, birini bir şeyden yoksun bırakmak demektir."
+  },
+  {
+    "id": "pr_b2_27",
+    "type": "fix",
+    "sentence": "The reason of the delay is still unclear.",
+    "mistake": "of",
+    "answer": "for",
+    "also": ["behind"],
+    "explanation": "Say the reason for something. The reason behind it is right too. Cause goes with of: the cause of the delay.",
+    "explanation_tr": "Bir şeyin nedeni the reason for ile söylenir; the reason behind da doğrudur. Cause ise of ile kullanılır: the cause of the delay."
+  },
+  {
+    "id": "pr_b2_28",
+    "type": "fix",
+    "sentence": "I'd like to comment the second point.",
+    "mistake": "comment",
+    "answer": "comment on",
+    "also": ["comment upon", "comment about"],
+    "explanation": "The usual phrase is comment on something. Comment upon is more formal, and comment about is possible too.",
+    "explanation_tr": "Bir konuda yorum yapmanın yaygın kalıbı comment on biçimidir. Comment upon daha resmîdir; comment about da kullanılabilir."
+  },
+  {
+    "id": "pr_b2_29",
+    "type": "fix",
+    "sentence": "The two sides have a lot on common.",
+    "mistake": "on",
+    "answer": "in",
+    "explanation": "The fixed phrase is have something in common.",
+    "explanation_tr": "Kalıp have something in common biçimindedir."
+  },
+  {
+    "id": "pr_b2_30",
+    "type": "fix",
+    "sentence": "They are capable to do it alone.",
+    "mistake": "to do",
+    "answer": "of doing",
+    "explanation": "Capable is followed by of + -ing. Able is followed by to + verb.",
+    "explanation_tr": "Capable'dan sonra of + -ing, able'dan sonra ise to + fiil gelir."
+  }
+]

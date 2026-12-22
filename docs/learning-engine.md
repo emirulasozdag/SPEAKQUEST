@@ -248,8 +248,8 @@ sonucundan açılır.
 Oyuncu bir beceriyi, seçtiği seviyede 10 soruluk kısa turlarla çalışır. Kurallar
 `src/api/app/engines/exercises.py` içindedir; saf Python'dur ve yapay zekâ çağırmaz, yani AI kapalıyken de
 çalışır. Soruları ekip yazar: `src/api/app/content/exercises/<beceri>_<seviye>.json`, her dosyada 30 soru.
-Bir beceri, dört seviyesinin dosyası da varsa atölyede açılır. Şu an Present Simple, Past Simple ve
-Question Formation açıktır (360 soru).
+Bir beceri, dört seviyesinin dosyası da varsa atölyede açılır. Beş becerinin
+beşi de açıktır (600 soru).
 
 | Tür | Oyuncu ne yapar | Doğru sayılan |
 |---|---|---|

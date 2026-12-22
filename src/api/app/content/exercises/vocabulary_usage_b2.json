@@ -1,0 +1,265 @@
+[
+  {
+    "id": "vu_b2_01",
+    "type": "choice",
+    "sentence": "The decision had far-reaching ___.",
+    "answer": "consequences",
+    "distractors": ["sequences", "sequels", "subsequences"],
+    "explanation": "Consequences are the results of something. A sequence is an order of things.",
+    "explanation_tr": "Consequences bir şeyin sonuçlarıdır. Sequence ise sıra ya da dizi demektir."
+  },
+  {
+    "id": "vu_b2_02",
+    "type": "choice",
+    "sentence": "The minister refused to ___ on the rumours.",
+    "answer": "comment",
+    "distractors": ["mention", "discuss", "say"],
+    "explanation": "Comment goes with on. Mention and discuss take a direct object: mention the rumours, discuss the rumours.",
+    "explanation_tr": "Comment, on ile kullanılır. Mention ve discuss doğrudan nesne alır: mention the rumours, discuss the rumours."
+  },
+  {
+    "id": "vu_b2_03",
+    "type": "choice",
+    "sentence": "He has a ___ knowledge of local history.",
+    "answer": "thorough",
+    "distractors": ["through", "throughout", "though"],
+    "explanation": "Thorough means complete and careful. The other words only look like it.",
+    "explanation_tr": "Thorough eksiksiz ve ayrıntılı demektir. Öteki kelimeler ona yalnız yazılışça benzer."
+  },
+  {
+    "id": "vu_b2_04",
+    "type": "choice",
+    "sentence": "The talks broke ___ after only two days.",
+    "answer": "down",
+    "distractors": ["over", "along", "across"],
+    "explanation": "Talks break down when they fail.",
+    "explanation_tr": "Görüşmelerin sonuçsuz kalması break down ile söylenir."
+  },
+  {
+    "id": "vu_b2_05",
+    "type": "choice",
+    "sentence": "The evidence was ___, so the case was dropped.",
+    "answer": "inconclusive",
+    "distractors": ["inconsiderate", "incapable", "unconscious"],
+    "explanation": "Inconclusive evidence is not clear or strong enough to decide with certainty.",
+    "explanation_tr": "Inconclusive evidence, kesin bir sonuca varmak için yeterince açık ya da güçlü olmayan kanıttır."
+  },
+  {
+    "id": "vu_b2_06",
+    "type": "choice",
+    "sentence": "It ___ to me later that I had left the gas on.",
+    "answer": "occurred",
+    "distractors": ["happened", "remembered", "realised"],
+    "explanation": "It occurred to me means that the thought came into my mind.",
+    "explanation_tr": "It occurred to me \"aklıma geldi\" demektir."
+  },
+  {
+    "id": "vu_b2_07",
+    "type": "choice",
+    "sentence": "Every company has to ___ with the new safety rules.",
+    "answer": "comply",
+    "distractors": ["obey", "follow", "respect"],
+    "explanation": "You comply with a rule, but obey, follow or respect it without with.",
+    "explanation_tr": "Kurala uymak anlamında yalnız comply, with ister; obey, follow ve respect doğrudan nesne alır."
+  },
+  {
+    "id": "vu_b2_08",
+    "type": "choice",
+    "sentence": "The two reports ___ to the same conclusion.",
+    "answer": "come",
+    "distractors": ["arrive", "reach", "achieve"],
+    "explanation": "Say come to, arrive at or reach a conclusion. Only come fits before to.",
+    "explanation_tr": "Sonuca varmak come to, arrive at ya da reach a conclusion ile söylenir. Boşluktan sonra to geldiği için yalnız come uyar."
+  },
+  {
+    "id": "vu_b2_09",
+    "type": "gap",
+    "sentence": "There was a significant ___ in complaints last year.",
+    "hint": "(reduce)",
+    "answer": "reduction",
+    "explanation": "After a and an adjective you need the noun: reduction.",
+    "explanation_tr": "A ve sıfattan sonra isim gerekir: reduction."
+  },
+  {
+    "id": "vu_b2_10",
+    "type": "gap",
+    "sentence": "His explanation was completely ___, so nobody believed him.",
+    "hint": "(convince)",
+    "answer": "unconvincing",
+    "explanation": "Nobody believed him, so the adjective needs un-: unconvincing.",
+    "explanation_tr": "Kimse inanmamıştır, bu yüzden sıfat un- alır: unconvincing."
+  },
+  {
+    "id": "vu_b2_11",
+    "type": "gap",
+    "sentence": "The kettle was broken, so the shop sent me a ___ the next day.",
+    "hint": "(replace)",
+    "answer": "replacement",
+    "explanation": "A replacement is a thing that takes the place of the old one.",
+    "explanation_tr": "Replacement eskisinin yerine verilen üründür. Boşluktan önce a olduğu için isim gerekir."
+  },
+  {
+    "id": "vu_b2_12",
+    "type": "gap",
+    "sentence": "Her work has been of an ___ high standard this year.",
+    "hint": "(exception)",
+    "answer": "exceptionally",
+    "explanation": "The word describes the adjective high, so you need the adverb.",
+    "explanation_tr": "Kelime high sıfatını niteler, bu yüzden zarf gerekir: exceptionally."
+  },
+  {
+    "id": "vu_b2_13",
+    "type": "gap",
+    "sentence": "Despite months of investigation, the cause of the fire remains ___.",
+    "hint": "(know, one negative adjective)",
+    "answer": "unknown",
+    "explanation": "Nobody has found out what caused the fire, so the cause is unknown.",
+    "explanation_tr": "Yangına neyin yol açtığı bulunamamıştır, yani neden bilinmemektedir: unknown."
+  },
+  {
+    "id": "vu_b2_14",
+    "type": "gap",
+    "sentence": "We need to ___ the risks before we sign the contract.",
+    "hint": "(assessment)",
+    "answer": "assess",
+    "explanation": "After need to comes the verb: assess.",
+    "explanation_tr": "Need to'dan sonra fiil gelir: assess, yani değerlendirmek."
+  },
+  {
+    "id": "vu_b2_15",
+    "type": "gap",
+    "sentence": "The council has finally ___ to pressure and reopened the library.",
+    "hint": "(give in)",
+    "answer": "given in",
+    "explanation": "Give in to pressure means stop refusing. After has, use given.",
+    "explanation_tr": "Give in to pressure baskıya boyun eğmek demektir. Has'ten sonra given kullanılır."
+  },
+  {
+    "id": "vu_b2_16",
+    "type": "gap",
+    "sentence": "Owing to a ___ of staff, two lines are closed today.",
+    "hint": "(short)",
+    "answer": "shortage",
+    "also": ["shortfall"],
+    "explanation": "A shortage or a shortfall of staff means that there are fewer workers than you need.",
+    "explanation_tr": "Shortage of staff ve shortfall of staff, gerekenden az personel olması demektir."
+  },
+  {
+    "id": "vu_b2_17",
+    "type": "order",
+    "answer": "The project fell behind schedule.",
+    "explanation": "Fall behind schedule means make slower progress than planned.",
+    "explanation_tr": "Fall behind schedule, planlanandan yavaş ilerleyip programın gerisinde kalmak demektir."
+  },
+  {
+    "id": "vu_b2_18",
+    "type": "order",
+    "answer": "She turned a blind eye to it.",
+    "explanation": "Turn a blind eye to something means know about it, but choose to do nothing.",
+    "explanation_tr": "Turn a blind eye to, bir şeyi bildiği hâlde bilerek görmezden gelmek demektir."
+  },
+  {
+    "id": "vu_b2_19",
+    "type": "order",
+    "answer": "His story doesn't add up.",
+    "explanation": "If a story doesn't add up, its parts do not fit together.",
+    "explanation_tr": "Doesn't add up \"tutarlı değil\" demektir: hikâyenin parçaları birbirine uymaz."
+  },
+  {
+    "id": "vu_b2_20",
+    "type": "order",
+    "answer": "They took advantage of the good weather.",
+    "also": ["They took good advantage of the weather."],
+    "explanation": "Take advantage of something means use it well for yourself. Good can describe the weather or the advantage.",
+    "explanation_tr": "Take advantage of bir şeyden yararlanmak demektir. Good hem weather hem de advantage kelimesini niteleyebilir."
+  },
+  {
+    "id": "vu_b2_21",
+    "type": "order",
+    "answer": "The rumour turned out to be true.",
+    "explanation": "Turn out to be says what people discover in the end: the rumour was true.",
+    "explanation_tr": "Turn out to be, bir şeyin aslında nasıl olduğunun sonradan anlaşılmasıdır: söylenti doğru çıkmıştır."
+  },
+  {
+    "id": "vu_b2_22",
+    "type": "order",
+    "answer": "We should take his age into account.",
+    "also": ["We should take into account his age.", "His age we should take into account."],
+    "explanation": "Take something into account means think about it when you decide. His age can come after take or after account, or first for special stress.",
+    "explanation_tr": "Take into account bir şeyi hesaba katmak demektir. His age take'ten ya da account'tan sonra gelir; özel vurgu için başa da alınabilir."
+  },
+  {
+    "id": "vu_b2_23",
+    "type": "order",
+    "answer": "It goes without saying that she's right.",
+    "explanation": "It goes without saying that … introduces something the speaker finds obvious: she is right.",
+    "explanation_tr": "It goes without saying that … ile çok açık bulunan bir şey söylenir: haklı olduğunu söylemeye gerek bile yok."
+  },
+  {
+    "id": "vu_b2_24",
+    "type": "fix",
+    "sentence": "Fuel prices have raised by ten per cent.",
+    "mistake": "raised",
+    "answer": "risen",
+    "also": ["been raised", "increased", "gone up", "climbed"],
+    "explanation": "Raise needs an object, so prices rise, increase, go up or climb. When somebody raises them, they have been raised.",
+    "explanation_tr": "Raise nesne ister; bu yüzden fiyatlar için rise, increase, go up ya da climb denir. Birileri artırdıysa have been raised de doğrudur."
+  },
+  {
+    "id": "vu_b2_25",
+    "type": "fix",
+    "sentence": "We want an economic car that uses very little petrol.",
+    "mistake": "economic",
+    "answer": "economical",
+    "also": ["efficient", "economy"],
+    "explanation": "Economical means using little fuel or money; efficient is right too. An economy car is a small, cheap one. Economic is usually about the economy.",
+    "explanation_tr": "Economical az yakıt ya da para harcayan demektir; efficient de doğrudur. Economy car küçük ve ucuz arabadır. Economic ise genellikle ekonomiyle ilgilidir."
+  },
+  {
+    "id": "vu_b2_26",
+    "type": "choice",
+    "sentence": "The city must take immediate ___ to reduce air pollution.",
+    "answer": "action",
+    "distractors": ["activity", "acting", "activation"],
+    "explanation": "Take immediate action means do something about a problem at once.",
+    "explanation_tr": "Take immediate action bir sorun için hemen harekete geçmek demektir."
+  },
+  {
+    "id": "vu_b2_27",
+    "type": "gap",
+    "sentence": "She ___ a formal complaint with the hotel manager yesterday.",
+    "hint": "(lodge / load, Past Simple)",
+    "answer": "lodged",
+    "explanation": "Lodge a complaint means complain in a formal way to somebody in charge. Load is about goods.",
+    "explanation_tr": "Lodge a complaint, yetkili birine resmî olarak şikâyette bulunmak demektir. Load ise yük yüklemektir."
+  },
+  {
+    "id": "vu_b2_28",
+    "type": "fix",
+    "sentence": "The mayor held a short speech after dinner.",
+    "mistake": "held",
+    "answer": "gave",
+    "also": ["made", "delivered"],
+    "explanation": "You give, make or deliver a speech, but you hold a meeting.",
+    "explanation_tr": "Konuşma için give, make ya da deliver, toplantı için hold kullanılır."
+  },
+  {
+    "id": "vu_b2_29",
+    "type": "fix",
+    "sentence": "The police are trying to establish the identify of the driver.",
+    "mistake": "identify",
+    "answer": "identity",
+    "explanation": "Here you need the noun, identity: who somebody is. Identify is the verb.",
+    "explanation_tr": "Burada isim gerekir: identity \"kimlik\" demektir. Identify ise \"kimliğini belirlemek\" anlamındaki fiildir."
+  },
+  {
+    "id": "vu_b2_30",
+    "type": "fix",
+    "sentence": "I live at walking distance of the office.",
+    "mistake": "at",
+    "answer": "within",
+    "also": ["in", "within easy"],
+    "explanation": "Within walking distance of a place means near enough to walk to it. In walking distance is also used.",
+    "explanation_tr": "Within walking distance of, yürüyerek gidilecek kadar yakın demektir. In walking distance of da kullanılır."
+  }
+]

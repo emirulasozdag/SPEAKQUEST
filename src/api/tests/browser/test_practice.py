@@ -149,9 +149,7 @@ def test_the_menu_opens_the_page_with_the_suggestion_chosen(page: Page, console,
     skills = page.get_by_role("group", name="Skill")
     expect(skills.get_by_role("radio", name="Past Simple Suggested")).to_be_checked()
     expect(page.get_by_role("radio", name=re.compile(r"^B1 Your level"))).to_be_checked()
-    # Every skill is listed; one without exercises cannot be chosen
-    expect(skills.get_by_role("radio")).to_have_count(5)
-    expect(skills.get_by_role("radio", name="Vocabulary Usage Exercises are coming later")).to_be_disabled()
+    expect(skills.locator("input:enabled")).to_have_count(5)
 
     page.get_by_role("radio", name=re.compile("^A1 30 questions, all new$")).check()
     page.get_by_role("button", name="Start the round").click()
@@ -199,12 +197,22 @@ def test_practise_next_leads_to_the_exercises(page: Page, console, game_api, use
 
 
 def test_a_skill_without_exercises_is_named_and_another_one_is_chosen(page: Page, console, game_api):
+    """Every skill has its exercises now, but a new one would open before they are written."""
     game_api.register_with_character()
     logged_in(page)
+
+    def without_vocabulary(route: Route) -> None:
+        body = route.fetch().json()
+        body["skills"] = [skill for skill in body["skills"] if skill["category"] != "vocabulary_usage"]
+        route.fulfill(json=body)
+
+    page.route(OPTIONS, without_vocabulary)
 
     page.goto("/pages/practice.html?category=vocabulary_usage")
 
     expect(page.get_by_text("The Vocabulary Usage exercises are not ready yet.")).to_be_visible()
+    later = page.get_by_role("radio", name="Vocabulary Usage Exercises are coming later")
+    expect(later).to_be_disabled()
     expect(page.get_by_role("radio", name="Present Simple Suggested")).to_be_checked()
     assert console.errors == []
 

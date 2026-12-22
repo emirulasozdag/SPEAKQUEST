@@ -1,0 +1,268 @@
+[
+  {
+    "id": "pr_a1_01",
+    "type": "choice",
+    "sentence": "My birthday is ___ May.",
+    "answer": "in",
+    "distractors": ["on", "at", "to"],
+    "explanation": "Use in with months: in May, in June.",
+    "explanation_tr": "Aylarla in kullanılır: in May, in June."
+  },
+  {
+    "id": "pr_a1_02",
+    "type": "choice",
+    "sentence": "The lesson starts ___ nine o'clock.",
+    "answer": "at",
+    "distractors": ["in", "on", "to"],
+    "explanation": "Use at with a clock time: at nine o'clock.",
+    "explanation_tr": "Saatlerle at kullanılır: at nine o'clock."
+  },
+  {
+    "id": "pr_a1_03",
+    "type": "choice",
+    "sentence": "We don't work ___ Sundays.",
+    "answer": "on",
+    "distractors": ["in", "at", "to"],
+    "explanation": "Use on with days: on Sundays, on Monday.",
+    "explanation_tr": "Günlerle on kullanılır: on Sundays, on Monday."
+  },
+  {
+    "id": "pr_a1_04",
+    "type": "choice",
+    "sentence": "Olivia lives ___ London.",
+    "answer": "in",
+    "distractors": ["on", "at", "to"],
+    "explanation": "Use in with cities and countries when somebody lives there.",
+    "explanation_tr": "Birinin yaşadığı şehir ve ülkelerle in kullanılır."
+  },
+  {
+    "id": "pr_a1_05",
+    "type": "choice",
+    "sentence": "There is a picture ___ the wall of my room.",
+    "answer": "on",
+    "distractors": ["at", "to", "into"],
+    "explanation": "The picture is on the surface of the wall: on the wall.",
+    "explanation_tr": "Resim duvarın yüzeyindedir, bu yüzden on the wall denir."
+  },
+  {
+    "id": "pr_a1_06",
+    "type": "choice",
+    "sentence": "I go to work ___ bus.",
+    "answer": "by",
+    "distractors": ["with", "on", "in"],
+    "explanation": "To say how you travel, use by without \"the\": by bus, by car.",
+    "explanation_tr": "Neyle gittiğini söylerken \"the\" olmadan by kullanılır: by bus, by car."
+  },
+  {
+    "id": "pr_a1_07",
+    "type": "choice",
+    "sentence": "I have a present ___ you.",
+    "answer": "for",
+    "distractors": ["to", "at", "of"],
+    "explanation": "You will get the present, so it is for you.",
+    "explanation_tr": "Hediyeyi sen alacaksın, bu yüzden for you denir."
+  },
+  {
+    "id": "pr_a1_08",
+    "type": "choice",
+    "sentence": "The cat is sleeping ___ the table, on the floor.",
+    "answer": "under",
+    "distractors": ["on", "in", "between"],
+    "explanation": "Under means below. The cat is on the floor, and the top of the table is above it.",
+    "explanation_tr": "Under \"altında\" demektir. Kedi yerde uyuyor, masa onun üzerinde kalıyor."
+  },
+  {
+    "id": "pr_a1_09",
+    "type": "gap",
+    "sentence": "Mia gets up ___ seven o'clock every day.",
+    "hint": "(in, on or at)",
+    "answer": "at",
+    "explanation": "Use at for an exact time, such as seven o'clock.",
+    "explanation_tr": "Saat yedi gibi belirli bir saat söylenirken at kullanılır."
+  },
+  {
+    "id": "pr_a1_10",
+    "type": "gap",
+    "sentence": "The shop is closed ___ Monday.",
+    "hint": "(in, on or at)",
+    "answer": "on",
+    "explanation": "Monday is a day, so use on.",
+    "explanation_tr": "Monday bir gündür, bu yüzden on kullanılır."
+  },
+  {
+    "id": "pr_a1_11",
+    "type": "gap",
+    "sentence": "It is very cold here ___ winter.",
+    "hint": "(in, on or at)",
+    "answer": "in",
+    "explanation": "Use in with the seasons: in winter, in summer.",
+    "explanation_tr": "Mevsimlerle in kullanılır: in winter, in summer."
+  },
+  {
+    "id": "pr_a1_12",
+    "type": "gap",
+    "sentence": "There are three rooms ___ our flat.",
+    "hint": "(in, on or at)",
+    "answer": "in",
+    "explanation": "The rooms are inside the flat, so use in.",
+    "explanation_tr": "Odalar dairenin içindedir, bu yüzden in kullanılır."
+  },
+  {
+    "id": "pr_a1_13",
+    "type": "gap",
+    "sentence": "Alex is ___ home today.",
+    "hint": "(in, on or at)",
+    "answer": "at",
+    "explanation": "Say at home, without \"the\" or \"my\".",
+    "explanation_tr": "\"The\" ya da \"my\" olmadan at home denir."
+  },
+  {
+    "id": "pr_a1_14",
+    "type": "gap",
+    "sentence": "The children go ___ school every morning.",
+    "hint": "(to, at or in)",
+    "answer": "to",
+    "explanation": "Say go to school and go to work, but go home without to.",
+    "explanation_tr": "Okula gitmek go to school, işe gitmek go to work, eve gitmek ise to olmadan go home ile söylenir."
+  },
+  {
+    "id": "pr_a1_15",
+    "type": "gap",
+    "sentence": "The plates are ___ the kitchen table.",
+    "hint": "(in, on or at)",
+    "answer": "on",
+    "explanation": "The plates stand on top of the table, so use on.",
+    "explanation_tr": "Tabaklar masanın üstündedir, bu yüzden on kullanılır."
+  },
+  {
+    "id": "pr_a1_16",
+    "type": "gap",
+    "sentence": "My English lesson is ___ the afternoon.",
+    "hint": "(in, on or at)",
+    "answer": "in",
+    "explanation": "Say in the morning, in the afternoon and in the evening.",
+    "explanation_tr": "Günün bölümleri için in the morning, in the afternoon, in the evening kalıpları kullanılır."
+  },
+  {
+    "id": "pr_a1_17",
+    "type": "order",
+    "answer": "She works in a big hospital.",
+    "also": ["In a big hospital she works."],
+    "explanation": "The usual order is she + works + in + place, with big before hospital. The place can come first if it is important.",
+    "explanation_tr": "Normal sıra she + works + in + yer olur; big, hospital kelimesinden önce gelir. Yer vurgulanıyorsa başa da gelebilir."
+  },
+  {
+    "id": "pr_a1_18",
+    "type": "order",
+    "answer": "The bank is next to the station.",
+    "also": ["The station is next to the bank.", "Next to the station is the bank.", "Next to the bank is the station."],
+    "explanation": "Next to stays together, and the place comes after it.",
+    "explanation_tr": "Next to birlikte durur, yer onun arkasından gelir."
+  },
+  {
+    "id": "pr_a1_19",
+    "type": "order",
+    "answer": "I listen to music every day.",
+    "also": ["Every day I listen to music.", "I listen every day to music."],
+    "keep_capital": true,
+    "explanation": "Say listen to music. Every day usually comes at the end or at the start.",
+    "explanation_tr": "Müzik dinlemek listen to music ile söylenir. Every day genellikle sonda ya da başta durur."
+  },
+  {
+    "id": "pr_a1_20",
+    "type": "order",
+    "answer": "What is in your bag?",
+    "also": ["What is your bag in?"],
+    "explanation": "\"What is in your bag?\" asks about the things inside it. \"What is your bag in?\" is another question: it asks where the bag is.",
+    "explanation_tr": "\"What is in your bag?\" çantanın içindekileri sorar. \"What is your bag in?\" ise çantanın neyin içinde olduğunu soran başka bir sorudur."
+  },
+  {
+    "id": "pr_a1_21",
+    "type": "order",
+    "answer": "We go to school by bus.",
+    "also": ["We go by bus to school.", "By bus we go to school.", "To school we go by bus."],
+    "explanation": "The usual order is: we + go + to + place + by + bus.",
+    "explanation_tr": "Normal sıra şöyledir: we + go + to + yer + by + bus."
+  },
+  {
+    "id": "pr_a1_22",
+    "type": "order",
+    "answer": "The dog is behind the door.",
+    "also": ["The door is behind the dog.", "Behind the door is the dog.", "Behind the dog is the door."],
+    "explanation": "Behind comes before the thing that is in front: behind the door.",
+    "explanation_tr": "Behind, önde duran şeyden önce gelir: behind the door."
+  },
+  {
+    "id": "pr_a1_23",
+    "type": "order",
+    "answer": "He comes from a small town.",
+    "also": ["From a small town he comes."],
+    "explanation": "Come from says where somebody was born or grew up. The place comes after from.",
+    "explanation_tr": "Come from birinin nereli olduğunu söyler. Yer from'dan sonra gelir."
+  },
+  {
+    "id": "pr_a1_24",
+    "type": "fix",
+    "sentence": "I was born on 2001.",
+    "mistake": "on",
+    "answer": "in",
+    "explanation": "Use in with years: in 2001.",
+    "explanation_tr": "Yıllarla in kullanılır: in 2001."
+  },
+  {
+    "id": "pr_a1_25",
+    "type": "fix",
+    "sentence": "There are sixty minutes on an hour.",
+    "mistake": "on",
+    "answer": "in",
+    "also": ["to"],
+    "explanation": "Say sixty minutes in an hour. Sixty minutes to an hour is right too, but you hear it less.",
+    "explanation_tr": "Bir saatte altmış dakika olduğu in an hour ile söylenir. Daha az duyulan to an hour da doğrudur."
+  },
+  {
+    "id": "pr_a1_26",
+    "type": "fix",
+    "sentence": "See you in Friday!",
+    "mistake": "in Friday",
+    "answer": "on Friday",
+    "also": ["Friday"],
+    "explanation": "Use on with days: on Friday. When people speak, they also say \"See you Friday!\"",
+    "explanation_tr": "Günlerle on kullanılır: on Friday. Konuşma dilinde \"See you Friday!\" sözü de doğrudur."
+  },
+  {
+    "id": "pr_a1_27",
+    "type": "fix",
+    "sentence": "My aunt lives at Turkey.",
+    "mistake": "at",
+    "answer": "in",
+    "explanation": "Use in with countries: in Turkey.",
+    "explanation_tr": "Ülkelerle in kullanılır: in Turkey."
+  },
+  {
+    "id": "pr_a1_28",
+    "type": "fix",
+    "sentence": "Rosa goes at work by car.",
+    "mistake": "at",
+    "answer": "to",
+    "explanation": "Rosa moves to a place, so say go to work. At work means she is already there.",
+    "explanation_tr": "Rosa bir yere gider, bu yüzden go to work denir. At work ise zaten iş yerinde demektir."
+  },
+  {
+    "id": "pr_a1_29",
+    "type": "fix",
+    "sentence": "Look this photo!",
+    "mistake": "Look",
+    "answer": "Look at",
+    "explanation": "Look needs at before the thing you see: look at this photo.",
+    "explanation_tr": "Look, bakılan şeyden önce at ister: look at this photo."
+  },
+  {
+    "id": "pr_a1_30",
+    "type": "fix",
+    "sentence": "I am waiting the bus.",
+    "mistake": "waiting",
+    "answer": "waiting for",
+    "explanation": "Wait needs for before the thing: wait for the bus.",
+    "explanation_tr": "Wait, beklenen şeyden önce for ister: wait for the bus."
+  }
+]
