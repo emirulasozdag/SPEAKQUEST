@@ -22,6 +22,9 @@ host, so the key never reaches a file or the console:
     cd src/api && python scripts/evaluate_analysis.py compare \
         ../../docs/evaluation/runs/before.json ../../docs/evaluation/runs/after.json   # no AI call
 
+    python scripts/evaluate_analysis.py rescore ../../docs/evaluation/runs/current-v3.json \
+        --dataset ../../docs/evaluation/sentences.json > rescored.json   # today's rules, no AI call
+
 When the sentences changed between two runs, --dataset and --before-dataset score both runs again on
 only the sentences that stayed the same.
 
@@ -56,6 +59,7 @@ from app.services.ai.prompts import (  # noqa: E402
     QuestBrief,
     build_prompt,
 )
+from app.services.ai.schemas import DialogueAnalysis  # noqa: E402
 from app.services.dialogue import _feeling, learnable_analysis, well_used  # noqa: E402
 
 KINDS = ("error", "correct", "unclear")
@@ -188,12 +192,38 @@ def outcome_record(sentence: Sentence, result: AnalysisResult, seconds: float) -
             for e in analysis.detected_errors
         ],
         npc_reply=analysis.npc_reply,
-        # What the model said, and what of it would raise a skill score: the game's own rule drops
-        # a category that also has a mistake, and everything when the message was not understood
+        # What the model said, and what of it would raise a skill score
         correctly_used=sorted({str(c) for c in analysis.correctly_used}),
-        credited=[str(c) for c in well_used(learnable_analysis(analysis))],
+        credited=credited(analysis, sentence.player),
     )
     return record
+
+
+def credited(analysis: DialogueAnalysis, message: str) -> list[str]:
+    """The skills the game would credit. Its own rules drop a category that also has a mistake,
+    prepositions when the message has none, and everything when the message was not understood."""
+    return [str(c) for c in well_used(learnable_analysis(analysis, message))]
+
+
+def rescore(sentences: Sequence[Sentence], run: dict) -> dict:
+    """A saved run as the game would credit it today: the model's saved answers with the current rules
+    in the code (#172). No AI call. Answers saved before correct use was measured stay as they are."""
+    players = {s.id: s.player for s in sentences}
+    records = []
+    try:
+        for record in run["records"]:
+            if "correctly_used" in record:
+                analysis = DialogueAnalysis(
+                    npc_reply=record["npc_reply"],
+                    communication_success=record["communication_success"],
+                    detected_errors=record["corrections"],
+                    correctly_used=record["correctly_used"],
+                )
+                record = {**record, "credited": credited(analysis, players[record["id"]])}
+            records.append(record)
+        return {**run, "label": f"{run['label']}-rescored", "metrics": score(sentences, records), "records": records}
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise ValueError(f"not a run of this sentence set: {exc!r}") from None
 
 
 def analyse_with_retry(client, context: DialogueContext, text: str, sleep: Callable[[float], None]) -> AnalysisResult:
@@ -574,16 +604,28 @@ def main(argv: Sequence[str] | None = None) -> int:
     compare.add_argument("after")
     compare.add_argument("--dataset", help="the current sentence set; needs --before-dataset")
     compare.add_argument("--before-dataset", help="the sentence set the first run used; needs --dataset")
+    again = sub.add_parser("rescore", help="a saved analyse run with the game's current rules (no AI call)")
+    again.add_argument("run")
+    again.add_argument("--dataset", required=True, help="the sentence set of that run")
     args = parser.parse_args(argv)
     # The reports contain Turkish letters and arrows; a Windows console would otherwise fail on them
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
 
-    if args.command == "compare":
-        def read(path: str):
-            return json.loads(Path(path).read_text(encoding="utf-8"))
+    def read(path: str):
+        return json.loads(Path(path).read_text(encoding="utf-8"))
 
+    if args.command == "rescore":
+        try:
+            out = rescore(load_dataset(read(args.dataset), min_sentences=1), read(args.run))
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(summary_markdown(out["metrics"]), file=sys.stderr)
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "compare":
         before, after = read(args.before), read(args.after)
         if bool(args.dataset) != bool(args.before_dataset):
             parser.error("--dataset and --before-dataset go together")

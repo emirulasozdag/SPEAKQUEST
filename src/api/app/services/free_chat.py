@@ -210,7 +210,7 @@ def send_chat_message(
         chat = _own_chat(db, user_id, chat_id)
         return ChatTurn(status="ai_unavailable", chat=chat, npc_reply=result.npc_reply, ai_reason=result.reason)
 
-    analysis = learnable_analysis(result.analysis)
+    analysis = learnable_analysis(result.analysis, text)
     # The player first, then the chat: the order a reset and start_quest use, so they never wait
     # for each other the other way round (the mistakes written below point at the player's row)
     lock_player(db, user_id)

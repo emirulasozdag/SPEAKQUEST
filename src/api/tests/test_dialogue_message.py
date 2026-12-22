@@ -215,8 +215,8 @@ def test_only_an_understood_message_counts_as_evidence():
     understood = parse_analysis(reply_json(communication_success=True, detected_errors=[GUESSED_CORRECTION]))
     unclear = parse_analysis(reply_json(communication_success=False, detected_errors=[GUESSED_CORRECTION]))
 
-    assert learnable_analysis(understood) is understood
-    learned = learnable_analysis(unclear)
+    assert learnable_analysis(understood, README_EXAMPLE) is understood
+    learned = learnable_analysis(unclear, README_EXAMPLE)
     assert (learned.detected_errors, learned.correctly_used) == ([], [])
     assert learned.npc_reply == unclear.npc_reply
 

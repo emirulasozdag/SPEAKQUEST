@@ -79,7 +79,17 @@ def test_the_comment_and_the_skills_used_well_are_stored_with_the_message(client
 def test_a_skill_with_a_mistake_is_never_praised_in_the_same_message(client, headers, interview):  # noqa: F811
     use_ai(reply_json(detected_errors=[mistake("past_simple")], correctly_used=["past_simple", "prepositions"]))
 
-    assert send(client, headers, "I go there.").json()["correctly_used"] == ["prepositions"]
+    assert send(client, headers, "I go there on Monday.").json()["correctly_used"] == ["prepositions"]
+
+
+def test_prepositions_are_not_credited_without_a_preposition(client, headers, interview, db_session):  # noqa: F811
+    use_ai(reply_json(detected_errors=[], correctly_used=["past_simple", "prepositions"]))
+
+    turn = send(client, headers, "I arrived two days ago.").json()
+
+    assert turn["correctly_used"] == ["past_simple"]
+    assert history(client, headers, interview)[1]["correctly_used"] == ["past_simple"]
+    assert db_session.scalars(select(SkillObservation.category)).all() == ["past_simple"]
 
 
 def test_a_misunderstood_message_keeps_the_reason_but_praises_nothing(client, headers, interview):  # noqa: F811
