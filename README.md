@@ -13,7 +13,8 @@ kullanmayı gerektiren yeni bir görev açılır.
 
 > **Proje durumu:** MVP uçtan uca oynanabilir: kayıt ve giriş, karakter, şehir haritası ve 4 mekân,
 > AI destekli NPC diyaloğu ve hata analizi, Learning Engine, Story Engine, Adaptive Quest Engine,
-> 10 görev ve 4 hikâye sonu. Kalan iş `v1.0.0` sürümüdür (#23).
+> 10 görev ve 4 hikâye sonu. MVP'den sonra dört İngilizce seviyesi, seviye testi, tekrar destesi, NPC'lerle
+> serbest sohbet, rozetler ve haftalık hedef eklendi. Kalan iş `v1.0.0` sürümüdür (#23).
 
 ---
 
@@ -31,9 +32,12 @@ kullanmayı gerektiren yeni bir görev açılır.
 - [Kullanım](#kullanım)
 - [Seviye testi](#seviye-testi)
 - [Sesli giriş ve NPC seslendirmesi](#sesli-giriş-ve-npc-seslendirmesi)
+- [Serbest sohbet](#serbest-sohbet)
+- [Tekrar destesi, My words ve kural kartları](#tekrar-destesi-my-words-ve-kural-kartları)
 - [Rozetler ve günlük seri](#rozetler-ve-günlük-seri)
 - [Verilerimi nasıl silerim?](#verilerimi-nasıl-silerim)
 - [API Özeti](#api-özeti)
+- [Güvenlik başlıkları](#güvenlik-başlıkları)
 - [Test](#test)
 - [Geliştirme Süreci](#geliştirme-süreci)
 - [Yol Haritası](#yol-haritası)
@@ -190,6 +194,9 @@ doğru kategori bulunur. Yöntem, önce/sonra karşılaştırması ve sınırlar
 - MVP'den sonra eklenen: Present Simple ve Question Formation için karar istemeyen iki görev,
   **The House Meeting** (Alex) ve **A Weekend Away** (Olivia). Kararlarda "hayır" diyen oyuncuya da
   açılırlar ve sonları değiştirmezler (#140)
+- MVP'den sonra eklenen: **tekrar destesi**, kelime ve kural kartları (#121), NPC cümlesinin kolay hâli ve
+  Türkçesi (#137), görevi biten NPC'lerle **serbest sohbet** (#139), verileri indirme (#135) ve isteğe bağlı
+  **haftalık hedef** (#141)
 - Yapay zekâ destekli yazılı diyalog ve İngilizce hata analizi
 - Learning Engine ve Story Engine
 - Kullanıcıya göre görev seçimi
@@ -272,7 +279,7 @@ SPEAKQUEST/
 │   │   │   ├── engines/            # learning, story, quest motorları ve hata kategorileri
 │   │   │   └── content/            # hikâye içeriği (JSON) ve seed komutu
 │   │   ├── alembic/                # veritabanı migration'ları
-│   │   ├── scripts/                # AI sağlayıcı karşılaştırması, hata analizi değerlendirmesi, demo maliyeti
+│   │   ├── scripts/                # AI sağlayıcı karşılaştırması, hata analizi değerlendirmesi, demo oyuncuları ve maliyeti
 │   │   ├── tests/                  # pytest testleri
 │   │   ├── Dockerfile
 │   │   ├── requirements.txt        # çalışma bağımlılıkları
@@ -281,19 +288,21 @@ SPEAKQUEST/
 │   └── frontend/                   # HTML, CSS, JS, Bootstrap
 │       ├── index.html              # landing sayfası
 │       ├── pages/                  # diğer sayfalar
-│       ├── css/main.css            # tasarım değişkenleri ve ortak bileşenler
+│       ├── css/                    # main.css (tasarım değişkenleri, ortak bileşenler), notebook.css (defter tasarımı)
 │       ├── js/                     # api istemcisi, durum yönetimi, ortak bileşenler, sayfa betikleri
+│       ├── tests/                  # Node ile çalışan ön yüz birim testleri
 │       └── assets/                 # logo, portreler, avatarlar, sahneler
 ├── docs/
 │   ├── data-model.md               # veritabanı tabloları ve modüller arası sınırlar
 │   ├── story-bible.md              # hikâye, görevler ve içerik formatı
 │   ├── learning-engine.md          # beceri puanı, tekrar eden hata ve hedef seçimi
 │   ├── quest-engine.md             # görev önerisi kuralları ve puanlama
+│   ├── placement-test.md           # seviye testinin soruları ve puanlaması
 │   ├── design-system.md            # renkler, tipografi, bileşenler, erişilebilirlik
 │   ├── demo.md                     # sunum senaryosu ve gerçek AI ile oynanış
 │   ├── decisions/                  # mimari kararlar (ör. AI sağlayıcısı seçimi)
 │   ├── evaluation/                 # hata analizi değerlendirme seti ve sonuçları
-│   └── screenshots/                # demo ekran görüntüleri
+│   └── screenshots/                # ekran görüntüleri
 ├── scripts/lint.sh                 # CI'daki kod denetimleri tek komutta
 ├── eslint.config.js, package.json  # yalnızca geliştirme için ESLint (frontend'in derleme adımı yok)
 ├── docker-compose.yml              # PostgreSQL + API geliştirme ortamı
@@ -325,10 +334,12 @@ commitlenmez. Kod ve sayfa değişiklikleri container yeniden başlatılmadan ya
 `docker compose down` kullanılır.
 
 **AI (NPC diyaloğu) için:** `.env` içine `AI_PROVIDER=gemini` ve kendi `AI_API_KEY` değerinizi yazın
-(ücretsiz anahtar: <https://aistudio.google.com/apikey>). Anahtar boşsa oyun yine çalışır, NPC güvenli bir
-yedek cevap verir ve oyunda hiçbir şey değişmez. Bir oyuncu mesajı için yapılan AI çağrıları (tekrar deneme ve
+(ücretsiz anahtar: <https://aistudio.google.com/apikey>), sonra `docker compose up -d` çalıştırın. Anahtar boşsa
+oyun yine açılır ama NPC'lerle konuşulamaz, yani görev bitirilemez: diyalog ekranı AI'ın kurulu olmadığını söyler,
+yazılan metin kutuda kalır ve oyunda hiçbir şey değişmez. Oyunu anahtarsız gezmek için aşağıdaki demo oyuncularını
+kullanın. Bir oyuncu mesajı için yapılan AI çağrıları (tekrar deneme ve
 düzeltme denemesi dahil) toplam `AI_MESSAGE_BUDGET_SECONDS` (varsayılan 30) saniyede biter; sağlayıcı daha yavaşsa
-oyuncu yine yedek cevabı görür. Model adı `AI_MODEL` ile değiştirilebilir; seçim gerekçesi
+oyuncu mesajını yeniden göndermesini isteyen bir uyarı görür. Model adı `AI_MODEL` ile değiştirilebilir; seçim gerekçesi
 [docs/decisions/0001-ai-provider.md](docs/decisions/0001-ai-provider.md) içindedir.
 
 **AI çalışıyor mu?** `/api/health` cevabındaki `ai` alanı son AI çağrısının sonucunu söyler; sağlık kontrolü
@@ -342,6 +353,17 @@ Claude ile çalıştırmak için `AI_PROVIDER=anthropic` ve Anthropic Console'da
 (Claude.ai aboneliği API anahtarı değildir). Varsayılan model `claude-opus-5-5`'tir; daha hızlı ve ucuz seçenekler
 için `AI_MODEL=claude-sonnet-5-5` ya da `claude-haiku-5-5`. `AI_EFFORT` (varsayılan `low`) Claude'un cevaptan önce
 ne kadar düşüneceğini belirler; oyuncu her mesajda beklediği için düşük tutulur.
+
+**Demo oyuncuları (AI anahtarı gerekmez):** hikâyenin başında, ortasında ve sonunda duran üç hazır oyuncu oyunun
+bütün sayfalarını dolu hâliyle gösterir. `.env` içine `DEMO_MODE=true` yazın ve şunları çalıştırın:
+
+```bash
+docker compose up -d
+docker compose exec api python -m scripts.seed_demo_players
+```
+
+Giriş sayfasının altında **Demo players** bölümü çıkar; bir oyuncuya tıklamak şifre sormadan oyunu açar.
+Ayrıntı ve uyarılar: [docs/demo.md](docs/demo.md#hazır-demo-oyuncuları-tek-tıkla-giriş).
 
 PostgreSQL bilgisayarınızda **5433** portundan erişilebilir (yerel bir PostgreSQL ile çakışmaması
 için). Gerekirse `.env` içindeki `POSTGRES_PORT` ile değiştirilebilir. Bilgisayarınızda 8000 portu
@@ -361,12 +383,13 @@ içindeki örnek değer ya da 32 karakterden kısaysa uygulama başlamaz.
 
 **Değiştirilebilen ayarlar:** `.env.example` içindeki her ayar Docker'da `api` konteynerine aktarılır
 (`docker-compose.yml`): `ENVIRONMENT`, `SECRET_KEY`, `ACCESS_TOKEN_EXPIRE_MINUTES`, `AI_*` ve deneme
-sınırları (`DIALOGUE_RATE_*`, `LOGIN_RATE_*`, `REGISTER_RATE_*`, `PASSWORD_CHECK_RATE_*`). `.env`'i değiştirdikten sonra
+sınırları (`DIALOGUE_RATE_*`, `LOGIN_RATE_*`, `REGISTER_RATE_*`, `PASSWORD_CHECK_RATE_*`, `EXPORT_RATE_*`) ve `DEMO_MODE`. `.env`'i değiştirdikten sonra
 `docker compose up -d` konteyneri yeni değerlerle yeniden oluşturur.
 
 ### Docker olmadan (yalnızca backend geliştirme)
 
-**Gereksinimler:** Python 3.12+ ve çalışan bir PostgreSQL (örneğin `docker compose up db`, 5433 portunda).
+**Gereksinimler:** Python 3.12 ya da 3.13 (sabitlenen `psycopg` sürümünün Python 3.14 paketi yoktur, kurulum orada
+hata verir) ve çalışan bir PostgreSQL (örneğin `docker compose up -d db`, 5433 portunda).
 
 ```bash
 cp .env.example .env            # Windows: copy .env.example .env
@@ -416,9 +439,9 @@ Docker bu dosyaları okuyamaz, testler ve API bu hatayla durur. iCloud ayrıca `
 tutun.
 
 Mevcut tablolar: `users`, `player_profiles`, `locations`, `npcs`, `quest_templates`, `quest_progress`,
-`dialogue_messages`, `message_helps`, `language_errors`, `skill_observations`, `story_states`, `npc_relationships`,
-`story_decisions` ve `player_badges`. Şifreler yalnızca bcrypt hash'i olarak saklanır.
-Tüm MVP tabloları, ilişkileri ve hangi iş paketine ait oldukları [docs/data-model.md](docs/data-model.md)
+`free_chats`, `dialogue_messages`, `message_helps`, `language_errors`, `skill_observations`, `placement_skills`,
+`review_cards`, `story_states`, `npc_relationships`, `story_decisions` ve `player_badges`. Şifreler yalnızca bcrypt hash'i olarak saklanır.
+Bütün tablolar, ilişkileri ve hangi iş paketine ait oldukları [docs/data-model.md](docs/data-model.md)
 içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
 
 ## Kullanım
@@ -459,14 +482,15 @@ ayrıntılar: [docs/placement-test.md](docs/placement-test.md).
 
 ### Ekran görüntüleri
 
-Görüntüler [demo senaryosundan](docs/demo.md) alınmıştır (Riverside Market eklenmeden önceki beş
-görevlik sürüm).
+Görüntüler [demo oyuncularından](docs/demo.md#hazır-demo-oyuncuları-tek-tıkla-giriş) alınmıştır.
 
-| Diyalog ve düzeltmeler | Dashboard ve görev önerisi |
+| Diyalog ve düzeltmeler | Dashboard |
 |---|---|
-| ![NPC ile diyalog ve Past Simple düzeltmeleri](docs/screenshots/demo/01-ayse-dialogue-past-simple.png) | ![Dashboard ve önerilen görev](docs/screenshots/demo/03-ayse-dashboard-job-interview.png) |
+| ![NPC ile diyalog ve Past Simple düzeltmesi](docs/screenshots/readme/dialogue.png) | ![Dashboard: aktif görev, tekrar kartları ve NPC güveni](docs/screenshots/readme/dashboard.png) |
+| **City Map** | **Quest Journal** |
+| ![Şehir haritası ve dört mekân](docs/screenshots/readme/map.png) | ![Quest Journal ekranı](docs/screenshots/readme/journal.png) |
 | **Learning Progress** | **Hikâye sonu** |
-| ![Learning Progress ekranı](docs/screenshots/demo/05-ayse-progress.png) | ![Ending ekranı: Home at Last](docs/screenshots/demo/08-ayse-ending-home-at-last.png) |
+| ![Learning Progress ekranı](docs/screenshots/readme/progress.png) | ![Ending ekranı: Heart of the Neighbourhood](docs/screenshots/readme/ending.png) |
 
 ## Sesli giriş ve NPC seslendirmesi
 
@@ -479,6 +503,14 @@ konuşmayı kendi çevrimiçi servisinde metne çevirir; gizlilik sayfasında ya
 NPC cevapları `speechSynthesis` ile sesli okunabilir: her satırda **Listen** düğmesi vardır; yan paneldeki
 **Voice** bölümünden "Read replies aloud" (varsayılan kapalı), İngilizce ses ve hız seçilir. Bu ayarlar
 yalnızca tarayıcıda (`localStorage`) tutulur. Kod `src/frontend/js/components/voice.js` içindedir.
+
+## Serbest sohbet
+
+Bir görev bitince oyuncu o görevin NPC'siyle yeniden konuşabilir: haritada NPC'nin yanındaki **Chat** düğmesi ya
+da hikâye sonu sayfasındaki bağlantı `/pages/chat.html` adresini açar. Konu en zayıf beceriden önerilir, oyuncu
+değiştirebilir. Sohbet sekiz oyuncu mesajından sonra NPC'nin vedasıyla biter. Hatalar görevlerdeki gibi düzeltilir
+ve beceri puanına sayılır; XP, güven, kararlar, rozetler, seri ve hikâye sonu değişmez. Aktif bir görev varken
+sohbet açılamaz. Kurallar: [docs/story-bible.md](docs/story-bible.md#serbest-sohbet-139).
 
 ## Tekrar destesi, My words ve kural kartları
 
@@ -569,16 +601,19 @@ artık çalışmaz (`401`).
 | Player | `GET /player/profile`, `PUT /player/profile`, `GET /player/progress`, `GET /player/badges`, `GET /player/export`, `POST /player/reset` |
 | Locations | `GET /locations`, `GET /locations/{id}` |
 | Quests | `GET /quests`, `GET /quests/active`, `POST /quests/{id}/start`, `POST /quests/{id}/complete` (görevler `culture_notes` alanıyla döner) |
-| Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}`, `POST /dialogue/messages/{id}/help` (NPC cümlesinin kolay hâli / Türkçesi) |
+| Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}`, `GET /dialogue/summary/{quest_id}`, `POST /dialogue/messages/{id}/help` (NPC cümlesinin kolay hâli / Türkçesi) |
+| Chats | `GET /chats`, `GET /chats/options`, `POST /chats`, `GET /chats/{id}`, `POST /chats/{id}/messages`, `POST /chats/{id}/finish` (serbest sohbet) |
 | Learning | `GET /learning/errors`, `GET /learning/skills`, `GET /learning/recommendations`, `GET /learning/timeline`, `GET /learning/review`, `POST /learning/review/{error_id}/answer`, `GET /learning/words`, `GET /learning/rules` |
 | Placement | `GET /placement/test`, `POST /placement/result` (seviye testi, [docs/placement-test.md](docs/placement-test.md)) |
 | Story | `GET /story/state`, `GET /story/decisions/{quest_id}`, `POST /story/decision`, `GET /story/ending` |
+| Demo | `GET /demo/accounts`, `POST /demo/login` (yalnızca `DEMO_MODE=true` iken, aksi halde `404`) |
+| Sistem | `GET /health` |
 
 **Oyuncu profili:** `PUT /api/player/profile` gövdesi `character_name` (1–30 karakter), `avatar`
 (1–3), `english_level` (`A1`, `A2`, `B1`, `B2`), `learning_goal` (`everyday`, `work`, `grammar`) ve isteğe
-bağlı `explanation_language` (`tr`, `en`) alır. `explanation_language`, hata açıklamalarının dilini seçer:
+bağlı `explanation_language` (`tr`, `en`) ile `weekly_goal` (`2`, `3`, `5` ya da `null`) alır. `explanation_language`, hata açıklamalarının dilini seçer:
 gönderilmezse yeni karakterde `tr` olur, mevcut karakterde kayıtlı değer korunur; başka bir değer `422`
-alır. İlk çağrı karakteri oluşturur (`201`), sonraki çağrılar günceller (`200`). `xp` ve `level` istemciden
+alır. `weekly_goal` gönderilmezse kayıtlı hedef korunur, `null` hedefi kaldırır. İlk çağrı karakteri oluşturur (`201`), sonraki çağrılar günceller (`200`). `xp` ve `level` istemciden
 gönderilirse istek `422` ile reddedilir; bu değerleri yalnızca backend kuralları değiştirir.
 Karakter henüz oluşturulmadıysa `GET /api/player/profile` `404` döner.
 
@@ -646,9 +681,11 @@ API container'ına yalnızca `src/api` ve `src/frontend` bağlanır. Bu yüzden 
 dosyalar bulunamazsa testler atlanmaz, başarısız olur (`tests/repo_files.py`).
 
 Testler varsayılan olarak bellekte SQLite ile çalışır. Aynı testleri PostgreSQL'de çalıştırmak için
-yalnızca testlere ayrılmış boş bir veritabanı verin (her testte tablolar silinip yeniden kurulur):
+yalnızca testlere ayrılmış boş bir veritabanı verin (her testte tablolar silinip yeniden kurulur). İlk komut bu
+veritabanını bir kez oluşturur, ikincisi `src/api` içinde çalışır:
 
 ```bash
+docker compose exec db createdb -U speakquest speakquest_test
 TEST_DATABASE_URL=postgresql+psycopg://speakquest:speakquest@localhost:5433/speakquest_test pytest
 ```
 
@@ -665,7 +702,7 @@ oyuncunun verisini okuyup değiştiremediğini doğrular.
 Chromium) dener: kayıt → giriş → karakter → dashboard, harita → görev başlatma → diyalog (mesaj,
 düzeltme rozeti, karar, görevi tamamlama ve özet), Quest Journal sekmeleri ve Learning Progress.
 Sonradan eklenen sayfalar da kapsanır: seviye testi, rozetler ve seri, yazdırılabilir rapor, hikâye
-sonu, gizlilik sayfası ve profildeki şifre değiştirme, ilerlemeyi sıfırlama ve hesap silme.
+sonu, serbest sohbet, haftalık hedef, gizlilik sayfası ve profildeki şifre değiştirme, ilerlemeyi sıfırlama ve hesap silme.
 Testler sunucuyu kendisi başlatır; her test boş bir test veritabanı ve sahte AI istemcisi kullanır,
 gerçek AI çağrılmaz. Her test sayfada JavaScript ya da konsol hatası olmadığını da kontrol eder.
 Normal `pytest` bu testleri atlar, tarayıcı gerekmez. Çalıştırmak için `src/api` klasöründe:
@@ -749,7 +786,11 @@ paketleri, gelişmiş öğrenme analizi, eğitim kurumlarına özel kullanım.
 
 | Ad Soyad | GitHub | Sorumluluk |
 |---|---|---|
-| _eklenecek_ | _eklenecek_ | _eklenecek_ |
+| Emir Ulaş Özdağ | [@emirulasozdag](https://github.com/emirulasozdag) | Hesap ve güvenlik, Adaptive Quest Engine ve hikâye kararları, Riverside Market ve Londra teması, seviye testi, sesli giriş, tekrar destesi, serbest sohbet |
+| Nisanur İlhan | [@ilhannisanur](https://github.com/ilhannisanur) | AI istemcisi, cevap doğrulama ve AI değerlendirmesi, içerik ve görev API'leri, Learning Engine, diyalog ekranı, loglama ve hata formatı |
+| Ceyda Yıldız | [@ceydayildizz](https://github.com/ceydayildizz) | Oyuncu profili, hikâye ve görev içeriği, Story Engine, diyalog akışı, defter tasarımı, demo, İngilizce seviyeleri, tarayıcı testleri ve kod denetimi |
+
+Kalıcı roller yoktur; tablo her üyenin ağırlıklı çalıştığı alanları gösterir.
 
 ---
 
