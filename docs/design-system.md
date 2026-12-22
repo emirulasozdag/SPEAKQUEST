@@ -94,6 +94,10 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
 - **Dinleme modu (#138):** yeni NPC cümlesinin yazısı (`.sq-npc-line`) gizli gelir, yerinde `.sq-listen-first`
   notu durur. **Show text** düğmesi **Listen** ile **Help** arasındadır; basılınca yazı açılır, düğme kalkar ve
   odak cümleye geçer (`components/conversation.js`).
+- **Dinleyip yazma (#187):** sol sayfada seviye seçimi, sağda cümle kartı; telefonda "How it works" en alta iner
+  (`.sq-book-talk`). Sonuçta kaçan kelime `.sq-heard-word` kutusu içinde, yanlış ya da fazla yazılan kelime üstü
+  çizilidir; yani durum yalnızca renkle anlatılmaz. Ekran okuyucu her kelimenin durumunu yazıyla okur ("missing:
+  the"). Kontrolden sonra odak sonuca, **Next sentence**'tan sonra cevap kutusuna geçer.
 - **Ses düğmeleri (#138):** cümle okunurken **Listen** düğmesi **Stop** olur (`listenButton()`). Karakterin sesi
   sunucudan gelirken düğmede "Loading…" yazar, basınca vazgeçilir (`components/character-voice.js`). **Speak**
   açıkken cevap kutusu `.is-dictated` çerçevesini alır ve sözler konuşurken kutuya yazılır; altındaki

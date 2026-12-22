@@ -1812,3 +1812,33 @@
 .sq-filter {
   max-width: 20rem;
 }
+
+/* ---------- Listen and write (#187) ---------- */
+
+/* Keeps its line, so the box below does not jump when a message appears */
+.sq-dictation-status {
+  min-height: 1.5em;
+}
+
+.sq-heard-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sq-space-1) var(--sq-space-2);
+  margin-bottom: var(--sq-space-2);
+  font-size: 1.1rem;
+}
+
+.sq-heard s {
+  color: var(--sq-ink-soft);
+  text-decoration-color: var(--sq-error);
+  text-decoration-thickness: 2px;
+}
+
+/* A line around the word, not only a colour */
+.sq-heard.is-missing .sq-heard-word,
+.sq-heard.is-different .sq-heard-word {
+  padding: 0 0.3rem;
+  border: 2px solid var(--sq-error);
+  border-radius: 0.3rem;
+  font-weight: 700;
+}

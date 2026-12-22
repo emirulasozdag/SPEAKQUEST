@@ -262,6 +262,20 @@ test("a line can only be heard with an English voice", () => {
   assert.equal(createSpeaker({ localStorage: fakeStorage() }).canBeHeard(), false);
 });
 
+test("one line can be read slower without changing the player's own speed (#187)", async () => {
+  const scope = fakeSpeechScope(fakeStorage({ [SETTINGS_KEY]: '{"rate":1}' }));
+  const speaker = createSpeaker(scope);
+  speaker.speak("Good morning!", { pace: 0.5 });
+  speaker.speak("Good morning!");
+  assert.deepEqual(scope.spoken.map((item) => item.rate), [0.5, 1]);
+  assert.equal(speaker.settings.rate, 1);
+
+  const recorded = characterScope({ settings: { rate: 0.9 } });
+  createSpeaker(recorded).speak("Hi!", { load: async () => RECORDING, pace: 0.5 });
+  await settle();
+  assert.equal(recorded.played[0].rate, 0.5);
+});
+
 test("a line the browser could not say is reported, one that was stopped is not", () => {
   for (const [error, expected] of [["interrupted", 0], ["canceled", 0], ["synthesis-failed", 1]]) {
     const scope = fakeSpeechScope();

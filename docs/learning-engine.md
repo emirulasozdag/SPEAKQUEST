@@ -281,6 +281,38 @@ cevap yazılabilir uzunluktadır, tamamlanacak metin tek cümledir. Dosyalar uyg
 varsa uygulama açılmaz. Cümleler seviye testinin ve AI ölçüm setinin
 cümlelerine benzemez; yoksa atölye testin cevaplarını öğretir, ölçüm de yeni cümleleri ölçmez.
 
+## Dinleyip yazma (#187)
+
+Oyuncu bir cümleyi dinler, duyduğunu yazar ve hangi kelimeleri kaçırdığını görür (`/pages/dictation.html`).
+Kurallar `src/api/app/engines/dictation.py` içindedir; saf Python'dur ve yapay zekâ çağırmaz.
+
+**Karşılaştırma:** yazılan kelimeler cümlenin kelimeleriyle en çok eşleşme verecek biçimde hizalanır. Her
+kelime şunlardan biridir:
+
+| Durum | Anlamı |
+|---|---|
+| `right` | Duyulan kelime yazılmış |
+| `missing` | Cümlede var, yazılmamış |
+| `extra` | Yazılmış, cümlede yok |
+| `different` | Yerine başka bir kelime yazılmış |
+
+Kulakla ayırt edilemeyen farklar hata değildir: büyük-küçük harf, noktalama, aksan işareti (`cafe`, `café`),
+kısa ve uzun biçim (`doesn't`, `does not`), rakamla yazılan sayı, İngiliz ve Amerikan yazımı, ayrı yazılan
+birleşik kelime (`lunch time`). Atölyeden farkı: orada soru yazıyı ölçer ve kısa biçimi soru soru liste belirler;
+burada ölçülen yalnızca ne duyulduğudur.
+
+**Tur:** 8 cümle, seçilen seviyeden rastgele. Bir önceki turun cümleleri, yeteri kadar başka cümle varken gelmez.
+
+**Beceri puanına katkısı yok.** Hiçbir şey veritabanına yazılmaz: cevap kontrol edilir ve unutulur. XP, rozetler,
+seri, güven ve hikâye de değişmez. Neden: duyamayan ya da sesi olmayan bir oyuncu bu yüzden geride kalmamalıdır.
+
+**Cümle neden sayfada:** tarayıcının sesi metni okuyabilmek için ona ihtiyaç duyar, bu yüzden cümle turla birlikte
+gelir. Sayfa onu cevaptan önce göstermez. Puan olmadığı için saklamanın başka bir anlamı da yoktur.
+
+**İçerik kuralları** (`app/content/dictation.py`): her seviyede en az 25 cümle; en fazla 8, 11, 14 ve 17 kelime
+(A1, A2, B1, B2); rakam ve tire yok; yalnızca motorun bildiği kısa biçimler; aynı duyulan iki cümle yok. Dosya
+uygulama açılırken okunur; hata varsa uygulama açılmaz.
+
 ## Saklama
 
 Puanlar **ayrı bir tabloda saklanmaz**, her istekte kayıtlardan hesaplanır
@@ -300,6 +332,8 @@ kendiliğinden yeni formüle uyar.
 - `GET /api/learning/words`: My words; `GET /api/learning/rules`: kural kartları.
 - `GET /api/exercises/options`, `POST /api/exercises/rounds`, `GET /api/exercises/rounds/{id}`,
   `POST /api/exercises/rounds/{id}/answers`, `POST /api/exercises/rounds/{id}/finish`: alıştırma atölyesi (#176).
+- `GET /api/dictation/round?level=&skip=`, `POST /api/dictation/check`,
+  `GET /api/dictation/sentences/{id}/speech` (kaydı yoksa `204`): dinleyip yazma (#187).
 - `GET /api/learning/timeline`: her becerinin, oyuncunun pratik yaptığı her günün sonundaki puanı
   (en eskiden yeniye, en fazla son 30 gün). `score_timeline()` aynı formülü kullanır, son nokta
   her zaman güncel puana eşittir. Learning Progress ekranındaki grafik bunu çizer.

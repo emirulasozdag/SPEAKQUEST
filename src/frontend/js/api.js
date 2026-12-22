@@ -222,16 +222,38 @@ export function getLineHelp(messageId, kind) {
 
 // An NPC line in the character's own AI voice, as a Blob; null when there is none now. It never
 // throws and never logs the player out: the browser's voice can read the line instead.
-export async function getLineSpeech(messageId) {
+export function getLineSpeech(messageId) {
+  return fetchSpeech(`/dialogue/messages/${messageId}/speech`, "POST");
+}
+
+async function fetchSpeech(path, method) {
   try {
-    const response = await fetch(`${API_BASE}/dialogue/messages/${messageId}/speech`, {
-      method: "POST",
+    const response = await fetch(`${API_BASE}${path}`, {
+      method,
       headers: requestHeaders(getSession().token),
     });
     return response.status === 200 ? await response.blob() : null;
   } catch {
     return null;
   }
+}
+
+// Listen and write (#187): the sentences of a round, at the player's own level without `level`.
+// `skip`: the ids of the round before.
+export function getDictationRound({ level = null, skip = [] } = {}) {
+  const params = new URLSearchParams(skip.map((id) => ["skip", id]));
+  if (level) params.set("level", level);
+  return authRequest(`/dictation/round?${params}`);
+}
+
+// What the player heard, checked word by word; nothing is stored
+export function checkDictation(sentenceId, answer) {
+  return authRequest("/dictation/check", { method: "POST", body: { sentence_id: sentenceId, answer } });
+}
+
+// The sentence in the character's voice, as a Blob; null without a recording
+export function getSentenceSpeech(sentenceId) {
+  return fetchSpeech(`/dictation/sentences/${sentenceId}/speech`, "GET");
 }
 
 // The player's chapter, flags and trust with every NPC; 404 until the character is created

@@ -1,4 +1,5 @@
-"""Record the opening line of every quest in the character's AI voice.
+"""Record the opening line of every quest, then the sentences of "Listen and write" (#187), in the
+character's AI voice.
 
     python -m scripts.record_openings
 
@@ -15,6 +16,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from app.content.dictation import dictation_bank
 from app.content.schema import load_content
 from app.services.ai.client import AiError
 from app.services.ai.speech import CHARACTER_VOICES, Speech, get_speech_client
@@ -23,13 +25,12 @@ from app.services.speech import RECORDINGS_DIR, find_recording, recording_name
 SECONDS_BETWEEN_LINES = 21
 
 
-def opening_lines() -> dict[str, tuple[str, str]]:
-    """Every opening line by its recording's name: (NPC slug, text)."""
-    content = load_content()
-    return {
-        recording_name(quest.npc_opening, CHARACTER_VOICES[quest.npc]): (quest.npc, quest.npc_opening)
-        for quest in content.quests
-    }
+def lines_to_record() -> dict[str, tuple[str, str]]:
+    """Every line that can have a recording, by the recording's name: (NPC slug, text). The opening
+    lines come first: the free tier needs several days for all the sentences."""
+    lines = [(quest.npc, quest.npc_opening) for quest in load_content().quests]
+    lines += [(sentence.npc, sentence.text) for sentence in dictation_bank().by_id.values()]
+    return {recording_name(text, CHARACTER_VOICES[npc]): (npc, text) for npc, text in lines}
 
 
 def save(name: str, speech: Speech) -> Path:
@@ -56,7 +57,7 @@ def main() -> int:
     if client is None:
         print("Set AI_PROVIDER=gemini and AI_API_KEY in .env first.")
         return 1
-    lines = opening_lines()
+    lines = lines_to_record()
     missing = [(name, *line) for name, line in lines.items() if find_recording(name) is None]
     for number, (name, npc, text) in enumerate(missing):
         if number:
@@ -71,7 +72,7 @@ def main() -> int:
         if path.suffix in (".m4a", ".wav") and path.stem not in lines:
             path.unlink()
             print(f"Removed {path.name}: no line uses it any more.")
-    print("Every opening line has a recording.")
+    print("Every line has a recording.")
     return 0
 
 
