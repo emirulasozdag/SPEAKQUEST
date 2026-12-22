@@ -220,6 +220,20 @@ export function getLineHelp(messageId, kind) {
   return authRequest(`/dialogue/messages/${messageId}/help`, { method: "POST", body: { kind } });
 }
 
+// An NPC line in the character's own AI voice, as a Blob; null when there is none now. It never
+// throws and never logs the player out: the browser's voice can read the line instead.
+export async function getLineSpeech(messageId) {
+  try {
+    const response = await fetch(`${API_BASE}/dialogue/messages/${messageId}/speech`, {
+      method: "POST",
+      headers: requestHeaders(getSession().token),
+    });
+    return response.status === 200 ? await response.blob() : null;
+  } catch {
+    return null;
+  }
+}
+
 // The player's chapter, flags and trust with every NPC; 404 until the character is created
 export function getStoryState() {
   return authRequest("/story/state");

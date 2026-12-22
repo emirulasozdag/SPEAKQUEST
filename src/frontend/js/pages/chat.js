@@ -462,6 +462,8 @@ function endChat() {
 }
 
 form.addEventListener("submit", (event) => {
+  // The reply comes later, and may then be read aloud
+  voice.unlock();
   event.preventDefault();
   sendCurrentMessage();
 });

@@ -696,6 +696,7 @@ function setupVoicePanel() {
   if (!voice.supported) return;
   const auto = document.querySelector("#voice-auto");
   const listening = document.querySelector("#voice-listening");
+  const characters = document.querySelector("#voice-characters");
   const noVoice = document.querySelector("#voice-none");
   const select = document.querySelector("#voice-select");
   const rate = document.querySelector("#voice-rate");
@@ -719,6 +720,7 @@ function setupVoicePanel() {
 
   auto.checked = voice.settings.autoRead;
   listening.checked = voice.settings.listening;
+  characters.checked = voice.settings.characters;
   rate.value = String(voice.settings.rate);
   rateValue.textContent = `${voice.settings.rate.toFixed(1)}×`;
   fillVoices();
@@ -732,6 +734,10 @@ function setupVoicePanel() {
   listening.addEventListener("change", () => {
     voice.update({ listening: listening.checked });
     if (!listening.checked) view.showHeardText();
+  });
+  characters.addEventListener("change", () => {
+    voice.stop();
+    voice.update({ characters: characters.checked });
   });
   select.addEventListener("change", () => voice.update({ voiceURI: select.value || null }));
   rate.addEventListener("input", () => {
@@ -760,6 +766,8 @@ window.addEventListener("pagehide", () => {
 });
 
 form.addEventListener("submit", (event) => {
+  // The reply comes later, and may then be read aloud
+  voice.unlock();
   event.preventDefault();
   sendCurrentMessage();
 });

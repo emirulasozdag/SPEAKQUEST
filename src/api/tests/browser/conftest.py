@@ -22,6 +22,7 @@ from app.main import app
 from app.models import Base
 from app.routers import health
 from app.services.ai.client import get_ai_client
+from app.services.ai.speech import get_speech_client
 from tests.ai_fakes import FakeAiClient
 from tests.browser.game import GameApi
 
@@ -87,6 +88,8 @@ def browser_database(tmp_path, monkeypatch):
     app.dependency_overrides[get_db] = get_test_db
     # Until a test hands out replies, a message to the NPC fails the test instead of calling an AI
     app.dependency_overrides[get_ai_client] = lambda: FakeAiClient()
+    # No line is spoken by a real AI either; the recordings that ship with the game still are
+    app.dependency_overrides[get_speech_client] = lambda: None
     # The status badge in the navbar asks /api/health about the test database, not the real one
     monkeypatch.setattr(health, "database_is_reachable", reachable)
     monkeypatch.setattr(health, "schema_status", lambda: "unknown")

@@ -45,10 +45,12 @@ class LineHelp:
 class _Line:
     message: DialogueMessage
     npc: str
+    npc_slug: str
     level: EnglishLevel
 
 
-def _own_line(db: Session, user_id: int, message_id: int) -> _Line:
+def own_line(db: Session, user_id: int, message_id: int) -> _Line:
+    """An NPC line of this player's conversations; the AI voices (speech.py) use it too."""
     # A line of the player's quests or free chats (#139)
     row = db.execute(
         with_place(select(DialogueMessage, func.coalesce(QuestTemplate.npc_id, FreeChat.npc_id)))
@@ -58,10 +60,10 @@ def _own_line(db: Session, user_id: int, message_id: int) -> _Line:
     if row is None or level is None:
         raise HelpNotFoundError
     message, npc_id = row
-    npc = db.scalar(select(Npc.name).where(Npc.id == npc_id))
+    npc = db.get(Npc, npc_id)
     if message.role != MessageRole.NPC:
         raise HelpRefusedError
-    return _Line(message, npc, EnglishLevel(level))
+    return _Line(message, npc.name, npc.slug, EnglishLevel(level))
 
 
 def _stored(db: Session, message_id: int, kind: HelpKind) -> str | None:
@@ -70,7 +72,7 @@ def _stored(db: Session, message_id: int, kind: HelpKind) -> str | None:
 
 def stored_help(db: Session, user_id: int, message_id: int, kind: HelpKind) -> LineHelp | None:
     """The help given before for this line, if any. Checks the line belongs to the player."""
-    _own_line(db, user_id, message_id)
+    own_line(db, user_id, message_id)
     text = _stored(db, message_id, kind)
     return LineHelp("ok", message_id, kind, text) if text is not None else None
 
@@ -87,7 +89,7 @@ def helps_for(db: Session, message_ids: list[int]) -> dict[int, dict[HelpKind, s
 
 def create_help(db: Session, user_id: int, message_id: int, kind: HelpKind, client: AiClient | None) -> LineHelp:
     """Ask the AI for help with one of the player's NPC lines and store the answer."""
-    line = _own_line(db, user_id, message_id)
+    line = own_line(db, user_id, message_id)
     text, npc, level = line.message.text, line.npc, line.level
     # Read-only so far: no connection is held while the AI answers
     db.rollback()

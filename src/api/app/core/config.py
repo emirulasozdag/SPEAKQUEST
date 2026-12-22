@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     # Every dialogue turn makes the player wait, so the default is low (#101)
     ai_effort: str = "low"
 
+    # The characters' AI voices (services/ai/speech.py), only with AI_PROVIDER=gemini. Off, or when the
+    # AI cannot answer, the browser's own voice reads the lines. An empty model name uses the defaults
+    ai_voices: bool = True
+    ai_voice_model: str = ""
+
     # Dialogue messages one player may send inside the window; the next one gets 429. It protects
     # the AI quota (the free Gemini tier allows only a few requests per minute) from one player
     dialogue_rate_limit: int = 10

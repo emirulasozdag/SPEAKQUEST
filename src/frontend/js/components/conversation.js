@@ -2,7 +2,7 @@
 // bubble with Listen and Help, the player's line with red-pencil marks, and the feedback under it.
 // Everything shown comes from the API.
 
-import { getLineHelp } from "../api.js";
+import { getLineHelp, getLineSpeech } from "../api.js";
 import { explanationNote } from "./explanation.js";
 import { lineHelp } from "./line-help.js";
 import { correctedSentence, markMistakes } from "./notebook.js";
@@ -12,6 +12,13 @@ import { skillLabel } from "./skills.js";
 import { listenButton } from "./voice.js";
 
 let feedbackCount = 0;
+
+// Fetches a line's audio once and keeps it for the next time. A line that has no audio now may have
+// it later, when the AI's quota is free again, so that answer is not kept.
+function onceLoaded(fetchAudio) {
+  let kept = null;
+  return async () => (kept ??= await fetchAudio());
+}
 
 // npcName(): the NPC's name, or null while it is not known; portrait(): a new <img> of the NPC;
 // voice: createSpeaker(); isFinished(): the conversation takes no more messages;
@@ -45,7 +52,8 @@ export function conversationView({ npcName, portrait, voice, isFinished, onRewri
       const listen = document.createElement("button");
       listen.type = "button";
       listen.className = "btn btn-link btn-sm p-0 sq-listen";
-      readAloud.set(row, listenButton(listen, voice, text, `${speaker.textContent}'s line`));
+      const load = message?.id ? onceLoaded(() => getLineSpeech(message.id)) : undefined;
+      readAloud.set(row, listenButton(listen, voice, text, `${speaker.textContent}'s line`, load));
       tools.append(listen);
     }
     if (message?.id) {

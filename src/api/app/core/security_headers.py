@@ -18,6 +18,8 @@ CONTENT_SECURITY_POLICY = "; ".join(
         "font-src 'self' https://fonts.gstatic.com",
         # Bootstrap's own CSS draws some icons (menu button, select arrow) as data: SVG images
         "img-src 'self' data:",
+        # The characters' voices arrive as audio data and are played from memory
+        "media-src 'self' blob:",
         "connect-src 'self'",
         "object-src 'none'",
         "base-uri 'self'",
