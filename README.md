@@ -530,7 +530,7 @@ cihazda ses varken kendiliğinden seçilmezler.
 
 **Listening mode** (#138, varsayılan kapalı) aynı bölümdedir: NPC'nin yeni cümlesi önce yalnızca ses olarak
 gelir, yazısı **Show text** ile açılır. Eski mesajlar hep yazılıdır. Karakterin kendi sesi
-yeterlidir, tarayıcıda İngilizce ses olması gerekmez; cümleyi ikisi de okuyamazsa yazı kendiliğinden görünür. Ayar serbest sohbette de geçerlidir; sesli okuma açıkken orada bir not
+yeterlidir, tarayıcıda İngilizce ses olması gerekmez; cümleyi ikisi de okuyamazsa yazı kendiliğinden görünür. Aynı **Voice** bölümü serbest sohbette de vardır; sesli okuma açıkken orada ayrıca bir not
 çıkar ve **Turn off** ile kapatılabilir.
 
 Düzeltme kartındaki **Listen** doğru cümleyi okur, **Say it** ise oyuncunun söylediğini kelime kelime doğru

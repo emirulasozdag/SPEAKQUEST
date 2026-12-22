@@ -22,15 +22,18 @@ import {
   placeholderText,
   startBlockedText,
 } from "../components/chat.js";
+import { askFirst } from "../components/confirm.js";
 import { conversationView, pendingTurn, showLatest } from "../components/conversation.js";
 import { chatDraftKey, clearDraft, clearEndedChatDrafts, saveDraft, unsentDraft } from "../components/draft.js";
 import { showAlert } from "../components/form.js";
+import { hintToggle, showStarters } from "../components/hint.js";
 import { isPractice } from "../components/notebook.js";
 import { emptyNote } from "../components/page-state.js";
 import { portraitUrl } from "../components/quests.js";
 import { SKILLS, skillLabel } from "../components/skills.js";
 import { aiUnavailableText } from "../components/status.js";
-import { createSpeaker, stopListening } from "../components/voice.js";
+import { createDictation, createSpeaker, stopListening } from "../components/voice.js";
+import { setupVoicePanel } from "../components/voice-panel.js";
 import { getSession } from "../state.js";
 
 const loading = document.querySelector("#chat-loading");
@@ -56,6 +59,16 @@ const state = {
 const playerId = getSession().userId;
 
 const voice = createSpeaker();
+const voiceButton = document.querySelector("#voice-button");
+const dictation = createDictation({
+  button: voiceButton,
+  input,
+  status: document.querySelector("#voice-status"),
+  onChange: () => replyChanged(),
+  // The microphone would hear the line that is still being read
+  onListen: () => voice.stop(),
+});
+const hint = hintToggle(document.querySelector("#hint-button"), document.querySelector("#hint-panel"));
 
 function portrait() {
   const image = document.createElement("img");
@@ -78,6 +91,7 @@ function newView() {
   // "Say it" in the chat shown until now has no place for its result any more, and a line still being
   // read would have no Stop button
   stopListening();
+  dictation.clearStatus?.();
   voice.stop();
   return conversationView({
     npcName: () => state.chat?.npc_name,
@@ -112,7 +126,7 @@ function keepDraft(sent = false) {
   }
 }
 
-// --- reading aloud: turned on in a quest's Voice section, and turned off here too ----------------
+// --- reading aloud: the Voice section, and a note next to the reply box while it is on ------------
 
 const voiceNote = document.querySelector("#chat-voice");
 
@@ -124,10 +138,16 @@ function showVoiceNote() {
     : "New replies are read aloud.";
 }
 
+const voicePanel = setupVoicePanel(document.querySelector("#voice-panel"), voice, {
+  onListeningOff: () => view?.showHeardText(),
+  onChange: showVoiceNote,
+});
+
 document.querySelector("#chat-voice-off").addEventListener("click", () => {
   voice.update({ listening: false, autoRead: false });
   voice.stop();
   view.showHeardText();
+  voicePanel.refresh();
   showVoiceNote();
   // The button is gone
   input.focus();
@@ -247,6 +267,14 @@ function showHeader(chat) {
   document.querySelector("#chat-status").textContent = chatStatusText(chat);
 }
 
+function showHint(chat, messages) {
+  document.querySelector("#hint-topic").textContent = `Tell ${chat.npc_name} about your day, or ask a question.`;
+  showStarters(document.querySelector("#hint-starters"), [chat.topic], input, replyChanged);
+  hint.set(false);
+  const last = messages.findLast((message) => message.role === "player");
+  if (last) hint.afterMessage(last.communication_success !== false);
+}
+
 function showMessages(messages) {
   conversation.replaceChildren();
   for (const message of messages) {
@@ -287,8 +315,9 @@ function setBusy(busy) {
   sendButton.disabled = busy;
   endButton.disabled = busy;
   input.readOnly = busy;
+  voiceButton.disabled = busy;
   // These write into the reply box, which is cleared when the answer arrives
-  conversation.querySelectorAll(".sq-rewrite").forEach((button) => (button.disabled = busy));
+  document.querySelectorAll(".sq-rewrite, .sq-starter").forEach((button) => (button.disabled = busy));
   content.setAttribute("aria-busy", String(busy));
 }
 
@@ -368,6 +397,7 @@ async function openChat(chatId, { focus = true } = {}) {
   document.querySelector("#chat-view").hidden = false;
   document.querySelector("#chat-summary").hidden = true;
   showHeader(detail.chat);
+  showHint(detail.chat, detail.messages);
   showMessages(detail.messages);
   const open = detail.chat.status === "active";
   setOpen(open);
@@ -464,6 +494,7 @@ async function sendCurrentMessage() {
     input.focus();
     return;
   }
+  dictation.stop();
   await exclusively(() => sendMessage(message));
   if (state.chat?.status === "active") input.focus({ preventScroll: true });
 }
@@ -513,6 +544,8 @@ async function sendMessage(message) {
     input.value = "";
     state.practiceSentence = null;
     updateCounter();
+    dictation.clearStatus?.();
+    hint.afterMessage(turn.player_message.communication_success);
     if (turn.chat.status !== "active") {
       setOpen(false);
       await showEnding(chatId);
@@ -535,9 +568,21 @@ async function sendMessage(message) {
   }
 }
 
-function endChat() {
-  exclusively(async () => {
-    const chatId = state.chat.id;
+// Ending is final, so it is asked first; a chat with nothing in it has nothing to lose
+async function endChat() {
+  if (state.busy) return;
+  dictation.stop();
+  const chatId = state.chat.id;
+  if (state.chat.player_messages || input.value.trim()) {
+    const sure = await askFirst({
+      title: `End your chat with ${state.chat.npc_name}?`,
+      text: "You will see how it went, but you cannot continue this chat later. A message you have written but not sent will be lost.",
+      yes: "End the chat",
+      no: "Keep chatting",
+    });
+    if (!sure) return;
+  }
+  await exclusively(async () => {
     try {
       await finishChat(chatId);
       setOpen(false);

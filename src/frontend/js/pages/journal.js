@@ -7,9 +7,9 @@ import { ACTION } from "../components/actions.js";
 import { formatDate } from "../components/dates.js";
 import { showAlert } from "../components/form.js";
 import { emptyNote } from "../components/page-state.js";
+import { finishFirstNote, startQuestControl } from "../components/quest-start.js";
 import {
   ENDING_PAGE,
-  MAP_PAGE,
   QUEST_STATUS_LABELS,
   RECOMMENDATION_HEADING,
   chapterName,
@@ -34,14 +34,27 @@ function questMeta(quest, place) {
   return [place?.name, npc?.name, practises, `Reward: ${quest.reward_xp} XP`];
 }
 
+// Where the quest's button leads; an available quest starts right here instead (questControl)
 function questAction(quest) {
-  if (quest.status === "active") return { href: dialogueUrl(quest.id), label: ACTION.continueQuest, primary: true };
-  if (quest.status === "available") return { href: MAP_PAGE, label: ACTION.openMap, primary: quest.recommended };
+  if (quest.status === "active") return { href: dialogueUrl(quest.id), label: ACTION.continueQuest };
   if (quest.status === "completed") return { href: dialogueUrl(quest.id), label: "Read the conversation" };
   return null;
 }
 
-function questEntry(quest, places) {
+// The button of a quest, or what to do before it can be started; null for a locked one
+function questControl(quest, active, primary) {
+  const look = `btn btn-sm mt-2 ${primary ? "btn-primary" : "btn-outline-primary"}`;
+  if (quest.status === "available") return active ? finishFirstNote(active) : startQuestControl(quest.id, look);
+  const action = questAction(quest);
+  if (!action) return null;
+  const link = document.createElement("a");
+  link.className = look;
+  link.href = action.href;
+  link.textContent = action.label;
+  return link;
+}
+
+function questEntry(quest, places, active) {
   const place = places.get(quest.location_slug);
   const entry = document.createElement("article");
   entry.className = "sq-journal-entry";
@@ -76,18 +89,12 @@ function questEntry(quest, places) {
     lock.lastElementChild.textContent = quest.locked_reason;
     entry.append(lock);
   }
-  const action = questAction(quest);
-  if (action) {
-    const link = document.createElement("a");
-    link.className = `btn btn-sm mt-2 ${action.primary ? "btn-primary" : "btn-outline-primary"}`;
-    link.href = action.href;
-    link.textContent = action.label;
-    entry.append(link);
-  }
+  const control = questControl(quest, active, quest.status === "active" || quest.recommended);
+  if (control) entry.append(control);
   return entry;
 }
 
-function showChapters(chapters, places) {
+function showChapters(chapters, places, active) {
   const pages = document.querySelector("#journal-chapters");
   const contents = document.querySelector("#journal-contents");
   pages.replaceChildren();
@@ -102,7 +109,7 @@ function showChapters(chapters, places) {
     heading.className = "sq-journal-chapter-title";
     heading.id = `${id}-title`;
     heading.textContent = chapterName(chapter);
-    section.append(heading, ...chapter.quests.map((quest) => questEntry(quest, places)));
+    section.append(heading, ...chapter.quests.map((quest) => questEntry(quest, places, active)));
     pages.append(section);
 
     const done = chapter.quests.filter((quest) => quest.status === "completed").length;
@@ -130,14 +137,10 @@ function showNext(quests, ending) {
   const body = document.querySelector("#journal-next-body");
   const next = quests.find((quest) => quest.status === "active") ?? quests.find((quest) => quest.recommended);
   if (next) {
-    body.innerHTML = '<p class="small text-secondary mb-1"></p><p class="sq-journal-next-title mb-2"></p><a class="btn btn-sm"></a>';
+    body.innerHTML = '<p class="small text-secondary mb-1"></p><p class="sq-journal-next-title mb-0"></p>';
     body.querySelector(".small").textContent = chapterName(next);
     body.querySelector(".sq-journal-next-title").textContent = next.title;
-    const link = body.querySelector("a");
-    const action = questAction(next);
-    link.href = action.href;
-    link.textContent = action.label;
-    link.classList.add("btn-primary");
+    body.append(questControl(next, null, true));
     box.hidden = false;
   } else if (ending) {
     body.innerHTML = `
@@ -272,7 +275,7 @@ async function loadJournal() {
     const open = quests.some((quest) => quest.status === "active" || quest.status === "available");
     // Only asked once nothing is left to play
     const ending = open ? null : await getStoryEnding();
-    showChapters(groupByChapter(quests), places);
+    showChapters(groupByChapter(quests), places, quests.find((quest) => quest.status === "active") ?? null);
     showTotals(quests);
     showNext(quests, ending);
     content.hidden = false;

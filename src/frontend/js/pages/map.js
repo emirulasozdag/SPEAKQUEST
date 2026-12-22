@@ -1,11 +1,11 @@
 // City map: draws each place's state from the API, lists its characters and quests,
 // and starts a quest. Quest status and locks are decided by the backend only.
 
-import { ApiError, getChatOptions, getLocations, getQuests, handleApiError } from "../api.js";
+import { getChatOptions, getLocations, getQuests, handleApiError } from "../api.js";
 import { ACTION } from "../components/actions.js";
 import { chatUrl } from "../components/chat.js";
 import { showAlert } from "../components/form.js";
-import { startQuestAskingFirst } from "../components/quest-start.js";
+import { finishFirstNote, startQuestControl } from "../components/quest-start.js";
 import { QUEST_STATUS_LABELS, dialogueUrl, portraitUrl } from "../components/quests.js";
 
 const alertBox = document.querySelector("#map-alert");
@@ -16,6 +16,8 @@ const detail = document.querySelector("#place-detail");
 let places = new Map();
 // The quest the Adaptive Quest Engine suggests next, from GET /api/quests
 let recommended = null;
+// The quest being played, or null: the others wait for it
+let active = null;
 // Every quest from GET /api/quests by id: the place list has no lock reason (#119)
 let questsById = new Map();
 // The people the player can chat with again (#139), by NPC slug; empty when unknown
@@ -105,12 +107,8 @@ function questItem(quest) {
   }
 
   if (quest.status === "available") {
-    const start = document.createElement("button");
-    start.type = "button";
-    start.className = "btn btn-sm btn-primary";
-    start.dataset.questId = quest.id;
-    start.textContent = ACTION.startQuest;
-    item.append(start);
+    // A button that can only be refused would be a trap: the active quest comes first
+    item.append(active ? finishFirstNote(active) : startQuestControl(quest.id, "btn btn-sm btn-primary"));
   } else if (quest.status === "active") {
     const link = document.createElement("a");
     link.className = "btn btn-sm btn-outline-primary";
@@ -133,7 +131,6 @@ function showPlace(slug) {
 
   detail.className = `sq-panel sq-index-card sq-line-tag mb-4 sq-${place.slug}`;
   detail.innerHTML = `
-    <div id="place-alert" role="alert" hidden></div>
     <h2 class="h4 mb-2"></h2>
     <p class="place-description"></p>
     <h3 class="sq-panel-title mb-2">People here</h3>
@@ -173,34 +170,7 @@ function showPlace(slug) {
   detail.focus();
 }
 
-async function onStartQuest(button) {
-  button.disabled = true;
-  button.textContent = "Starting…";
-  try {
-    const quest = await startQuestAskingFirst(button.dataset.questId);
-    if (quest) {
-      window.location.assign(dialogueUrl(quest.id));
-      return;
-    }
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 409) {
-      // For example, another quest is already active: the API explains why
-      showAlert(detail.querySelector("#place-alert"), error.message, "warning");
-    } else {
-      handleApiError(error);
-    }
-  }
-  button.disabled = false;
-  button.textContent = ACTION.startQuest;
-  button.focus({ preventScroll: true });
-}
-
 document.addEventListener("click", (event) => {
-  const start = event.target.closest("button[data-quest-id]");
-  if (start) {
-    onStartQuest(start);
-    return;
-  }
   const trigger = event.target.closest(".sq-place[data-location], .sq-place-button");
   if (trigger) {
     event.preventDefault();
@@ -218,6 +188,7 @@ async function loadMap() {
     ]);
     chatPartners = new Map((chats?.partners ?? []).map((partner) => [partner.npc_slug, partner]));
     recommended = quests.find((quest) => quest.recommended) ?? null;
+    active = quests.find((quest) => quest.status === "active") ?? null;
     questsById = new Map(quests.map((quest) => [quest.id, quest]));
     places = new Map(locations.map((place) => [place.slug, place]));
     drawMap();

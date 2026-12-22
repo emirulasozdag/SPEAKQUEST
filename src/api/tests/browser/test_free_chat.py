@@ -68,6 +68,7 @@ def test_a_chat_is_corrected_like_a_quest_and_ends_with_a_summary(knows_alex: Pa
     expect(page.locator("#chat-status")).to_have_text(f"You've sent 1 of {MAX_CHAT_MESSAGES} messages.")
 
     page.get_by_role("button", name="End the chat").click()
+    page.get_by_role("dialog").get_by_role("button", name="End the chat").click()
 
     expect(page.get_by_role("heading", name="How the chat went")).to_be_focused()
     expect(page.locator("#chat-summary-numbers")).to_have_text("You sent 1 message; Alex understood 1.")

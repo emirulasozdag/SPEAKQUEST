@@ -24,7 +24,7 @@
     <p id="chat-loading" class="sq-loading" role="status">Loading your chats…</p>
 
     <!-- Free chats (#139): no goals, XP or story; the English is corrected as in the quests -->
-    <div id="chat-content" class="sq-book" hidden>
+    <div id="chat-content" class="sq-book sq-book-talk" hidden>
       <div class="sq-book-page sq-book-left">
         <section aria-labelledby="chat-page-title">
           <h1 id="chat-page-title" class="sq-chapter-title">Chat</h1>
@@ -78,15 +78,30 @@
               <span id="chat-voice-text"></span>
               <button id="chat-voice-off" type="button" class="btn btn-link btn-sm p-0" aria-describedby="chat-voice-text">Turn off</button>
             </div>
-            <label for="chat-message" class="form-label sq-page-heading mb-1">Your reply</label>
+            <div class="d-flex justify-content-between align-items-baseline gap-2">
+              <label for="chat-message" class="form-label sq-page-heading mb-1">Your reply</label>
+              <button id="hint-button" type="button" class="sq-hint-button" aria-expanded="false" aria-controls="hint-panel">Stuck? Get a hint</button>
+            </div>
+            <div id="hint-panel" class="sq-hint" hidden>
+              <p id="hint-topic" class="mb-2"></p>
+              <p class="small mb-1" id="starters-label">Start your sentence with:</p>
+              <div id="hint-starters" class="sq-starters" role="group" aria-labelledby="starters-label"></div>
+            </div>
             <textarea class="form-control sq-lined mb-1" id="chat-message" name="message" rows="3" maxlength="500" aria-describedby="chat-privacy" placeholder="Write in English. Enter sends, Shift+Enter adds a new line."></textarea>
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
               <p id="chat-privacy" class="sq-privacy-note small mb-0">Sent to an AI service. Don't type real personal information. <a href="/pages/privacy.html">Privacy</a></p>
               <p id="chat-count" class="small text-secondary text-end text-nowrap mb-0">0 / 500</p>
             </div>
-            <div class="d-flex justify-content-between gap-2">
-              <button id="chat-end" type="button" class="btn btn-outline-secondary">End the chat</button>
-              <button id="chat-send" type="submit" class="btn btn-primary">Send</button>
+            <p id="voice-status" class="sq-voice-status small mb-2" role="status" hidden></p>
+            <div class="d-flex flex-row-reverse flex-wrap justify-content-between gap-2">
+              <div class="d-flex gap-2">
+                <!-- Shown only where the browser can turn speech into text -->
+                <button id="voice-button" type="button" class="btn btn-outline-primary sq-voice-button" aria-pressed="false" aria-describedby="voice-status" hidden>
+                  <span aria-hidden="true">🎤</span> <span data-voice-label>Speak</span>
+                </button>
+                <button id="chat-send" type="submit" class="btn btn-primary">Send</button>
+              </div>
+              <button id="chat-end" type="button" class="btn btn-outline-secondary me-auto">End the chat</button>
             </div>
           </form>
 
@@ -104,6 +119,12 @@
           </section>
         </div>
       </section>
+
+      <!-- Under the lists on the left page; on a phone after the chat -->
+      <aside class="sq-book-page sq-book-left sq-book-extras" aria-label="Voice">
+        <!-- Filled by js/components/voice-panel.js; hidden where the browser cannot read aloud -->
+        <section id="voice-panel" class="sq-page-section" aria-labelledby="voice-title" hidden></section>
+      </aside>
     </div>
   </main>
 

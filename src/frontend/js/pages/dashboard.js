@@ -16,7 +16,7 @@ import {
 } from "../api.js";
 import { showBadges, showStreak, showWeek } from "../components/badges.js";
 import { showAlert } from "../components/form.js";
-import { startQuestAskingFirst } from "../components/quest-start.js";
+import { startFromButton } from "../components/quest-start.js";
 import {
   ENDING_PAGE,
   JOURNAL_PAGE,
@@ -90,8 +90,12 @@ function showNextStep(body, recommended, places, ending) {
         <button type="button" class="btn btn-primary" id="start-recommended">${ACTION.startQuest}</button>
         <a class="btn btn-outline-primary" href="${MAP_PAGE}">${ACTION.openMap}</a>
         <a class="btn btn-link px-0" href="${JOURNAL_PAGE}">${ACTION.openJournal}</a>
-      </div>`;
-    body.querySelector("#start-recommended").addEventListener("click", (event) => onStartRecommended(event.currentTarget, recommended));
+      </div>
+      <div id="start-problem" class="mt-3" role="alert" hidden></div>`;
+    // The suggested quest starts right here: no detour through the map and the place (#119)
+    body.querySelector("#start-recommended").addEventListener("click", (event) =>
+      startFromButton(event.currentTarget, recommended.id, body.querySelector("#start-problem")),
+    );
     body.querySelector(".sq-chapter-number").textContent = chapterName(recommended);
     body.querySelector("h3").textContent = [recommended.title, place?.name].filter(Boolean).join(" · ");
     body.querySelector(".sq-recommended .fw-bold").textContent = RECOMMENDATION_HEADING;
@@ -113,29 +117,6 @@ function showNextStep(body, recommended, places, ending) {
       <p>You have no active quest right now. Pick a place on the city map to start one.</p>
       <a class="btn btn-outline-primary" href="${MAP_PAGE}">${ACTION.openMap}</a>`;
   }
-}
-
-// The suggested quest starts right here: no detour through the map and the place (#119)
-async function onStartRecommended(button, quest) {
-  button.disabled = true;
-  button.textContent = "Starting…";
-  try {
-    const started = await startQuestAskingFirst(quest.id);
-    if (started) {
-      window.location.assign(dialogueUrl(started.id));
-      return;
-    }
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 409) {
-      // For example, another quest became active in another tab: the API explains why
-      showAlert(alertBox, error.message, "warning");
-    } else {
-      handleApiError(error);
-    }
-  }
-  button.disabled = false;
-  button.textContent = ACTION.startQuest;
-  button.focus({ preventScroll: true });
 }
 
 function showActiveQuest(quest, places, recommended, ending) {

@@ -198,14 +198,14 @@ Her eylemin tek adı vardır; adlar `js/components/actions.js` içindeki `ACTION
 
 | Eylem | Ad | Nerede |
 |---|---|---|
-| Açık bir görevi başlatmak | **Start quest** | dashboard (önerilen görev), harita |
+| Açık bir görevi başlatmak | **Start quest** | dashboard (önerilen görev), harita, günlük; başka görev sürerken yerine önce onu bitirmeyi söyleyen bir not çıkar |
 | Aktif görevin konuşmasına dönmek | **Continue quest** | dashboard, günlük, harita, sohbet, hatırlatma notu |
 | Hedefler bitti, karar kaldı | **Make your choice** | diyalog |
 | Görevi bitirmek | **Complete quest** | diyalog |
 | Bir hatanın geçtiği konuşmayı okumak | **View conversation** | bütün hatalarım |
 | Bir beceriyi alıştırmalarla çalışmak | **Practise with exercises** | ilerleme |
 | Son cevabı yanlış olan soruları çalışmak | **Practise my mistakes** | alıştırma geçmişi |
-| Haritaya gitmek | **Open the city map** | dashboard, günlük, diyalog, ilerleme, profil, hatırlatma notu |
+| Haritaya gitmek | **Open the city map** | dashboard, diyalog, ilerleme, profil, hatırlatma notu |
 | Günlüğe gitmek | **Open the quest journal** | dashboard, son |
 | Dashboard'a dönmek | **Back to dashboard** | diyalog, kutlama penceresi, son |
 | Hikâyenin sonunu görmek | **See how your story ended** | dashboard, günlük, diyalog, kutlama penceresi |

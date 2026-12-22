@@ -16,20 +16,20 @@ import { announceBadges } from "../components/badges.js";
 import { showDecisions } from "../components/decisions.js";
 import { decisionPanelVisible, reactionParts } from "../components/story-view.js";
 import { clearDraft, saveDraft, unsentDraft } from "../components/draft.js";
-import { createDictation, createSpeaker, stopListening, voiceLabel } from "../components/voice.js";
+import { createDictation, createSpeaker, stopListening } from "../components/voice.js";
+import { setupVoicePanel } from "../components/voice-panel.js";
 import { reducedMotion, wordCard } from "../components/word-card.js";
 import { conversationView, pendingTurn, showLatest } from "../components/conversation.js";
 import { showAlert } from "../components/form.js";
 import { ACTION } from "../components/actions.js";
 import { nextStep, showCelebration } from "../components/celebration.js";
 import { hasSeenGuide, markGuideSeen, openGuide } from "../components/guide.js";
+import { hintToggle, showStarters } from "../components/hint.js";
 import { startQuestAskingFirst } from "../components/quest-start.js";
 import { ENDING_PAGE, chapterName, dialogueUrl, portraitUrl } from "../components/quests.js";
 import {
   isPractice,
   nextGoal,
-  sentenceStarters,
-  starterText,
 } from "../components/notebook.js";
 import { skillLabel } from "../components/skills.js";
 import { aiUnavailableText } from "../components/status.js";
@@ -125,7 +125,7 @@ function addTurn(turn) {
   conversation.append(newNpcBubble(turn.npc_reply, turn.npc_message));
   const reaction = reactionLine(turn.story_action);
   if (reaction) conversation.append(reaction);
-  helpWhenUnclear(turn.communication_success);
+  hint.afterMessage(turn.communication_success);
 }
 
 function showHistory(messages) {
@@ -141,7 +141,7 @@ function showHistory(messages) {
     }
   }
   const last = messages.findLast((message) => message.role === "player");
-  if (last) helpWhenUnclear(last.communication_success !== false);
+  if (last) hint.afterMessage(last.communication_success !== false);
 }
 
 // newlyMet: the goals the last message met for the first time; their tick is drawn in once
@@ -251,48 +251,7 @@ function updateHint() {
     : "Every goal is done. Say goodbye, or finish the quest.";
 }
 
-function showHintStarters(skills) {
-  const box = document.querySelector("#hint-starters");
-  box.replaceChildren(
-    ...sentenceStarters(skills).map((starter) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "sq-starter";
-      button.textContent = starter;
-      button.addEventListener("click", () => {
-        // Start the reply with it, keeping what the player already wrote after it
-        const start = starterText(starter);
-        input.value = input.value.trim() ? `${input.value.trimEnd()} ${start}` : start;
-        replyChanged();
-        input.focus();
-        input.setSelectionRange(input.value.length, input.value.length);
-      });
-      return button;
-    }),
-  );
-}
-
-let hintOpenedByGame = false;
-
-function setHint(open) {
-  hintButton.setAttribute("aria-expanded", String(open));
-  hintPanel.hidden = !open;
-  hintButton.textContent = open ? "Hide the hint" : "Stuck? Get a hint";
-  hintOpenedByGame = false;
-}
-
-hintButton.addEventListener("click", () => setHint(hintButton.getAttribute("aria-expanded") !== "true"));
-
-// A message the NPC did not understand opens the hint by itself (#120); the next one that is
-// understood closes it again, unless the player opened it
-function helpWhenUnclear(understood) {
-  if (!understood && hintPanel.hidden) {
-    setHint(true);
-    hintOpenedByGame = true;
-  } else if (understood && hintOpenedByGame) {
-    setHint(false);
-  }
-}
+const hint = hintToggle(hintButton, hintPanel);
 
 // Goals are verified by the backend, so they are fetched again after each message.
 async function refreshObjectives() {
@@ -628,7 +587,7 @@ async function loadDialogue() {
     document.querySelector("#quest-chapter").textContent = chapterName(summary);
     // The place's colour runs through the whole book: lines, cards, the scene's frame
     content.classList.add(`sq-${summary.location_slug}`);
-    showHintStarters(summary.target_skills ?? []);
+    showStarters(document.querySelector("#hint-starters"), summary.target_skills ?? [], input, replyChanged);
     showCultureNotes(summary.culture_notes ?? []);
     document.querySelector("#quest-panel").classList.add(`sq-${summary.location_slug}`);
     document.querySelector("#scene-bg").src = `/assets/scenes/${summary.location_slug}.svg`;
@@ -687,74 +646,6 @@ async function loadDialogue() {
 
 // ---------- Voice (#28) ----------
 
-function setupVoicePanel() {
-  const panel = document.querySelector("#voice-panel");
-  if (!voice.supported) return;
-  const auto = document.querySelector("#voice-auto");
-  const listening = document.querySelector("#voice-listening");
-  const characters = document.querySelector("#voice-characters");
-  const noVoice = document.querySelector("#voice-none");
-  const select = document.querySelector("#voice-select");
-  const rate = document.querySelector("#voice-rate");
-  const rateValue = document.querySelector("#voice-rate-value");
-
-  // The characters' own voices do not need the browser's
-  function showNoVoice() {
-    noVoice.hidden = voice.voices().length > 0;
-    noVoice.textContent = voice.settings.characters
-      ? "Your browser has no English voice. When a character's voice is not available, the text of the reply is shown at once."
-      : "Your browser has no English voice, so the text of every reply stays visible.";
-  }
-
-  function fillVoices() {
-    const voices = voice.voices();
-    select.replaceChildren(
-      ...voices.map((item) => {
-        const option = document.createElement("option");
-        option.value = item.voiceURI;
-        option.textContent = voiceLabel(item);
-        option.selected = item.voiceURI === voice.settings.voiceURI;
-        return option;
-      }),
-    );
-    select.disabled = voices.length === 0;
-    showNoVoice();
-    if (!voices.length) select.append(new Option("Your browser's default voice", ""));
-  }
-
-  auto.checked = voice.settings.autoRead;
-  listening.checked = voice.settings.listening;
-  characters.checked = voice.settings.characters;
-  rate.value = String(voice.settings.rate);
-  rateValue.textContent = `${voice.settings.rate.toFixed(1)}×`;
-  fillVoices();
-  // Browsers load their voice list a little later
-  window.speechSynthesis.addEventListener?.("voiceschanged", fillVoices);
-
-  auto.addEventListener("change", () => {
-    voice.update({ autoRead: auto.checked });
-    if (!auto.checked) voice.stop();
-  });
-  listening.addEventListener("change", () => {
-    voice.update({ listening: listening.checked });
-    if (!listening.checked) view.showHeardText();
-  });
-  characters.addEventListener("change", () => {
-    voice.stop();
-    voice.update({ characters: characters.checked });
-    showNoVoice();
-  });
-  select.addEventListener("change", () => voice.update({ voiceURI: select.value || null }));
-  rate.addEventListener("input", () => {
-    const { rate: value } = voice.update({ rate: Number(rate.value) });
-    rateValue.textContent = `${value.toFixed(1)}×`;
-  });
-  document.querySelector("#voice-test").addEventListener("click", () => {
-    voice.speak("Hello! This is how the characters will sound.");
-  });
-  panel.hidden = false;
-}
-
 const dictation = createDictation({
   button: document.querySelector("#voice-button"),
   input,
@@ -763,7 +654,7 @@ const dictation = createDictation({
   // The microphone would hear the line that is still being read
   onListen: () => voice.stop(),
 });
-setupVoicePanel();
+setupVoicePanel(document.querySelector("#voice-panel"), voice, { onListeningOff: () => view.showHeardText() });
 // Reading or listening never continues on another page
 window.addEventListener("pagehide", () => {
   voice.stop();

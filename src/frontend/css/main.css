@@ -689,10 +689,6 @@ span.sq-avatar {
 }
 
 /* Locked: greyed building, dashed label; the status text also says "Locked" */
-.sq-place.is-locked {
-  cursor: not-allowed;
-}
-
 .sq-place.is-locked .sq-building {
   filter: grayscale(1);
   opacity: 0.55;

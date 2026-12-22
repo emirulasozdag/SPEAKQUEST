@@ -139,6 +139,7 @@ def test_ending_the_chat_removes_the_draft(page: Page, chat, console):
     write_draft(page)
 
     page.get_by_role("button", name="End the chat").click()
+    page.get_by_role("dialog").get_by_role("button", name="End the chat").click()
 
     expect(page.get_by_role("heading", name="How the chat went")).to_be_focused()
     assert chat_drafts(page) == []
@@ -190,7 +191,7 @@ def start_from(page: Page, where: str):
     if where == "map":
         page.get_by_role("button", name=re.compile("Suggested for you")).last.click()
     # Not by its name: that is "Starting…" while the player is asked, and the window has the same button
-    return page.locator("#start-recommended, #place-detail button[data-quest-id]").first
+    return page.locator("#start-recommended, #place-detail .place-quests button").first
 
 
 def chat_status(game_api, chat) -> str:
