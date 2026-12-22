@@ -1,0 +1,271 @@
+[
+  {
+    "id": "pa_b1_01",
+    "type": "choice",
+    "sentence": "Alex ___ the guitar for six years, but he gave it up in 2020.",
+    "answer": "played",
+    "distractors": ["has played", "plays", "is playing"],
+    "explanation": "Alex gave up the guitar in 2020, so the six years are over: use the Past Simple, not has played.",
+    "explanation_tr": "Alex 2020'de gitarı bıraktığı için altı yıllık süre sona ermiştir; has played değil Past Simple kullanılır."
+  },
+  {
+    "id": "pa_b1_02",
+    "type": "choice",
+    "sentence": "Who ___ the window last night?",
+    "answer": "broke",
+    "distractors": ["did broke", "breaked", "has broken"],
+    "explanation": "Who is the subject, so there is no did, and last night does not go with has broken.",
+    "explanation_tr": "Who öznedir, bu yüzden did gelmez; last night ise has broken ile kullanılmaz."
+  },
+  {
+    "id": "pa_b1_03",
+    "type": "choice",
+    "sentence": "When I opened the door, the cat ___ out.",
+    "answer": "ran",
+    "distractors": ["run", "has run", "was ran"],
+    "explanation": "Two short actions, one after the other, are both in the Past Simple: opened, ran.",
+    "explanation_tr": "Art arda gelen iki kısa eylemin ikisi de Past Simple olur: opened, ran."
+  },
+  {
+    "id": "pa_b1_04",
+    "type": "choice",
+    "sentence": "There ___ a cinema here, but they closed it in 2015.",
+    "answer": "used to be",
+    "distractors": ["use to be", "was used to be", "used to being"],
+    "explanation": "Used to + basic verb is for something that was true in the past and is not true now.",
+    "explanation_tr": "Used to + yalın fiil, geçmişte doğru olan ama artık doğru olmayan şeyler için kullanılır."
+  },
+  {
+    "id": "pa_b1_05",
+    "type": "choice",
+    "sentence": "Yesterday Rosa ___ the letter, read it and put it in the bin.",
+    "answer": "opened",
+    "distractors": ["has opened", "opens", "opening"],
+    "explanation": "Yesterday is over, and the three actions came one after another: opened, read, put.",
+    "explanation_tr": "Dün geride kalmıştır ve üç eylem art arda yapılmıştır: opened, read, put."
+  },
+  {
+    "id": "pa_b1_06",
+    "type": "choice",
+    "sentence": "I ___ to you at the station, but you didn't hear me.",
+    "answer": "shouted",
+    "distractors": ["have shouted", "shout", "was shout"],
+    "explanation": "Both things happened at the station, at a time that is over: I shouted, and you didn't hear me.",
+    "explanation_tr": "İki olay da istasyonda olmuş ve bitmiştir: ben seslendim, sen duymadın. Bu yüzden Past Simple kullanılır."
+  },
+  {
+    "id": "pa_b1_07",
+    "type": "choice",
+    "sentence": "How much ___ for your bike when you bought it?",
+    "answer": "did you pay",
+    "distractors": ["you paid", "have you paid", "did you paid"],
+    "explanation": "\"When you bought it\" names a moment in the past, so ask with did + you + pay.",
+    "explanation_tr": "\"When you bought it\" geçmişteki bir anı gösterir, bu yüzden soru did + you + pay ile sorulur."
+  },
+  {
+    "id": "pa_b1_08",
+    "type": "choice",
+    "sentence": "The tenants ___ happy with the noise, so they wrote to the council.",
+    "answer": "weren't",
+    "distractors": ["didn't", "wasn't", "haven't"],
+    "explanation": "Happy is an adjective, so you need be. There is more than one tenant: weren't.",
+    "explanation_tr": "Happy sıfattır, bu yüzden be gerekir. Kiracılar birden fazladır: weren't."
+  },
+  {
+    "id": "pa_b1_09",
+    "type": "gap",
+    "sentence": "As soon as the bus stopped, everyone ___ off.",
+    "hint": "(get)",
+    "answer": "got",
+    "explanation": "The second action follows at once, so it is in the Past Simple too: got.",
+    "explanation_tr": "İkinci eylem hemen ardından gelir, bu yüzden o da Past Simple olur: got."
+  },
+  {
+    "id": "pa_b1_10",
+    "type": "gap",
+    "sentence": "The old kettle ___ last week, and we still haven't got a new one.",
+    "hint": "(break)",
+    "answer": "broke",
+    "explanation": "Last week is a finished time, so use broke, although the result is still true now.",
+    "explanation_tr": "Last week bitmiş bir zamandır; sonucu bugün sürse de broke kullanılır."
+  },
+  {
+    "id": "pa_b1_11",
+    "type": "gap",
+    "sentence": "The water in the pipes ___ last winter.",
+    "hint": "(freeze)",
+    "answer": "froze",
+    "explanation": "Freeze is irregular: freeze, froze, frozen. The Past Simple is the second form.",
+    "explanation_tr": "Freeze düzensizdir: freeze, froze, frozen. Past Simple ikinci biçimdir."
+  },
+  {
+    "id": "pa_b1_12",
+    "type": "gap",
+    "sentence": "Who ___ you to drive when you were eighteen?",
+    "hint": "(teach)",
+    "answer": "taught",
+    "also": ["did teach"],
+    "explanation": "Who is the subject, so the usual question has no did: who taught you. \"Who did teach you\" is possible with extra stress.",
+    "explanation_tr": "Özne who'dur, bu yüzden normal soruda did yoktur: who taught you. \"Who did teach you\" ancak özel bir vurguyla söylenir."
+  },
+  {
+    "id": "pa_b1_13",
+    "type": "gap",
+    "sentence": "Why ___ me the truth yesterday?",
+    "hint": "(you / not / tell)",
+    "answer": "didn't you tell",
+    "also": ["did you not tell"],
+    "explanation": "In a negative question, didn't comes before you. More formal: did you not tell.",
+    "explanation_tr": "Olumsuz soruda didn't, you'dan önce gelir. Daha resmî biçimi did you not tell olur."
+  },
+  {
+    "id": "pa_b1_14",
+    "type": "gap",
+    "sentence": "We ___ the last train because the taxi was too slow.",
+    "hint": "(not / catch)",
+    "answer": "didn't catch",
+    "also": ["did not catch"],
+    "explanation": "Caught is the past form, but in the negative the verb is catch: didn't catch, did not catch.",
+    "explanation_tr": "Geçmiş biçimi caught olsa da olumsuzda fiil catch olur: didn't catch, did not catch."
+  },
+  {
+    "id": "pa_b1_15",
+    "type": "gap",
+    "sentence": "Olivia ___ the phone when it rang because she was in a meeting.",
+    "hint": "(not / answer)",
+    "answer": "didn't answer",
+    "also": ["did not answer"],
+    "explanation": "The phone rang, but Olivia did not pick it up. The negative is didn't + answer, or did not + answer.",
+    "explanation_tr": "Telefon çaldı ama Olivia açmadı. Olumsuz cümle didn't + answer ya da did not + answer ile kurulur."
+  },
+  {
+    "id": "pa_b1_16",
+    "type": "gap",
+    "sentence": "I ___ to work, but now I take the train.",
+    "hint": "(use to / cycle)",
+    "answer": "used to cycle",
+    "explanation": "For an old habit that has stopped, use used to + the basic verb.",
+    "explanation_tr": "Artık bırakılmış eski bir alışkanlık için used to + yalın fiil kullanılır."
+  },
+  {
+    "id": "pa_b1_17",
+    "type": "order",
+    "answer": "I didn't notice the mistake until yesterday.",
+    "also": ["Until yesterday I didn't notice the mistake."],
+    "keep_capital": true,
+    "explanation": "Until yesterday says when this changed. It goes at the end or at the start.",
+    "explanation_tr": "Until yesterday bunun ne zaman değiştiğini söyler. Sonda ya da başta durur."
+  },
+  {
+    "id": "pa_b1_18",
+    "type": "order",
+    "answer": "What happened to your arm?",
+    "explanation": "What is the subject, so happened comes right after it, without did.",
+    "explanation_tr": "What öznedir, bu yüzden happened did olmadan hemen arkasından gelir."
+  },
+  {
+    "id": "pa_b1_19",
+    "type": "order",
+    "answer": "She fell asleep before the film ended.",
+    "also": ["Before the film ended she fell asleep.", "The film ended before she fell asleep.", "Before she fell asleep the film ended."],
+    "explanation": "Each half has its own subject and verb: she fell, the film ended.",
+    "explanation_tr": "Her yarının kendi öznesi ve fiili vardır: she fell, the film ended."
+  },
+  {
+    "id": "pa_b1_20",
+    "type": "order",
+    "answer": "They used to live above a bakery.",
+    "also": ["Above a bakery they used to live."],
+    "explanation": "They lived there in the past, but not any more: used to live. The place usually comes last; at the start it has more stress.",
+    "explanation_tr": "Eskiden orada otururlardı, artık oturmuyorlar: used to live. Yer genellikle sonda durur; başa gelirse vurgulanır."
+  },
+  {
+    "id": "pa_b1_21",
+    "type": "order",
+    "answer": "Why didn't anyone help her?",
+    "explanation": "In a negative question, didn't comes before the subject anyone.",
+    "explanation_tr": "Olumsuz soruda didn't, özne olan anyone'dan önce gelir."
+  },
+  {
+    "id": "pa_b1_22",
+    "type": "order",
+    "answer": "The last time I saw him was in March.",
+    "also": ["In March was the last time I saw him.", "The time I last saw him was in March.", "The time I saw him last was in March.", "In March was the time I last saw him.", "In March was the time I saw him last."],
+    "explanation": "You can say the last time I saw him, the time I last saw him or the time I saw him last. In March can come first or last.",
+    "explanation_tr": "The last time I saw him, the time I last saw him ya da the time I saw him last denebilir. In March başa da sona da gelebilir."
+  },
+  {
+    "id": "pa_b1_23",
+    "type": "order",
+    "answer": "I hated onions when I was a child.",
+    "also": ["When I was a child I hated onions.", "When I hated onions I was a child.", "I was a child when I hated onions."],
+    "keep_capital": true,
+    "explanation": "When joins two past facts, and each half has its own I.",
+    "explanation_tr": "When geçmişteki iki durumu birleştirir; iki yarının da kendi I öznesi vardır."
+  },
+  {
+    "id": "pa_b1_24",
+    "type": "fix",
+    "sentence": "I have seen Mia at the market last Sunday.",
+    "mistake": "have seen",
+    "answer": "saw",
+    "explanation": "Last Sunday is a finished time, so the present perfect is wrong: use saw.",
+    "explanation_tr": "Last Sunday bitmiş bir zamandır, bu yüzden present perfect yanlıştır: saw kullanılır."
+  },
+  {
+    "id": "pa_b1_25",
+    "type": "fix",
+    "sentence": "How did you felt after the interview?",
+    "mistake": "felt",
+    "answer": "feel",
+    "explanation": "Did already carries the past, so the main verb is feel.",
+    "explanation_tr": "Geçmişi zaten did taşır, bu yüzden ana fiil feel olur."
+  },
+  {
+    "id": "pa_b1_26",
+    "type": "fix",
+    "sentence": "It costed a lot of money to repair the car.",
+    "mistake": "costed",
+    "answer": "cost",
+    "explanation": "When it means a price, cost does not change in the past: cost, cost, cost.",
+    "explanation_tr": "Fiyat anlamındaki cost geçmişte değişmez: cost, cost, cost olur."
+  },
+  {
+    "id": "pa_b1_27",
+    "type": "fix",
+    "sentence": "He use to work in a bank.",
+    "mistake": "use",
+    "answer": "used",
+    "explanation": "In a positive sentence, write used to with -d.",
+    "explanation_tr": "Olumlu cümlede used to, -d ile yazılır."
+  },
+  {
+    "id": "pa_b1_28",
+    "type": "fix",
+    "sentence": "We payed the rent on Monday.",
+    "mistake": "payed",
+    "answer": "paid",
+    "explanation": "Pay is irregular in spelling: paid, not \"payed\".",
+    "explanation_tr": "Pay'in yazılışı düzensizdir: \"payed\" değil paid olur."
+  },
+  {
+    "id": "pa_b1_29",
+    "type": "fix",
+    "sentence": "She didn't knew anyone at the party.",
+    "mistake": "didn't knew",
+    "answer": "didn't know",
+    "also": ["did not know"],
+    "explanation": "Knew is the past form, but after didn't you need the basic form know.",
+    "explanation_tr": "Knew geçmiş biçimdir ama didn't'ten sonra yalın hâli know gerekir."
+  },
+  {
+    "id": "pa_b1_30",
+    "type": "fix",
+    "sentence": "I was agree with you at yesterday's meeting.",
+    "mistake": "was agree",
+    "answer": "agreed",
+    "also": ["did agree"],
+    "explanation": "Agree itself is the verb here, so \"was\" is not needed: I agreed. With extra stress you can say I did agree.",
+    "explanation_tr": "Burada fiil agree'nin kendisidir, bu yüzden \"was\" gerekmez: I agreed. Özel vurguyla I did agree de denir."
+  }
+]

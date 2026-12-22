@@ -15,6 +15,7 @@ from app.content.exercise_bank import (
     FixExercise,
     GapExercise,
     OrderExercise,
+    _long_forms,
     file_name,
     load_exercises,
     public_id,
@@ -37,8 +38,12 @@ FIRST_FILE = file_name(SkillCategory.PRESENT_SIMPLE, EnglishLevel.A1)
 # --- the written exercises ----------------------------------------------------------------------
 
 
-def test_present_simple_is_open_at_every_level():
-    assert SkillCategory.PRESENT_SIMPLE in BANK.skills
+def test_the_open_skills_have_every_level():
+    assert BANK.skills == [
+        SkillCategory.PRESENT_SIMPLE,
+        SkillCategory.PAST_SIMPLE,
+        SkillCategory.QUESTION_FORMATION,
+    ]
     for skill in BANK.skills:
         assert [len(BANK.sets[skill, level]) for level in EnglishLevel] == [EXERCISES_PER_LEVEL] * len(EnglishLevel)
 
@@ -89,13 +94,26 @@ SHORT_FORMS |= {
 }
 # Forms that are left out on purpose. "I have not a car" is not said any more, although "I haven't a
 # car" can still be heard. A form that cannot stand where the gap is ("where they're") goes here too.
-LEFT_OUT = {("ps_a1_15", "have not")}
-# The forms with 's, which no rule can find
-WITH_S = {
-    "ps_a1_16": "where's",
-    "ps_b1_11": "the rain's stopped",
-    "ps_b1_25": "the temperature's fallen",
-    "ps_b2_12": "the mayor's approved",
+LEFT_OUT = {
+    ("ps_a1_15", "have not"),
+    # The long form has another order: "did you not tell", "are they not" (LISTED_BY_HAND)
+    ("pa_b1_13", "did not you tell"),
+    ("qf_b1_27", "are not they"),
+    # "Do you've a pen?" is not said
+    ("qf_a1_11", "do you've"),
+}
+# The forms with 's and the long forms with another order, which no rule can find
+LISTED_BY_HAND = {
+    "pa_b1_13": ("didn't you tell", "did you not tell"),
+    "qf_b1_27": ("aren't they", "are they not"),
+    "ps_a1_16": ("where's", "where is"),
+    "ps_b1_11": ("the rain's stopped", "the rain has stopped"),
+    "ps_b1_25": ("the temperature's fallen", "the temperature has fallen"),
+    "ps_b2_12": ("the mayor's approved", "the mayor has approved"),
+    "qf_a2_12": ("what's he going to do", "what is he going to do"),
+    "qf_b1_10": ("she's living", "she is living"),
+    "qf_b2_16": ("who's written", "who has written"),
+    "qf_b2_25": ("he's hiding", "he is hiding"),
 }
 
 
@@ -126,14 +144,24 @@ def test_every_written_answer_is_listed_in_its_short_and_its_long_form():
     assert missing == LEFT_OUT
 
 
-def test_the_forms_with_s_stay_listed():
+def test_the_forms_no_rule_can_find_stay_listed():
     by_id = {exercise.id: exercise for exercise in EXERCISES}
-    assert [name for name, form in WITH_S.items() if not by_id[name].accepts(form)] == []
+    assert [(name, form) for name, forms in LISTED_BY_HAND.items() for form in forms if not by_id[name].accepts(form)] == []
 
 
 def test_a_form_that_is_there_twice_is_changed_one_by_one():
     assert with_form("i am here and i am", "i am", "i'm") == {"i'm here and i am", "i am here and i'm"}
     assert long_form("I'm here and I'm happy, can't you see?") == "i am here and i am happy cannot you see"
+
+
+def test_a_word_with_two_short_forms_is_written_out():
+    assert "should not have" in _long_forms("shouldn't've")
+    assert {"i would have", "i had have", "i'd have"} <= _long_forms("I'd've")
+    assert "can not have" in _long_forms("can't've")
+    with pytest.raises(ValueError, match="too many short forms"):
+        _long_forms("a" + "'s" * 29)
+    # An ordinary option is far from the limit
+    assert len(_long_forms("It's Mia's sister's")) == 27
 
 
 def is_turkish(text: str) -> bool:
@@ -157,7 +185,11 @@ def test_ordering_words_written_with_a_capital_are_marked():
 
 
 def test_the_ids_name_the_file():
-    prefixes = {SkillCategory.PRESENT_SIMPLE: "ps"}
+    prefixes = {
+        SkillCategory.PRESENT_SIMPLE: "ps",
+        SkillCategory.PAST_SIMPLE: "pa",
+        SkillCategory.QUESTION_FORMATION: "qf",
+    }
     for (skill, level), exercises in BANK.sets.items():
         expected = [f"{prefixes[skill]}_{level.lower()}_{number:02d}" for number in range(1, len(exercises) + 1)]
         assert [exercise.id for exercise in exercises] == expected
@@ -222,6 +254,14 @@ def test_the_examples_themselves_are_right():
         (choice, {"answer": "..."}, "empty"),
         (choice, {"answer": "isn't", "distractors": ["is not", "are"]}, "mean the same"),
         (choice, {"answer": "can't", "distractors": ["cannot", "are"]}, "mean the same"),
+        (choice, {"answer": "shan't be", "distractors": ["shall not be", "are"]}, "mean the same"),
+        (choice, {"answer": "shouldn't've been", "distractors": ["should not have been", "are"]}, "mean the same"),
+        (choice, {"sentence": "___ late.", "answer": "I'd've been", "distractors": ["I would have been", "I"]}, "mean the same"),
+        (choice, {"sentence": "Why ___ me?", "answer": "didn't you tell", "distractors": ["did you not tell", "you tell"]}, "mean the same"),
+        (choice, {"sentence": "___ ready?", "answer": "Aren't they", "distractors": ["Are they not", "They are"]}, "mean the same"),
+        (choice, {"sentence": "___ help?", "answer": "Can't my brother", "distractors": ["Can my brother not", "Can my"]}, "mean the same"),
+        (choice, {"answer": "is" + "'s" * 20, "distractors": ["are", "be"]}, "too many short forms"),
+        (choice, {"answer": "is a's b's c's d's e's", "distractors": ["are", "be"]}, "too many short forms"),
         (choice, {"sentence": "___ here.", "answer": "Mia is", "distractors": ["Mia's", "Mia are"]}, "mean the same"),
         (choice, {"sentence": "___ been here.", "answer": "Mia's", "distractors": ["Mia has", "Mia"]}, "mean the same"),
         (choice, {"answer": "'is'"}, "a quote"),
@@ -280,6 +320,46 @@ def test_a_changed_question_is_a_new_exercise_and_a_better_explanation_is_not():
     assert old.model_copy(update={"answer": "was"}).key != old.key
     assert public_id(old.key) == "x"
     assert len({old.key, *(gap(**{field: value}).key for field, value in changes.items())}) == 5
+
+
+@pytest.mark.parametrize(
+    ("answer", "same"),
+    [
+        ("didn't you call", "did you not call"),
+        ("didn't both teams play", "did both teams not play"),
+        ("didn't Tom's brother come", "did Tom's brother not come"),
+        ("didn't two students come", "did two students not come"),
+        ("didn't the people next door come", "did the people next door not come"),
+        ("didn't his arrive", "did his not arrive"),
+        ("didn't this happen", "did this not happen"),
+    ],
+)
+def test_a_question_with_not_in_another_place_is_no_wrong_option(answer, same):
+    with pytest.raises(ValidationError, match="can mean the same"):
+        choice(sentence="Why ___ yesterday?", answer=answer, distractors=[same, "did"])
+
+
+@pytest.mark.parametrize(
+    ("answer", "wrong"),
+    [
+        ("didn't you call", "did you call not"),
+        ("didn't this happen", "did this happen not"),
+        ("didn't you try to call", "did you try not to call"),
+    ],
+)
+def test_a_wrong_place_for_not_is_practised_only_when_somebody_has_read_it(answer, wrong):
+    exercise = {"sentence": "Why ___ yesterday?", "answer": answer, "distractors": [wrong, "did"]}
+    with pytest.raises(ValidationError, match="can mean the same"):
+        choice(**exercise)
+    assert choice(**exercise, read_as_wrong=[wrong]).options == [answer, wrong, "did"]
+
+
+def test_reading_an_option_excuses_nothing_else():
+    exercise = {"sentence": "Why ___ late?", "answer": "is Mia not", "distractors": ["Mia's not", "Mia is not"]}
+    with pytest.raises(ValidationError, match="can mean the same"):
+        choice(**exercise, read_as_wrong=["Mia's not", "Mia is not"])
+    with pytest.raises(ValidationError, match="no wrong option"):
+        choice(read_as_wrong=["is"])
 
 
 def test_the_same_question_with_its_answers_the_other_way_round_is_refused(folder):

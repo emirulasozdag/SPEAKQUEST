@@ -147,7 +147,7 @@ def test_the_menu_opens_the_page_with_the_suggestion_chosen(page: Page, console,
     expect(page.get_by_role("heading", name="Choose what to practise")).to_be_visible()
     expect(page.get_by_role("navigation").get_by_role("link", name="Practice")).to_have_attribute("aria-current", "page")
     skills = page.get_by_role("group", name="Skill")
-    expect(skills.get_by_role("radio", name="Present Simple Suggested")).to_be_checked()
+    expect(skills.get_by_role("radio", name="Past Simple Suggested")).to_be_checked()
     expect(page.get_by_role("radio", name=re.compile(r"^B1 Your level"))).to_be_checked()
     # Every skill is listed; one without exercises cannot be chosen
     expect(skills.get_by_role("radio")).to_have_count(5)
@@ -157,7 +157,7 @@ def test_the_menu_opens_the_page_with_the_suggestion_chosen(page: Page, console,
     page.get_by_role("button", name="Start the round").click()
 
     expect(page.get_by_role("heading", name="Question 1 of 10")).to_be_visible()
-    expect(page.get_by_role("heading", name="Present Simple · A1")).to_be_visible()
+    expect(page.get_by_role("heading", name="Past Simple · A1")).to_be_visible()
     assert console.errors == []
 
 
