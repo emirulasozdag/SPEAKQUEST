@@ -13,6 +13,7 @@ from app.models.free_chat import FreeChat
 from app.models.learning import LanguageError, PlacementSkill, ReviewCard, SkillObservation
 from app.models.player import PlayerProfile
 from app.models.quest_progress import QuestProgress
+from app.models.reading import ReadingAnswer
 from app.models.story import NpcRelationship, StoryDecision, StoryState
 from app.models.user import User
 
@@ -32,6 +33,7 @@ __all__ = [
     "PlayerProfile",
     "QuestProgress",
     "QuestTemplate",
+    "ReadingAnswer",
     "ReviewCard",
     "SkillObservation",
     "StoryDecision",

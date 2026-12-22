@@ -14,6 +14,7 @@ from app.models.exercise import ExerciseAnswer, ExerciseRound
 from app.models.free_chat import FreeChat
 from app.models.learning import LanguageError, PlacementSkill, ReviewCard, SkillObservation
 from app.models.quest_progress import QuestProgress
+from app.models.reading import ReadingAnswer
 from app.models.story import NpcRelationship, StoryDecision
 from app.models.user import User
 from app.services.player_export import LIST_SECTIONS, NESTED_MODELS, SINGLE_ROW_SECTIONS
@@ -80,6 +81,9 @@ def fill_every_table(db_session, email: str, marker: str) -> None:
         ExerciseAnswer(
             user_id=uid, round_id=exercises.id, exercise_id="past_a2_01", answer=f"{marker} went", correct=True
         ),
+        ReadingAnswer(
+            user_id=uid, text_id="a1_lost_cat", question_id="q1.abcdef12", answer=f"{marker} cat", correct=True
+        ),
         PlayerBadge(user_id=uid, badge_slug="first_words"),
         StoryDecision(user_id=uid, quest_template_id=quest.id, decision_key=f"{marker}-decision", choice="help"),
         NpcRelationship(user_id=uid, npc_id=npc.id, trust=2),
@@ -128,6 +132,10 @@ def test_the_file_has_every_part_of_the_players_data(client, db_session):
     exercise_answer = data["exercise_answers"][0]
     assert (exercise_answer["answer"], exercise_answer["correct"]) == ("alpha went", True)
     assert exercise_answer["round_id"] == data["exercise_rounds"][0]["id"]
+    # The reading corner (#188): which question, without the mark it is stored with
+    reading_answer = data["reading_answers"][0]
+    assert (reading_answer["answer"], reading_answer["question_id"]) == ("alpha cat", "q1")
+    assert reading_answer["text_title"] == "Lost cat!"
     assert data["decisions"][0]["quest_title"] == quest["quest_title"]
     assert data["trust"][0]["npc_name"] and data["trust"][0]["trust"] == 2
     assert data["badges"][0]["badge_slug"] == "first_words"

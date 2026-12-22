@@ -56,6 +56,13 @@
     "criterion": { "type": "messages_sent", "threshold": 50 }
   },
   {
+    "slug": "bookworm",
+    "title": "Bookworm",
+    "description": "Read five texts in the reading corner and get most of the answers right.",
+    "icon": "📚",
+    "criterion": { "type": "texts_understood", "threshold": 5 }
+  },
+  {
     "slug": "the_end_for_now",
     "title": "The End… for Now",
     "description": "Reach an ending of the story.",

@@ -1842,3 +1842,93 @@
   border-radius: 0.3rem;
   font-weight: 700;
 }
+
+/* ---------- Reading corner (#188) ---------- */
+
+/* The text needs more room than the questions */
+.sq-reading {
+  --sq-left-share: 54%;
+}
+
+.sq-reading-body {
+  max-width: 62ch;
+  line-height: 1.75;
+}
+
+/* The questions stay in view next to a long text */
+@media (min-width: 992px) {
+  .sq-reading-questions {
+    position: sticky;
+    top: var(--sq-space-4);
+  }
+}
+
+/* A hard word: a button that reads as part of its sentence */
+.sq-gloss {
+  padding: 0;
+  font: inherit;
+  /* The line sits close to the word, not at the foot of the tall text line */
+  line-height: 1.2;
+  color: inherit;
+  text-align: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 2px dotted var(--sq-pen);
+  cursor: pointer;
+}
+
+.sq-gloss:hover,
+.sq-gloss[aria-expanded="true"] {
+  color: var(--sq-pen);
+  border-bottom-style: solid;
+}
+
+.sq-gloss:focus-visible {
+  outline: 2px solid var(--sq-pen);
+  outline-offset: 2px;
+}
+
+.sq-gloss-note {
+  padding: var(--sq-space-2) var(--sq-space-3);
+  font-size: var(--sq-text-sm);
+  line-height: 1.5;
+  background: var(--sq-surface);
+  border: 1px solid var(--sq-page-edge);
+  border-left: 0.35rem solid var(--sq-pen);
+  border-radius: 0.3rem;
+}
+
+.sq-gloss-turkish {
+  display: block;
+  color: var(--sq-ink-soft);
+}
+
+/* The sentence that proves an answer. The result says it in words too, so not only by colour. */
+.sq-evidence {
+  padding: 0.1em 0;
+  color: inherit;
+  background: var(--sq-highlight);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.sq-evidence:focus {
+  outline: 2px solid var(--sq-pen);
+  outline-offset: 2px;
+}
+
+.sq-reading-item,
+.sq-reading-answer {
+  padding: var(--sq-space-3) 0;
+  border-top: 1px solid var(--sq-page-edge);
+}
+
+.sq-reading-link {
+  font-family: var(--sq-font-book);
+  font-size: var(--sq-text-lg);
+}
+
+.sq-reading-item[data-status="finished"] .sq-reading-state {
+  color: var(--sq-fix);
+  font-weight: 700;
+}

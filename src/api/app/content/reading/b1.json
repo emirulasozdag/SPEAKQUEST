@@ -1,0 +1,786 @@
+[
+  {
+    "id": "b1_fox_in_laundry",
+    "kind": "news",
+    "title": "Fox falls asleep in launderette",
+    "paragraphs": [
+      "Customers at Bubbles Launderette got a surprise on Monday morning when they found a young fox sleeping in a basket of clean towels.",
+      "The owner, Maria Lopes, thinks the animal walked in on Sunday night while she was carrying out the rubbish. \"I only left the door open for a minute,\" she said. \"I must have locked it in without noticing.\"",
+      "Although several people came in to take photos, the fox didn't wake up until a customer switched on one of the machines. It then jumped onto a shelf and refused to come down.",
+      "Maria rang an animal charity, and a volunteer arrived within the hour. He advised everyone to leave the shop, opened the back door and waited quietly. Ten minutes later the fox walked out by itself.",
+      "\"Foxes are common in London, and they're rarely dangerous,\" the volunteer explained. \"If you find one indoors, don't try to catch it. Give it space and a way out.\"",
+      "Nobody was hurt, but Maria has had to wash the towels again. She has also put up a new sign: \"No foxes, please.\""
+    ],
+    "words": [
+      {
+        "word": "rubbish",
+        "meaning": "things you throw away",
+        "turkish": "çöp"
+      },
+      {
+        "word": "refused",
+        "meaning": "said or showed that it would not do something",
+        "turkish": "reddetti, yanaşmadı"
+      },
+      {
+        "word": "charity",
+        "meaning": "an organisation that helps people or animals without making money",
+        "turkish": "hayır kurumu"
+      },
+      {
+        "word": "volunteer",
+        "meaning": "a person who works without being paid",
+        "turkish": "gönüllü"
+      },
+      {
+        "word": "rarely",
+        "meaning": "not often",
+        "turkish": "nadiren"
+      },
+      {
+        "word": "indoors",
+        "meaning": "inside a building",
+        "turkish": "içeride, kapalı yerde"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "How did the fox probably get into the launderette?",
+        "answer": "Through a door that was left open",
+        "distractors": [
+          "Through a broken window at the back",
+          "In a customer's basket",
+          "Through the back door on Monday"
+        ],
+        "evidence": "\"I only left the door open for a minute,\" she said."
+      },
+      {
+        "type": "choice",
+        "question": "What woke the fox up?",
+        "answer": "The noise of a machine",
+        "distractors": [
+          "People taking photos",
+          "The volunteer's voice",
+          "Maria opening the door"
+        ],
+        "evidence": "Although several people came in to take photos, the fox didn't wake up until a customer switched on one of the machines."
+      },
+      {
+        "type": "true_false",
+        "question": "The volunteer had to catch the fox.",
+        "answer": "false",
+        "evidence": "Ten minutes later the fox walked out by itself."
+      },
+      {
+        "type": "true_false",
+        "question": "The fox had been in the launderette before.",
+        "answer": "not_given",
+        "note": "The story is only about one visit. It does not say if the fox had come in earlier.",
+        "note_tr": "Haber yalnızca bu olayı anlatıyor. Tilkinin daha önce gelip gelmediği yazmıyor."
+      },
+      {
+        "type": "true_false",
+        "question": "Maria had extra work because of the fox.",
+        "answer": "true",
+        "evidence": "Nobody was hurt, but Maria has had to wash the towels again."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence tells you what the people in the shop were asked to do?",
+        "answer": "He advised everyone to leave the shop, opened the back door and waited quietly.",
+        "distractors": [
+          "Although several people came in to take photos, the fox didn't wake up until a customer switched on one of the machines.",
+          "It then jumped onto a shelf and refused to come down.",
+          "Maria rang an animal charity, and a volunteer arrived within the hour."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b1_hotel_complaint",
+    "kind": "letter",
+    "title": "A letter to a hotel manager",
+    "paragraphs": [
+      "Dear Sir or Madam,",
+      "I am writing about my stay at your hotel in Bath from 3 to 5 March. I had been looking forward to a quiet weekend, but unfortunately I was disappointed.",
+      "When I arrived, my room was not ready, and I had to wait in the lobby for almost two hours. Nobody apologised or offered me a drink. The room itself was clean and comfortable, but the heating did not work. I reported this on the first evening and was told that somebody would fix it in the morning, but nobody came.",
+      "I would also like to mention something positive. Your breakfast staff were extremely kind, and one waiter even lent me his own umbrella when it was raining.",
+      "I do not expect to get all my money back. However, I paid £240 for two nights in a cold room, and I think it would be fair to refund one of them.",
+      "I look forward to hearing from you within two weeks.",
+      "Yours faithfully, Helen Marsh"
+    ],
+    "words": [
+      {
+        "word": "disappointed",
+        "meaning": "sad because something was not as good as you hoped",
+        "turkish": "hayal kırıklığına uğramış"
+      },
+      {
+        "word": "lobby",
+        "meaning": "the large room at the entrance of a hotel",
+        "turkish": "lobi"
+      },
+      {
+        "word": "apologised",
+        "meaning": "said sorry",
+        "turkish": "özür diledi"
+      },
+      {
+        "word": "reported",
+        "meaning": "told someone in charge about a problem",
+        "turkish": "bildirdi"
+      },
+      {
+        "word": "lent",
+        "meaning": "gave for a short time",
+        "turkish": "ödünç verdi"
+      },
+      {
+        "word": "refund",
+        "meaning": "to give money back",
+        "turkish": "para iadesi yapmak"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "What was wrong with Helen's room?",
+        "answer": "It was cold.",
+        "distractors": [
+          "It was dirty.",
+          "It was noisy.",
+          "It was too small."
+        ],
+        "evidence": "The room itself was clean and comfortable, but the heating did not work."
+      },
+      {
+        "type": "choice",
+        "question": "What does Helen want the hotel to do?",
+        "answer": "Give back the money for one night",
+        "distractors": [
+          "Give back all her money",
+          "Offer her a free weekend",
+          "Repair the heating before her next visit"
+        ],
+        "evidence": "However, I paid £240 for two nights in a cold room, and I think it would be fair to refund one of them."
+      },
+      {
+        "type": "true_false",
+        "question": "One of the hotel's workers helped Helen in bad weather.",
+        "answer": "true",
+        "evidence": "Your breakfast staff were extremely kind, and one waiter even lent me his own umbrella when it was raining."
+      },
+      {
+        "type": "true_false",
+        "question": "The hotel fixed the problem on the second day.",
+        "answer": "false",
+        "evidence": "I reported this on the first evening and was told that somebody would fix it in the morning, but nobody came."
+      },
+      {
+        "type": "true_false",
+        "question": "Helen had stayed at this hotel before.",
+        "answer": "not_given",
+        "note": "Helen describes one weekend in March. She does not mention any earlier visits.",
+        "note_tr": "Helen mart ayındaki bir hafta sonunu anlatıyor. Daha önce kalıp kalmadığını yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence shows that Helen was not treated politely when she arrived?",
+        "answer": "Nobody apologised or offered me a drink.",
+        "distractors": [
+          "The room itself was clean and comfortable, but the heating did not work.",
+          "I would also like to mention something positive.",
+          "I do not expect to get all my money back."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b1_river_walk",
+    "kind": "leaflet",
+    "title": "A walk by the river: one hour, no hills",
+    "paragraphs": [
+      "This easy walk starts at the Riverside Market and takes you along the south side of the Thames. It is flat all the way, so it is suitable for wheelchairs and pushchairs.",
+      "Leave the market at the old stone footbridge. Don't cross it, but turn left and follow the path with the river on your right. After ten minutes you will reach a small garden with benches, which is a good place to watch the boats.",
+      "Look at the walls as you walk. The dark line shows how high the water comes. The Thames rises and falls twice a day, and in central London the difference can be as much as seven metres. When the water is low, you may see people searching for old coins and pipes. They need a permit to do this, so please don't join them.",
+      "The walk ends at a former warehouse, where tea from Asia was once stored. Today it is full of flats. From here you can either go back the same way or take the bus, which leaves every twelve minutes."
+    ],
+    "words": [
+      {
+        "word": "suitable",
+        "meaning": "right for a person or purpose",
+        "turkish": "uygun"
+      },
+      {
+        "word": "pushchairs",
+        "meaning": "small chairs on wheels for young children",
+        "turkish": "bebek arabaları"
+      },
+      {
+        "word": "rises",
+        "meaning": "goes up",
+        "turkish": "yükselir"
+      },
+      {
+        "word": "permit",
+        "meaning": "an official paper that allows you to do something",
+        "turkish": "izin belgesi"
+      },
+      {
+        "word": "former",
+        "meaning": "in the past, but not now",
+        "turkish": "eski, önceki"
+      },
+      {
+        "word": "warehouse",
+        "meaning": "a large building where goods are kept",
+        "turkish": "depo"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "What should you do when you get to the footbridge?",
+        "answer": "Turn left without crossing it",
+        "distractors": [
+          "Cross it and then turn left at the end",
+          "Go under it",
+          "Wait there for a boat"
+        ],
+        "evidence": "Don't cross it, but turn left and follow the path with the river on your right."
+      },
+      {
+        "type": "choice",
+        "question": "What does the dark line on the walls show?",
+        "answer": "The level that the water reaches",
+        "distractors": [
+          "The age of the walls",
+          "The way to the small garden with benches",
+          "The place where boats stop"
+        ],
+        "evidence": "The dark line shows how high the water comes."
+      },
+      {
+        "type": "true_false",
+        "question": "A person in a wheelchair can do this walk.",
+        "answer": "true",
+        "evidence": "It is flat all the way, so it is suitable for wheelchairs and pushchairs."
+      },
+      {
+        "type": "true_false",
+        "question": "Anyone may look for old things by the river.",
+        "answer": "false",
+        "evidence": "They need a permit to do this, so please don't join them."
+      },
+      {
+        "type": "true_false",
+        "question": "The flats in the warehouse are expensive.",
+        "answer": "not_given",
+        "note": "The leaflet says that the building has flats now, but nothing about what they cost.",
+        "note_tr": "Broşürde binanın artık dairelerden oluştuğu yazıyor ama fiyatları yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence tells you what the building at the end was used for in the past?",
+        "answer": "The walk ends at a former warehouse, where tea from Asia was once stored.",
+        "distractors": [
+          "It is flat all the way, so it is suitable for wheelchairs and pushchairs.",
+          "Today it is full of flats.",
+          "After ten minutes you will reach a small garden with benches, which is a good place to watch the boats."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b1_garden_volunteers",
+    "kind": "advert",
+    "title": "Volunteers wanted for our community garden",
+    "paragraphs": [
+      "Two years ago, the land behind Linden Street Library was covered with broken glass and old tyres. Now it is a garden where local people grow vegetables together. We would like you to join us!",
+      "You don't need any experience. If you can hold a spade, we can teach you the rest. We especially need people who are free on Wednesday mornings, when a class from the primary school visits us and there is never enough help.",
+      "What do you get? There is no pay, of course, but every volunteer takes home a share of whatever is ready to eat. Last August that meant so many courgettes that we ran out of recipes!",
+      "We work in all weathers, so wear old clothes and strong shoes. Gloves and tools are provided. Under-16s are welcome as long as they bring an adult.",
+      "Interested? Come to our open day on the first Sunday of the month, between ten and one. If you can't make it, leave your name at the library desk and somebody will ring you."
+    ],
+    "words": [
+      {
+        "word": "tyres",
+        "meaning": "the black rubber parts around wheels",
+        "turkish": "lastikler"
+      },
+      {
+        "word": "spade",
+        "meaning": "a tool for digging",
+        "turkish": "bel, kürek"
+      },
+      {
+        "word": "share",
+        "meaning": "a part of something that is divided between people",
+        "turkish": "pay"
+      },
+      {
+        "word": "courgettes",
+        "meaning": "long green vegetables",
+        "turkish": "kabaklar"
+      },
+      {
+        "word": "ran out of",
+        "meaning": "had no more of",
+        "turkish": "bitirdi, kalmadı"
+      },
+      {
+        "word": "provided",
+        "meaning": "given to you, so you do not need to bring it",
+        "turkish": "sağlanır"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "Why does the garden need more help on Wednesdays?",
+        "answer": "Schoolchildren come to the garden.",
+        "distractors": [
+          "The library is closed.",
+          "The vegetables are sold at the market.",
+          "New tools are delivered."
+        ],
+        "evidence": "We especially need people who are free on Wednesday mornings, when a class from the primary school visits us and there is never enough help."
+      },
+      {
+        "type": "choice",
+        "question": "What do volunteers receive?",
+        "answer": "Some of the vegetables",
+        "distractors": [
+          "A small salary",
+          "A book of recipes",
+          "Old clothes and shoes"
+        ],
+        "evidence": "There is no pay, of course, but every volunteer takes home a share of whatever is ready to eat."
+      },
+      {
+        "type": "true_false",
+        "question": "The land has always been a garden.",
+        "answer": "false",
+        "evidence": "Two years ago, the land behind Linden Street Library was covered with broken glass and old tyres."
+      },
+      {
+        "type": "true_false",
+        "question": "Volunteers have to buy their own gloves.",
+        "answer": "false",
+        "evidence": "Gloves and tools are provided."
+      },
+      {
+        "type": "true_false",
+        "question": "The garden is going to get bigger next year.",
+        "answer": "not_given",
+        "note": "The advert describes the garden in the past and now. It says nothing about plans for next year.",
+        "note_tr": "İlan bahçenin dününü ve bugününü anlatıyor. Gelecek yılın planları yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence is for people who are busy on the open day?",
+        "answer": "If you can't make it, leave your name at the library desk and somebody will ring you.",
+        "distractors": [
+          "If you can hold a spade, we can teach you the rest.",
+          "We work in all weathers, so wear old clothes and strong shoes.",
+          "Under-16s are welcome as long as they bring an adult."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b1_first_flat_email",
+    "kind": "email",
+    "title": "Re: Looking for a flat",
+    "paragraphs": [
+      "Hi Marco,",
+      "Great to hear that you're moving to London! You asked how I found my flat, so here's my advice.",
+      "To begin with, I wasted a lot of time. I only looked in the areas everybody talks about, and I couldn't afford any of them. Then a colleague suggested looking at every area within half an hour of my office by train. Suddenly there were lots of places I'd never heard of.",
+      "Always visit a flat before you pay anything. I nearly sent £500 to a man who said he was abroad and couldn't show me around. Luckily, my sister thought it sounded strange, and she was right: the flat didn't exist!",
+      "Go and see the street in the evening too. My first choice seemed lovely at lunchtime, but at night there was loud music from the bar downstairs.",
+      "Finally, ask what the rent includes. Some of my friends pay less rent than me, but their bills are huge.",
+      "You're welcome to stay in our spare room while you're searching. It's tiny, but it's free!",
+      "Speak soon, Elena"
+    ],
+    "words": [
+      {
+        "word": "wasted",
+        "meaning": "used badly, without a good result",
+        "turkish": "boşa harcadı"
+      },
+      {
+        "word": "afford",
+        "meaning": "to have enough money for",
+        "turkish": "parası yetmek"
+      },
+      {
+        "word": "colleague",
+        "meaning": "a person you work with",
+        "turkish": "iş arkadaşı"
+      },
+      {
+        "word": "abroad",
+        "meaning": "in another country",
+        "turkish": "yurt dışında"
+      },
+      {
+        "word": "bills",
+        "meaning": "papers that show how much you must pay, for example for electricity",
+        "turkish": "faturalar"
+      },
+      {
+        "word": "spare room",
+        "meaning": "an extra bedroom for guests",
+        "turkish": "misafir odası"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "What helped Elena find more flats?",
+        "answer": "Thinking about the journey to work",
+        "distractors": [
+          "Looking in famous areas",
+          "Asking for a higher salary",
+          "Moving in with her sister"
+        ],
+        "evidence": "Then a colleague suggested looking at every area within half an hour of my office by train."
+      },
+      {
+        "type": "choice",
+        "question": "Why didn't Elena send the £500?",
+        "answer": "Somebody in her family warned her.",
+        "distractors": [
+          "She didn't have enough money.",
+          "She didn't like the flat when she saw it.",
+          "The man lowered the price."
+        ],
+        "evidence": "Luckily, my sister thought it sounded strange, and she was right: the flat didn't exist!"
+      },
+      {
+        "type": "true_false",
+        "question": "Elena's first choice was noisy at night.",
+        "answer": "true",
+        "evidence": "My first choice seemed lovely at lunchtime, but at night there was loud music from the bar downstairs."
+      },
+      {
+        "type": "true_false",
+        "question": "Marco has already found a job in London.",
+        "answer": "not_given",
+        "note": "Elena knows that Marco is moving, but she does not mention his work.",
+        "note_tr": "Elena, Marco'nun taşınacağını biliyor ama onun işinden söz etmiyor."
+      },
+      {
+        "type": "true_false",
+        "question": "Elena's friends with cheaper rent also have small bills.",
+        "answer": "false",
+        "evidence": "Some of my friends pay less rent than me, but their bills are huge."
+      },
+      {
+        "type": "find",
+        "question": "In which sentence does Elena offer to help Marco?",
+        "answer": "You're welcome to stay in our spare room while you're searching.",
+        "distractors": [
+          "Always visit a flat before you pay anything.",
+          "Go and see the street in the evening too.",
+          "Finally, ask what the rent includes."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b1_working_from_home",
+    "kind": "article",
+    "title": "Working from home without going mad",
+    "paragraphs": [
+      "Alex, a graphic designer from Linden Street, has worked from home for years. We asked for some advice.",
+      "\"When I started, I thought it would be easy,\" says Alex. \"No boss, no crowded Tube! But after a month I was working in my pyjamas until midnight and hardly speaking to anyone.\"",
+      "The first change was simple: getting dressed. \"It sounds silly, but putting on real clothes tells your brain that the day has begun.\" Alex also stopped working on the sofa. \"I bought a cheap desk and put it by the window. When I leave the desk, I've finished work.\"",
+      "Breaks matter as well. Every day at half past ten Alex waters the plants, and at lunchtime there is always a short walk, even in the rain. \"I get my best ideas when I'm not looking at a screen.\"",
+      "The hardest problem was feeling lonely. \"Now I take my laptop to the café twice a week. I don't get much done there, to be honest, but I come home happier.\"",
+      "And the best thing about working at home? \"I can move the furniture whenever I like!\""
+    ],
+    "words": [
+      {
+        "word": "crowded",
+        "meaning": "full of people",
+        "turkish": "kalabalık"
+      },
+      {
+        "word": "hardly",
+        "meaning": "almost not",
+        "turkish": "neredeyse hiç"
+      },
+      {
+        "word": "silly",
+        "meaning": "not serious or clever",
+        "turkish": "saçma"
+      },
+      {
+        "word": "matter",
+        "meaning": "to be important",
+        "turkish": "önemli olmak"
+      },
+      {
+        "word": "screen",
+        "meaning": "the part of a computer or phone that you look at",
+        "turkish": "ekran"
+      },
+      {
+        "word": "lonely",
+        "meaning": "sad because you are without other people",
+        "turkish": "yalnız"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "What was Alex's life like after the first month?",
+        "answer": "The working days were too long.",
+        "distractors": [
+          "There was not enough work.",
+          "The boss was difficult.",
+          "The journey to work was very tiring."
+        ],
+        "evidence": "But after a month I was working in my pyjamas until midnight and hardly speaking to anyone.\""
+      },
+      {
+        "type": "choice",
+        "question": "Why does Alex sometimes work in the café?",
+        "answer": "To be around other people",
+        "distractors": [
+          "To finish more work",
+          "To use a better screen",
+          "To meet customers"
+        ],
+        "evidence": "I don't get much done there, to be honest, but I come home happier.\""
+      },
+      {
+        "type": "true_false",
+        "question": "Alex only goes for a walk when the weather is good.",
+        "answer": "false",
+        "evidence": "Every day at half past ten Alex waters the plants, and at lunchtime there is always a short walk, even in the rain."
+      },
+      {
+        "type": "true_false",
+        "question": "Alex uses the desk to separate work from free time.",
+        "answer": "true",
+        "evidence": "When I leave the desk, I've finished work.\""
+      },
+      {
+        "type": "true_false",
+        "question": "Alex earned more money in an office.",
+        "answer": "not_given",
+        "note": "Alex talks about habits and feelings, but never about money.",
+        "note_tr": "Alex alışkanlıklarını ve duygularını anlatıyor, paradan hiç söz etmiyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence explains why Alex wears normal clothes at home?",
+        "answer": "\"It sounds silly, but putting on real clothes tells your brain that the day has begun.\"",
+        "distractors": [
+          "\"No boss, no crowded Tube!",
+          "\"I bought a cheap desk and put it by the window.",
+          "Breaks matter as well."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b1_water_notice",
+    "kind": "notice",
+    "title": "Your water will be turned off on Thursday",
+    "paragraphs": [
+      "We are replacing an old water pipe under Linden Street. For this reason, there will be no water in your home on Thursday 14 October between 9 a.m. and 3 p.m.",
+      "Before we start, please fill some bottles and a bucket. You can use the bucket to flush the toilet. Do not use your washing machine or dishwasher during these hours, as this could damage them.",
+      "If someone in your home is ill or elderly, or if you have a baby, call us by Tuesday and we will deliver bottled water to your door free of charge.",
+      "When the water comes back, it may look brown or cloudy. This is harmless and does not last long. Let the cold tap in your kitchen run for a few minutes until the water is clear.",
+      "The road will be closed to cars between the post box and the café, but you will still be able to walk along the pavement. Buses will stop around the corner in Tanner Lane.",
+      "If it rains heavily, we may have to move the work to the following Thursday. In that case we will send you a text message the evening before.",
+      "We are sorry for the inconvenience. Southside Water"
+    ],
+    "words": [
+      {
+        "word": "replacing",
+        "meaning": "taking away something old and putting in something new",
+        "turkish": "değiştiriyor"
+      },
+      {
+        "word": "bucket",
+        "meaning": "a round, open container with a handle, for carrying water",
+        "turkish": "kova"
+      },
+      {
+        "word": "elderly",
+        "meaning": "old (a polite word for people)",
+        "turkish": "yaşlı"
+      },
+      {
+        "word": "cloudy",
+        "meaning": "not clear",
+        "turkish": "bulanık"
+      },
+      {
+        "word": "harmless",
+        "meaning": "not dangerous",
+        "turkish": "zararsız"
+      },
+      {
+        "word": "inconvenience",
+        "meaning": "a problem that makes things more difficult for you",
+        "turkish": "rahatsızlık"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "Who can get bottled water from the company?",
+        "answer": "Homes with a small baby",
+        "distractors": [
+          "Everyone who lives on the street",
+          "People with a washing machine",
+          "People who live above the café"
+        ],
+        "evidence": "If someone in your home is ill or elderly, or if you have a baby, call us by Tuesday and we will deliver bottled water to your door free of charge."
+      },
+      {
+        "type": "choice",
+        "question": "What should you do if the water is brown afterwards?",
+        "answer": "Let the tap run for a short time",
+        "distractors": [
+          "Call the company at once",
+          "Boil the water",
+          "Wait until the next day"
+        ],
+        "evidence": "Let the cold tap in your kitchen run for a few minutes until the water is clear."
+      },
+      {
+        "type": "true_false",
+        "question": "People can walk down the street during the work.",
+        "answer": "true",
+        "evidence": "The road will be closed to cars between the post box and the café, but you will still be able to walk along the pavement."
+      },
+      {
+        "type": "true_false",
+        "question": "You can wash your clothes at home at noon on that day.",
+        "answer": "false",
+        "evidence": "Do not use your washing machine or dishwasher during these hours, as this could damage them."
+      },
+      {
+        "type": "true_false",
+        "question": "The old pipe is a hundred years old.",
+        "answer": "not_given",
+        "note": "The notice says that the pipe is old, but not how old.",
+        "note_tr": "Duyuruda borunun eski olduğu yazıyor ama kaç yıllık olduğu yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence tells you how you will hear about a new date?",
+        "answer": "In that case we will send you a text message the evening before.",
+        "distractors": [
+          "The road will be closed to cars between the post box and the café, but you will still be able to walk along the pavement.",
+          "This is harmless and does not last long.",
+          "You can use the bucket to flush the toilet."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b1_learning_to_swim",
+    "kind": "news",
+    "title": "Learning to swim at eighty-one",
+    "paragraphs": [
+      "When Joan Whitby was a child, she fell into a canal and was pulled out by a neighbour. For more than seventy years she never went near deep water again. Last week, at the age of eighty-one, she swam her first full length of Riverside Pool.",
+      "Joan decided to learn after a holiday with her grandchildren. \"They were having so much fun in the sea, and I was sitting on the beach holding everybody's towels,\" she remembers. \"I thought: that's enough.\"",
+      "It wasn't easy. In her first lesson she was too frightened to let go of the side. Her teacher, Leon Grant, didn't push her. \"We spent three weeks just standing in the water and chatting,\" he says. \"You can't teach anyone who's afraid.\"",
+      "It took Joan eight months to swim twenty-five metres. The other swimmers stopped to clap when she touched the wall.",
+      "Her next goal is to swim in the sea this summer. \"And this time,\" she says, \"somebody else can hold the towels.\""
+    ],
+    "words": [
+      {
+        "word": "canal",
+        "meaning": "a long, narrow piece of water made by people for boats",
+        "turkish": "kanal"
+      },
+      {
+        "word": "length",
+        "meaning": "the distance from one end of a pool to the other",
+        "turkish": "havuz boyu"
+      },
+      {
+        "word": "frightened",
+        "meaning": "afraid",
+        "turkish": "korkmuş"
+      },
+      {
+        "word": "let go of",
+        "meaning": "to stop holding",
+        "turkish": "bırakmak"
+      },
+      {
+        "word": "clap",
+        "meaning": "to hit your hands together to show that you like something",
+        "turkish": "alkışlamak"
+      },
+      {
+        "word": "goal",
+        "meaning": "something you want to do in the future",
+        "turkish": "hedef"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "Why was Joan afraid of deep water?",
+        "answer": "She had an accident when she was young.",
+        "distractors": [
+          "She once saw a neighbour fall into a canal.",
+          "Her parents told her it was dangerous.",
+          "She had a bad swimming teacher."
+        ],
+        "evidence": "When Joan Whitby was a child, she fell into a canal and was pulled out by a neighbour."
+      },
+      {
+        "type": "choice",
+        "question": "What did Leon do in the first weeks?",
+        "answer": "He gave Joan time to feel safe.",
+        "distractors": [
+          "He made her swim one length every day.",
+          "He showed her films about swimming.",
+          "He asked her to come back later."
+        ],
+        "evidence": "\"We spent three weeks just standing in the water and chatting,\" he says."
+      },
+      {
+        "type": "true_false",
+        "question": "Joan could swim a whole length after a month.",
+        "answer": "false",
+        "evidence": "It took Joan eight months to swim twenty-five metres."
+      },
+      {
+        "type": "true_false",
+        "question": "Joan decided to learn after a trip with her family.",
+        "answer": "true",
+        "evidence": "Joan decided to learn after a holiday with her grandchildren."
+      },
+      {
+        "type": "true_false",
+        "question": "Leon taught Joan without taking any money.",
+        "answer": "not_given",
+        "note": "The story describes the lessons, but it does not say what they cost.",
+        "note_tr": "Haberde dersler anlatılıyor ama ücretli olup olmadığı yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence shows how other people at the pool felt about Joan?",
+        "answer": "The other swimmers stopped to clap when she touched the wall.",
+        "distractors": [
+          "Her next goal is to swim in the sea this summer.",
+          "In her first lesson she was too frightened to let go of the side.",
+          "\"You can't teach anyone who's afraid.\""
+        ]
+      }
+    ]
+  }
+]
