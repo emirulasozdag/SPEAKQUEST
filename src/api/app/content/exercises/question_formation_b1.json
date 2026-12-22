@@ -1,0 +1,269 @@
+[
+  {
+    "id": "qf_b1_01",
+    "type": "choice",
+    "sentence": "How long ___ each other?",
+    "answer": "have you known",
+    "distractors": ["do you know", "are you knowing", "did you knew"],
+    "explanation": "You still know each other, so ask with the present perfect: have you known.",
+    "explanation_tr": "Birbirinizi hâlâ tanıyorsunuz, bu yüzden present perfect ile sorulur: have you known."
+  },
+  {
+    "id": "qf_b1_02",
+    "type": "choice",
+    "sentence": "Can you tell me where ___?",
+    "answer": "the post office is",
+    "distractors": ["is the post office", "does the post office", "the post office does"],
+    "explanation": "After can you tell me, the second part has the order of a statement: the post office is.",
+    "explanation_tr": "Can you tell me'den sonraki bölüm düz cümle sırasındadır: the post office is."
+  },
+  {
+    "id": "qf_b1_03",
+    "type": "choice",
+    "sentence": "You live in Leeds, ___?",
+    "answer": "don't you",
+    "distractors": ["aren't you", "doesn't it", "didn't you"],
+    "explanation": "Live is a present verb with you, so the tag uses do: don't you.",
+    "explanation_tr": "Live, you ile geniş zamandadır, bu yüzden eklenti do ile kurulur: don't you."
+  },
+  {
+    "id": "qf_b1_04",
+    "type": "choice",
+    "sentence": "Who ___ this song written by?",
+    "answer": "was",
+    "distractors": ["did", "has", "were"],
+    "explanation": "Written by needs a form of be, and this song is singular: was.",
+    "explanation_tr": "Written by, be fiilini ister; this song tekildir: was."
+  },
+  {
+    "id": "qf_b1_05",
+    "type": "choice",
+    "sentence": "What are you waiting ___?",
+    "answer": "for",
+    "distractors": ["to", "at", "of"],
+    "explanation": "You wait for something. In a question, for can stay at the end.",
+    "explanation_tr": "Wait, for ile kullanılır. Soruda for sonda kalabilir."
+  },
+  {
+    "id": "qf_b1_06",
+    "type": "choice",
+    "sentence": "Do you know ___ Mia is coming to the party?",
+    "answer": "if",
+    "distractors": ["does", "what", "who"],
+    "explanation": "For a yes or no question inside another question, use if and not does.",
+    "explanation_tr": "Başka bir sorunun içindeki evet-hayır sorusunda does değil if kullanılır."
+  },
+  {
+    "id": "qf_b1_07",
+    "type": "choice",
+    "sentence": "___ you ever eaten Indian food?",
+    "answer": "Have",
+    "distractors": ["Did", "Are", "Do"],
+    "explanation": "The question is about your experience up to now, so use the present perfect: have you ever eaten.",
+    "explanation_tr": "Soru, bugüne kadarki deneyimini sorar; bu yüzden present perfect kullanılır: have you ever eaten."
+  },
+  {
+    "id": "qf_b1_08",
+    "type": "choice",
+    "sentence": "She hasn't called yet, ___?",
+    "answer": "has she",
+    "distractors": ["hasn't she", "did she", "does she"],
+    "explanation": "After a negative sentence with hasn't, the tag is positive: has she.",
+    "explanation_tr": "Hasn't ile kurulan olumsuz cümleden sonra eklenti olumlu olur: has she."
+  },
+  {
+    "id": "qf_b1_09",
+    "type": "gap",
+    "sentence": "How many times ___ this film so far?",
+    "hint": "(you / see)",
+    "answer": "have you seen",
+    "explanation": "So far means until now, so ask with have + you + seen.",
+    "explanation_tr": "So far şimdiye kadar demektir, bu yüzden have + you + seen ile sorulur."
+  },
+  {
+    "id": "qf_b1_10",
+    "type": "gap",
+    "sentence": "I wonder where ___ these days.",
+    "hint": "(she / live)",
+    "answer": "she lives",
+    "also": ["she is living", "she's living"],
+    "explanation": "After \"I wonder where\", use the order of a statement: she lives. If she is there only for a time, \"she is living\" and \"she's living\" are right too.",
+    "explanation_tr": "\"I wonder where\" sonrasında düz cümle sırası kullanılır: she lives. Orada bir süreliğine kalıyorsa \"she is living\" ve \"she's living\" de doğrudur."
+  },
+  {
+    "id": "qf_b1_11",
+    "type": "gap",
+    "sentence": "You didn't tell anyone, ___?",
+    "hint": "(question tag)",
+    "answer": "did you",
+    "explanation": "Didn't is negative, so the tag is positive: did you.",
+    "explanation_tr": "Didn't olumsuzdur, bu yüzden eklenti olumlu olur: did you."
+  },
+  {
+    "id": "qf_b1_12",
+    "type": "gap",
+    "sentence": "What ___ when the lights went out?",
+    "hint": "(you / do)",
+    "answer": "were you doing",
+    "also": ["did you do"],
+    "explanation": "Were you doing asks about the moment itself; did you do asks what came next.",
+    "explanation_tr": "Were you doing o anı sorar; did you do ise ardından ne yaptığınızı sorar."
+  },
+  {
+    "id": "qf_b1_13",
+    "type": "gap",
+    "sentence": "When ___, in 1950 or in 1960?",
+    "hint": "(this house / build)",
+    "answer": "was this house built",
+    "explanation": "The house did not build anything, so use the passive: was + this house + built.",
+    "explanation_tr": "Evi başkası yapmıştır, bu yüzden edilgen kullanılır: was + this house + built."
+  },
+  {
+    "id": "qf_b1_14",
+    "type": "gap",
+    "sentence": "How long ___ for this company, and do you still like it?",
+    "hint": "(you / work)",
+    "answer": "have you worked",
+    "also": ["have you been working"],
+    "explanation": "The job is not over, so use the present perfect, simple or continuous.",
+    "explanation_tr": "İş hâlâ sürmektedir, bu yüzden present perfect (simple ya da continuous) kullanılır."
+  },
+  {
+    "id": "qf_b1_15",
+    "type": "gap",
+    "sentence": "Do you know what ___ at yesterday's meeting?",
+    "hint": "(he / say)",
+    "answer": "he said",
+    "also": ["he was saying"],
+    "explanation": "Do you know already makes the question, so he comes before the verb: he said, or he was saying.",
+    "explanation_tr": "Soruyu zaten do you know kurar, bu yüzden he fiilden önce gelir: he said ya da he was saying."
+  },
+  {
+    "id": "qf_b1_16",
+    "type": "gap",
+    "sentence": "Who ___ to at the party last night?",
+    "hint": "(you / talk)",
+    "answer": "did you talk",
+    "also": ["were you talking"],
+    "explanation": "Say talk to somebody; \"to\" can stay at the end of the question. \"Who did you talk to?\" asks about a past conversation, \"Who were you talking to?\" about one still going on then.",
+    "explanation_tr": "Biriyle konuşmak için talk to kullanılır; soruda \"to\" sonda kalabilir. \"Who did you talk to?\" geçmişteki, \"Who were you talking to?\" o sırada süren bir konuşmayı sorar."
+  },
+  {
+    "id": "qf_b1_17",
+    "type": "order",
+    "answer": "Have you ever been to Scotland?",
+    "also": ["Have you been to Scotland ever?"],
+    "explanation": "The order is: have + you + ever + been. Ever asks about any time in your life.",
+    "explanation_tr": "Sıra şöyledir: have + you + ever + been. Ever hayattaki herhangi bir zamanı sorar."
+  },
+  {
+    "id": "qf_b1_18",
+    "type": "order",
+    "answer": "What kind of music do you like?",
+    "explanation": "What kind of music stays together at the start; then comes do + you + like.",
+    "explanation_tr": "What kind of music başta birlikte durur; sonra do + you + like gelir."
+  },
+  {
+    "id": "qf_b1_19",
+    "type": "order",
+    "answer": "Who were you talking to on the phone?",
+    "also": ["On the phone who were you talking to?", "Who on the phone were you talking to?", "Who were you talking on the phone to?", "Who were you on the phone talking to?"],
+    "explanation": "To belongs to talk. It usually comes right after it, but on the phone can also stand between them.",
+    "explanation_tr": "To, talk fiiline aittir. Genellikle hemen ardından gelir ama aralarına on the phone da girebilir."
+  },
+  {
+    "id": "qf_b1_20",
+    "type": "order",
+    "answer": "How long have you been waiting here?",
+    "also": ["How long have you been here waiting?"],
+    "explanation": "The order is: how long + have + you + been. After that, waiting here and here waiting are both right.",
+    "explanation_tr": "Sıra şöyledir: how long + have + you + been. Sonrasında waiting here de here waiting de doğrudur."
+  },
+  {
+    "id": "qf_b1_21",
+    "type": "order",
+    "answer": "What is your new flat like?",
+    "explanation": "What … like asks for a description. Like stays at the end.",
+    "explanation_tr": "What … like bir şeyin nasıl olduğunu sorar. Like sonda kalır."
+  },
+  {
+    "id": "qf_b1_22",
+    "type": "order",
+    "answer": "Which team did you play for?",
+    "also": ["For which team did you play?"],
+    "explanation": "For can stay at the end or, more formally, come before which.",
+    "explanation_tr": "For sonda kalabilir ya da daha resmî dilde which'ten önce gelir."
+  },
+  {
+    "id": "qf_b1_23",
+    "type": "order",
+    "answer": "Haven't we met somewhere before?",
+    "also": ["Haven't we met before somewhere?", "We haven't met somewhere before?"],
+    "explanation": "\"Haven't we met …?\" means: I think we have. With the order of a statement, \"We haven't met …?\" sounds surprised.",
+    "explanation_tr": "\"Haven't we met …?\" tanıştığımızı sanıyorum demektir. Düz cümle sırasındaki \"We haven't met …?\" ise şaşkınlık gösterir."
+  },
+  {
+    "id": "qf_b1_24",
+    "type": "fix",
+    "sentence": "Could you tell me where is the station?",
+    "mistake": "is the station",
+    "answer": "the station is",
+    "explanation": "After could you tell me where, the verb comes after the subject.",
+    "explanation_tr": "Could you tell me where'den sonra fiil özneden sonra gelir."
+  },
+  {
+    "id": "qf_b1_25",
+    "type": "fix",
+    "sentence": "How long do you know Rosa, and how often do you see her?",
+    "mistake": "do you know",
+    "answer": "have you known",
+    "explanation": "You still see Rosa, so the time goes on until now: use the present perfect, have you known.",
+    "explanation_tr": "Rosa ile hâlâ görüşüyorsunuz, süre bugüne kadar gelir; bu yüzden present perfect kullanılır: have you known."
+  },
+  {
+    "id": "qf_b1_26",
+    "type": "fix",
+    "sentence": "How many times did you been to Wales so far?",
+    "mistake": "did",
+    "answer": "have",
+    "explanation": "So far means until now, so ask with the present perfect: have you been.",
+    "explanation_tr": "So far \"şimdiye kadar\" demektir, bu yüzden present perfect ile sorulur: have you been."
+  },
+  {
+    "id": "qf_b1_27",
+    "type": "fix",
+    "sentence": "Your parents are from Izmir, isn't it?",
+    "mistake": "isn't it",
+    "answer": "aren't they",
+    "also": ["are they not"],
+    "explanation": "The sentence is positive and has \"are\", so the tag is \"aren't they\"; \"they\" stands for \"your parents\". The formal long form is \"are they not\".",
+    "explanation_tr": "Cümle olumludur ve \"are\" içerir, bu yüzden eklenti \"aren't they\" olur; \"they\" burada \"your parents\" yerine geçer. Resmî uzun biçimi \"are they not\" olur."
+  },
+  {
+    "id": "qf_b1_28",
+    "type": "fix",
+    "sentence": "Where was built this ship?",
+    "mistake": "was built this ship",
+    "answer": "was this ship built",
+    "explanation": "The subject this ship goes between was and built.",
+    "explanation_tr": "Özne olan this ship, was ile built arasına gelir."
+  },
+  {
+    "id": "qf_b1_29",
+    "type": "fix",
+    "sentence": "I don't know what does this sign mean.",
+    "mistake": "does this sign mean",
+    "answer": "this sign means",
+    "explanation": "This is a statement with a question inside it, so there is no does.",
+    "explanation_tr": "Bu, içinde soru olan bir düz cümledir, bu yüzden does kullanılmaz."
+  },
+  {
+    "id": "qf_b1_30",
+    "type": "fix",
+    "sentence": "Who does this coat belong?",
+    "mistake": "belong",
+    "answer": "belong to",
+    "explanation": "Belong to says whose something is. In this question, to stays at the end.",
+    "explanation_tr": "Belong to bir şeyin kime ait olduğunu söyler. Bu soruda to sonda kalır."
+  }
+]

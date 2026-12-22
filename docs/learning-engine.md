@@ -248,7 +248,8 @@ sonucundan açılır.
 Oyuncu bir beceriyi, seçtiği seviyede 10 soruluk kısa turlarla çalışır. Kurallar
 `src/api/app/engines/exercises.py` içindedir; saf Python'dur ve yapay zekâ çağırmaz, yani AI kapalıyken de
 çalışır. Soruları ekip yazar: `src/api/app/content/exercises/<beceri>_<seviye>.json`, her dosyada 30 soru.
-Bir beceri, dört seviyesinin dosyası da varsa atölyede açılır. Şu an yalnızca Present Simple açıktır.
+Bir beceri, dört seviyesinin dosyası da varsa atölyede açılır. Şu an Present Simple, Past Simple ve
+Question Formation açıktır (360 soru).
 
 | Tür | Oyuncu ne yapar | Doğru sayılan |
 |---|---|---|
@@ -299,6 +300,9 @@ sıralama sorusunun öteki dizilişleri aynı kelimelerden oluşur ve en az bir 
 cevap yazılabilir uzunluktadır, tamamlanacak metin tek cümledir. Dosyalar uygulama açılırken okunur; hata
 varsa uygulama açılmaz. Cümleler seviye testinin ve AI ölçüm setinin
 cümlelerine benzemez; yoksa atölye testin cevaplarını öğretir, ölçüm de yeni cümleleri ölçmez.
+
+Soru cümlesinde "not" başka yerde duran seçenek doğru cevapla aynı anlama gelebildiği için reddedilir. Yazan
+kişi seçeneğin gerçekten yanlış olduğunu okuyup onayladıysa onu `read_as_wrong` listesine yazar.
 
 ## Dinleyip yazma (#187)
 

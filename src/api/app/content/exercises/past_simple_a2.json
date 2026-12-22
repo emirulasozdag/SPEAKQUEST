@@ -1,0 +1,268 @@
+[
+  {
+    "id": "pa_a2_01",
+    "type": "choice",
+    "sentence": "There ___ only two chairs in the room when we moved in.",
+    "answer": "were",
+    "distractors": ["was", "are", "had"],
+    "explanation": "There are two chairs, and the sentence is about the past, so say \"there were\".",
+    "explanation_tr": "İki sandalye vardır ve cümle geçmişi anlatır, bu yüzden \"there were\" denir."
+  },
+  {
+    "id": "pa_a2_02",
+    "type": "choice",
+    "sentence": "What time ___ you get home last night?",
+    "answer": "did",
+    "distractors": ["do", "were", "was"],
+    "explanation": "Get is the main verb, so a past question needs \"did\", not was or were.",
+    "explanation_tr": "Get ana fiildir, bu yüzden geçmiş soruda was ya da were değil \"did\" gerekir."
+  },
+  {
+    "id": "pa_a2_03",
+    "type": "choice",
+    "sentence": "I ___ him a message an hour ago.",
+    "answer": "sent",
+    "distractors": ["send", "sended", "have sent"],
+    "explanation": "With ago, use the Past Simple, not the present perfect. The past of send is \"sent\".",
+    "explanation_tr": "Ago ile present perfect değil Past Simple kullanılır. Send fiilinin geçmiş hâli \"sent\" olur."
+  },
+  {
+    "id": "pa_a2_04",
+    "type": "choice",
+    "sentence": "She ___ the bus because she got up late.",
+    "answer": "missed",
+    "distractors": ["miss", "missing", "was missed"],
+    "explanation": "Miss is regular: missed. She did the action, so there is no \"was\".",
+    "explanation_tr": "Miss düzenlidir: missed. Eylemi yapan she'dir, bu yüzden \"was\" gelmez."
+  },
+  {
+    "id": "pa_a2_05",
+    "type": "choice",
+    "sentence": "We ___ our neighbours until last month.",
+    "answer": "didn't meet",
+    "distractors": ["don't meet", "didn't met", "weren't meet"],
+    "explanation": "After didn't, the verb is in its basic form: didn't meet, not \"didn't met\".",
+    "explanation_tr": "Didn't'ten sonra fiil yalın hâldedir: \"didn't met\" değil didn't meet olur."
+  },
+  {
+    "id": "pa_a2_06",
+    "type": "choice",
+    "sentence": "Who ___ you that scarf?",
+    "answer": "gave",
+    "distractors": ["give", "gived", "given"],
+    "explanation": "Who is the subject here, so there is no did. The past of give is \"gave\".",
+    "explanation_tr": "Burada who öznedir, bu yüzden did gelmez. Give fiilinin geçmiş hâli \"gave\" olur."
+  },
+  {
+    "id": "pa_a2_07",
+    "type": "choice",
+    "sentence": "Alex ___ his leg when he fell off his bike.",
+    "answer": "broke",
+    "distractors": ["break", "breaked", "broken"],
+    "explanation": "The forms are break, broke, broken. The Past Simple is the second one: broke.",
+    "explanation_tr": "Fiilin biçimleri break, broke, broken'dır. Past Simple ikincisidir: broke."
+  },
+  {
+    "id": "pa_a2_08",
+    "type": "choice",
+    "sentence": "How long ago ___ to London?",
+    "answer": "did you move",
+    "distractors": ["you moved", "do you move", "did you moved"],
+    "explanation": "After how long ago comes a normal question: did + you + move.",
+    "explanation_tr": "How long ago'dan sonra normal soru sırası gelir: did + you + move."
+  },
+  {
+    "id": "pa_a2_09",
+    "type": "gap",
+    "sentence": "The bus ___ at the wrong place, so we walked home.",
+    "hint": "(stop)",
+    "answer": "stopped",
+    "explanation": "Stop has one syllable and ends in one vowel + one consonant, so write pp: stopped.",
+    "explanation_tr": "Stop tek hecelidir ve tek sesli + tek sessiz harfle biter, bu yüzden pp yazılır: stopped."
+  },
+  {
+    "id": "pa_a2_10",
+    "type": "gap",
+    "sentence": "Rosa ___ the heavy bag all the way home.",
+    "hint": "(carry)",
+    "answer": "carried",
+    "explanation": "Carry ends in a consonant + y, so the y becomes -ied.",
+    "explanation_tr": "Carry sessiz harf + y ile biter, bu yüzden y harfi -ied olur."
+  },
+  {
+    "id": "pa_a2_11",
+    "type": "gap",
+    "sentence": "I ___ my old teacher last week, and we talked for an hour.",
+    "hint": "(meet)",
+    "answer": "met",
+    "explanation": "Meet is irregular. Its past form is \"met\", with one e.",
+    "explanation_tr": "Meet düzensizdir. Geçmiş hâli tek e ile \"met\" olur."
+  },
+  {
+    "id": "pa_a2_12",
+    "type": "gap",
+    "sentence": "In the end we ___ the smaller flat, because it was cheaper.",
+    "hint": "(choose)",
+    "answer": "chose",
+    "explanation": "The past of choose is \"chose\", with one o.",
+    "explanation_tr": "Choose fiilinin geçmiş hâli tek o ile \"chose\" olur."
+  },
+  {
+    "id": "pa_a2_13",
+    "type": "gap",
+    "sentence": "What ___ for dinner last night?",
+    "hint": "(you / cook)",
+    "answer": "did you cook",
+    "explanation": "\"You\" is the subject, so the order is: what + did + you + cook.",
+    "explanation_tr": "Özne \"you\" kelimesidir, bu yüzden sıra what + did + you + cook olur."
+  },
+  {
+    "id": "pa_a2_14",
+    "type": "gap",
+    "sentence": "It ___ at all last week, so the plants died.",
+    "hint": "(not / rain)",
+    "answer": "didn't rain",
+    "also": ["did not rain"],
+    "explanation": "Rain is a verb here, so the negative is didn't + rain, not \"wasn't rain\".",
+    "explanation_tr": "Rain burada fiildir, bu yüzden olumsuzu \"wasn't rain\" değil didn't + rain olur."
+  },
+  {
+    "id": "pa_a2_15",
+    "type": "gap",
+    "sentence": "Olivia ___ French at school, but she can't speak it now.",
+    "hint": "(study)",
+    "answer": "studied",
+    "also": ["did study"],
+    "explanation": "Study ends in a consonant + y, so the y changes to i before -ed: studied. With extra stress you can say did study.",
+    "explanation_tr": "Study sessiz harf + y ile biter, bu yüzden -ed'den önce y harfi i olur: studied. Özel vurguyla did study de denir."
+  },
+  {
+    "id": "pa_a2_16",
+    "type": "gap",
+    "sentence": "The keys ___ on the table when I came home yesterday.",
+    "hint": "(not / be)",
+    "answer": "weren't",
+    "also": ["were not"],
+    "explanation": "\"The keys\" is plural. In the past, the negative of be is then \"weren't\" or \"were not\".",
+    "explanation_tr": "\"The keys\" çoğuldur. Geçmişte be fiilinin olumsuzu bu özneyle \"weren't\" ya da \"were not\" olur."
+  },
+  {
+    "id": "pa_a2_17",
+    "type": "order",
+    "answer": "I left my umbrella at the café.",
+    "also": ["At the café I left my umbrella.", "I left the umbrella at my café.", "At my café I left the umbrella."],
+    "keep_capital": true,
+    "explanation": "The thing comes right after left. The place comes at the end or at the start.",
+    "explanation_tr": "Bırakılan şey left'ten hemen sonra gelir. Yer sonda ya da başta durur."
+  },
+  {
+    "id": "pa_a2_18",
+    "type": "order",
+    "answer": "When did you start your new job?",
+    "explanation": "The order is: When + did + you + start. New comes between your and job.",
+    "explanation_tr": "Sıra şöyledir: When + did + you + start. New, your ile job arasında durur."
+  },
+  {
+    "id": "pa_a2_19",
+    "type": "order",
+    "answer": "She didn't answer my question.",
+    "explanation": "The order is: she + didn't + answer + thing.",
+    "explanation_tr": "Sıra şöyledir: she + didn't + answer + nesne."
+  },
+  {
+    "id": "pa_a2_20",
+    "type": "order",
+    "answer": "We waited for the bus for an hour.",
+    "also": ["We waited for an hour for the bus.", "For an hour we waited for the bus.", "For the bus we waited for an hour."],
+    "explanation": "\"For the bus\" says what we waited for, and \"for an hour\" says how long. Both orders are right.",
+    "explanation_tr": "\"For the bus\" neyi, \"for an hour\" ne kadar beklediğimizi söyler. İki sıra da doğrudur."
+  },
+  {
+    "id": "pa_a2_21",
+    "type": "order",
+    "answer": "I lived in Istanbul two years ago.",
+    "also": ["Two years ago I lived in Istanbul."],
+    "keep_capital": true,
+    "explanation": "Ago comes after the length of time: two years ago.",
+    "explanation_tr": "Ago süreden sonra gelir: two years ago."
+  },
+  {
+    "id": "pa_a2_22",
+    "type": "order",
+    "answer": "Why did they sell their car?",
+    "explanation": "The order is: Why + did + they + sell + thing.",
+    "explanation_tr": "Sıra şöyledir: Why + did + they + sell + nesne."
+  },
+  {
+    "id": "pa_a2_23",
+    "type": "order",
+    "answer": "There were no seats on the train.",
+    "also": ["On the train there were no seats."],
+    "explanation": "Say there were + no + a plural thing. No already makes it negative.",
+    "explanation_tr": "There were + no + çoğul isim denir. Cümleyi zaten no olumsuz yapar."
+  },
+  {
+    "id": "pa_a2_24",
+    "type": "fix",
+    "sentence": "I readed the whole book in one day.",
+    "mistake": "readed",
+    "answer": "read",
+    "explanation": "The past of read is also written \"read\", but you say it like \"red\".",
+    "explanation_tr": "Read fiilinin geçmişi de \"read\" yazılır ama \"red\" gibi okunur."
+  },
+  {
+    "id": "pa_a2_25",
+    "type": "fix",
+    "sentence": "Did they enjoyed the concert?",
+    "mistake": "enjoyed",
+    "answer": "enjoy",
+    "explanation": "Did shows the past, so enjoy takes no -ed.",
+    "explanation_tr": "Geçmişi did gösterir, bu yüzden enjoy -ed almaz."
+  },
+  {
+    "id": "pa_a2_26",
+    "type": "fix",
+    "sentence": "The baby cryed all night.",
+    "mistake": "cryed",
+    "answer": "cried",
+    "explanation": "Cry ends in a consonant + y, so write -ied: cried.",
+    "explanation_tr": "Cry sessiz harf + y ile biter, bu yüzden -ied yazılır: cried."
+  },
+  {
+    "id": "pa_a2_27",
+    "type": "fix",
+    "sentence": "Where you went after the lesson?",
+    "mistake": "you went",
+    "answer": "did you go",
+    "explanation": "Go is the main verb, so this question needs did before you: Where did you go?",
+    "explanation_tr": "Ana fiil go'dur, bu yüzden bu soruda you'dan önce did gerekir: Where did you go?"
+  },
+  {
+    "id": "pa_a2_28",
+    "type": "fix",
+    "sentence": "We planed a surprise for Rosa.",
+    "mistake": "planed",
+    "answer": "planned",
+    "explanation": "Plan has one syllable and ends in one vowel + n, so write nn: planned.",
+    "explanation_tr": "Plan tek hecelidir ve tek sesli harf + n ile biter, bu yüzden nn yazılır: planned."
+  },
+  {
+    "id": "pa_a2_29",
+    "type": "fix",
+    "sentence": "He wasn't enjoy the soup.",
+    "mistake": "wasn't enjoy",
+    "answer": "didn't enjoy",
+    "also": ["did not enjoy"],
+    "explanation": "Enjoy is the main verb, so its negative needs didn't, not wasn't.",
+    "explanation_tr": "Ana fiil enjoy'dur, bu yüzden olumsuzu wasn't ile değil didn't ile kurulur."
+  },
+  {
+    "id": "pa_a2_30",
+    "type": "fix",
+    "sentence": "Last summer we have visited my aunt in Izmir.",
+    "mistake": "have visited",
+    "answer": "visited",
+    "explanation": "Last summer is a finished time, so use the Past Simple without have.",
+    "explanation_tr": "Last summer bitmiş bir zamandır, bu yüzden have olmadan Past Simple kullanılır."
+  }
+]
