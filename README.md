@@ -526,8 +526,8 @@ konuşan eski sesleri (Rocko, Eddy, Fred…) ve ses efektleri, başka ses varken
 cihazda ses varken kendiliğinden seçilmezler.
 
 **Listening mode** (#138, varsayılan kapalı) aynı bölümdedir: NPC'nin yeni cümlesi önce yalnızca ses olarak
-gelir, yazısı **Show text** ile açılır. Eski mesajlar hep yazılıdır. Tarayıcıda İngilizce ses yoksa ya da cümle
-okunamazsa yazı kendiliğinden görünür. Ayar serbest sohbette de geçerlidir; sesli okuma açıkken orada bir not
+gelir, yazısı **Show text** ile açılır. Eski mesajlar hep yazılıdır. Karakterin kendi sesi
+yeterlidir, tarayıcıda İngilizce ses olması gerekmez; cümleyi ikisi de okuyamazsa yazı kendiliğinden görünür. Ayar serbest sohbette de geçerlidir; sesli okuma açıkken orada bir not
 çıkar ve **Turn off** ile kapatılabilir.
 
 Düzeltme kartındaki **Listen** doğru cümleyi okur, **Say it** ise oyuncunun söylediğini kelime kelime doğru

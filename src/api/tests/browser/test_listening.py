@@ -4,12 +4,18 @@ The browser of the tests has no English voice and no microphone, so the page get
 `window.spoken` collects what would be read aloud, `window.hear(text)` is the player speaking.
 """
 
+import io
 import re
+import wave
 
 import pytest
 from playwright.sync_api import Page, Route, expect
 
 from app.engines.free_chat import MAX_CHAT_MESSAGES
+from app.main import app
+from app.services.ai.client import AiError
+from app.services.ai.speech import Speech, get_speech_client
+from app.services.speech import speech_memory
 from tests.ai_fakes import reply_json
 from tests.browser.game import FIRST_MESSAGE, FIRST_REPLY, SECOND_MESSAGE, SECOND_REPLY, all_goals_reply, log_in
 
@@ -168,6 +174,91 @@ def test_without_an_english_voice_the_text_is_always_there(page: Page, game_api,
 
     expect(page.get_by_text(FIRST_LINE)).to_be_visible()
     expect(page.get_by_role("button", name="Show text")).to_have_count(0)
+    assert console.errors == []
+
+
+class FakeSpeech:
+    """The AI voice: says every line with a silent sound, or fails."""
+
+    def __init__(self, fails: bool = False) -> None:
+        self.fails = fails
+        self.spoken: list[str] = []
+
+    def speak(self, text, voice) -> Speech:
+        self.spoken.append(text)
+        if self.fails:
+            raise AiError("rate_limited")
+        return Speech(silent_wav(), "audio/wav")
+
+
+def silent_wav(seconds: int = 20) -> bytes:
+    sound = io.BytesIO()
+    with wave.open(sound, "wb") as file:
+        file.setnchannels(1)
+        file.setsampwidth(1)
+        file.setframerate(8000)
+        file.writeframes(b"\x80" * 8000 * seconds)
+    return sound.getvalue()
+
+
+@pytest.fixture
+def ai_voice():
+    def install(fails: bool = False) -> FakeSpeech:
+        fake = FakeSpeech(fails)
+        app.dependency_overrides[get_speech_client] = lambda: fake
+        return fake
+
+    speech_memory.clear()
+    yield install
+    speech_memory.clear()
+
+
+def test_a_character_voice_is_enough_for_listening_mode(page: Page, game_api, console, use_ai, ai_voice):
+    open_conversation(page, game_api, FAKE_VOICE.replace("VOICES", TURKISH_ONLY))
+    fake = ai_voice()
+    use_ai(FIRST_REPLY)
+    expect(page.get_by_text("When a character's voice is not available, the text of the reply is shown at once.")).to_be_visible()
+    page.get_by_role("switch", name="Listening mode").check()
+
+    say(page, FIRST_MESSAGE)
+
+    expect(page.get_by_role("button", name="Stop reading Alex's line")).to_be_visible()
+    expect(page.get_by_text(FIRST_LINE)).to_be_hidden()
+    assert fake.spoken == [FIRST_LINE]
+    # The Turkish voice says nothing
+    assert page.evaluate("window.spoken") == []
+    page.get_by_role("button", name="Show text of Alex's line").click()
+    expect(page.get_by_text(FIRST_LINE)).to_be_visible()
+    assert console.errors == []
+
+
+def test_the_text_appears_when_neither_voice_can_say_the_line(page: Page, game_api, console, use_ai, ai_voice):
+    open_conversation(page, game_api, FAKE_VOICE.replace("VOICES", TURKISH_ONLY))
+    fake = ai_voice(fails=True)
+    use_ai(FIRST_REPLY)
+    page.get_by_role("switch", name="Listening mode").check()
+
+    say(page, FIRST_MESSAGE)
+
+    expect(page.get_by_text(FIRST_LINE)).to_be_visible()
+    expect(page.get_by_role("button", name="Show text")).to_have_count(0)
+    assert fake.spoken == [FIRST_LINE]
+    assert page.evaluate("window.spoken") == []
+    assert console.errors == []
+
+
+def test_with_character_voices_off_the_text_is_there_and_nothing_is_fetched(page: Page, game_api, console, use_ai, ai_voice):
+    open_conversation(page, game_api, FAKE_VOICE.replace("VOICES", TURKISH_ONLY))
+    fake = ai_voice()
+    use_ai(FIRST_REPLY)
+    page.get_by_role("switch", name="Listening mode").check()
+    page.get_by_role("switch", name="Character voices").uncheck()
+    expect(page.get_by_text("so the text of every reply stays visible.")).to_be_visible()
+
+    say(page, FIRST_MESSAGE)
+
+    expect(page.get_by_text(FIRST_LINE)).to_be_visible()
+    assert fake.spoken == []
     assert console.errors == []
 
 

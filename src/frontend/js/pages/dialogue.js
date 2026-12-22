@@ -698,6 +698,14 @@ function setupVoicePanel() {
   const rate = document.querySelector("#voice-rate");
   const rateValue = document.querySelector("#voice-rate-value");
 
+  // The characters' own voices do not need the browser's
+  function showNoVoice() {
+    noVoice.hidden = voice.voices().length > 0;
+    noVoice.textContent = voice.settings.characters
+      ? "Your browser has no English voice. When a character's voice is not available, the text of the reply is shown at once."
+      : "Your browser has no English voice, so the text of every reply stays visible.";
+  }
+
   function fillVoices() {
     const voices = voice.voices();
     select.replaceChildren(
@@ -710,7 +718,7 @@ function setupVoicePanel() {
       }),
     );
     select.disabled = voices.length === 0;
-    noVoice.hidden = voices.length > 0;
+    showNoVoice();
     if (!voices.length) select.append(new Option("Your browser's default voice", ""));
   }
 
@@ -734,6 +742,7 @@ function setupVoicePanel() {
   characters.addEventListener("change", () => {
     voice.stop();
     voice.update({ characters: characters.checked });
+    showNoVoice();
   });
   select.addEventListener("change", () => voice.update({ voiceURI: select.value || null }));
   rate.addEventListener("input", () => {

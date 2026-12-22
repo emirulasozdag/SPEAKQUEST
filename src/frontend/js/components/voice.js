@@ -194,6 +194,10 @@ export function createSpeaker(scope = globalThis) {
     return supported ? scope.speechSynthesis.getVoices() : [];
   }
 
+  function canBeHeard() {
+    return pickVoice(voices(), settings.voiceURI) !== null;
+  }
+
   // Ends a line once, whatever ended it: its last word, another line, stop() or an error
   function finish(line) {
     if (line.ended) return;
@@ -251,13 +255,16 @@ export function createSpeaker(scope = globalThis) {
       return settings;
     },
     voices: () => englishVoices(voices()),
-    /** Whether a line can be heard: without an English voice its text must stay visible (#138). */
-    canBeHeard: () => pickVoice(voices(), settings.voiceURI) !== null,
+    /** Whether the browser can say a line: only with an English voice (#138). */
+    canBeHeard,
+    /** Whether a line that the server may have in the character's own voice is worth waiting for. */
+    mayBeHeard: () => supported && (settings.characters || canBeHeard()),
     /**
      * load() fetches the line in the character's own voice (a Blob, or null without one); while it is
      * on its way onWait runs, and onStart once something is heard. onEnd runs once when the line is
      * over for any reason; onFail only when the browser could not say it. Being replaced or stopped
-     * is no failure. pace: below 1 this line is read slower than the player's own speed (#187).
+     * is no failure. With onFail the line has to be understood, so a browser without an English voice
+     * does not try: it has failed. pace: below 1 this line is read slower than the player's own speed (#187).
      */
     speak(text, { load, onWait, onStart, onFail, onEnd, pace = 1 } = {}) {
       if (!supported || !text) return false;
@@ -276,6 +283,11 @@ export function createSpeaker(scope = globalThis) {
       audio.unlock();
       readAsCharacter(line, load, pace).then((started) => {
         if (line.ended) return;
+        if (!started && onFail && !canBeHeard()) {
+          finish(line);
+          onFail();
+          return;
+        }
         onStart?.();
         if (!started) readWithBrowser(line, text, pace, onFail);
       });

@@ -6,7 +6,8 @@ other players or settings, so none of that can reach the model, and the API key 
 The player's text is placed between tags and the instructions say it is data, not commands.
 
 A practice focus (#20) only changes what the NPC asks, so the player gets natural chances to use the
-structure they need most; the analysis rules stay the same with or without it.
+structure they need most; the analysis rules stay the same with or without it. While a quest has open
+goals they decide what the NPC asks about, and the focus only how it asks.
 """
 
 import re
@@ -245,7 +246,7 @@ Story so far: {story}
 YOUR ENGLISH LEVEL
 {LEVEL_GUIDE[context.level]}
 {_ending_line(context.closing)}
-{'' if context.closing else _practice_section(context.practice_focus, npc.name)}
+{'' if context.closing else _goal_section(context) + _practice_section(context.practice_focus, npc.name, bool(_open_goals(context)))}
 TEACHING RULES
 - communication_success is true when a friendly native speaker would understand what the player means, even with grammar mistakes. Mistakes alone never make it false. Use false only when the meaning is unclear, missing or unrelated to the scene. A correct sentence that has nothing to do with what was just said or with the scene (for example "My cat likes bananas." as the answer to "When can you start?") is unrelated, so false.
 - detected_errors lists only real mistakes in the player's last message (at most {MAX_DETECTED_ERRORS}). "category" must be exactly one of: {categories}. "original" quotes the player's words, "corrected" is the fixed version, "explanation" is ONE short sentence in {EXPLANATION_LANGUAGE_NAMES[context.explanation_language]}.
@@ -276,7 +277,42 @@ def _ending_line(closing: bool) -> str:
             "warmly (for example that you enjoyed the chat). Do not ask any question, start a new topic or invite "
             "another reply: this comes before every other instruction about asking questions."
         )
-    return "Keep the conversation going; end with a question when it fits the scene."
+    return (
+        "Keep the conversation going; end with a question when it fits the scene. Read the conversation so far "
+        "first: never ask again what you have already asked or what the player has already told you, not even in "
+        "other words. React to the answer and move on to something new. Only when you did not understand the "
+        "player may you ask the same thing once more, in simpler words."
+    )
+
+
+def _open_goals(context: DialogueContext) -> tuple[ObjectiveBrief, ...]:
+    return tuple(goal for goal in context.quest.objectives if goal.id not in context.objectives_met)
+
+
+def _whose_turn(goal: ObjectiveBrief) -> str:
+    """The model turned "Ask how many people are going" into its own question, so the goal could not be met."""
+    if goal.description.startswith("Ask "):
+        return " (the player asks, you answer: invite the question, never ask it yourself)"
+    if goal.description.startswith("Suggest "):
+        return " (the player suggests: ask for their idea, never give your own)"
+    return ""
+
+
+def _goal_section(context: DialogueContext) -> str:
+    """What the NPC leads the conversation to: without it the practice focus alone chose the questions."""
+    goals = _open_goals(context)
+    if not goals:
+        return ""
+    listed = "\n".join(f"{number}. {goal.description}{_whose_turn(goal)}" for number, goal in enumerate(goals, start=1))
+    return f"""
+NEXT GOAL
+What the player still has to do, in this order:
+{listed}
+- Take the first one that the player's last message has not just fulfilled. Your reply must give the player a natural chance to do exactly that now. This decides what your question is about.
+- These are things the PLAYER does, never you. When the player has to ask you something, do not ask that question yourself: say that there is something to know about it and let them ask, or invite their questions.
+- When all of them are fulfilled, react to that and continue the scene.
+- Never mention goals, tasks or a list in npc_reply.
+"""
 
 
 def _local_phrases(phrases: tuple[str, ...]) -> str:
@@ -286,13 +322,20 @@ def _local_phrases(phrases: tuple[str, ...]) -> str:
     return f"\nWhen they fit the conversation naturally, use these British English words in your replies: {listed}."
 
 
-def _practice_section(focus: SkillCategory | None, npc_name: str) -> str:
+def _practice_section(focus: SkillCategory | None, npc_name: str, goals_open: bool) -> str:
     if focus is None:
         return ""
+    when = (
+        "The next goal comes first. When your question about it can be asked so that the player answers by using "
+        "this, ask it that way. When it cannot, leave this practice out of the reply: never change the subject for it."
+        if goals_open
+        else "In most replies, ask a question that fits the scene and your character and that the player can only "
+        "answer well by using this. Never at the cost of a natural conversation."
+    )
     return f"""
 PRACTICE FOCUS
 The player most needs to practise {SKILL_LABELS[focus]}: {PRACTICE_GUIDE[focus]}
-- In most replies, ask a question that fits the scene and your character and that the player can only answer well by using this. Never at the cost of the quest goals or a natural conversation.
+- {when}
 - The example questions above only show the idea. Write your own question about this scene, this moment and what you know as {npc_name}; do not repeat an example word for word.
 - Never name the grammar point, never say that the player is practising, and never correct the player in npc_reply.
 - The focus is only about what you ask. Analyse the player's message exactly as the teaching rules say, without looking harder for this kind of mistake.

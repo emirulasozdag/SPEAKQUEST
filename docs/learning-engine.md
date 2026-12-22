@@ -177,7 +177,11 @@ seçer (#20). `choose_practice_focus(puanlar, seviye, sahne_becerileri)`:
 Odak prompt'a "PRACTICE FOCUS" bölümü olarak girer
 ([prompts.py](../src/api/app/services/ai/prompts.py)). NPC'den yalnızca **ne soracağını**
 değiştirmesi istenir: oyuncunun cevabında bu yapıyı kullanması gereken, sahneye ve karaktere uygun
-sorular. Örnekler: Past Simple için *What did you do yesterday?*, edatlar için *Where exactly did you
+sorular. Görevin açık hedefi varsa önce o gelir: prompt'un "NEXT GOAL" bölümü açık hedefleri sırayla
+yazar, NPC sorusunu ilk açık hedefe yöneltir ve odak yalnızca bu sorunun **nasıl** sorulacağını etkiler;
+hedefe uymuyorsa o cevapta kullanılmaz. "Ask …" ve "Suggest …" ile başlayan hedeflerde soruyu ya da öneriyi
+NPC kendisi yapmaz, oyuncuya bırakır. Bütün hedefler bitince ve serbest sohbette soruyu yine odak seçer.
+NPC'den ayrıca daha önce sorduğunu ya da oyuncunun söylediğini yeniden sormaması istenir. Örnekler: Past Simple için *What did you do yesterday?*, edatlar için *Where exactly did you
 leave it?*, soru kurma için oyuncuyu soru sormaya davet etmek. NPC dil bilgisinin adını söylemez ve
 cevabında oyuncuyu düzeltmez. Analiz kuralları odaktan bağımsızdır, yani odak becerisinde daha çok
 hata aranmaz; böylece kişiselleştirme ölçülen hata oranlarını şişirmez.
