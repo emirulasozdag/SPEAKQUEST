@@ -44,7 +44,7 @@ services:
       PASSWORD_CHECK_RATE_WINDOW_SECONDS: ${PASSWORD_CHECK_RATE_WINDOW_SECONDS:-900}
       EXPORT_RATE_LIMIT: ${EXPORT_RATE_LIMIT:-5}
       EXPORT_RATE_WINDOW_SECONDS: ${EXPORT_RATE_WINDOW_SECONDS:-600}
-      # One-click demo logins on the login page; off unless set (scripts/seed_demo_players.py)
+      # Demo players with one-click logins on the login page; off unless set (scripts/seed_demo_players.py)
       DEMO_MODE: ${DEMO_MODE:-false}
     ports:
       - "${API_PORT:-8000}:8000"
@@ -55,8 +55,12 @@ services:
     volumes:
       - ./src/api:/app
       - ./src/frontend:/frontend
-    # Apply pending database migrations, load the story content (safe to repeat), then start the API
-    command: sh -c "alembic upgrade head && python -m app.content.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    # Apply pending database migrations, load the story content (safe to repeat), then start the API.
+    # With DEMO_MODE=true the missing demo players are created too; the game starts even if that fails.
+    command: >-
+      sh -c "alembic upgrade head && python -m app.content.seed
+      && (python -m scripts.seed_demo_players --missing-only || echo 'The demo players could not be created.')
+      && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
 
 volumes:
   db-data:

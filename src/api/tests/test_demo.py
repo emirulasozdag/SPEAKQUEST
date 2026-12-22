@@ -1,5 +1,7 @@
 """Demo players for the presentation: the seed plays the real game, the logins exist only in demo mode."""
 
+from contextlib import nullcontext
+
 import pytest
 from sqlalchemy import func, select
 
@@ -13,6 +15,9 @@ from app.services import quests as quest_service
 from app.services.players import get_profile
 from app.services.story import reached_ending
 from app.services.quests import QuestStatus
+from app.services.users import remove_account
+from scripts import seed_demo_players as seed_script
+from tests.repo_files import repo_file
 
 
 @pytest.fixture
@@ -62,6 +67,78 @@ def test_seeding_again_starts_the_demo_players_over(seeded):
     emails = [player.email for player in demo.DEMO_PLAYERS]
     assert seeded.scalar(select(func.count()).select_from(User).where(User.email.in_(emails))) == 3
     assert get_profile(seeded, user(seeded, demo.BURAK).id).xp == 880
+
+
+# --- at every start (--missing-only) --------------------------------------------------------------
+
+
+@pytest.fixture
+def start(db_session, monkeypatch):
+    """start(on, environment): what docker-compose.yml runs before the API, on the test database."""
+    seed_content(db_session)
+    monkeypatch.setattr(seed_script, "SessionLocal", lambda: nullcontext(db_session))
+
+    def run(on: bool = True, environment: str = "development") -> None:
+        settings = Settings(demo_mode=on, environment=environment)
+        monkeypatch.setattr(seed_script, "get_settings", lambda: settings)
+        seed_script.main(["--missing-only"])
+
+    return run
+
+
+def test_a_start_in_demo_mode_creates_the_players(db_session, start, capsys):
+    start()
+    assert get_profile(db_session, user(db_session, demo.BURAK).id).xp == 880
+    assert "Demo players added: Elif, Ayşe, Burak" in capsys.readouterr().out
+
+
+def test_the_next_start_keeps_them_as_they_are(db_session, start, capsys):
+    start()
+    before = {player.slug: user(db_session, player).id for player in demo.DEMO_PLAYERS}
+    capsys.readouterr()
+
+    start()
+
+    assert {player.slug: user(db_session, player).id for player in demo.DEMO_PLAYERS} == before
+    assert "already there" in capsys.readouterr().out
+
+
+def test_only_a_deleted_player_comes_back(db_session, start):
+    start()
+    burak = user(db_session, demo.BURAK).id
+    remove_account(db_session, user(db_session, demo.ELIF))
+
+    start()
+
+    assert user(db_session, demo.ELIF) is not None
+    assert user(db_session, demo.BURAK).id == burak
+
+
+@pytest.mark.parametrize("settings", [{"on": False}, {"environment": "production"}])
+def test_without_demo_mode_a_start_creates_nobody(db_session, start, settings):
+    start(**settings)
+    assert db_session.scalar(select(func.count()).select_from(User)) == 0
+
+
+def test_a_player_that_failed_halfway_is_not_left_behind(db_session, start, monkeypatch):
+    def fail(*args):
+        raise RuntimeError("stopped halfway")
+
+    with monkeypatch.context() as broken:
+        # Ayşe is the first with a decision; her first conversation is already stored by then
+        broken.setattr(demo.story_service, "make_decision", fail)
+        with pytest.raises(RuntimeError):
+            start()
+    assert user(db_session, demo.ELIF) is not None
+    assert user(db_session, demo.AYSE) is None
+
+    start()
+    assert statuses(db_session, demo.AYSE)["a_walk_to_the_market"] == QuestStatus.ACTIVE
+
+
+def test_the_compose_file_runs_it_before_the_api():
+    command = repo_file("docker-compose.yml").read_text(encoding="utf-8").split("command:")[1]
+    assert command.index("alembic upgrade head") < command.index("--missing-only") < command.index("uvicorn")
 
 
 # --- logins ---------------------------------------------------------------------------------------

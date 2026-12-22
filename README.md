@@ -355,14 +355,14 @@ için `AI_MODEL=claude-sonnet-5-5` ya da `claude-haiku-5-5`. `AI_EFFORT` (varsay
 ne kadar düşüneceğini belirler; oyuncu her mesajda beklediği için düşük tutulur.
 
 **Demo oyuncuları (AI anahtarı gerekmez):** hikâyenin başında, ortasında ve sonunda duran üç hazır oyuncu oyunun
-bütün sayfalarını dolu hâliyle gösterir. `.env` içine `DEMO_MODE=true` yazın ve şunları çalıştırın:
+bütün sayfalarını dolu hâliyle gösterir. `.env` içine `DEMO_MODE=true` yazın ve uygulamayı başlatın:
 
 ```bash
 docker compose up -d
-docker compose exec api python -m scripts.seed_demo_players
 ```
 
-Giriş sayfasının altında **Demo players** bölümü çıkar; bir oyuncuya tıklamak şifre sormadan oyunu açar.
+Oyuncular açılışta kendiliğinden kurulur; sonraki açılışlarda oldukları gibi kalırlar. Üçünü de baştaki hâline
+döndürmek için: `docker compose exec api python -m scripts.seed_demo_players`. Giriş sayfasının altında **Demo players** bölümü çıkar; bir oyuncuya tıklamak şifre sormadan oyunu açar.
 Ayrıntı ve uyarılar: [docs/demo.md](docs/demo.md#hazır-demo-oyuncuları-tek-tıkla-giriş).
 
 PostgreSQL bilgisayarınızda **5433** portundan erişilebilir (yerel bir PostgreSQL ile çakışmaması
