@@ -43,7 +43,7 @@ Tüm görseller `src/frontend/assets/` altındaki elle yazılmış SVG'lerdir; t
 - `portraits/{mia,alex,olivia,rosa}.svg` ve `avatars/avatar-{1,2,3}.svg`: aynı çizim dili. Daire içinde düz
   şekiller, kontur yok, mekân `-tint` rengiyle arka plan.
 - `scenes/{cafe,apartment,office,market}.svg`: diyalog ekranı ve landing kartları için 800×240 sahne arka planları.
-- Şehir haritası `pages/map.html` içinde satır içi SVG'dir, böylece CSS ve JS mekânlara erişebilir.
+- Şehir haritası `pages/map.html` içinde satır içi SVG'dir, böylece CSS ve JS mekânlara erişebilir. Telefonda yazılar okunur boyda kalır; harita kendi çerçevesinde (`.sq-map-scroll`) yana kayar ve gidilecek yerden başlar.
   Harita 800×600'dür: üstte Linden Street ve şehir merkezi, altta Thames kıyısındaki pazar ve eski
   taş köprü (`--sq-stone`). Londra teması (#27) için haritada süs öğeleri vardır: kırmızı çift katlı
   otobüs, kırmızı telefon kulübesi, uzakta bir saat kulesi ve nehrin üzerinde "River Thames" yazısı
@@ -149,7 +149,7 @@ Her sayfa aynı fontları (Atkinson Hyperlegible, Young Serif, Kalam), `main.css
 Ortak kurallar `main.css`'te:
 
 - **Zemin ve kâğıt:** sayfa zemini masa rengidir (`--sq-desk`); `.sq-panel` defter kâğıdıdır (`--sq-page`, sayfa kenarı, hafif gölge).
-- **Başlıklar:** `h1`–`h3` ve `--sq-font-display` Young Serif'tir; tarayıcının sahte kalın üretmesi kapalıdır (`font-synthesis: none`).
+- **Başlıklar:** `h1`–`h3` ve `--sq-font-display` Young Serif'tir; tarayıcının sahte kalın üretmesi kapalıdır (`font-synthesis: none`). Rakamlar büyük rakamdır (`lining-nums`); yoksa 0, "o" gibi görünür.
 - **Düğmeler:** birincil eylem mürekkep laciverti (`.btn-primary`); diğerleri lacivert çerçeveli (`.btn-outline-primary`) ya da daha hafif (`.btn-outline-secondary`); kırmızı (`.btn-danger`, `.btn-outline-danger`) yalnızca silme ve sıfırlama içindir.
 - **Bağlantılar:** dolma kalem mavisi (`--sq-pen`, masada 8:1).
 - **Odak halkası:** sayfada dolma kalem mavisi, lacivert üst menüde amber; ikisi de 3:1'in üzerinde.

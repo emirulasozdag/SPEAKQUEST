@@ -174,6 +174,43 @@
 /* Young Serif has one weight; never let the browser fake a bold one */
 html {
   font-synthesis: none;
+  /* Its own figures are old-style: the 0 is as low as an "o". The tall ones are in the font too */
+  font-variant-numeric: lining-nums;
+}
+
+/* The page behind an open window (a rule, a question, the celebration) stays where it is, and does
+   not move sideways when its scroll bar goes */
+html:has(dialog:modal) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* The speed of the voice, in ink like the switches (Bootstrap's own is blue) */
+.form-range {
+  accent-color: var(--sq-ink);
+}
+
+.form-range::-webkit-slider-thumb,
+.form-range::-webkit-slider-thumb:active {
+  background-color: var(--sq-ink);
+}
+
+.form-range::-moz-range-thumb,
+.form-range::-moz-range-thumb:active {
+  background-color: var(--sq-ink);
+}
+
+.form-range:focus-visible {
+  outline: 3px solid var(--sq-pen);
+  outline-offset: 2px;
+}
+
+.form-range:focus::-webkit-slider-thumb {
+  box-shadow: none;
+}
+
+.form-range:focus::-moz-range-thumb {
+  box-shadow: none;
 }
 
 body {
@@ -609,6 +646,19 @@ span.sq-avatar {
   border-radius: var(--sq-radius-md);
 }
 
+/* On a phone the whole map would make its labels 8px high: it keeps a readable size and is moved
+   sideways in its own frame, never the page */
+.sq-map-scroll {
+  overflow-x: auto;
+  border-radius: var(--sq-radius-md);
+}
+
+@media (max-width: 767.98px) {
+  .sq-map {
+    min-width: 40rem;
+  }
+}
+
 .sq-map .sq-ground { fill: var(--sq-apartment-tint); }
 .sq-map .sq-park { fill: var(--sq-park); }
 .sq-map .sq-water { fill: var(--sq-office-tint); }
@@ -675,7 +725,7 @@ span.sq-avatar {
 .sq-place .sq-place-status {
   font-family: var(--sq-font-body);
   font-weight: 400;
-  font-size: 15px;
+  font-size: 17px;
   fill: var(--sq-ink-soft);
 }
 

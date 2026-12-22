@@ -46,13 +46,14 @@ const COMPLETED_SHOWN = 5;
 function showWelcome(profile, isNew) {
   const welcome = document.querySelector("#welcome");
   welcome.hidden = !isNew;
+  // One greeting is enough: a new player is welcomed to London, everyone else is greeted by name
+  document.querySelector("#player-name").textContent = isNew ? profile.character_name : `Good to see you, ${profile.character_name}`;
   if (!isNew) return;
   welcome.querySelector("h2").textContent = `Welcome to London, ${profile.character_name}!`;
 }
 
 function showProfile(profile) {
   document.querySelector("#player-avatar").src = avatarUrl(profile.avatar);
-  document.querySelector("#player-name").textContent = `Good to see you, ${profile.character_name}`;
   document.querySelector("#player-level").textContent = `Level ${profile.level} · ${profile.english_level}`;
 
   const bar = document.querySelector("#xp-bar");

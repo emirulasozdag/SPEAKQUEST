@@ -15,12 +15,12 @@ import { showAlert } from "../components/form.js";
 import {
   EMPTY_TEXT,
   completedQuests,
-  formatReportDate,
   hasAnyData,
   latestMistakes,
   questsSummary,
   skillRow,
 } from "../components/report.js";
+import { formatDate } from "../components/dates.js";
 import { skillLabel } from "../components/skills.js";
 
 const loading = document.querySelector("#report-loading");
@@ -39,7 +39,7 @@ function text(tag, value, className) {
 function showHeader(profile, progress) {
   document.querySelector("#report-player").textContent =
     `${profile.character_name} · Level ${progress.level} · ${progress.xp} XP`;
-  document.querySelector("#report-date").textContent = `Report created on ${formatReportDate(new Date())}`;
+  document.querySelector("#report-date").textContent = `Report created on ${formatDate(new Date())}`;
 }
 
 function showQuests(progress, quests) {

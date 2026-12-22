@@ -1202,7 +1202,7 @@
   font-size: 3rem;
   line-height: 1;
   color: var(--sq-cafe-ink);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .sq-celebration-level {

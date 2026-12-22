@@ -64,6 +64,16 @@ function drawMap() {
   });
 }
 
+// On a phone only a part of the map is on the screen: begin with the place to go to
+function showNextPlace() {
+  const marker = document.querySelector(".sq-place.is-active .sq-place-label, .sq-place.is-suggested .sq-place-label");
+  const frame = document.querySelector(".sq-map-scroll");
+  if (!marker) return;
+  const place = marker.getBoundingClientRect();
+  const view = frame.getBoundingClientRect();
+  frame.scrollLeft += place.left + place.width / 2 - (view.left + view.width / 2);
+}
+
 function drawList() {
   list.replaceChildren();
   if (!places.size) {
@@ -192,6 +202,7 @@ async function loadMap() {
     questsById = new Map(quests.map((quest) => [quest.id, quest]));
     places = new Map(locations.map((place) => [place.slug, place]));
     drawMap();
+    showNextPlace();
     drawList();
   } catch (error) {
     showAlert(alertBox, "The city map could not be loaded. Refresh the page to try again.");

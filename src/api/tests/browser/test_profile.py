@@ -80,7 +80,7 @@ def test_resetting_the_progress_starts_the_game_again(page: Page, console, game_
 
     # The character stays, the progress is gone
     page.get_by_role("link", name="Dashboard").click()
-    expect(page.get_by_role("heading", name="Good to see you, Deniz")).to_be_visible()
+    expect(page.get_by_role("heading", name="Welcome to London, Deniz!")).to_be_visible()
     expect(page.get_by_text("0 / 50 XP to level 2")).to_be_visible()
     expect(page.get_by_text("No quests completed yet.")).to_be_visible()
     progress = game_api.call("GET", "/player/progress").json()
