@@ -70,6 +70,7 @@ Oyuncunun karakteri. Her hesabın en fazla bir profili olur.
 | english_level | varchar(2) | `A1`, `A2`, `B1`, `B2` (#113) |
 | learning_goal | varchar(20) | `everyday`, `work`, `grammar` |
 | explanation_language | varchar(2) | `tr`, `en`; varsayılan `tr`, CHECK kısıtlı (#133). Hata açıklamalarının dili; NPC ve geri bildirim cümlesi her zaman İngilizce |
+| weekly_goal | smallint | `2`, `3`, `5` ya da boş (hedef yok, varsayılan); CHECK kısıtlı (#141). Haftanın günleri saklanmaz, mesajlardan hesaplanır |
 | xp | int | varsayılan 0, yalnızca backend değiştirir |
 | level | int | varsayılan 1, yalnızca backend değiştirir |
 | created_at, updated_at | timestamptz | |
@@ -264,10 +265,11 @@ ile yazılır; düzeltme, beceri gözlemi ve NPC cümlesine yardım görevdeki g
 - Oyuncunun aynı anda tek açık sohbeti olur (`uq_free_chats_one_active_per_user`, `status = 'active'`
   koşullu tekil indeks). Aynı anda iki istek gelirse indeks birini reddeder (`409`).
 - Görev başlatmak açık sohbeti bitirir (`services/quests.finish_open_chats`).
-- Aynı oyuncunun yazma işlemleri önce oyuncunun `users` satırını kilitler (`services/players.lock_player`):
-  sohbet açma, AI cevabından sonra sohbet mesajını yazma, görev başlatma, tekrar kartı cevabı,
-  sıfırlama ve hesap silme. Böylece görev ile sohbet aynı anda açık kalamaz, sıfırlamanın ortasında
-  sohbet açılamaz ve mesaj ile sıfırlama birbirini ters sırada beklemez (deadlock olmaz).
+- Aynı oyuncunun yazma işlemleri önce oyuncunun `users` satırını kilitler (`services/locks.lock_player`):
+  sohbet açma, AI cevabından sonra görev ya da sohbet mesajını yazma, görev başlatma ve tamamlama,
+  hikâye kararı, rozet verme, tekrar kartı cevabı, sıfırlama ve hesap silme. Böylece görev ile sohbet aynı anda
+  açık kalamaz, sıfırlamanın ortasında sohbet açılamaz ve bu işlemler ile sıfırlama birbirini ters
+  sırada beklemez (deadlock olmaz).
   Sıra her zaman önce oyuncu, sonra sohbet ya da görev satırıdır.
 - Sekizinci oyuncu mesajında prompt NPC'ye vedalaşmasını söyler (`DialogueContext.closing`) ve sohbet
   biter. Oyuncu sohbeti erken de bitirebilir; bitirme iki kez çağrılırsa bir şey değişmez.

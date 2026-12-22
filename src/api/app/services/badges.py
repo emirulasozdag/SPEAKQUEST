@@ -1,4 +1,5 @@
-"""Badges and the daily streak (#93): reads the player's numbers and stores newly earned badges.
+"""Badges, the daily streak (#93) and the weekly goal (#141): reads the player's numbers and stores
+newly earned badges.
 
 Everything is worked out from data the game already keeps (messages, mistakes, quests, trust,
 the story's ending), so nothing can fall out of sync and resetting the game resets the streak too.
@@ -19,12 +20,22 @@ from sqlalchemy.orm import Session
 
 from app.content.schema import Badge, load_badges
 from app.core.days import UTC, local_day, today_in
-from app.engines.badges import PlayerStats, Streak, is_earned, progress_towards, streak_of
+from app.engines.badges import (
+    PlayerStats,
+    Streak,
+    WeekProgress,
+    is_earned,
+    progress_towards,
+    streak_of,
+    week_of,
+)
 from app.models.badge import PlayerBadge
 from app.models.dialogue import DialogueMessage, MessageRole
 from app.models.learning import LanguageError
+from app.models.player import PlayerProfile
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
 from app.models.story import NpcRelationship, StoryState
+from app.services.locks import lock_player
 
 logger = logging.getLogger("speakquest.badges")
 
@@ -50,6 +61,8 @@ class BadgeState:
 class BadgeOverview:
     streak: Streak
     badges: tuple[BadgeState, ...]
+    # None when the player has not chosen a weekly goal
+    week: WeekProgress | None
 
 
 def player_stats(db: Session, user_id: int, today: date, zone: tzinfo = UTC) -> PlayerStats:
@@ -76,11 +89,13 @@ def player_stats(db: Session, user_id: int, today: date, zone: tzinfo = UTC) -> 
     )
     best_trust = db.scalar(select(func.max(NpcRelationship.trust)).where(NpcRelationship.user_id == user_id))
     ending = db.scalar(select(StoryState.ending).where(StoryState.user_id == user_id))
+    practice_days = frozenset(local_day(moment, zone) for moment in sent_at)
     return PlayerStats(
         messages_sent=len(sent_at),
         clean_messages=clean or 0,
         quests_completed=completed or 0,
-        streak=streak_of((local_day(moment, zone) for moment in sent_at), today),
+        streak=streak_of(practice_days, today),
+        practice_days=practice_days,
         best_npc_trust=best_trust or 0,
         ending_reached=ending is not None,
     )
@@ -95,6 +110,8 @@ def award_new_badges(
     Two requests that finish together may both find the same new badge: the insert skips a row
     that already exists, so only the request that really stored it reports it.
     """
+    # Counted and stored under the lock: a reset in between would leave a badge for deleted progress
+    lock_player(db, user_id)
     stats = player_stats(db, user_id, today or today_in(zone), zone)
     owned = set(db.scalars(select(PlayerBadge.badge_slug).where(PlayerBadge.user_id == user_id)))
     stored = []
@@ -124,7 +141,7 @@ def award_after(db: Session, user_id: int, zone: tzinfo = UTC) -> tuple[Badge, .
 def badge_overview(
     db: Session, user_id: int, today: date | None = None, zone: tzinfo = UTC
 ) -> BadgeOverview:
-    """Every badge with its state and progress, and the streak. Catches up on missing badges first
+    """Every badge with its state and progress, the streak and the week's goal. Catches up on missing badges first
     (for example ones earned before badges existed)."""
     today = today or today_in(zone)
     award_new_badges(db, user_id, today, zone)
@@ -132,8 +149,10 @@ def badge_overview(
     earned = dict(
         db.execute(select(PlayerBadge.badge_slug, PlayerBadge.earned_at).where(PlayerBadge.user_id == user_id)).all()
     )
+    goal = db.scalar(select(PlayerProfile.weekly_goal).where(PlayerProfile.user_id == user_id))
     return BadgeOverview(
         streak=stats.streak,
+        week=week_of(stats.practice_days, today, goal) if goal is not None else None,
         badges=tuple(
             BadgeState(
                 badge=badge,

@@ -1,8 +1,8 @@
-"""Badges and the daily streak (#93): pure rules, no database.
+"""Badges, the daily streak (#93) and the weekly goal (#141): pure rules, no database.
 
 The service (services/badges.py) collects a player's numbers into PlayerStats; these functions
 decide which badges they have earned and how long their streak is. Badges never pay XP, so the
-quest XP rules stay the only source of levels.
+quest XP rules stay the only source of levels. The weekly goal pays nothing at all.
 """
 
 from collections.abc import Iterable
@@ -34,11 +34,41 @@ class Streak:
 
 
 @dataclass(frozen=True)
+class WeekDay:
+    day: date
+    practised: bool
+    is_today: bool
+
+
+@dataclass(frozen=True)
+class WeekProgress:
+    """The player's week, Monday to Sunday, against the goal they chose."""
+
+    goal: int
+    days: tuple[WeekDay, ...]
+    practised_days: int
+    days_to_go: int
+
+    @property
+    def reached(self) -> bool:
+        return self.days_to_go == 0
+
+    @property
+    def reachable(self) -> bool:
+        """Whether enough days are left this week, today included if it is still open."""
+        today = next(i for i, day in enumerate(self.days) if day.is_today)
+        still_open = sum(not day.practised for day in self.days[today:])
+        return self.days_to_go <= still_open
+
+
+@dataclass(frozen=True)
 class PlayerStats:
     messages_sent: int = 0
     clean_messages: int = 0
     quests_completed: int = 0
     streak: Streak = Streak(0, 0, False)
+    # Every day the player practised on; the streak and the weekly goal count the same days
+    practice_days: frozenset[date] = frozenset()
     best_npc_trust: int = 0
     ending_reached: bool = False
 
@@ -80,6 +110,18 @@ def streak_of(days: Iterable[date], today: date) -> Streak:
         current += 1
         day -= timedelta(days=1)
     return Streak(current=current, longest=longest, practised_today=practised_today)
+
+
+def week_of(days: Iterable[date], today: date, goal: int) -> WeekProgress:
+    """The week today belongs to. Weeks start on Monday; earlier weeks do not count."""
+    practised = set(days)
+    monday = today - timedelta(days=today.weekday())
+    week = tuple(
+        WeekDay(day=day, practised=day in practised, is_today=day == today)
+        for day in (monday + timedelta(days=offset) for offset in range(7))
+    )
+    count = sum(day.practised for day in week)
+    return WeekProgress(goal=goal, days=week, practised_days=count, days_to_go=max(0, goal - count))
 
 
 def progress_towards(stats: PlayerStats, criterion: CriterionType, threshold: int) -> int:

@@ -64,6 +64,12 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
   griye döner, metin tam kontrastta kalır. Seri `.sq-streak-count` ile büyük yazılır. Diyalog ekranında
   yeni rozet `showToast()` bildirimiyle duyurulur (`js/components/badges.js`).
 
+- **Haftalık hedef (#141):** Serinin altındaki `.sq-week`, hedef seçilmediyse gizlidir. Yedi gün bir
+  `<ol class="sq-week-days">` listesidir: pratik yapılan gün damgalı (`.is-practised`), bugün çerçevelidir
+  (`.is-today`). Pratik yapılmayan gün boş bir daire olarak kalır; kırmızı ya da çarpı kullanılmaz. Her günün
+  durumu `visually-hidden` metinle de yazılır. Hedef tamamlanınca cümle `.is-reached` ile vurgulanır; kısa
+  animasyon yalnızca `prefers-reduced-motion: no-preference` iken çalışır.
+
 - **Şehir haritası:** Her mekân bir `<a class="sq-place sq-<slug>" data-location="<slug>">` öğesidir: bir
   bina (`.sq-building`) ve bir etiket (`.sq-place-label`). Etiketin ikinci satırı (`data-place-status`)
   durumu metinle de söyler. Durum yalnızca renkle anlatılmaz.

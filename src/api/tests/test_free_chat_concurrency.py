@@ -2,7 +2,7 @@
 
 Each test runs two requests in their own threads and sessions. A hook holds the first one at the
 moment it is most exposed (after its checks, before its commit) while the second one runs: with the
-player's row locked first by every writer (services/players.lock_player), the second one waits and
+player's row locked first by every writer (services/locks.lock_player), the second one waits and
 then sees what the first one stored. SQLite in tests shares one connection, so these are skipped.
 """
 

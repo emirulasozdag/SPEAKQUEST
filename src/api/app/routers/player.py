@@ -108,7 +108,8 @@ def player_badges(
     db: Session = Depends(get_db),
     zone: tzinfo = Depends(player_time_zone),
 ) -> BadgesResponse:
-    """Every badge with whether the player has earned it and how far they are, and the daily streak.
+    """Every badge with whether the player has earned it and how far they are, the daily streak
+    and, for a player with a weekly goal, this week's days (#141).
 
     A practice day is a day in the player's time zone with at least one message to an NPC. Badges
     the player has earned but not received yet are stored first, so this page is always up to date.

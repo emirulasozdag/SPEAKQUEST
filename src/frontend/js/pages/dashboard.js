@@ -15,7 +15,7 @@ import {
   handleApiError,
   startQuest,
 } from "../api.js";
-import { showBadges, showStreak } from "../components/badges.js";
+import { showBadges, showStreak, showWeek } from "../components/badges.js";
 import { showAlert } from "../components/form.js";
 import {
   ENDING_PAGE,
@@ -242,6 +242,7 @@ async function loadDashboard() {
     showActiveQuest(activeQuest, places, recommended, ending);
     showCompleted(quests, places);
     showStreak(document.querySelector("#streak"), badges.streak);
+    showWeek(document.querySelector("#weekly-goal"), badges.weekly_goal);
     showBadges(document.querySelector("#badge-list"), badges.badges);
     document.querySelector("#badge-count").textContent = `${badges.earned_count} of ${badges.badges.length} badges earned`;
     content.hidden = false;

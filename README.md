@@ -516,6 +516,14 @@ Yeni rozet kazanılınca mesajın ya da görevin cevabı onu `badges_earned` ala
 ekranında bir bildirim çıkar. `GET /api/player/badges` her rozeti, kazanılma zamanını ve ilerlemeyi
 (ör. 2 / 10) döner. Oyunu sıfırlamak ya da hesabı silmek rozetleri de siler.
 
+**Haftalık hedef (isteğe bağlı):** oyuncu profilinde haftada 2, 3 ya da 5 gün pratik yapmayı seçebilir;
+varsayılan "No goal"dur. Hedef seçilince aynı panelde haftanın yedi günü ve hedefe kalan gün görünür. Hafta
+oyuncunun saat dilimiyle Pazartesi başlar ve bir gün serideki kuralla sayılır (serbest sohbet sayılmaz). Hedef
+tamamlanınca küçük bir kutlama çıkar; tamamlanmazsa metin oyuncuyu suçlamaz. Yalnızca hedef saklanır
+(`player_profiles.weekly_goal`), günler her istekte mesajlardan hesaplanır (`week_of`,
+`app/engines/badges.py`). Hedef XP ya da rozet vermez, seriyi değiştirmez ve oyunu sıfırlayınca kalır. Hedefi
+olmayan oyuncu için `GET /api/player/badges` cevabında `weekly_goal` alanı `null`'dır.
+
 ![Dashboard'da seri ve rozetler](docs/screenshots/badges/dashboard.jpg)
 
 ## Verilerimi nasıl silerim?
