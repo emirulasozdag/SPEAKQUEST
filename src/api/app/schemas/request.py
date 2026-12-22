@@ -1,0 +1,48 @@
+"""What the API accepts from outside: text and ids the database can hold.
+
+PostgreSQL cannot store the character with number 0 in a text, and its integer columns end at
+2147483647. Without these types such a request got as far as the database and answered 500.
+tests/test_bad_input.py tries every endpoint of the app, so a new one cannot forget them.
+"""
+
+from typing import Annotated, Any
+
+from pydantic import AfterValidator, BaseModel, field_validator
+from pydantic_core import PydanticCustomError
+
+# The largest value of an INTEGER column in PostgreSQL
+MAX_DB_INTEGER = 2**31 - 1
+
+
+def _possible_id(value: int) -> int:
+    # Ids count from 1, so 0 is an id no row has
+    return value if 1 <= value <= MAX_DB_INTEGER else 0
+
+
+# The id of a row, from the address or the body. One that no row can have is looked up as 0: the
+# endpoint then gives its own "not found" answer, as for any other id that does not exist.
+RowId = Annotated[int, AfterValidator(_possible_id)]
+
+
+def _has_nul(value: Any) -> bool:
+    if isinstance(value, str):
+        return "\x00" in value
+    if isinstance(value, dict):
+        return any(_has_nul(part) for pair in value.items() for part in pair)
+    if isinstance(value, list):
+        return any(_has_nul(item) for item in value)
+    return False
+
+
+class RequestBody(BaseModel):
+    """The parent of every request body. A NUL character in any field is a 422 for that field,
+    before the endpoint runs: nothing is counted, stored or sent to the AI."""
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def _storable(cls, value: Any) -> Any:
+        if _has_nul(value):
+            raise PydanticCustomError(
+                "nul_character", "Your text has a character that cannot be used. Type it again."
+            )
+        return value

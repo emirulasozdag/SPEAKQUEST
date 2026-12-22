@@ -6,6 +6,7 @@ from app.content.reading import QuestionType, TextKind, TrueFalseQuestion
 from app.engines.reading import ANSWER_MAX_CHARS, sentences_of
 from app.models.player import EnglishLevel, ExplanationLanguage
 from app.schemas.badges import EarnedBadgeOut
+from app.schemas.request import RequestBody
 from app.services.ai.retelling import Match
 from app.services.reading import QuestionItem, ReadingStatus, Shelf, TextView
 
@@ -136,13 +137,13 @@ class ReadingAnsweredOut(ReadingTextOut):
     badges_earned: list[EarnedBadgeOut] = []
 
 
-class ReadingAnswerIn(BaseModel):
+class ReadingAnswerIn(RequestBody):
     question_id: str = Field(max_length=10)
     # One of the question's options
     answer: str = Field(max_length=ANSWER_MAX_CHARS)
 
 
-class RetellingIn(BaseModel):
+class RetellingIn(RequestBody):
     # The service says how long it may be; this only keeps out a flood
     text: str = Field(max_length=5000)
 

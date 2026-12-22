@@ -7,6 +7,7 @@ from app.core.database import get_db
 from app.core.dependencies import get_current_user, player_time_zone
 from app.models.user import User
 from app.schemas.quests import ActiveQuestOut, QuestCompletedOut, QuestListItemOut, QuestSummaryOut
+from app.schemas.request import RowId
 from app.services import quests as quest_service
 
 router = APIRouter(prefix="/quests", tags=["quests"])
@@ -51,7 +52,7 @@ def active_quest(
 
 @router.post("/{quest_id}/start", response_model=ActiveQuestOut, status_code=status.HTTP_201_CREATED)
 def start_quest(
-    quest_id: int,
+    quest_id: RowId,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> ActiveQuestOut:
@@ -67,7 +68,7 @@ def start_quest(
 
 @router.post("/{quest_id}/complete", response_model=QuestCompletedOut)
 def complete_quest(
-    quest_id: int,
+    quest_id: RowId,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     zone: tzinfo = Depends(player_time_zone),

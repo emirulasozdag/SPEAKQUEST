@@ -8,6 +8,7 @@ from app.core.dependencies import get_current_user
 from app.models.content import Location, QuestTemplate
 from app.models.user import User
 from app.schemas.locations import LocationOut, LocationQuestOut, NpcOut
+from app.schemas.request import RowId
 from app.services.quests import quest_statuses, visible_summary
 
 router = APIRouter(prefix="/locations", tags=["locations"])
@@ -26,7 +27,7 @@ def list_locations(
 
 @router.get("/{location_id}", response_model=LocationOut)
 def get_location(
-    location_id: int,
+    location_id: RowId,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> LocationOut:

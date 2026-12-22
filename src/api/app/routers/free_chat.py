@@ -18,6 +18,7 @@ from app.schemas.free_chat import (
     ChatTurnOut,
     StartChatRequest,
 )
+from app.schemas.request import RowId
 from app.services import dialogue_help as help_service
 from app.services import free_chat as chat_service
 from app.services.ai.client import AiClient, get_ai_client
@@ -68,7 +69,7 @@ def chat_options(current_user: User = Depends(get_current_user), db: Session = D
 
 @router.get("", response_model=ChatsOut)
 def list_chats(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> ChatsOut:
-    """The logged-in player's chats, newest first."""
+    """The logged-in player's chats, newest first, without those that ended before a message was sent."""
     return ChatsOut(chats=[ChatOut.of(chat) for chat in chat_service.list_chats(db, current_user.id)])
 
 
@@ -89,7 +90,7 @@ def start_chat(
 
 
 @router.get("/{chat_id}", response_model=ChatDetailOut)
-def get_chat(chat_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> ChatDetailOut:
+def get_chat(chat_id: RowId, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> ChatDetailOut:
     """One chat of the logged-in player with its messages and summary. 404 for another player's chat."""
     try:
         transcript = chat_service.get_chat(db, current_user.id, chat_id)
@@ -120,7 +121,7 @@ def get_chat(chat_id: int, current_user: User = Depends(get_current_user), db: S
 
 @router.post("/{chat_id}/messages", response_model=ChatTurnOut)
 def send_chat_message(
-    chat_id: int,
+    chat_id: RowId,
     payload: SendMessageRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -169,7 +170,7 @@ def send_chat_message(
 
 
 @router.post("/{chat_id}/finish", response_model=ChatOut)
-def finish_chat(chat_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> ChatOut:
+def finish_chat(chat_id: RowId, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> ChatOut:
     """End a chat now; ending an ended chat changes nothing. 404 for another player's chat."""
     try:
         return ChatOut.of(chat_service.finish_chat(db, current_user.id, chat_id))

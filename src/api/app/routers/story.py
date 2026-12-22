@@ -20,6 +20,7 @@ from app.schemas.story import (
     StoryLocationOut,
     StoryStateOut,
 )
+from app.schemas.request import RowId
 from app.services import learning as learning_service
 from app.services import players as player_service
 from app.services import story as story_service
@@ -96,7 +97,7 @@ _REFUSAL_STATUS = {
 
 @router.get("/decisions/{quest_id}", response_model=list[DecisionOut])
 def quest_decisions(
-    quest_id: int,
+    quest_id: RowId,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[DecisionOut]:

@@ -722,6 +722,11 @@ değil, backend kurallarıyla doğrulanarak yapılır.
 hatalarında (`422`) `detail`, gönderilen değerleri tekrar etmeyen bir alan listesidir. Beklenmeyen bir
 hata iç ayrıntı göstermeden `500` ve genel bir cümleyle döner; ayrıntı yalnızca loga yazılır.
 
+**Veritabanının tutamayacağı girdi:** istek gövdeleri `RequestBody`'den türer ve satır kimlikleri `RowId`
+tipindedir (`app/schemas/request.py`). Herhangi bir alanda NUL karakteri (`\x00`) `422` alır ve AI
+çağrılmaz; hiçbir satırda olamayacak bir kimlik (0, negatif ya da çok büyük) o adresin kendi `404` cevabını
+alır. `tests/test_bad_input.py` bunu bütün adreslerde dener.
+
 **İstek kimliği ve loglama:** her `/api` cevabında `X-Request-ID` başlığı vardır (çağıran geçerli bir
 kimlik gönderirse o kullanılır). Backend logları `key=value` satırlarıdır ve her satır o isteğin
 kimliğini taşır: istek başına bir satır (`endpoint` rota şablonu olarak, `status`, `ms`) ve diyalogda

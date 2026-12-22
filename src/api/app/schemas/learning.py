@@ -16,6 +16,7 @@ from app.engines.learning import (
 )
 from app.engines.review import CARDS_PER_DAY, Card, Deck, find_mistake
 from app.models.player import ExplanationLanguage
+from app.schemas.request import RequestBody
 
 # What each target reason means, in the player's words. The engine only returns the code. The
 # sentences describe the skill itself, so they stay true for every place in the ranking, not only
@@ -212,7 +213,7 @@ class ReviewDeckOut(BaseModel):
         )
 
 
-class ReviewAnswerIn(BaseModel):
+class ReviewAnswerIn(RequestBody):
     # Spaces alone are no answer: they would use up the card for the day
     answer: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=REVIEW_ANSWER_MAX_LENGTH)

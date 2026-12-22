@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.engines.categories import SkillCategory
 from app.engines.trust import trust_level
 from app.schemas.quests import EndingOut
+from app.schemas.request import RequestBody, RowId
 
 
 class StoryLocationOut(BaseModel):
@@ -49,10 +50,10 @@ class DecisionOut(BaseModel):
     chosen: str | None
 
 
-class DecisionRequest(BaseModel):
+class DecisionRequest(RequestBody):
     model_config = ConfigDict(extra="forbid")
 
-    quest_id: int
+    quest_id: RowId
     decision_id: str = Field(min_length=1, max_length=60)
     option_id: str = Field(min_length=1, max_length=60)
 

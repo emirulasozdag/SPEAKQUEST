@@ -7,6 +7,7 @@ from app.engines.categories import SkillCategory
 from app.engines.exercises import ROUND_SIZE, ExerciseType, shown_options, shown_words
 from app.models.exercise import ExerciseAnswer, RoundStatus
 from app.models.player import EnglishLevel, ExplanationLanguage
+from app.schemas.request import RequestBody
 from app.services.exercises import ExerciseOptions, RoundItem, RoundView
 
 
@@ -51,13 +52,13 @@ class ExerciseOptionsOut(BaseModel):
         )
 
 
-class StartRoundRequest(BaseModel):
+class StartRoundRequest(RequestBody):
     # null: the suggested one
     category: SkillCategory | None = None
     level: EnglishLevel | None = None
 
 
-class ExerciseAnswerIn(BaseModel):
+class ExerciseAnswerIn(RequestBody):
     exercise_id: str
     # The option, the missing words, the words in order or the corrected words. Its length is
     # checked in the service, so a too long answer gets a message the player can use.

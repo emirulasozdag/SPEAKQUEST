@@ -7,6 +7,7 @@ from app.engines.categories import SkillCategory
 from app.models.dialogue import HelpKind, MessageRole
 from app.models.player import ExplanationLanguage
 from app.schemas.badges import EarnedBadgeOut
+from app.schemas.request import RequestBody
 
 
 class CorrectionOut(BaseModel):
@@ -58,7 +59,7 @@ class DialogueHistoryOut(BaseModel):
     messages: list[DialogueMessageOut]
 
 
-class SendMessageRequest(BaseModel):
+class SendMessageRequest(RequestBody):
     # Length and emptiness are checked by the service after trimming, so the player gets one
     # clear sentence instead of a validation list
     message: str
@@ -112,7 +113,7 @@ class DialogueTurnOut(BaseModel):
     badges_earned: list[EarnedBadgeOut] = []
 
 
-class LineHelpRequest(BaseModel):
+class LineHelpRequest(RequestBody):
     kind: HelpKind
 
 

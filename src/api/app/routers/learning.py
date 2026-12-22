@@ -29,6 +29,7 @@ from app.schemas.learning import (
     TimelineScoreOut,
     WordsOut,
 )
+from app.schemas.request import MAX_DB_INTEGER, RowId
 from app.services import learning as learning_service
 from app.services import review as review_service
 from app.services.players import get_profile
@@ -42,7 +43,7 @@ MAX_ERRORS_PAGE = 100
 def language_errors(
     category: SkillCategory | None = None,
     limit: int = Query(20, ge=1, le=MAX_ERRORS_PAGE),
-    offset: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0, le=MAX_DB_INTEGER),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> LanguageErrorsOut:
@@ -136,7 +137,7 @@ def review_deck(
 
 @router.post("/review/{error_id}/answer", response_model=ReviewAnswerOut)
 def answer_review_card(
-    error_id: int,
+    error_id: RowId,
     body: ReviewAnswerIn,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),

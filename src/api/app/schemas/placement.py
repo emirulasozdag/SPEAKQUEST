@@ -6,6 +6,7 @@ from app.content.schema import PlacementTest
 from app.engines.categories import SkillCategory
 from app.engines.placement import WritingLevel
 from app.models.player import EnglishLevel
+from app.schemas.request import RequestBody
 from app.services.placement import PlacementOutcome
 
 # Generous upper bound for the request; the content file sets the real limit shown to the player
@@ -40,7 +41,7 @@ class PlacementTestOut(BaseModel):
         )
 
 
-class PlacementSubmitRequest(BaseModel):
+class PlacementSubmitRequest(RequestBody):
     model_config = ConfigDict(extra="forbid")
 
     # question id -> index of the chosen option; a missing question counts as wrong

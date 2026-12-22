@@ -21,6 +21,7 @@ from app.schemas.dialogue import (
     SendMessageRequest,
     StoryActionOut,
 )
+from app.schemas.request import RowId
 from app.services import dialogue as dialogue_service
 from app.services import dialogue_help as help_service
 from app.services import speech as speech_service
@@ -112,7 +113,7 @@ def send_message(
 
 @router.get("/history/{quest_id}", response_model=DialogueHistoryOut)
 def dialogue_history(
-    quest_id: int,
+    quest_id: RowId,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> DialogueHistoryOut:
@@ -138,7 +139,7 @@ def dialogue_history(
 
 @router.get("/summary/{quest_id}", response_model=DialogueSummaryOut)
 def dialogue_summary(
-    quest_id: int,
+    quest_id: RowId,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> DialogueSummaryOut:
@@ -160,7 +161,7 @@ def dialogue_summary(
 
 @router.post("/messages/{message_id}/help", response_model=LineHelpOut)
 def help_with_line(
-    message_id: int,
+    message_id: RowId,
     payload: LineHelpRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -207,7 +208,7 @@ def help_with_line(
     },
 )
 def speak_line(
-    message_id: int,
+    message_id: RowId,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     client: SpeechClient | None = Depends(get_speech_client),
