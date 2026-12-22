@@ -68,3 +68,53 @@ def test_a_bad_email_gets_one_plain_sentence(page: Page, console):
     expect(page.get_by_text("Enter a valid email address.")).to_be_visible()
     expect(page.get_by_text("special-use or reserved name")).to_have_count(0)
     assert console.errors == []
+
+
+# The contrast of an element's edge with the white inside it (WCAG 2.1, relative luminance)
+EDGE_CONTRAST = """element => {
+  const luminance = (colour) => {
+    const [r, g, b] = colour.match(/[\\d.]+/g).slice(0, 3).map((part) => {
+      const value = part / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const style = getComputedStyle(element);
+  const [light, dark] = [style.backgroundColor, style.borderTopColor].map(luminance).sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+}"""
+
+
+def test_an_empty_option_can_be_seen(page: Page, console, game_api):
+    game_api.register_with_character()
+    log_in(page, EMAIL)
+    expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
+
+    page.goto("/pages/placement.html?from=profile")
+
+    option = page.get_by_role("radio").first
+    expect(option).not_to_be_checked()
+    # A control's edge needs 3:1 (WCAG 1.4.11)
+    assert option.evaluate(EDGE_CONTRAST) >= 3
+    assert console.errors == []
+
+
+def test_a_focused_field_keeps_its_colours_and_gets_the_ring(page: Page, console):
+    page.goto("/pages/login.html")
+    email = page.get_by_label("Email")
+    white = "rgb(255, 255, 255)"
+    expect(email).to_have_css("background-color", white)
+
+    email.click()
+    page.keyboard.type("player@example.com")
+
+    # What the player types stays readable: the field once took the ink of the text (#184)
+    expect(email).to_be_focused()
+    expect(email).to_have_css("background-color", white)
+    expect(email).to_have_css("outline-style", "solid")
+    page.keyboard.press("Tab")
+    page.keyboard.press("Tab")
+    button = page.get_by_role("button", name="Log in")
+    expect(button).to_be_focused()
+    expect(button).to_have_css("outline-style", "solid")
+    assert console.errors == []
