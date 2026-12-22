@@ -1,18 +1,22 @@
-// Voice input and read-aloud for the dialogue screen (#28), built on the browser's Web Speech API.
+// Voice input and read-aloud for the conversations (#28, #138), built on the browser's Web Speech API.
 //
 // - Dictation turns speech into text in the message box. It is never sent on its own: the player
 //   reads and edits it first. SpeakQuest's server never receives or stores audio; the browser's
 //   speech service turns it into text (see the privacy page).
 // - Read-aloud speaks NPC lines with speechSynthesis. It is off by default; each line also has
-//   its own "Listen" button.
+//   its own "Listen" button. In listening mode (#138) a new line is heard before it can be read.
 // Everything that touches the browser is created on demand, so the pure helpers below can be
 // tested in Node (src/frontend/tests/voice.test.mjs).
 
 export const SETTINGS_KEY = "speakquest.voice";
-export const DEFAULT_SETTINGS = Object.freeze({ autoRead: false, voiceURI: null, rate: 1 });
+// A little slower than normal: the players are learners. The Voice section changes it.
+export const DEFAULT_SETTINGS = Object.freeze({ autoRead: false, listening: false, voiceURI: null, rate: 0.9 });
 export const MIN_RATE = 0.7;
 export const MAX_RATE = 1.3;
-export const RECOGNITION_LANG = "en-US";
+// The game is set in London, so the microphone expects British English; a browser that does not
+// have it is asked for American English instead (#138)
+export const RECOGNITION_LANG = "en-GB";
+export const FALLBACK_LANG = "en-US";
 
 // What the player sees for each SpeechRecognition error code
 const ERROR_MESSAGES = {
@@ -64,36 +68,54 @@ function isNovelty(voice) {
   return NOVELTY_VOICES.has(plainName(voice));
 }
 
-const isBritish = (voice) => voice.lang.replace("_", "-").toLowerCase() === "en-gb";
+// The old synthetic voices of macOS and iOS. Safari lists them before the recorded ones, so the
+// characters spoke as "Rocko", hard to understand for a learner (#138). Apple's address of the voice
+// says what it is; a browser that shows only names adds the region, "Eddy (English (UK))".
+const ROBOT_NAMES = /^(eddy|flo|fred|grandma|grandpa|junior|kathy|ralph|reed|rocko|sandy|shelley)( \(|$)/;
 
-/**
- * Only English voices make sense for an English learning game, and not the sound effects (#107).
- * The game is set in London, so British voices come first; the rest keep the browser's order.
- */
-export function englishVoices(voices) {
-  const english = voices.filter((voice) => /^en([-_]|$)/i.test(voice.lang));
-  const real = english.filter((voice) => !isNovelty(voice));
-  // A browser with nothing but sound effects still gets a voice
-  const offered = real.length ? real : english;
-  return [...offered.filter(isBritish), ...offered.filter((voice) => !isBritish(voice))];
+function isRobot(voice) {
+  return /com\.apple\.(eloquence|speech\.synthesis)\./.test(voice.voiceURI ?? "") || ROBOT_NAMES.test(plainName(voice));
+}
+
+// Better recordings that the player has downloaded, by the names their makers give them
+const isNatural = (voice) => /premium|enhanced|natural|neural/i.test(`${voice.name} ${voice.voiceURI}`);
+
+const langOf = (voice) => voice.lang.replace("_", "-").toLowerCase();
+
+// Lower comes first. A voice on the device goes before an online one, which sends the text to the
+// browser's maker; then the better recording; then British, as the game is set in London.
+function voiceOrder(voice) {
+  const accent = { "en-gb": 0, "en-us": 1 }[langOf(voice)] ?? 2;
+  return (voice.localService ? 0 : 100) + (isNatural(voice) ? 0 : 10) + accent;
 }
 
 /**
- * The voice to use: the saved one if it still exists, otherwise a local British or American
- * English voice, otherwise any English voice. Null when the browser has none.
+ * The English voices to offer, the best one first: no sound effects (#107) and no robots, unless the
+ * browser has nothing else.
  */
+export function englishVoices(voices) {
+  // Safari lists some voices twice
+  const seen = new Set();
+  const english = voices.filter((voice) => {
+    if (!/^en([-_]|$)/i.test(voice.lang) || seen.has(voice.voiceURI)) return false;
+    seen.add(voice.voiceURI);
+    return true;
+  });
+  const real = english.filter((voice) => !isNovelty(voice));
+  const human = real.filter((voice) => !isRobot(voice));
+  const offered = [human, real, english].find((list) => list.length) ?? [];
+  return [...offered].sort((a, b) => voiceOrder(a) - voiceOrder(b));
+}
+
+/** The voice to use: the saved one if it is still offered, otherwise the best one; null without any. */
 export function pickVoice(voices, savedURI = null) {
   const english = englishVoices(voices);
-  if (!english.length) return null;
-  const saved = english.find((voice) => voice.voiceURI === savedURI);
-  if (saved) return saved;
-  const preferred = ["en-GB", "en-US"];
-  for (const lang of preferred) {
-    const match = english.find((voice) => voice.lang.replace("_", "-") === lang && voice.localService)
-      ?? english.find((voice) => voice.lang.replace("_", "-") === lang);
-    if (match) return match;
-  }
-  return english[0];
+  return english.find((voice) => voice.voiceURI === savedURI) ?? english[0] ?? null;
+}
+
+/** The voice's name in the Voice section; an online voice is marked, as it is not on the device. */
+export function voiceLabel(voice) {
+  return `${voice.name} (${voice.lang}${voice.localService ? "" : ", online"})`;
 }
 
 /** Settings read from storage, with every value checked; a broken entry gives the defaults. */
@@ -103,6 +125,7 @@ export function parseSettings(raw) {
     if (!value || typeof value !== "object") return { ...DEFAULT_SETTINGS };
     return {
       autoRead: value.autoRead === true,
+      listening: value.listening === true,
       voiceURI: typeof value.voiceURI === "string" ? value.voiceURI : null,
       rate: clampRate(value.rate ?? DEFAULT_SETTINGS.rate),
     };
@@ -141,13 +164,30 @@ export function saveSettings(settings, storage = globalThis.localStorage) {
 
 // ---------- Read-aloud ----------
 
+// Chrome stops an online voice after about 15 seconds, so those get one sentence at a time
+function speechParts(text, voice) {
+  if (!voice || voice.localService) return [text];
+  return text.match(/[^.!?…]+(?:[.!?…]+["'”’]?\s*|$)/g)?.map((part) => part.trim()).filter(Boolean) ?? [text];
+}
+
 /** Speaks text with the player's chosen voice and speed. Does nothing where unsupported. */
 export function createSpeaker(scope = globalThis) {
   const supported = synthesisAvailable(scope);
   let settings = loadSettings(scope.localStorage);
+  // The line being read now. It also keeps the utterances alive: Chrome forgets the end of one that
+  // nothing refers to.
+  let playing = null;
 
   function voices() {
     return supported ? scope.speechSynthesis.getVoices() : [];
+  }
+
+  // Ends a line once, whatever ended it: its last word, another line, stop() or an error
+  function finish(line) {
+    if (line.ended) return;
+    line.ended = true;
+    if (playing === line) playing = null;
+    line.onEnd?.();
   }
 
   return {
@@ -161,45 +201,189 @@ export function createSpeaker(scope = globalThis) {
       return settings;
     },
     voices: () => englishVoices(voices()),
-    speak(text) {
+    /** Whether a line can be heard: without an English voice its text must stay visible (#138). */
+    canBeHeard: () => pickVoice(voices(), settings.voiceURI) !== null,
+    /**
+     * onEnd runs once when the line is over for any reason; onFail only when the browser could not
+     * say it. Being replaced or stopped is no failure.
+     */
+    speak(text, { onFail, onEnd } = {}) {
       if (!supported || !text) return false;
-      const utterance = new scope.SpeechSynthesisUtterance(text);
       const voice = pickVoice(voices(), settings.voiceURI);
-      if (voice) utterance.voice = voice;
-      utterance.lang = voice?.lang ?? "en-GB";
-      utterance.rate = settings.rate;
+      // The microphone would hear the browser's own voice; what was said until now still counts
+      current?.stop();
       // A new line replaces the one still being read
+      if (playing) finish(playing);
       scope.speechSynthesis.cancel();
-      scope.speechSynthesis.speak(utterance);
+
+      const line = { ended: false, onEnd };
+      line.utterances = speechParts(text, voice).map((part) => {
+        const utterance = new scope.SpeechSynthesisUtterance(part);
+        if (voice) utterance.voice = voice;
+        utterance.lang = voice?.lang ?? "en-GB";
+        utterance.rate = settings.rate;
+        utterance.onerror = (event) => {
+          if (line.ended) return;
+          const stopped = event.error === "canceled" || event.error === "interrupted";
+          finish(line);
+          if (stopped) return;
+          // The sentences still waiting would fail the same way
+          scope.speechSynthesis.cancel();
+          onFail?.();
+        };
+        return utterance;
+      });
+      line.utterances.at(-1).onend = () => finish(line);
+      playing = line;
+      line.utterances.forEach((utterance) => scope.speechSynthesis.speak(utterance));
       return true;
     },
     stop() {
+      if (playing) finish(playing);
       if (supported) scope.speechSynthesis.cancel();
     },
   };
 }
 
+/**
+ * Makes a button read a line aloud, and stop it while it is being read. The button says which of the
+ * two it does. Returns play(onFail), to start the line without a click.
+ */
+export function listenButton(button, voice, text, name) {
+  let reading = false;
+  function show(isReading) {
+    reading = isReading;
+    button.textContent = isReading ? "Stop" : "Listen";
+    button.setAttribute("aria-label", isReading ? `Stop reading ${name}` : `Listen to ${name}`);
+  }
+  function play(onFail) {
+    if (voice.speak(text, { onFail, onEnd: () => show(false) })) show(true);
+  }
+  show(false);
+  button.addEventListener("click", () => (reading ? voice.stop() : play()));
+  return play;
+}
+
+// ---------- Listening to the player ----------
+
+// The browser hears one thing at a time, so starting to listen ends what was listening before
+let current = null;
+
+/** Ends whatever is listening now, for example when the page is left. */
+export function stopListening() {
+  current?.cancel();
+}
+
+// Browsers that turned British English down, so the next press does not ask for it again
+const withoutBritish = new WeakSet();
+
+/**
+ * Listens once and returns { stop, cancel }: stop() still hands over what was heard last, cancel()
+ * ends at once. onEnd(cancelled) always runs last, also after an error. Throws nothing.
+ */
+export function listen({ scope = globalThis, continuous = false, onStart, onResult, onError, onEnd }) {
+  const Recognition = recognitionClass(scope);
+  let recognition = null;
+  let ended = false;
+  let stopped = false;
+
+  function end(cancelled = false) {
+    if (ended) return;
+    ended = true;
+    if (current === session) current = null;
+    onEnd?.(cancelled);
+  }
+
+  function run(lang) {
+    let tryFallback = false;
+    recognition = new Recognition();
+    recognition.lang = lang;
+    recognition.interimResults = true;
+    recognition.continuous = continuous;
+    recognition.maxAlternatives = 1;
+    recognition.onstart = () => onStart?.();
+    recognition.onresult = (event) => {
+      if (!ended) onResult?.(event);
+    };
+    recognition.onerror = (event) => {
+      if (ended) return;
+      if (event.error === "language-not-supported" && lang !== FALLBACK_LANG) {
+        withoutBritish.add(scope);
+        tryFallback = true;
+        return;
+      }
+      onError?.(event.error);
+    };
+    recognition.onend = () => {
+      if (tryFallback && !stopped) run(FALLBACK_LANG);
+      else end();
+    };
+    try {
+      recognition.start();
+    } catch {
+      onError?.("unknown");
+      end();
+    }
+  }
+
+  const session = {
+    stop() {
+      stopped = true;
+      if (!ended) recognition.stop();
+    },
+    cancel() {
+      stopped = true;
+      if (ended) return;
+      end(true);
+      if (recognition.abort) recognition.abort();
+      else recognition.stop();
+    },
+  };
+
+  stopListening();
+  current = session;
+  run(withoutBritish.has(scope) ? FALLBACK_LANG : RECOGNITION_LANG);
+  return session;
+}
+
+/**
+ * Everything heard since listening began, from result number `from` on: { text, final }. Read from the
+ * whole list each time, never added up: Safari sends results it has already sent, and a last word
+ * may never be marked as final when the player presses Stop. final: nothing is still being guessed.
+ */
+export function heardText(event, from = 0) {
+  const results = Array.from(event.results).slice(from);
+  return {
+    text: results.map((result) => result[0].transcript.trim()).filter(Boolean).join(" "),
+    final: results.every((result) => result.isFinal),
+  };
+}
+
 // ---------- Dictation ----------
+
+export const DICTATION_TEXT = {
+  listening: "Listening… speak in English. Your words appear in the box above. Press Stop when you are done.",
+  done: "Your words are in the box above. Nothing is sent yet: check them, then press Send.",
+  nothing: "No speech was heard. Press Speak and try again.",
+};
 
 /**
  * Wires a microphone button to the message box. The button is hidden where the browser has no
- * speech recognition. Spoken text is added to the box when the player stops; while they speak,
- * the status line shows what was heard so far.
+ * speech recognition. The words appear in the box while the player speaks, and stay there to be
+ * checked: nothing is sent. onListen runs first, to silence a line being read.
  */
-export function createDictation({ button, input, status, onChange, scope = globalThis }) {
-  const Recognition = recognitionClass(scope);
-  if (!Recognition) {
+export function createDictation({ button, input, status, onChange, onListen, scope = globalThis }) {
+  if (!recognitionClass(scope)) {
     button.hidden = true;
     return { supported: false, stop() {} };
   }
 
-  let recognition = null;
-  let listening = false;
+  let session = null;
 
   function setListening(value) {
-    listening = value;
     button.setAttribute("aria-pressed", String(value));
     button.classList.toggle("is-listening", value);
+    input.classList.toggle("is-dictated", value);
     button.querySelector("[data-voice-label]").textContent = value ? "Stop" : "Speak";
   }
 
@@ -209,56 +393,67 @@ export function createDictation({ button, input, status, onChange, scope = globa
   }
 
   function start() {
-    recognition = new Recognition();
-    recognition.lang = RECOGNITION_LANG;
-    recognition.interimResults = true;
-    recognition.continuous = false;
-    recognition.maxAlternatives = 1;
-
-    recognition.onstart = () => {
-      setListening(true);
-      showStatus("Listening… speak in English, then press Stop or pause.");
-    };
-    recognition.onresult = (event) => {
-      // The box is read-only while a message is on its way; speech arriving then would be lost
-      if (input.readOnly) return;
-      let finalText = "";
-      let interim = "";
-      for (let i = event.resultIndex; i < event.results.length; i += 1) {
-        const result = event.results[i];
-        if (result.isFinal) finalText += result[0].transcript;
-        else interim += result[0].transcript;
-      }
-      if (finalText) {
-        input.value = joinTranscript(input.value, finalText, input.maxLength > 0 ? input.maxLength : 500);
+    onListen?.();
+    let finished = false;
+    let problem = null;
+    let heard = false;
+    // The box is what it held before, plus what was heard from result number `from` on
+    let before = input.value;
+    let shown = input.value;
+    let from = 0;
+    let count = 0;
+    const started = listen({
+      scope,
+      onStart() {
+        setListening(true);
+        showStatus(DICTATION_TEXT.listening);
+      },
+      onResult(event) {
+        // The box is read-only while a message is on its way; speech arriving then would be lost
+        if (input.readOnly) return;
+        if (input.value !== shown) {
+          // The player typed meanwhile: keep their text and only add what is heard after it
+          before = input.value;
+          from = count;
+        }
+        count = event.results.length;
+        const { text } = heardText(event, from);
+        if (!text) return;
+        heard = true;
+        input.value = joinTranscript(before, text, input.maxLength > 0 ? input.maxLength : 500);
+        shown = input.value;
         onChange?.();
-      }
-      showStatus(interim ? `Heard: ${interim}` : "Listening…");
-    };
-    recognition.onerror = (event) => {
-      showStatus(describeRecognitionError(event.error));
-    };
-    recognition.onend = () => {
-      setListening(false);
-      if (status.textContent.startsWith("Listening") || status.textContent.startsWith("Heard")) {
-        showStatus("Check the text, change anything you like, then send it.");
-      }
-      // While a message is on its way the page shows it; focusing must not scroll away from it
-      input.focus({ preventScroll: input.readOnly });
-    };
-
-    try {
-      recognition.start();
-    } catch {
-      showStatus(describeRecognitionError("unknown"));
-    }
+      },
+      onError(code) {
+        problem = code;
+      },
+      onEnd(cancelled) {
+        finished = true;
+        session = null;
+        setListening(false);
+        if (problem && problem !== "no-speech" && problem !== "aborted") showStatus(describeRecognitionError(problem));
+        // On its way already: "press Send" would be wrong
+        else if (input.readOnly) showStatus("");
+        else showStatus(heard ? DICTATION_TEXT.done : DICTATION_TEXT.nothing);
+        // "Say it" took the microphone over: the player is there now, not in the reply box
+        if (cancelled) return;
+        // While a message is on its way the page shows it; focusing must not scroll away from it
+        input.focus({ preventScroll: input.readOnly });
+      },
+    });
+    if (!finished) session = started;
   }
 
   function stop() {
-    if (recognition && listening) recognition.stop();
+    session?.stop();
   }
 
   button.hidden = false;
-  button.addEventListener("click", () => (listening ? stop() : start()));
-  return { supported: true, stop };
+  button.addEventListener("click", () => (session ? stop() : start()));
+  return {
+    supported: true,
+    stop,
+    /** After a message was sent the note about the box no longer fits. */
+    clearStatus: () => showStatus(""),
+  };
 }

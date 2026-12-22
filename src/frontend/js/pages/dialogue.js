@@ -17,7 +17,7 @@ import { announceBadges } from "../components/badges.js";
 import { showDecisions } from "../components/decisions.js";
 import { decisionPanelVisible, reactionParts } from "../components/story-view.js";
 import { clearDraft, loadDraft, saveDraft } from "../components/draft.js";
-import { createDictation, createSpeaker } from "../components/voice.js";
+import { createDictation, createSpeaker, stopListening, voiceLabel } from "../components/voice.js";
 import { reducedMotion, wordCard } from "../components/word-card.js";
 import { conversationView } from "../components/conversation.js";
 import { showAlert } from "../components/form.js";
@@ -103,7 +103,7 @@ const view = conversationView({
     input.focus();
   },
 });
-const { npcBubble, playerBubble, playerLine, feedbackBlock, correctionList } = view;
+const { npcBubble, newNpcBubble, playerBubble, playerLine, feedbackBlock, correctionList } = view;
 
 // A reply slower than this is still normal (the AI has up to 30 seconds), so the page says so
 const SLOW_REPLY_MS = 8000;
@@ -155,11 +155,10 @@ function addTurn(turn) {
   const line = playerLine(turn.player_message.text, turn.corrections);
   conversation.append(line);
   conversation.append(feedbackBlock(turn.player_message, turn.corrections, line));
-  conversation.append(npcBubble(turn.npc_reply, turn.npc_message));
+  conversation.append(newNpcBubble(turn.npc_reply, turn.npc_message));
   const reaction = reactionLine(turn.story_action);
   if (reaction) conversation.append(reaction);
   scrollToLatest();
-  if (voice.settings.autoRead) voice.speak(turn.npc_reply);
   helpWhenUnclear(turn.communication_success);
 }
 
@@ -400,6 +399,7 @@ async function sendCurrentMessage() {
     input.value = "";
     state.practiceSentence = null;
     replyChanged();
+    dictation.clearStatus?.();
     addTurn(turn);
     // The reply already carries every goal with its state, so no second request is needed
     showObjectives(turn.objectives, turn.newly_met);
@@ -695,6 +695,8 @@ function setupVoicePanel() {
   const panel = document.querySelector("#voice-panel");
   if (!voice.supported) return;
   const auto = document.querySelector("#voice-auto");
+  const listening = document.querySelector("#voice-listening");
+  const noVoice = document.querySelector("#voice-none");
   const select = document.querySelector("#voice-select");
   const rate = document.querySelector("#voice-rate");
   const rateValue = document.querySelector("#voice-rate-value");
@@ -705,16 +707,18 @@ function setupVoicePanel() {
       ...voices.map((item) => {
         const option = document.createElement("option");
         option.value = item.voiceURI;
-        option.textContent = `${item.name} (${item.lang})`;
+        option.textContent = voiceLabel(item);
         option.selected = item.voiceURI === voice.settings.voiceURI;
         return option;
       }),
     );
     select.disabled = voices.length === 0;
+    noVoice.hidden = voices.length > 0;
     if (!voices.length) select.append(new Option("Your browser's default voice", ""));
   }
 
   auto.checked = voice.settings.autoRead;
+  listening.checked = voice.settings.listening;
   rate.value = String(voice.settings.rate);
   rateValue.textContent = `${voice.settings.rate.toFixed(1)}×`;
   fillVoices();
@@ -724,6 +728,10 @@ function setupVoicePanel() {
   auto.addEventListener("change", () => {
     voice.update({ autoRead: auto.checked });
     if (!auto.checked) voice.stop();
+  });
+  listening.addEventListener("change", () => {
+    voice.update({ listening: listening.checked });
+    if (!listening.checked) view.showHeardText();
   });
   select.addEventListener("change", () => voice.update({ voiceURI: select.value || null }));
   rate.addEventListener("input", () => {
@@ -741,12 +749,14 @@ const dictation = createDictation({
   input,
   status: document.querySelector("#voice-status"),
   onChange: replyChanged,
+  // The microphone would hear the line that is still being read
+  onListen: () => voice.stop(),
 });
 setupVoicePanel();
 // Reading or listening never continues on another page
 window.addEventListener("pagehide", () => {
   voice.stop();
-  dictation.stop();
+  stopListening();
 });
 
 form.addEventListener("submit", (event) => {

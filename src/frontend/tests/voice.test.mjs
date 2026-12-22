@@ -6,18 +6,25 @@ import { test } from "node:test";
 
 import {
   DEFAULT_SETTINGS,
+  FALLBACK_LANG,
   MAX_RATE,
   MIN_RATE,
   SETTINGS_KEY,
   clampRate,
   createDictation,
   createSpeaker,
+  DICTATION_TEXT,
   describeRecognitionError,
   englishVoices,
+  heardText,
   joinTranscript,
+  listen,
+  listenButton,
   parseSettings,
   pickVoice,
   recognitionClass,
+  stopListening,
+  voiceLabel,
 } from "../js/components/voice.js";
 
 // ---------- joinTranscript ----------
@@ -55,20 +62,31 @@ test("an unknown error still gets a message", () => {
 
 // ---------- settings ----------
 
-test("read-aloud is off by default", () => {
+test("read-aloud and listening mode are off by default", () => {
   assert.equal(DEFAULT_SETTINGS.autoRead, false);
+  assert.equal(DEFAULT_SETTINGS.listening, false);
   assert.deepEqual(parseSettings(null), { ...DEFAULT_SETTINGS });
 });
 
 test("broken or strange stored settings fall back safely", () => {
   assert.deepEqual(parseSettings("{not json"), { ...DEFAULT_SETTINGS });
   assert.deepEqual(parseSettings('"text"'), { ...DEFAULT_SETTINGS });
-  assert.deepEqual(parseSettings('{"autoRead":"yes","voiceURI":5,"rate":"fast"}'), { ...DEFAULT_SETTINGS });
+  assert.deepEqual(parseSettings('{"autoRead":"yes","listening":1,"voiceURI":5,"rate":"fast"}'), { ...DEFAULT_SETTINGS });
 });
 
 test("valid stored settings are kept", () => {
+  assert.deepEqual(parseSettings('{"autoRead":true,"listening":true,"voiceURI":"v1","rate":1.2}'), {
+    autoRead: true,
+    listening: true,
+    voiceURI: "v1",
+    rate: 1.2,
+  });
+});
+
+test("settings saved before listening mode existed are kept, with it off", () => {
   assert.deepEqual(parseSettings('{"autoRead":true,"voiceURI":"v1","rate":1.2}'), {
     autoRead: true,
+    listening: false,
     voiceURI: "v1",
     rate: 1.2,
   });
@@ -113,6 +131,47 @@ test("a browser with only sound-effect voices still gets one", () => {
 
 test("a sound effect is never picked as the default voice", () => {
   assert.equal(pickVoice([voice("Bells", "en-US"), voice("Fred", "en-US")]).name, "Fred");
+});
+
+// What Safari really gives on macOS 15, in its order: the robots come before the recorded voice
+const apple = (name, lang, group) => ({ name, lang, localService: true, voiceURI: `com.apple.${group}.${lang}.${name}` });
+const SAFARI = [
+  apple("Karen", "en-AU", "voice.compact"),
+  apple("Rocko", "en-GB", "eloquence"),
+  apple("Shelley", "en-GB", "eloquence"),
+  apple("Daniel", "en-GB", "voice.compact"),
+  apple("Fred", "en-US", "speech.synthesis.voice"),
+  apple("Samantha", "en-US", "voice.compact"),
+  apple("Daniel", "en-GB", "voice.compact"),
+];
+
+test("Safari's robot voices are neither picked nor offered, and nothing is listed twice (#138)", () => {
+  assert.equal(pickVoice(SAFARI).name, "Daniel");
+  assert.deepEqual(englishVoices(SAFARI).map((item) => item.name), ["Daniel", "Samantha", "Karen"]);
+});
+
+test("a robot voice saved earlier gives way to a recorded one", () => {
+  assert.equal(pickVoice(SAFARI, "com.apple.eloquence.en-GB.Rocko").name, "Daniel");
+});
+
+test("a browser that gives only names is protected from the robots too", () => {
+  const voices = [voice("Eddy (İngilizce (BK))", "en-GB"), voice("Grandma", "en-GB"), voice("Daniel", "en-GB")];
+  assert.deepEqual(englishVoices(voices).map((item) => item.name), ["Daniel"]);
+  assert.equal(pickVoice([voice("Rocko", "en-GB"), voice("Bells", "en-US")]).name, "Rocko");
+});
+
+test("a better recording comes first, an online voice last and marked as online", () => {
+  const voices = [
+    voice("Google UK English Female", "en-GB", false),
+    voice("Daniel", "en-GB"),
+    voice("Ava (Premium)", "en-US"),
+    voice("Serena (Enhanced)", "en-GB"),
+  ];
+  assert.deepEqual(englishVoices(voices).map((item) => item.name), [
+    "Serena (Enhanced)", "Ava (Premium)", "Daniel", "Google UK English Female",
+  ]);
+  assert.equal(voiceLabel(voices[0]), "Google UK English Female (en-GB, online)");
+  assert.equal(voiceLabel(voices[1]), "Daniel (en-GB)");
 });
 
 test("the saved voice is used when it still exists", () => {
@@ -184,7 +243,72 @@ test("settings changes are clamped and remembered in this browser", () => {
 
   speaker.update({ autoRead: true, rate: 9 });
 
-  assert.deepEqual(JSON.parse(storage.data[SETTINGS_KEY]), { autoRead: true, voiceURI: null, rate: MAX_RATE });
+  assert.deepEqual(JSON.parse(storage.data[SETTINGS_KEY]), {
+    autoRead: true,
+    listening: false,
+    voiceURI: null,
+    rate: MAX_RATE,
+  });
+});
+
+test("a line can only be heard with an English voice", () => {
+  const scope = fakeSpeechScope();
+  assert.equal(createSpeaker(scope).canBeHeard(), true);
+  scope.speechSynthesis.getVoices = () => [voice("Ali", "tr-TR")];
+  assert.equal(createSpeaker(scope).canBeHeard(), false);
+  assert.equal(createSpeaker({ localStorage: fakeStorage() }).canBeHeard(), false);
+});
+
+test("a line the browser could not say is reported, one that was stopped is not", () => {
+  for (const [error, expected] of [["interrupted", 0], ["canceled", 0], ["synthesis-failed", 1]]) {
+    const scope = fakeSpeechScope();
+    let failures = 0;
+    let ends = 0;
+    createSpeaker(scope).speak("Good morning!", { onFail: () => (failures += 1), onEnd: () => (ends += 1) });
+    scope.spoken[0].onerror({ error });
+    // A browser may report the end as well
+    scope.spoken[0].onend();
+    assert.deepEqual([failures, ends], [expected, 1], error);
+  }
+});
+
+test("an online voice reads sentence by sentence, a voice on the device the whole line", () => {
+  const text = "Hello! How are you? I'm fine.";
+  const online = fakeSpeechScope();
+  online.speechSynthesis.getVoices = () => [voice("Google UK English Female", "en-GB", false)];
+  let ends = 0;
+  createSpeaker(online).speak(text, { onEnd: () => (ends += 1) });
+  assert.deepEqual(online.spoken.map((item) => item.text), ["Hello!", "How are you?", "I'm fine."]);
+  online.spoken[2].onend();
+  assert.equal(ends, 1);
+
+  const local = fakeSpeechScope();
+  createSpeaker(local).speak(text);
+  assert.deepEqual(local.spoken.map((item) => item.text), [text]);
+});
+
+test("a Listen button becomes Stop while its line is read", () => {
+  const scope = fakeSpeechScope();
+  const speaker = createSpeaker(scope);
+  const [first, second] = [fakeElement(), fakeElement()];
+  listenButton(first, speaker, "First line", "Alex's line");
+  listenButton(second, speaker, "Second line", "Alex's line");
+  const labels = () => [first.textContent, second.textContent];
+
+  first.click();
+  assert.deepEqual(labels(), ["Stop", "Listen"]);
+  assert.equal(first.attributes["aria-label"], "Stop reading Alex's line");
+  // Another line takes over
+  second.click();
+  assert.deepEqual(labels(), ["Listen", "Stop"]);
+  // The same button stops it
+  second.click();
+  assert.deepEqual(labels(), ["Listen", "Listen"]);
+  // And the end of the line brings the button back
+  first.click();
+  scope.spoken.at(-1).onend();
+  assert.deepEqual(labels(), ["Listen", "Listen"]);
+  assert.deepEqual(scope.spoken.map((item) => item.text), ["First line", "Second line", "First line"]);
 });
 
 test("without speech synthesis nothing is spoken and nothing breaks", () => {
@@ -200,20 +324,19 @@ test("without speech synthesis nothing is spoken and nothing breaks", () => {
 
 function fakeElement(extra = {}) {
   const listeners = {};
+  const classes = new Set();
   return {
     hidden: true,
     textContent: "",
     value: "",
     maxLength: 500,
     attributes: {},
-    classes: new Set(),
+    classes,
     setAttribute(name, value) {
       this.attributes[name] = value;
     },
     classList: {
-      toggle(name, on) {
-        this.owner.classes[on ? "add" : "delete"](name);
-      },
+      toggle: (name, on) => classes[on ? "add" : "delete"](name),
     },
     addEventListener: (type, handler) => {
       listeners[type] = handler;
@@ -229,7 +352,6 @@ function fakeElement(extra = {}) {
 
 function dictationParts(scope) {
   const button = fakeElement({ label: { textContent: "Speak" } });
-  button.classList.owner = button;
   const input = fakeElement();
   const status = fakeElement();
   let changes = 0;
@@ -276,21 +398,66 @@ test("speech goes into the box for editing and is never sent on its own", () => 
 
   button.click();
   const [recognition] = scope.instances;
-  assert.equal(recognition.lang, "en-US");
+  assert.equal(recognition.lang, "en-GB");
   assert.equal(button.attributes["aria-pressed"], "true");
   assert.equal(button.label.textContent, "Stop");
 
+  assert.equal(status.textContent, DICTATION_TEXT.listening);
+  assert.ok(input.classes.has("is-dictated"));
+
+  // The words are in the box while the player speaks
   recognition.onresult(results(["I worked in a", false]));
-  assert.equal(input.value, "Hello,");
-  assert.match(status.textContent, /Heard: I worked in a/);
+  assert.equal(input.value, "Hello, I worked in a");
 
   recognition.onresult(results(["I worked in a restaurant", true]));
   recognition.onend();
 
   assert.equal(input.value, "Hello, I worked in a restaurant");
-  assert.equal(changes(), 1);
+  assert.equal(changes(), 2);
   assert.equal(button.attributes["aria-pressed"], "false");
-  assert.match(status.textContent, /Check the text/);
+  assert.equal(input.classes.has("is-dictated"), false);
+  assert.equal(status.textContent, DICTATION_TEXT.done);
+});
+
+test("a result that is sent twice, as Safari does, is written once", () => {
+  const scope = recognitionScope();
+  const { button, input } = dictationParts(scope);
+  button.click();
+  const [recognition] = scope.instances;
+
+  recognition.onresult(results(["I live here", true]));
+  recognition.onresult(results(["I live here", true]));
+  recognition.onresult(results(["I live here", true], ["and I work there", true]));
+
+  assert.equal(input.value, "I live here and I work there");
+});
+
+test("what the player types while speaking is kept", () => {
+  const scope = recognitionScope();
+  const { button, input } = dictationParts(scope);
+  button.click();
+  const [recognition] = scope.instances;
+
+  recognition.onresult(results(["I live hear", true]));
+  input.value = "I live here";
+  recognition.onresult(results(["I live hear", true], ["with my sister", true]));
+
+  assert.equal(input.value, "I live here with my sister");
+});
+
+test("silence is not announced as words in the box", () => {
+  const scope = recognitionScope();
+  const { button, input, status } = dictationParts(scope);
+  button.click();
+  scope.instances[0].onend();
+
+  assert.equal(input.value, "");
+  assert.equal(status.textContent, DICTATION_TEXT.nothing);
+});
+
+test("words that were never marked as final still count", () => {
+  assert.deepEqual(heardText(results(["hi Alex", true], ["my name is", false])), { text: "hi Alex my name is", final: false });
+  assert.deepEqual(heardText(results(["hi Alex", true], ["my name", true]), 1), { text: "my name", final: true });
 });
 
 test("speech arriving while a message is on its way does not change the box", () => {
@@ -319,4 +486,80 @@ test("a blocked microphone shows the message and keeps the typed text", () => {
   assert.match(status.textContent, /Microphone access was blocked/);
   assert.equal(status.hidden, false);
   assert.equal(input.value, "Typed");
+});
+
+// ---------- listening once (#138) ----------
+
+test("a browser without British English is asked for American English, and only once for British", () => {
+  const scope = recognitionScope();
+  const errors = [];
+  let ends = 0;
+  const events = { scope, onError: (code) => errors.push(code), onEnd: () => (ends += 1) };
+
+  listen(events);
+  scope.instances[0].onerror({ error: "language-not-supported" });
+  scope.instances[0].onend();
+
+  assert.deepEqual(scope.instances.map((item) => item.lang), ["en-GB", FALLBACK_LANG]);
+  assert.deepEqual([errors, ends], [[], 0]);
+  scope.instances[1].onend();
+  assert.equal(ends, 1);
+
+  listen(events);
+  assert.equal(scope.instances[2].lang, FALLBACK_LANG);
+  stopListening();
+});
+
+test("a browser with no English at all says so and stops", () => {
+  const scope = recognitionScope();
+  const errors = [];
+  let ends = 0;
+  listen({ scope, onError: (code) => errors.push(code), onEnd: () => (ends += 1) });
+  for (const index of [0, 1]) {
+    scope.instances[index].onerror({ error: "language-not-supported" });
+    scope.instances[index].onend();
+  }
+
+  assert.equal(scope.instances.length, 2);
+  assert.deepEqual([errors, ends], [["language-not-supported"], 1]);
+});
+
+test("starting to listen ends what was listening before, and nothing more is heard there", () => {
+  const scope = recognitionScope();
+  const first = [];
+  listen({ scope, onResult: () => first.push("result"), onEnd: (cancelled) => first.push(cancelled) });
+  listen({ scope });
+
+  scope.instances[0].onresult(results(["late words", true]));
+  scope.instances[0].onend();
+
+  assert.deepEqual(first, [true]);
+  stopListening();
+});
+
+test("a microphone that cannot start gives an error and ends", () => {
+  const seen = [];
+  const scope = {
+    SpeechRecognition: class {
+      start() {
+        throw new Error("already started");
+      }
+    },
+  };
+  listen({ scope, onError: (code) => seen.push(code), onEnd: () => seen.push("end") });
+  assert.deepEqual(seen, ["unknown", "end"]);
+});
+
+test("reading a line aloud closes the microphone first, and dictation silences the line", () => {
+  const scope = { ...recognitionScope(), ...fakeSpeechScope() };
+  const speaker = createSpeaker(scope);
+  const button = fakeElement({ label: { textContent: "Speak" } });
+  let silenced = 0;
+  createDictation({ button, input: fakeElement(), status: fakeElement(), onListen: () => (silenced += 1), scope });
+
+  button.click();
+  assert.equal(silenced, 1);
+  assert.equal(button.attributes["aria-pressed"], "true");
+  speaker.speak("Good morning!");
+  assert.equal(button.attributes["aria-pressed"], "false");
 });

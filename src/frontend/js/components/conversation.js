@@ -7,7 +7,9 @@ import { explanationNote } from "./explanation.js";
 import { lineHelp } from "./line-help.js";
 import { correctedSentence, markMistakes } from "./notebook.js";
 import { ruleButton } from "./rule-card.js";
+import { sayItTools } from "./say-it.js";
 import { skillLabel } from "./skills.js";
+import { listenButton } from "./voice.js";
 
 let feedbackCount = 0;
 
@@ -17,6 +19,10 @@ let feedbackCount = 0;
 export function conversationView({ npcName, portrait, voice, isFinished, onRewrite }) {
   // Whether this conversation has already shown a correction: only its first one starts open (#120)
   let correctionShown = false;
+  // Listening mode (#138): what shows the text of each line the player has only heard so far
+  const heardOnly = new Set();
+  // How each NPC bubble's Listen button starts its line, for a line that is read by itself
+  const readAloud = new WeakMap();
 
   // message: the stored line ({ id, helps }) when there is one, so the player can ask for help with it
   function npcBubble(text, message = null) {
@@ -29,7 +35,7 @@ export function conversationView({ npcName, portrait, voice, isFinished, onRewri
     speaker.className = "sq-speaker";
     speaker.textContent = npcName() ?? "Character";
     const line = document.createElement("p");
-    line.className = "mb-0";
+    line.className = "sq-npc-line mb-0";
     line.textContent = text;
     bubble.append(speaker, line);
     const tools = document.createElement("div");
@@ -39,9 +45,7 @@ export function conversationView({ npcName, portrait, voice, isFinished, onRewri
       const listen = document.createElement("button");
       listen.type = "button";
       listen.className = "btn btn-link btn-sm p-0 sq-listen";
-      listen.textContent = "Listen";
-      listen.setAttribute("aria-label", `Listen to ${speaker.textContent}'s line`);
-      listen.addEventListener("click", () => voice.speak(text));
+      readAloud.set(row, listenButton(listen, voice, text, `${speaker.textContent}'s line`));
       tools.append(listen);
     }
     if (message?.id) {
@@ -50,6 +54,52 @@ export function conversationView({ npcName, portrait, voice, isFinished, onRewri
     }
     if (tools.childElementCount) bubble.append(tools);
     row.append(picture, bubble);
+    return row;
+  }
+
+  // Listening mode: the line's text waits behind "Show text". Returns what shows it.
+  function hideText(row) {
+    const name = row.querySelector(".sq-speaker").textContent;
+    const line = row.querySelector(".sq-npc-line");
+    line.hidden = true;
+    const note = document.createElement("p");
+    note.className = "sq-listen-first mb-0";
+    note.textContent = `Listen first: what did ${name} say?`;
+    line.before(note);
+    const show = document.createElement("button");
+    show.type = "button";
+    show.className = "btn btn-link btn-sm p-0 sq-line-tool";
+    show.textContent = "Show text";
+    show.setAttribute("aria-label", `Show text of ${name}'s line`);
+    const reveal = () => {
+      line.hidden = false;
+      note.remove();
+      show.remove();
+      heardOnly.delete(reveal);
+    };
+    show.addEventListener("click", () => {
+      reveal();
+      // The button is gone; the line it opened is what the player reads next
+      line.tabIndex = -1;
+      line.focus({ preventScroll: true });
+    });
+    heardOnly.add(reveal);
+    row.querySelector(".sq-listen").after(show);
+    return reveal;
+  }
+
+  // Shows every line that is still only heard, when the player turns listening mode off
+  function showHeardText() {
+    heardOnly.forEach((reveal) => reveal());
+  }
+
+  // A reply that has just arrived: read aloud when the player asked for that, and in listening mode
+  // heard before it is read. Without an English voice, or when the browser cannot say the line, its
+  // text is there at once.
+  function newNpcBubble(text, message = null) {
+    const row = npcBubble(text, message);
+    const reveal = voice.settings.listening && voice.canBeHeard() ? hideText(row) : null;
+    if (reveal || voice.settings.autoRead) readAloud.get(row)?.(reveal);
     return row;
   }
 
@@ -170,8 +220,14 @@ export function conversationView({ npcName, portrait, voice, isFinished, onRewri
     panel.className = "sq-margin-note";
     panel.append(correctionList(corrections, label));
 
-    // Practice: the whole line, corrected, goes back into the reply box to be written again
     const corrected = correctedSentence(line.dataset.text, corrections);
+    if (corrected) {
+      // Hear the whole corrected line and say it (#138), also after the conversation has ended
+      const alreadyShown = corrections.some((fix) => fix.corrected === corrected);
+      const tools = sayItTools(corrected, voice, { showSentence: !alreadyShown });
+      if (tools) panel.append(tools);
+    }
+    // Practice: the whole line, corrected, goes back into the reply box to be written again
     if (corrected && !isFinished()) {
       const rewrite = document.createElement("button");
       rewrite.type = "button";
@@ -202,5 +258,5 @@ export function conversationView({ npcName, portrait, voice, isFinished, onRewri
     return bubble;
   }
 
-  return { npcBubble, playerBubble, playerLine, feedbackBlock, communicationNote, correctionList };
+  return { npcBubble, newNpcBubble, showHeardText, playerBubble, playerLine, feedbackBlock, communicationNote, correctionList };
 }

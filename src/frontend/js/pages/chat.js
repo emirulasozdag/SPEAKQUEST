@@ -19,7 +19,7 @@ import { emptyNote } from "../components/page-state.js";
 import { portraitUrl } from "../components/quests.js";
 import { SKILLS, skillLabel } from "../components/skills.js";
 import { aiUnavailableText } from "../components/status.js";
-import { createSpeaker } from "../components/voice.js";
+import { createSpeaker, stopListening } from "../components/voice.js";
 
 const loading = document.querySelector("#chat-loading");
 const alertBox = document.querySelector("#chat-alert");
@@ -54,6 +54,8 @@ function portrait() {
 let view = null;
 
 function newView() {
+  // "Say it" in the chat shown until now has no place for its result any more
+  stopListening();
   return conversationView({
     npcName: () => state.chat?.npc_name,
     portrait,
@@ -417,9 +419,8 @@ async function sendMessage(message) {
     showHeader(turn.chat);
     const line = view.playerLine(turn.player_message.text, turn.corrections);
     conversation.append(line, view.feedbackBlock(turn.player_message, turn.corrections, line));
-    conversation.append(view.npcBubble(turn.npc_reply, turn.npc_message));
+    conversation.append(view.newNpcBubble(turn.npc_reply, turn.npc_message));
     conversation.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    if (voice.settings.autoRead) voice.speak(turn.npc_reply);
     input.value = "";
     state.practiceSentence = null;
     updateCounter();
@@ -472,6 +473,11 @@ input.addEventListener("keydown", (event) => {
 });
 input.addEventListener("input", updateCounter);
 endButton.addEventListener("click", endChat);
+// Reading or listening never continues on another page
+window.addEventListener("pagehide", () => {
+  voice.stop();
+  stopListening();
+});
 
 async function loadPage() {
   try {

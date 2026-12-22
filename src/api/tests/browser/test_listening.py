@@ -1,0 +1,334 @@
+"""Listening mode, "Listen", "Say it" and dictation (#138) with a fake voice and a fake microphone.
+
+The browser of the tests has no English voice and no microphone, so the page gets small stand-ins:
+`window.spoken` collects what would be read aloud, `window.hear(text)` is the player speaking.
+"""
+
+import re
+
+import pytest
+from playwright.sync_api import Page, expect
+
+from tests.ai_fakes import reply_json
+from tests.browser.game import FIRST_MESSAGE, FIRST_REPLY, SECOND_MESSAGE, SECOND_REPLY, all_goals_reply, log_in
+
+pytestmark = pytest.mark.browser
+
+FIRST_LINE = "Nice to meet you, Deniz! Izmir is lovely. What do you usually do on weekdays?"
+SECOND_LINE = "That sounds healthy! I take the bus, it is always full."
+CORRECT = "Hi Alex, my name is Deniz. I am from Izmir."
+
+FAKE_VOICE = """
+window.spoken = [];
+window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+Object.defineProperty(window, "speechSynthesis", { value: {
+  getVoices: () => VOICES,
+  speak: (utterance) => { window.spoken.push(utterance.text); window.lastUtterance = utterance; },
+  cancel: () => { window.stopped = (window.stopped ?? 0) + 1; },
+  addEventListener: () => {},
+} });
+"""
+BRITISH = '[{ name: "Kate", lang: "en-GB", localService: true, voiceURI: "kate" }]'
+TURKISH_ONLY = '[{ name: "Ali", lang: "tr-TR", localService: true, voiceURI: "ali" }]'
+
+FAKE_MICROPHONE = """
+window.SpeechRecognition = class {
+  start() { window.microphone = this; this.onstart(); }
+  stop() { window.microphone = null; this.onend(); }
+};
+// Each call adds a result to the list, as a browser does; isFinal false is a guess, replaced by the next
+window.hear = (text, isFinal = true) => {
+  const heard = (window.microphone.heard ??= []);
+  if (heard.length && !heard.at(-1).isFinal) heard.pop();
+  heard.push(Object.assign([{ transcript: text }], { isFinal }));
+  window.microphone.onresult({ resultIndex: heard.length - 1, results: heard });
+};
+"""
+NO_SPEECH_SUPPORT = """
+for (const name of ["speechSynthesis", "SpeechSynthesisUtterance", "SpeechRecognition", "webkitSpeechRecognition"]) {
+  Object.defineProperty(window, name, { value: undefined });
+}
+"""
+
+
+def open_conversation(page: Page, game_api, script: str) -> None:
+    page.add_init_script(script)
+    game_api.register_with_character()
+    game_api.start("meet_your_neighbor")
+    log_in(page, "player@example.com")
+    expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
+    page.get_by_role("link", name="Continue quest").click()
+    expect(page.get_by_role("heading", name="Meet Your Neighbour")).to_be_visible()
+
+
+@pytest.fixture
+def with_speech(page: Page, game_api) -> Page:
+    open_conversation(page, game_api, FAKE_VOICE.replace("VOICES", BRITISH) + FAKE_MICROPHONE)
+    return page
+
+
+def say(page: Page, message: str) -> None:
+    reply = page.get_by_label("Your reply")
+    reply.fill(message)
+    reply.press("Enter")
+    expect(reply).to_have_value("")
+
+
+def test_listening_mode_is_off_until_the_player_turns_it_on(with_speech: Page, console, use_ai):
+    page = with_speech
+    use_ai(FIRST_REPLY)
+    expect(page.get_by_role("switch", name="Listening mode")).not_to_be_checked()
+
+    say(page, FIRST_MESSAGE)
+
+    expect(page.get_by_text(FIRST_LINE)).to_be_visible()
+    expect(page.get_by_role("button", name="Show text")).to_have_count(0)
+    assert page.evaluate("window.spoken") == []
+    assert console.errors == []
+
+
+def test_a_new_line_is_heard_first_and_read_with_show_text(with_speech: Page, console, use_ai):
+    page = with_speech
+    use_ai(FIRST_REPLY, SECOND_REPLY)
+    page.get_by_role("switch", name="Listening mode").check()
+    # What is already on the page stays readable
+    expect(page.get_by_role("button", name="Show text")).to_have_count(0)
+
+    say(page, FIRST_MESSAGE)
+
+    show = page.get_by_role("button", name="Show text of Alex's line")
+    expect(show).to_be_visible()
+    expect(page.get_by_text("Listen first: what did Alex say?")).to_be_visible()
+    expect(page.get_by_text(FIRST_LINE)).to_be_hidden()
+    assert page.evaluate("window.spoken") == [FIRST_LINE]
+    # It can be stopped while it is read, and heard again as often as the player likes
+    page.get_by_role("button", name="Stop reading Alex's line").click()
+    page.get_by_role("button", name="Listen to Alex's line").last.click()
+    assert page.evaluate("window.spoken") == [FIRST_LINE, FIRST_LINE]
+    expect(page.get_by_text(FIRST_LINE)).to_be_hidden()
+
+    # One key press on the button is enough, and the focus goes to the line
+    show.press("Enter")
+    expect(page.get_by_text(FIRST_LINE)).to_be_visible()
+    expect(page.get_by_text(FIRST_LINE)).to_be_focused()
+    expect(show).to_have_count(0)
+
+    # Turning the mode off shows what is still only heard
+    say(page, SECOND_MESSAGE)
+    expect(page.get_by_text(SECOND_LINE)).to_be_hidden()
+    page.get_by_role("switch", name="Listening mode").uncheck()
+    expect(page.get_by_text(SECOND_LINE)).to_be_visible()
+    expect(show).to_have_count(0)
+    assert console.errors == []
+
+
+def test_the_setting_is_kept_and_the_history_is_readable(with_speech: Page, console, use_ai):
+    page = with_speech
+    use_ai(FIRST_REPLY)
+    page.get_by_role("switch", name="Listening mode").check()
+    say(page, FIRST_MESSAGE)
+    expect(page.get_by_text(FIRST_LINE)).to_be_hidden()
+
+    page.reload()
+
+    expect(page.get_by_text(FIRST_LINE)).to_be_visible()
+    expect(page.get_by_role("switch", name="Listening mode")).to_be_checked()
+    assert page.evaluate("window.spoken") == []
+    assert console.errors == []
+
+
+def test_the_text_appears_by_itself_when_the_browser_cannot_say_the_line(with_speech: Page, console, use_ai):
+    page = with_speech
+    use_ai(FIRST_REPLY)
+    page.get_by_role("switch", name="Listening mode").check()
+    say(page, FIRST_MESSAGE)
+    expect(page.get_by_text(FIRST_LINE)).to_be_hidden()
+
+    page.evaluate("window.lastUtterance.onerror({ error: 'synthesis-failed' })")
+
+    expect(page.get_by_text(FIRST_LINE)).to_be_visible()
+    expect(page.get_by_role("button", name="Show text")).to_have_count(0)
+    assert console.errors == []
+
+
+def test_without_an_english_voice_the_text_is_always_there(page: Page, game_api, console, use_ai):
+    open_conversation(page, game_api, FAKE_VOICE.replace("VOICES", TURKISH_ONLY))
+    use_ai(FIRST_REPLY)
+    expect(page.get_by_text("Your browser has no English voice")).to_be_visible()
+    page.get_by_role("switch", name="Listening mode").check()
+
+    say(page, FIRST_MESSAGE)
+
+    expect(page.get_by_text(FIRST_LINE)).to_be_visible()
+    expect(page.get_by_role("button", name="Show text")).to_have_count(0)
+    assert console.errors == []
+
+
+def test_the_player_hears_the_correct_sentence_and_says_it(with_speech: Page, console, use_ai):
+    page = with_speech
+    fake = use_ai(FIRST_REPLY)
+    say(page, FIRST_MESSAGE)
+    note = page.locator(".sq-margin-note")
+    expect(note.locator(".sq-say-sentence")).to_have_text(CORRECT)
+
+    # Before speaking, the player knows where the words go
+    expect(note.get_by_text("Just practice: SpeakQuest does not record your voice, and your words are not sent as a reply or saved.")).to_be_visible()
+    note.get_by_role("button", name="Listen to the correct sentence").click()
+    assert page.evaluate("window.spoken") == [CORRECT]
+    page.evaluate("window.lastUtterance.onend()")
+    expect(note.get_by_role("button", name="Listen to the correct sentence")).to_have_text("Listen")
+
+    say_it = note.get_by_role("button", name="Say it", exact=True)
+    say_it.click()
+    stop = note.get_by_role("button", name="Stop")
+    expect(stop).to_have_attribute("aria-pressed", "true")
+    assert page.evaluate("[window.microphone.lang, window.microphone.continuous]") == ["en-GB", True]
+    # What is heard appears at once, before the browser is sure of it
+    page.evaluate("window.hear('hi Alex my name', false)")
+    expect(note.get_by_text("hi Alex my name", exact=True)).to_be_visible()
+    page.evaluate("window.hear('hi Alex my name are Deniz', false)")
+    stop.click()
+
+    result = note.get_by_role("status")
+    # "is" was said as "are", and the second sentence was not said
+    expect(result).to_contain_text("5 of 10 words were heard.")
+    expect(result.locator(".sq-say-missed").first).to_have_text("is (not heard)")
+    expect(result).to_contain_text("You said: hi Alex my name are Deniz")
+    expect(result).to_contain_text("It is not a pronunciation score")
+
+    # Saying all of it ends by itself, over two breaths
+    say_it.click()
+    page.evaluate("window.hear('hi Alex my name is Deniz')")
+    page.evaluate("window.hear(\"I'm from Izmir\")")
+    expect(result).to_contain_text("Every word was heard. Well done!")
+    expect(result.locator(".sq-say-missed")).to_have_count(0)
+    expect(say_it).to_have_attribute("aria-pressed", "false")
+
+    # Nothing was sent, written into the reply box or counted
+    expect(page.get_by_label("Your reply")).to_have_value("")
+    expect(page.locator("#objective-text")).to_have_text("2 of 3 goals done")
+    assert len(fake.calls) == 1
+    assert console.errors == []
+
+
+def test_spoken_words_appear_in_the_reply_box_and_wait_for_send(with_speech: Page, console, use_ai):
+    page = with_speech
+    fake = use_ai(FIRST_REPLY)
+    reply = page.get_by_label("Your reply")
+    status = page.locator("#voice-status")
+
+    page.locator("#voice-button").click()
+    expect(status).to_contain_text("Your words appear in the box above.")
+    expect(reply).to_have_class(re.compile(r"\bis-dictated\b"))
+    page.evaluate("window.hear('Hi Alex my name are', false)")
+    expect(reply).to_have_value("Hi Alex my name are")
+    page.evaluate("window.hear('Hi Alex my name are Deniz')")
+    page.locator("#voice-button").click()
+
+    expect(reply).to_have_value("Hi Alex my name are Deniz")
+    expect(reply).to_be_focused()
+    expect(status).to_contain_text("Nothing is sent yet: check them, then press Send.")
+    assert fake.calls == []
+
+    page.get_by_role("button", name="Send").click()
+    expect(page.get_by_text(FIRST_LINE)).to_be_visible()
+    expect(reply).to_have_value("")
+    # The note about the box went away with the words
+    expect(status).to_be_hidden()
+    assert console.errors == []
+
+
+def test_the_voice_section_offers_no_robot_voices(page: Page, game_api, console):
+    # Safari's order on macOS: the old synthetic voice comes before the recorded one
+    voices = """[
+      { name: "Rocko", lang: "en-GB", localService: true, voiceURI: "com.apple.eloquence.en-GB.Rocko" },
+      { name: "Daniel", lang: "en-GB", localService: true, voiceURI: "com.apple.voice.compact.en-GB.Daniel" },
+    ]"""
+    open_conversation(page, game_api, FAKE_VOICE.replace("VOICES", voices))
+
+    expect(page.locator("#voice-select")).to_have_text("Daniel (en-GB)")
+    page.get_by_role("button", name="Test the voice").click()
+
+    assert page.evaluate("[window.lastUtterance.voice.name, window.lastUtterance.rate]") == ["Daniel", 0.9]
+    assert console.errors == []
+
+
+def test_say_it_and_the_reply_box_share_one_microphone(with_speech: Page, console, use_ai):
+    page = with_speech
+    use_ai(FIRST_REPLY)
+    say(page, FIRST_MESSAGE)
+    dictate = page.locator("#voice-button")
+    dictate.click()
+    expect(dictate).to_have_attribute("aria-pressed", "true")
+
+    page.locator(".sq-margin-note").get_by_role("button", name="Say it", exact=True).click()
+
+    expect(dictate).to_have_attribute("aria-pressed", "false")
+    page.evaluate("window.hear('hi Alex')")
+    expect(page.get_by_label("Your reply")).to_have_value("")
+    page.locator(".sq-margin-note").get_by_role("button", name="Stop").click()
+    expect(page.locator(".sq-say-result")).to_contain_text("2 of 10 words were heard.")
+    assert console.errors == []
+
+
+def test_a_blocked_microphone_is_explained_at_the_button(with_speech: Page, console, use_ai):
+    page = with_speech
+    use_ai(FIRST_REPLY)
+    say(page, FIRST_MESSAGE)
+    note = page.locator(".sq-margin-note")
+
+    note.get_by_role("button", name="Say it", exact=True).click()
+    page.evaluate("window.microphone.onerror({ error: 'not-allowed' }); window.microphone.onend()")
+
+    expect(note.get_by_role("status")).to_contain_text("Microphone access was blocked.")
+    expect(note.get_by_role("button", name="Say it", exact=True)).to_be_visible()
+    assert console.errors == []
+
+
+def test_without_speech_support_there_are_no_buttons_and_the_text_is_there(page: Page, game_api, console, use_ai):
+    # Listening mode was turned on earlier, in a browser that could speak
+    script = "localStorage.setItem('speakquest.voice', JSON.stringify({ listening: true, autoRead: true }));"
+    open_conversation(page, game_api, NO_SPEECH_SUPPORT + script)
+    use_ai(FIRST_REPLY)
+
+    say(page, FIRST_MESSAGE)
+
+    expect(page.get_by_text(FIRST_LINE)).to_be_visible()
+    expect(page.get_by_role("button", name=re.compile(r"^(Listen|Say it$|Show text)"))).to_have_count(0)
+    expect(page.locator("#voice-panel")).to_be_hidden()
+    expect(page.locator("#voice-button")).to_be_hidden()
+    expect(page.get_by_role("button", name="Write it correctly")).to_be_visible()
+    assert console.errors == []
+
+
+def test_the_free_chat_has_the_same_tools(page: Page, game_api, console, use_ai):
+    page.add_init_script(
+        FAKE_VOICE.replace("VOICES", BRITISH)
+        + FAKE_MICROPHONE
+        + "localStorage.setItem('speakquest.voice', JSON.stringify({ listening: true }));"
+    )
+    use_ai(all_goals_reply("meet_your_neighbor"))
+    game_api.register_with_character()
+    game_api.finish("meet_your_neighbor", ("help_alex_move", "help"))
+    log_in(page, "player@example.com")
+    expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
+    page.goto("/pages/chat.html")
+    page.get_by_role("button", name="Start a chat with Alex").click()
+    expect(page.get_by_role("heading", name="Chat with Alex")).to_be_visible()
+
+    line = "That sounds fun! What else did you do?"
+    use_ai(reply_json(npc_reply=line))
+    page.get_by_label("Your reply").fill("Last year I work in a restaurant.")
+    page.get_by_role("button", name="Send").click()
+
+    expect(page.get_by_role("button", name="Show text of Alex's line")).to_be_visible()
+    expect(page.get_by_text(line)).to_be_hidden()
+    assert page.evaluate("window.spoken") == [line]
+    # The correction above already shows the whole sentence, so it is not written twice
+    expect(page.locator(".sq-say-sentence")).to_have_count(0)
+    page.get_by_role("button", name="Say it", exact=True).click()
+    page.evaluate("window.hear('last year I worked in a restaurant')")
+    expect(page.locator(".sq-say-result")).to_contain_text("Every word was heard. Well done!")
+    page.get_by_role("button", name="Show text of Alex's line").click()
+    expect(page.get_by_text(line)).to_be_visible()
+    assert console.errors == []

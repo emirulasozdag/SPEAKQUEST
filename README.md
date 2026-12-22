@@ -195,8 +195,8 @@ doğru kategori bulunur. Yöntem, önce/sonra karşılaştırması ve sınırlar
   **The House Meeting** (Alex) ve **A Weekend Away** (Olivia). Kararlarda "hayır" diyen oyuncuya da
   açılırlar ve sonları değiştirmezler (#140)
 - MVP'den sonra eklenen: **tekrar destesi**, kelime ve kural kartları (#121), NPC cümlesinin kolay hâli ve
-  Türkçesi (#137), görevi biten NPC'lerle **serbest sohbet** (#139), verileri indirme (#135) ve isteğe bağlı
-  **haftalık hedef** (#141)
+  Türkçesi (#137), görevi biten NPC'lerle **serbest sohbet** (#139), verileri indirme (#135), isteğe bağlı
+  **haftalık hedef** (#141), **dinleme modu** ve düzeltilen cümleyi sesli söyleme (#138)
 - Yapay zekâ destekli yazılı diyalog ve İngilizce hata analizi
 - Learning Engine ve Story Engine
 - Kullanıcıya göre görev seçimi
@@ -495,7 +495,7 @@ Görüntüler [demo oyuncularından](docs/demo.md#hazır-demo-oyuncuları-tek-t�
 ## Sesli giriş ve NPC seslendirmesi
 
 Diyalog ekranında oyuncu **Speak** düğmesiyle cevabını konuşarak girebilir. Tarayıcının Web Speech API'si
-konuşmayı mesaj kutusuna yazar; mesaj otomatik gönderilmez, oyuncu düzenleyip kendisi gönderir. Tarayıcı
+konuşmayı, oyuncu konuşurken mesaj kutusuna yazar; mesaj otomatik gönderilmez, oyuncu düzenleyip kendisi gönderir. Tarayıcı
 konuşma tanımayı desteklemiyorsa düğme görünmez; mikrofon izni reddedilirse ne yapılacağını söyleyen bir
 mesaj çıkar. Ses kaydı SpeakQuest sunucusuna hiç gönderilmez ve saklanmaz (bazı tarayıcılar, ör. Chrome,
 konuşmayı kendi çevrimiçi servisinde metne çevirir; gizlilik sayfasında yazar).
@@ -503,6 +503,22 @@ konuşmayı kendi çevrimiçi servisinde metne çevirir; gizlilik sayfasında ya
 NPC cevapları `speechSynthesis` ile sesli okunabilir: her satırda **Listen** düğmesi vardır; yan paneldeki
 **Voice** bölümünden "Read replies aloud" (varsayılan kapalı), İngilizce ses ve hız seçilir. Bu ayarlar
 yalnızca tarayıcıda (`localStorage`) tutulur. Kod `src/frontend/js/components/voice.js` içindedir.
+
+Sesler tarayıcıdan ve işletim sisteminden gelir. Oyun en anlaşılır olanı kendisi seçer: cihazdaki kaliteli
+kayıtlar (Enhanced, Premium), sonra normal sesler; aralarında İngiliz sesleri öndedir. macOS ve iOS'un robot gibi
+konuşan eski sesleri (Rocko, Eddy, Fred…) ve ses efektleri, başka ses varken listeye alınmaz. "online" yazan sesler
+(ör. Chrome'daki Google sesleri) daha doğaldır, ama okunan metni tarayıcının üreticisine gönderir; bu yüzden
+cihazda ses varken kendiliğinden seçilmezler.
+
+**Listening mode** (#138, varsayılan kapalı) aynı bölümdedir: NPC'nin yeni cümlesi önce yalnızca ses olarak
+gelir, yazısı **Show text** ile açılır. Eski mesajlar hep yazılıdır. Tarayıcıda İngilizce ses yoksa ya da cümle
+okunamazsa yazı kendiliğinden görünür. Ayar serbest sohbette de geçerlidir.
+
+Düzeltme kartındaki **Listen** doğru cümleyi okur, **Say it** ise oyuncunun söylediğini kelime kelime doğru
+cümleyle karşılaştırır, duyduğunu yazar ve eksik ya da farklı kelimeleri gösterir (`js/components/say-it.js`). Bu bir telaffuz
+notu değildir: beceri puanını ve hedefleri değiştirmez, sunucuya bir şey göndermez. Mikrofon İngiliz
+İngilizcesi (`en-GB`) bekler; tarayıcı desteklemiyorsa `en-US` kullanılır. Tarayıcının desteklemediği
+düğmeler görünmez.
 
 ## Serbest sohbet
 
@@ -702,7 +718,7 @@ oyuncunun verisini okuyup değiştiremediğini doğrular.
 Chromium) dener: kayıt → giriş → karakter → dashboard, harita → görev başlatma → diyalog (mesaj,
 düzeltme rozeti, karar, görevi tamamlama ve özet), Quest Journal sekmeleri ve Learning Progress.
 Sonradan eklenen sayfalar da kapsanır: seviye testi, rozetler ve seri, yazdırılabilir rapor, hikâye
-sonu, serbest sohbet, haftalık hedef, gizlilik sayfası ve profildeki şifre değiştirme, ilerlemeyi sıfırlama ve hesap silme.
+sonu, serbest sohbet, haftalık hedef, dinleme modu (sahte ses ve mikrofonla), gizlilik sayfası ve profildeki şifre değiştirme, ilerlemeyi sıfırlama ve hesap silme.
 Testler sunucuyu kendisi başlatır; her test boş bir test veritabanı ve sahte AI istemcisi kullanır,
 gerçek AI çağrılmaz. Her test sayfada JavaScript ya da konsol hatası olmadığını da kontrol eder.
 Normal `pytest` bu testleri atlar, tarayıcı gerekmez. Çalıştırmak için `src/api` klasöründe:
