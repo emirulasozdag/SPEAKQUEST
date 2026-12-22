@@ -9,7 +9,12 @@ export const LEVEL_TEXT = {
   friend: "Friend",
 };
 
-function personItem(npc) {
+/** The people the player has talked to: everyone with a started or finished quest (#184). */
+export function peopleMet(quests) {
+  return new Set(quests.filter((quest) => ["active", "completed"].includes(quest.status)).map((quest) => quest.npc_slug));
+}
+
+function personItem(npc, met) {
   const item = document.createElement("li");
   item.className = "sq-person";
 
@@ -26,6 +31,12 @@ function personItem(npc) {
   name.textContent = npc.name;
   const level = document.createElement("p");
   level.className = "small text-secondary mb-1";
+  text.append(name, level);
+  item.append(photo, text);
+  if (!met) {
+    level.textContent = "Not met yet";
+    return item;
+  }
   level.textContent = `${LEVEL_TEXT[npc.level] ?? LEVEL_TEXT.new} · trust ${npc.trust}/100`;
 
   const bar = document.createElement("div");
@@ -40,11 +51,10 @@ function personItem(npc) {
   fill.style.width = `${npc.trust}%`;
   bar.append(fill);
 
-  text.append(name, level, bar);
-  item.append(photo, text);
+  text.append(bar);
   return item;
 }
 
-export function showRelationships(list, npcs) {
-  list.replaceChildren(...npcs.map(personItem));
+export function showRelationships(list, npcs, met) {
+  list.replaceChildren(...npcs.map((npc) => personItem(npc, met.has(npc.slug))));
 }

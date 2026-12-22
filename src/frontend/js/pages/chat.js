@@ -11,8 +11,18 @@ import {
   sendChatMessage,
   startChat,
 } from "../api.js";
-import { chatIdFrom, chatStatusText, chatUrl, mistakesText, pastChatTitle, startBlockedText } from "../components/chat.js";
-import { conversationView, pendingTurn } from "../components/conversation.js";
+import {
+  blockedStep,
+  chatIdFrom,
+  chatStatusText,
+  chatUrl,
+  mistakesText,
+  partnerText,
+  pastChatTitle,
+  placeholderText,
+  startBlockedText,
+} from "../components/chat.js";
+import { conversationView, pendingTurn, showLatest } from "../components/conversation.js";
 import { showAlert } from "../components/form.js";
 import { isPractice } from "../components/notebook.js";
 import { emptyNote } from "../components/page-state.js";
@@ -107,9 +117,11 @@ document.querySelector("#chat-voice-off").addEventListener("click", () => {
 
 function showOptions(options) {
   const blocked = startBlockedText(options);
-  const blockedNote = document.querySelector("#start-blocked");
-  blockedNote.textContent = blocked ?? "";
-  blockedNote.hidden = !blocked;
+  document.querySelector("#start-blocked").hidden = !blocked;
+  document.querySelector("#start-blocked-text").textContent = blocked ?? "";
+  const step = document.querySelector("#start-blocked-link");
+  step.textContent = blockedStep(options).label;
+  step.href = blockedStep(options).href;
   const startForm = document.querySelector("#start-form");
   startForm.hidden = Boolean(blocked);
   if (blocked) return;
@@ -119,7 +131,7 @@ function showOptions(options) {
     ...SKILLS.map(({ id, label }) => {
       const option = document.createElement("option");
       option.value = id;
-      option.textContent = id === options.suggested_topic ? `${label} (suggested for you)` : label;
+      option.textContent = id === options.suggested_topic ? `${label} (suggested)` : label;
       option.selected = id === options.suggested_topic;
       return option;
     }),
@@ -141,10 +153,11 @@ function showOptions(options) {
       who.className = "flex-grow-1";
       const name = document.createElement("strong");
       name.textContent = partner.name;
-      who.append(name, ` · ${partner.role}, ${partner.location_name}`);
+      who.append(name, ` · ${partnerText(partner)}`);
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "btn btn-sm btn-primary";
+      // One line, however long the text beside it is (#184)
+      button.className = "btn btn-sm btn-primary text-nowrap flex-shrink-0";
       if (partner.open_chat_id) {
         button.textContent = "Continue the chat";
         button.addEventListener("click", () => playerOpens(partner.open_chat_id));
@@ -193,6 +206,7 @@ async function refreshLeftPage() {
   if (read === leftPageReads) {
     showOptions(options);
     showPastChats(chats.chats);
+    document.querySelector("#chat-placeholder").textContent = placeholderText(options, chats.chats);
   }
   return options;
 }
@@ -224,7 +238,7 @@ function showMessages(messages) {
       conversation.append(view.feedbackBlock(message, message.corrections, line));
     }
   }
-  conversation.lastElementChild?.scrollIntoView({ block: "nearest" });
+  showLatest(conversation, form);
 }
 
 function showSummary(summary) {
@@ -465,7 +479,7 @@ async function sendMessage(message) {
     const line = view.playerLine(turn.player_message.text, turn.corrections);
     conversation.append(line, view.feedbackBlock(turn.player_message, turn.corrections, line));
     conversation.append(view.newNpcBubble(turn.npc_reply, turn.npc_message));
-    conversation.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    showLatest(conversation, form, "smooth");
     input.value = "";
     state.practiceSentence = null;
     updateCounter();

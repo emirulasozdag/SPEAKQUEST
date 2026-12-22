@@ -5,7 +5,7 @@
 export const GUIDE_STEPS = [
   {
     title: "Your goals",
-    text: "Every quest has a few goals on the left. Talk naturally: a goal ticks itself off when you have done it in the conversation.",
+    text: "Every quest has a few goals, listed under its name. Talk naturally: a goal ticks itself off when you have done it in the conversation.",
   },
   {
     title: "Stuck? Get a hint",

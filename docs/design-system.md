@@ -121,7 +121,7 @@ Ortak kurallar `main.css`'te:
 - **Bağlantılar:** dolma kalem mavisi (`--sq-pen`, masada 8:1).
 - **Odak halkası:** sayfada dolma kalem mavisi, lacivert üst menüde amber; ikisi de 3:1'in üzerinde.
 - **Notlar (callout):** öneri, kilit nedeni, karar notu, gizlilik uyarısı, "sıradaki pratik" ve son kutusu tek görünümdedir: soldan renkli kenar, fosforlu kalem zemini; kilitli görev kesik kenar, son yeşil.
-- **Üst menü:** logo giriş yapmış oyuncuyu oyuna götürür; kendi menü öğesi olmayan sayfa ait olduğu öğeyi seçili gösterir (diyalog → City map, rapor → Progress, son → Quest journal, seviye testi → Profile); "Skip to content" bağlantısı vardır; sunucu durumu yalnızca bir sorun varken görünür.
+- **Üst menü:** logo giriş yapmış oyuncuyu oyuna götürür; kendi menü öğesi olmayan sayfa ait olduğu öğeyi seçili gösterir (diyalog → City map, rapor → Progress, son → Quest journal, seviye testi → Profile); serbest sohbetin kendi öğesi vardır (**Chat**, #184); "Skip to content" bağlantısı vardır; sunucu durumu yalnızca bir sorun varken görünür.
 
 **Sayfa türleri:**
 
@@ -134,7 +134,10 @@ Ortak kurallar `main.css`'te:
 
 **Defterin sayfaları (#122):**
 
-- **Günlük:** hikâyenin içindekiler sayfası. Solda "Up next" (aktif ya da önerilen görev, hikâye bittiyse son) ve bölüm listesi ("Chapter 2 · Settling In · 1 of 3 done"); sağda bölüm bölüm görevler, her biri durumuyla.
+- **Dashboard (#184):** solda oyuncu, sıradaki adım ve bugün yapılacaklar (tekrar kartları, seri ve haftalık hedef); sağda biten son beş görev, tanıdıklar ve rozetler. Sıradaki adımın başlığı oyuncunun durumunu söyler: aktif görev varken "Active quest", öneri varken "Next quest", hikâye bitince "Your story" (sona, serbest sohbete ve tekrar kartlarına yönlendirir).
+- **Günlük:** hikâyenin içindekiler sayfası. Solda "Up next" (aktif ya da önerilen görev, hikâye bittiyse son), verilen kararlar ("Your choices"; karar yoksa görünmez) ve bölüm listesi ("Chapter 2 · Settling In · 1 of 3 done"). Bölüm listesi geniş ekranda kaydırırken görünür kalır (`.sq-journal-contents`); sağda bölüm bölüm görevler, her biri durumuyla.
+- **Diyalog (#184):** solda sahne, hedefler ve karar; sağda konuşma ve hemen altında cevap kutusu; solun devamında London notes ve ses ayarları (`.sq-book-talk`, `.sq-book-extras`). Telefonda sıra hedefler, konuşma, cevap kutusu, sonra kelimeler ve sestir. Yeni cevap gelince cevap kutusu da ekrana gelir (`showLatest()`).
+- **Bildirimler (#184):** kısa bildirimler sağ üstte çıkar; altta cevap kutusunu kapatıyorlardı.
 - **İlerleme:** solda beceriler ve "Practise next", sağda kırmızı kalemli hatalar, altında tam genişlikte grafik kâğıdı.
 - **Profil:** defterin iç kapağı; solda karakter, sağda hesap.
 - **Rapor:** antetli tek kâğıt, yazdırınca da aynı görünür.
@@ -161,7 +164,7 @@ Her eylemin tek adı vardır; adlar `js/components/actions.js` içindeki `ACTION
 | Eylem | Ad | Nerede |
 |---|---|---|
 | Açık bir görevi başlatmak | **Start quest** | dashboard (önerilen görev), harita |
-| Aktif görevin konuşmasına dönmek | **Continue quest** | dashboard, günlük, harita, hatırlatma notu |
+| Aktif görevin konuşmasına dönmek | **Continue quest** | dashboard, günlük, harita, sohbet, hatırlatma notu |
 | Hedefler bitti, karar kaldı | **Make your choice** | diyalog |
 | Görevi bitirmek | **Complete quest** | diyalog |
 | Bir hatanın geçtiği konuşmayı okumak | **View conversation** | bütün hatalarım |
@@ -169,6 +172,7 @@ Her eylemin tek adı vardır; adlar `js/components/actions.js` içindeki `ACTION
 | Günlüğe gitmek | **Open the quest journal** | dashboard, son |
 | Dashboard'a dönmek | **Back to dashboard** | diyalog, kutlama penceresi, son |
 | Hikâyenin sonunu görmek | **See how your story ended** | dashboard, günlük, diyalog, kutlama penceresi |
+| Hikâye bitince serbest sohbete geçmek | **Chat with the people you met** | dashboard, son |
 
 Artık kullanılmayan adlar: "Continue adventure", "Open conversation", "Continue conversation", "Continue", "Find it on the city map", "Back to map". Üst menüdeki "City map", "Quest journal" gibi öğeler eylem değil sayfa adıdır.
 

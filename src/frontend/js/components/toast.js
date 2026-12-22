@@ -1,11 +1,12 @@
-// Small Bootstrap toast used for short notices.
+// Small Bootstrap toast used for short notices. At the top: at the bottom it covered the reply box
+// and the next step of a quest (#184).
 
 let container;
 
 export function showToast(message) {
   if (!container) {
     container = document.createElement("div");
-    container.className = "toast-container position-fixed bottom-0 end-0 p-3";
+    container.className = "toast-container position-fixed top-0 end-0 p-3";
     container.setAttribute("aria-live", "polite");
     document.body.append(container);
   }

@@ -57,6 +57,18 @@ export function pendingTurn({ box, status, npcName, portrait }) {
   };
 }
 
+/**
+ * Scrolls to the newest line. When the reply box fits on the screen together with it, the box comes
+ * into view as well, so the player can answer without looking for it (#184).
+ */
+export function showLatest(conversation, form, behavior = "auto") {
+  const line = conversation.lastElementChild;
+  if (!line) return;
+  const height = form.getBoundingClientRect().bottom - line.getBoundingClientRect().top;
+  const both = !form.hidden && height <= window.innerHeight;
+  (both ? form : line).scrollIntoView({ block: "nearest", behavior });
+}
+
 // Fetches a line's audio once and keeps it for the next time. A line that has no audio now may have
 // it later, when the AI's quota is free again, so that answer is not kept.
 function onceLoaded(fetchAudio) {

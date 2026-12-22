@@ -98,7 +98,7 @@ function questItem(quest) {
   if (recommended?.id === quest.id) {
     const note = document.createElement("p");
     note.className = "sq-recommended small mb-2";
-    note.innerHTML = "<strong>Recommended for you.</strong> ";
+    note.innerHTML = "<strong>Suggested for you.</strong> ";
     note.append(recommended.recommendation_reason);
     item.querySelector("p").after(note);
   }

@@ -42,7 +42,14 @@
           <div id="journal-next-body"></div>
         </section>
 
-        <nav class="sq-page-section" aria-labelledby="contents-title">
+        <!-- The story choices so far (#184); hidden until there is one -->
+        <section id="journal-choices" class="sq-page-section" aria-labelledby="journal-choices-title" hidden>
+          <h2 id="journal-choices-title" class="sq-page-heading">Your choices</h2>
+          <ul id="journal-choices-list" class="sq-choices list-unstyled mb-0"></ul>
+        </section>
+
+        <!-- Stays in view while the chapters scroll by on the right page -->
+        <nav class="sq-page-section sq-journal-contents" aria-labelledby="contents-title">
           <h2 id="contents-title" class="sq-page-heading">Contents</h2>
           <ol id="journal-contents" class="sq-contents list-unstyled mb-0"></ol>
           <p id="journal-totals" class="small text-secondary mt-3 mb-0"></p>

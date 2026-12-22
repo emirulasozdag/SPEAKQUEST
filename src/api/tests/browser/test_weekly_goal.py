@@ -55,7 +55,7 @@ def practise(engine, *practice_days: int) -> None:
 
 def open_dashboard(page: Page) -> None:
     page.goto("/pages/dashboard.html")
-    expect(page.get_by_role("heading", name="Streak and badges")).to_be_visible()
+    expect(page.get_by_role("heading", name="Your streak")).to_be_visible()
 
 
 def choose_goal(page: Page, label: str) -> None:

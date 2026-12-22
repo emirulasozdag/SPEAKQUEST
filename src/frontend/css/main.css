@@ -220,6 +220,12 @@ h3 { font-size: 1.2rem; }
 .btn-close:focus-visible,
 .form-control:focus-visible,
 .form-select:focus-visible,
+/* Switches and options in ink, like the buttons (#184) */
+.form-check-input:checked {
+  background-color: var(--sq-ink);
+  border-color: var(--sq-ink);
+}
+
 .form-check-input:focus-visible {
   outline: 3px solid var(--sq-pen);
   outline-offset: 2px;
@@ -295,6 +301,12 @@ h3 { font-size: 1.2rem; }
   border-top: 1px solid var(--sq-page-edge);
   color: var(--sq-ink-soft);
   font-size: var(--sq-text-sm);
+}
+
+/* The page itself takes the focus after "Skip to content", and after a click on an empty spot. It is
+   not a control, so it gets no frame: the next Tab shows where the player is (#184) */
+main:focus-visible {
+  outline: none;
 }
 
 /* "Skip to content": hidden until it gets keyboard focus */

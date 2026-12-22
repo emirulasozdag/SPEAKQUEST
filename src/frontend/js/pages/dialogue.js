@@ -19,7 +19,7 @@ import { decisionPanelVisible, reactionParts } from "../components/story-view.js
 import { clearDraft, loadDraft, saveDraft } from "../components/draft.js";
 import { createDictation, createSpeaker, stopListening, voiceLabel } from "../components/voice.js";
 import { reducedMotion, wordCard } from "../components/word-card.js";
-import { conversationView, pendingTurn } from "../components/conversation.js";
+import { conversationView, pendingTurn, showLatest } from "../components/conversation.js";
 import { showAlert } from "../components/form.js";
 import { ACTION } from "../components/actions.js";
 import { nextStep, showCelebration } from "../components/celebration.js";
@@ -85,7 +85,7 @@ function showEmpty(message) {
 }
 
 function scrollToLatest() {
-  conversation.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  showLatest(conversation, form, "smooth");
 }
 
 // Bubbles, feedback and corrections, shared with the free chat page (#139)
@@ -125,7 +125,6 @@ function addTurn(turn) {
   conversation.append(newNpcBubble(turn.npc_reply, turn.npc_message));
   const reaction = reactionLine(turn.story_action);
   if (reaction) conversation.append(reaction);
-  scrollToLatest();
   helpWhenUnclear(turn.communication_success);
 }
 
@@ -310,6 +309,10 @@ function lockConversation(note) {
   input.disabled = true;
   sendButton.disabled = true;
   document.querySelector("#voice-button").disabled = true;
+  // Nothing can be sent any more: only the note and the way to the map stay (#184)
+  for (const part of ["#send-button", "#voice-button", "#message-privacy", "#message-count"]) {
+    document.querySelector(part).hidden = true;
+  }
   input.placeholder = note;
   completeBox.hidden = true;
   questCall.hidden = true;
@@ -379,6 +382,8 @@ async function sendCurrentMessage() {
     addTurn(turn);
     // The reply already carries every goal with its state, so no second request is needed
     showObjectives(turn.objectives, turn.newly_met);
+    // Last: the goals, the hint and the next step can all push the reply box down
+    scrollToLatest();
     announceBadges(turn.badges_earned);
   } catch (error) {
     pending.clear();
@@ -563,13 +568,13 @@ async function finishQuest() {
     if (done.unlocked_quests?.length) {
       const unlocked = document.createElement("p");
       unlocked.className = "small mb-2";
-      unlocked.textContent = `New quest unlocked: ${done.unlocked_quests.map((quest) => quest.title).join(", ")}.`;
+      unlocked.textContent = `${done.unlocked_quests.length === 1 ? "New quest" : "New quests"}: ${done.unlocked_quests.map((quest) => quest.title).join(", ")}.`;
       resultBox.append(unlocked);
     }
     if (done.badges_earned?.length) {
       const badges = document.createElement("p");
       badges.className = "small mb-2";
-      badges.textContent = `New badge: ${done.badges_earned.map((badge) => badge.title).join(", ")}.`;
+      badges.textContent = `${done.badges_earned.length === 1 ? "New badge" : "New badges"}: ${done.badges_earned.map((badge) => badge.title).join(", ")}.`;
       resultBox.append(badges);
     }
     resultBox.append(link);

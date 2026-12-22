@@ -130,9 +130,10 @@ def test_the_first_quest_earns_badges_and_starts_a_streak(page: Page, console, g
 
     log_in(page, EMAIL)
 
-    badges = page.locator("section", has=page.get_by_role("heading", name="Streak and badges"))
-    expect(badges).to_contain_text("1 day streak")
-    expect(badges.get_by_text("1 day in a row. Come back tomorrow to keep it going.")).to_be_visible()
+    streak = page.locator("section", has=page.get_by_role("heading", name="Your streak"))
+    expect(streak).to_contain_text("1 day streak")
+    expect(streak.get_by_text("1 day in a row. Come back tomorrow to keep it going.")).to_be_visible()
+    badges = page.locator("section", has=page.get_by_role("heading", name="Badges"))
     for title in ("First Words", "Settling In"):
         expect(badges.locator(".sq-badge", has_text=title)).to_contain_text("Earned")
     # One quest is not four

@@ -33,7 +33,10 @@
 
         <section class="sq-page-section" aria-labelledby="start-title">
           <h2 id="start-title" class="sq-page-heading">Start a chat</h2>
-          <p id="start-blocked" class="small" hidden></p>
+          <div id="start-blocked" hidden>
+            <p id="start-blocked-text" class="mb-2"></p>
+            <a id="start-blocked-link" class="btn btn-primary"></a>
+          </div>
           <form id="start-form" novalidate hidden>
             <div class="mb-3">
               <label for="chat-topic" class="form-label">What would you like to practise?</label>
@@ -54,7 +57,7 @@
       </div>
 
       <section class="sq-book-page sq-book-right" aria-labelledby="chat-title">
-        <p id="chat-placeholder" class="text-secondary">Choose someone to start a chat, or open one of your chats to read it again.</p>
+        <p id="chat-placeholder" class="text-secondary"></p>
         <div id="chat-view" hidden>
           <h2 id="chat-title" class="sq-page-heading" tabindex="-1"></h2>
           <p id="chat-topic-line" class="small text-secondary mb-1"></p>
