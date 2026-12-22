@@ -8,6 +8,7 @@ import {
   clearDraft,
   clearDrafts,
   clearEndedChatDrafts,
+  draftNames,
   loadCharacterDraft,
   loadDraft,
   saveCharacterDraft,
@@ -158,4 +159,15 @@ test("a broken character draft, no player or no storage is no draft", () => {
   assert.equal(loadCharacterDraft(undefined, fakeStorage({ "speakquest.draft.undefined.character": "{}" })), null);
   assert.equal(saveCharacterDraft(1, {}, blockedStorage), false);
   assert.equal(loadCharacterDraft(1, blockedStorage), null);
+});
+
+test("the drafts of a group are found by name, without other drafts and other players", () => {
+  const storage = fakeStorage({ "speakquest.session": "{}" });
+  for (const [user, name] of [[1, "exercise.7.a"], [1, "exercise.77.a"], [1, "5"], [11, "exercise.7.a"]]) {
+    saveDraft(user, name, { text: "Hello" }, storage);
+  }
+  assert.deepEqual(draftNames(1, "exercise.", storage), ["exercise.7.a", "exercise.77.a"]);
+  assert.deepEqual(draftNames(1, "exercise.7.", storage), ["exercise.7.a"]);
+  assert.deepEqual(draftNames(undefined, "exercise.", storage), []);
+  assert.deepEqual(draftNames(1, "exercise.", blockedStorage), []);
 });

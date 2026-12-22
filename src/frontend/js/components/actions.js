@@ -8,6 +8,8 @@ export const ACTION = Object.freeze({
   continueQuest: "Continue quest",
   // A mistake in the list of all mistakes: read the conversation it was made in (errors)
   viewConversation: "View conversation",
+  // Short exercises on one skill (progress)
+  practise: "Practise with exercises",
   // All goals done: the two last steps of a quest (dialogue)
   makeChoice: "Make your choice",
   completeQuest: "Complete quest",

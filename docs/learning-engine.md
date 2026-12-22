@@ -251,8 +251,9 @@ sonucundan açılır.
 
 Oyuncu bir beceriyi, seçtiği seviyede 10 soruluk kısa turlarla çalışır. Kurallar
 `src/api/app/engines/exercises.py` içindedir; saf Python'dur ve yapay zekâ çağırmaz, yani AI kapalıyken de
-çalışır. Soruları ekip yazar: `src/api/app/content/exercises/<beceri>_<seviye>.json`, her dosyada 30 soru.
-Bir beceri, dört seviyesinin dosyası da varsa atölyede açılır. Şu an yalnızca Present Simple açıktır.
+çalışır. Soruları ekip yazar: `src/api/app/content/exercises/<beceri>_<seviye>.json`, her dosyada 35 soru.
+Bir beceri, dört seviyesinin dosyası da varsa atölyede açılır. Beş becerinin
+beşi de açıktır (700 soru).
 
 | Tür | Oyuncu ne yapar | Doğru sayılan |
 |---|---|---|
@@ -260,6 +261,7 @@ Bir beceri, dört seviyesinin dosyası da varsa atölyede açılır. Şu an yaln
 | `gap` | Boşluğa uyan kelimeleri yazar | Kabul listesi ya da bütün cümle |
 | `order` | Karışık kelimeleri sıraya dizer | Kabul listesindeki dizilişler |
 | `fix` | Cümlenin işaretli kelimelerini düzeltir | Kabul listesi ya da bütün cümle |
+| `match` | 4–5 satırın her birine eşini bulur (#185) | Bütün çiftler doğruysa |
 
 **Cevap kontrolü:** büyük-küçük harf, fazla boşluk, kıvrık tırnak ve kelimelerin ucundaki noktalama
 sayılmaz; cevabın çevresindeki tırnaklar da sayılmaz. Bunun dışında cevap, kabul listesindeki metinlerden
@@ -273,24 +275,64 @@ Açıklama oyuncunun açıklama dilindedir (#133).
 
 **Turdaki sorular:** önce hiç cevaplanmamış sorular (rastgele), sonra son cevabı yanlış olanlar, en son da
 son cevabı doğru olanlar gelir; son iki grupta en eski cevap önce gelir. Seçilen 10 soru karıştırılır. Böylece
-bir beceri ve seviyenin 30 sorusu, turlar sonuna kadar cevaplanırsa üç turda tekrar etmeden biter; erken
+bir beceri ve seviyenin 35 sorusu, turlar sonuna kadar cevaplanırsa üç tur boyunca hiç tekrar etmez; erken
 bitirilen turun cevapsız soruları yeni soru sayılmaya devam eder. Seçenekler ve karışık kelimeler bir tur
 içinde hep aynı sırada durur; karışık kelimeler hiçbir zaman doğru sırada gelmez. Sıra, turun gizli bir
 rastgele değerinden çıkar; sayfanın bildiği kimliklerden hesaplanabilseydi doğru cevabı ele verirdi.
 
+**Eşleştirme (#185):** çiftler üç türdendir (`kind`): kelime ile anlamı (`meaning`), söz ile karşılığı
+(`reply`) ve cümlenin iki yarısı (`halves`). Satırlar dosyadaki sırayla, eşler turun gizli değeriyle
+karıştırılarak gönderilir; doğru sıra da rastlantıyla çıkabilir, çünkü "hiç çıkmaz" demek de ipucu olurdu.
+Sayfa cevabı, satırların sırasıyla ve aralarına ` / ` koyarak yollar; bu yüzden bir çiftin metninde `/`
+bulunamaz. Soru tek sorudur: bütün çiftler doğruysa doğru sayılır. Sonuçta (`pairs`) her çiftin doğru eşi,
+oyuncunun seçtiği ve doğru olup olmadığı döner. Her satırın tek uygun eşi olduğunu kod bilemez, bunu içerik
+okuması kontrol eder. Eşleştirmeler dosyaların sonuna eklendi (31–35): önceki 600 sorunun saklama anahtarı
+değişmedi, yani oyuncuların eski cevapları yerinde kaldı; bunu `tests/test_exercise_bank.py` korur. Bir soru
+bilerek değiştirilince oradaki `FIRST_600` da yenilenir.
+
 **Öneri:** beceri, soruları olan en öncelikli öğrenme hedefidir; seviye, oyuncunun profildeki
 seviyesidir. Oyuncu ikisini de değiştirebilir.
+
+**Sayfa (#177):** `/pages/practice.html`. Sunucunun gönderdiğini gösterir, neyin doğru olduğuna kendisi karar
+vermez; sayfanın metinleri ve küçük kuralları `src/frontend/js/components/practice.js` içindedir. Düzeltme sorusunda
+işaretli kelimelerin yerini de (`mark_start`, `mark_end`) sunucu, cevabı kontrol ettiği kuralla söyler; sayfa
+kendisi arasaydı "is"i "This"in içinde bulabilirdi. Yönerge "Change only what is wrong" der,
+çünkü eş anlamlı bir fiil de doğru cümle kurar ama sorulan o değildir. Daha önce cevaplanmış bir soruya
+yeniden gönderilen cevap sayılmaz; farklı bir cevapsa sayfa bunu ve sayılan ilk cevabı yazar.
+
+Bağlantı koparsa cevabın sunucuya ulaşıp ulaşmadığı bilinemez; sayfa da bunu söyler, cevabı saklar ve aynı
+düğmeyle yeniden göndertir. Bir istek sürerken alıştırma alanındaki hiçbir düğme çalışmaz, böylece iki yanıt aynı ekranı
+değiştirmeye çalışmaz. Kelime sıralamada birden çok doğru diziliş olabilir; oyuncunun dizilişini virgülleriyle
+birlikte (`player_sentence`) sunucu yazar. Başka sekmede başka bir oyuncu giriş yaparsa açık sayfalar onun adına yeniden yüklenir.
+
+**Geçmiş (#186):** `/pages/practice-history.html`. Biten turlar en yeniden eskiye, sayfa sayfa listelenir.
+Listedeki ve grafikteki sayılar saklanan cevaplardan sayılır: bir soru sonradan değişse de o günkü sonuç aynı
+kalır. Eski tur açıldığında değişmiş sorular gösterilmez, çünkü verilen cevap yeni soruya göre kontrol edilmedi;
+sayfa kaç sorunun eksik olduğunu yazar (`left_out`), sonucu ise oynandığı günkü sayılarla verir (`played`). Cevaplanmamış sorunun doğru cevabı burada da gönderilmez.
+Bütün açık soruları değiştiği için bitmiş sayılan tur da listededir; tarihi son cevabının tarihidir ve yeni
+tur açılınca da öyle kalır.
+
+Grafik beceri başına son 20 turun (`CHART_ROUNDS`) doğru oranını gösterir; cevapsız turun oranı olmadığı için
+o tur grafikte yoktur. Turlar farklı seviyelerde olabildiği için seviye değişen yerler işaretlidir. Grafik
+Progress'teki konuşma grafiğine karışmaz. Günler tarayıcının saat dilimiyle yazılır.
+
+**Yanlışlarımı çalış:** `POST /api/exercises/rounds` isteğinde `mistakes: true`. Turda yalnızca son cevabı yanlış
+olan sorular bulunur; 10'dan çoksa en uzun süredir bekleyenler seçilir, azsa tur kısa olur. Beceri ya da seviye
+verilmezse en çok yanlışın olduğu yer seçilir. Yanlış kalmadıysa 409 döner ve tur açılmaz.
 
 **Beceri puanına katkısı yok.** Turlar puanı, XP'yi, rozetleri, seriyi ve hikâyeyi değiştirmez. Neden: bir
 seçeneği işaretlemek ya da hazır kelimeleri dizmek, oyuncunun yapıyı kendi cümlesinde kullanabildiğinin
 kanıtı değildir. Puan seviye testinden ve konuşmalardan gelir (tekrar destesiyle aynı kural).
 
-**İçerik kuralları** (`app/content/exercise_bank.py` ve `tests/test_exercise_bank.py`): dosyada tam 30 soru ve
-her türden en az 5 soru, tekil kimlik, hiçbir cümle iki kez geçmez, seçenekler birbirinden ayrı cevaplardır,
+**İçerik kuralları** (`app/content/exercise_bank.py` ve `tests/test_exercise_bank.py`): dosyada tam 35 soru ve
+her türden en az 5 soru, tekil kimlik, hiçbir cümle ve hiçbir çift iki kez geçmez, seçenekler birbirinden ayrı cevaplardır,
 sıralama sorusunun öteki dizilişleri aynı kelimelerden oluşur ve en az bir yanlış diziliş vardır, her doğru
 cevap yazılabilir uzunluktadır, tamamlanacak metin tek cümledir. Dosyalar uygulama açılırken okunur; hata
 varsa uygulama açılmaz. Cümleler seviye testinin ve AI ölçüm setinin
 cümlelerine benzemez; yoksa atölye testin cevaplarını öğretir, ölçüm de yeni cümleleri ölçmez.
+
+Soru cümlesinde "not" başka yerde duran seçenek doğru cevapla aynı anlama gelebildiği için reddedilir. Yazan
+kişi seçeneğin gerçekten yanlış olduğunu okuyup onayladıysa onu `read_as_wrong` listesine yazar.
 
 ## Dinleyip yazma (#187)
 
@@ -379,6 +421,8 @@ kendiliğinden yeni formüle uyar.
   yazmaz, puanlar ve sayılar değişmez.
 - `GET /api/learning/review`, `POST /api/learning/review/{error_id}/answer`: tekrar destesi (#121).
 - `GET /api/learning/words`: My words; `GET /api/learning/rules`: kural kartları.
+- `GET /api/exercises/rounds?limit=&before=`, `GET /api/exercises/progress`: alıştırma geçmişi (#186).
+  Sayfa, `before` ile verilen turdan devam eder: arada biten bir tur sayfaları kaydırmaz.
 - `GET /api/exercises/options`, `POST /api/exercises/rounds`, `GET /api/exercises/rounds/{id}`,
   `POST /api/exercises/rounds/{id}/answers`, `POST /api/exercises/rounds/{id}/finish`: alıştırma atölyesi (#176).
 - `GET /api/dictation/round?level=&skip=`, `POST /api/dictation/check`,

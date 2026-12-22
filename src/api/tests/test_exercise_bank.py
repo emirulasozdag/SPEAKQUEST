@@ -1,9 +1,11 @@
 """The exercise files (#176): every exercise can be answered, and wrong content is refused."""
 
+import hashlib
 import json
 import re
 import shutil
 from difflib import SequenceMatcher
+from itertools import combinations
 
 import pytest
 from pydantic import ValidationError
@@ -14,14 +16,16 @@ from app.content.exercise_bank import (
     ChoiceExercise,
     FixExercise,
     GapExercise,
+    MatchExercise,
     OrderExercise,
+    _long_forms,
     file_name,
     load_exercises,
     public_id,
 )
 from app.content.schema import load_placement
 from app.engines.categories import SkillCategory
-from app.engines.exercises import GAP, shown_words, words_of
+from app.engines.exercises import GAP, PAIR_MARK, MatchKind, shown_words, words_of
 from app.models.player import EnglishLevel
 from tests.repo_files import repo_file
 
@@ -30,15 +34,15 @@ EXERCISES = list(BANK.by_key.values())
 TEXTS = {"explanation": "It is one thing, so use is.", "explanation_tr": "Tek bir şeydir, bu yüzden is kullanılır."}
 # Signs of Turkish: its own letters, or a word that is no English word
 TURKISH_LETTERS = set("çğışöüÇĞİŞÖÜ")
-TURKISH_WORDS = {"ile", "olur", "gelir", "demektir", "tekildir", "sonra", "ise", "da"}
+TURKISH_WORDS = {"ile", "olur", "gelir", "demektir", "tekildir", "sonra", "ise", "da", "bu"}
 FIRST_FILE = file_name(SkillCategory.PRESENT_SIMPLE, EnglishLevel.A1)
 
 
 # --- the written exercises ----------------------------------------------------------------------
 
 
-def test_present_simple_is_open_at_every_level():
-    assert SkillCategory.PRESENT_SIMPLE in BANK.skills
+def test_the_open_skills_have_every_level():
+    assert BANK.skills == list(SkillCategory)
     for skill in BANK.skills:
         assert [len(BANK.sets[skill, level]) for level in EnglishLevel] == [EXERCISES_PER_LEVEL] * len(EnglishLevel)
 
@@ -57,6 +61,12 @@ def test_every_exercise_accepts_its_answers_and_refuses_the_wrong_ones(exercise)
         assert exercise.accepts(exercise.solution)
     elif isinstance(exercise, GapExercise):
         assert exercise.accepts(exercise.solution)
+    elif isinstance(exercise, MatchExercise):
+        # Two partners the other way round are already a wrong answer, wherever they are
+        for first, second in combinations(range(len(exercise.pairs)), 2):
+            swapped = list(exercise.partners)
+            swapped[first], swapped[second] = swapped[second], swapped[first]
+            assert not exercise.accepts(PAIR_MARK.join(swapped))
     else:
         words, end = exercise.words
         assert end in ("?", ".", "!")
@@ -89,13 +99,26 @@ SHORT_FORMS |= {
 }
 # Forms that are left out on purpose. "I have not a car" is not said any more, although "I haven't a
 # car" can still be heard. A form that cannot stand where the gap is ("where they're") goes here too.
-LEFT_OUT = {("ps_a1_15", "have not")}
-# The forms with 's, which no rule can find
-WITH_S = {
-    "ps_a1_16": "where's",
-    "ps_b1_11": "the rain's stopped",
-    "ps_b1_25": "the temperature's fallen",
-    "ps_b2_12": "the mayor's approved",
+LEFT_OUT = {
+    ("ps_a1_15", "have not"),
+    # The long form has another order: "did you not tell", "are they not" (LISTED_BY_HAND)
+    ("pa_b1_13", "did not you tell"),
+    ("qf_b1_27", "are not they"),
+    # "Do you've a pen?" is not said
+    ("qf_a1_11", "do you've"),
+}
+# The forms with 's and the long forms with another order, which no rule can find
+LISTED_BY_HAND = {
+    "pa_b1_13": ("didn't you tell", "did you not tell"),
+    "qf_b1_27": ("aren't they", "are they not"),
+    "ps_a1_16": ("where's", "where is"),
+    "ps_b1_11": ("the rain's stopped", "the rain has stopped"),
+    "ps_b1_25": ("the temperature's fallen", "the temperature has fallen"),
+    "ps_b2_12": ("the mayor's approved", "the mayor has approved"),
+    "qf_a2_12": ("what's he going to do", "what is he going to do"),
+    "qf_b1_10": ("she's living", "she is living"),
+    "qf_b2_16": ("who's written", "who has written"),
+    "qf_b2_25": ("he's hiding", "he is hiding"),
 }
 
 
@@ -126,14 +149,24 @@ def test_every_written_answer_is_listed_in_its_short_and_its_long_form():
     assert missing == LEFT_OUT
 
 
-def test_the_forms_with_s_stay_listed():
+def test_the_forms_no_rule_can_find_stay_listed():
     by_id = {exercise.id: exercise for exercise in EXERCISES}
-    assert [name for name, form in WITH_S.items() if not by_id[name].accepts(form)] == []
+    assert [(name, form) for name, forms in LISTED_BY_HAND.items() for form in forms if not by_id[name].accepts(form)] == []
 
 
 def test_a_form_that_is_there_twice_is_changed_one_by_one():
     assert with_form("i am here and i am", "i am", "i'm") == {"i'm here and i am", "i am here and i'm"}
     assert long_form("I'm here and I'm happy, can't you see?") == "i am here and i am happy cannot you see"
+
+
+def test_a_word_with_two_short_forms_is_written_out():
+    assert "should not have" in _long_forms("shouldn't've")
+    assert {"i would have", "i had have", "i'd have"} <= _long_forms("I'd've")
+    assert "can not have" in _long_forms("can't've")
+    with pytest.raises(ValueError, match="too many short forms"):
+        _long_forms("a" + "'s" * 29)
+    # An ordinary option is far from the limit
+    assert len(_long_forms("It's Mia's sister's")) == 27
 
 
 def is_turkish(text: str) -> bool:
@@ -157,10 +190,53 @@ def test_ordering_words_written_with_a_capital_are_marked():
 
 
 def test_the_ids_name_the_file():
-    prefixes = {SkillCategory.PRESENT_SIMPLE: "ps"}
+    prefixes = {
+        SkillCategory.PRESENT_SIMPLE: "ps",
+        SkillCategory.PAST_SIMPLE: "pa",
+        SkillCategory.QUESTION_FORMATION: "qf",
+        SkillCategory.PREPOSITIONS: "pr",
+        SkillCategory.VOCABULARY_USAGE: "vu",
+    }
     for (skill, level), exercises in BANK.sets.items():
         expected = [f"{prefixes[skill]}_{level.lower()}_{number:02d}" for number in range(1, len(exercises) + 1)]
         assert [exercise.id for exercise in exercises] == expected
+
+
+# The questions there were before the matching ones (#185): their keys, put together. Rounds and
+# answers of the players are stored with these keys, so this only changes when a question does
+FIRST_600 = "97356e4cce7b879d"
+
+
+def test_the_matching_exercises_leave_the_stored_answers_alone():
+    keys = [exercise.key for exercise in EXERCISES if not isinstance(exercise, MatchExercise)]
+    assert len(keys) == 600
+    assert hashlib.sha256("\n".join(sorted(keys)).encode()).hexdigest()[:16] == FIRST_600
+
+
+def test_every_skill_and_level_has_five_matching_exercises_at_the_end():
+    for exercises in BANK.sets.values():
+        assert [isinstance(exercise, MatchExercise) for exercise in exercises] == [False] * 30 + [True] * 5
+
+
+def test_the_words_of_a_kind_of_pair_are_written_alike():
+    """A reply that ends with a full stop next to one without it would stand out."""
+    for exercise in EXERCISES:
+        if not isinstance(exercise, MatchExercise):
+            continue
+        if exercise.kind == MatchKind.HALVES:
+            # The first half is no sentence yet; the second one ends it
+            assert all(text[-1] in ".?!" for text in exercise.partners), exercise.id
+            assert not any(text[-1] in ".?!" for text in exercise.items), exercise.id
+        elif exercise.kind == MatchKind.REPLY:
+            assert all(text[-1] in ".?!" for text in (*exercise.items, *exercise.partners)), exercise.id
+        else:
+            assert len({text[-1] in ".?!" for text in exercise.partners}) == 1, exercise.id
+
+
+def test_the_pairs_of_one_exercise_do_not_come_back_in_another():
+    """Somebody who has read the result of one would only have to remember it."""
+    pairs = [" ".join(words_of(text)) for exercise in EXERCISES if isinstance(exercise, MatchExercise) for text in exercise.sentences]
+    assert len(set(pairs)) == len(pairs) > 400
 
 
 def too_close(sentence: str, others: list[str]) -> list[str]:
@@ -207,8 +283,55 @@ def fix(**changes):
     return FixExercise(**(values | TEXTS | changes))
 
 
+PAIRS = [("near", "not far"), ("under", "below"), ("behind", "at the back of"), ("on", "touching the top of")]
+
+
+# Zero width space, soft hyphen, grapheme joiner, variation selector, Hangul filler, blank Braille
+UNSEEN = "\u200b\u00ad\u034f\ufe0f\u3164\u2800"
+
+
+def match(pairs=PAIRS, **changes):
+    values = {"id": "x", "type": "match", "kind": "meaning", "pairs": [{"item": a, "partner": b} for a, b in pairs]}
+    return MatchExercise(**(values | TEXTS | changes))
+
+
+def test_a_pair_can_have_accents_and_typed_quotes():
+    pairs = [("café", "it’s a place for a coffee – and a cake"), ("£5", "five pounds…"), *PAIRS[:2]]
+    assert match(pairs).partners[0] == pairs[0][1]
+
+
 def test_the_examples_themselves_are_right():
-    assert choice() and gap() and order() and fix()
+    assert choice() and gap() and order() and fix() and match()
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"pairs": PAIRS[:3]}, "at least 4"),
+        ({"pairs": [*PAIRS, ("in", "inside"), ("up", "to the top")]}, "at most 5"),
+        ({"pairs": [*PAIRS, ("in", " ")]}, "at least 1 character"),
+        ({"pairs": [*PAIRS, ("...", "inside")]}, "empty"),
+        ({"pairs": [*PAIRS, ("in", "?!")]}, "empty"),
+        ({"pairs": [*PAIRS, ("in", "Not far.")]}, "duplicate"),
+        ({"pairs": [*PAIRS, ("Near", "inside")]}, "duplicate"),
+        ({"pairs": [*PAIRS, ("in", "inside / within")]}, "cannot have"),
+        ({"pairs": [("near", "n" * 60), ("under", "u" * 60), ("behind", "b" * 60), ("on", "o" * 60)]}, "too long"),
+        ({"kind": "colour"}, "kind"),
+        # Copied from a page: it looks the same as "not far", or like nothing at all
+        *(({"pairs": [*PAIRS, ("in", f"not far{mark}")]}, "not plain") for mark in UNSEEN),
+        *(({"pairs": [*PAIRS, (f"ne{mark}ar", "inside")]}, "not plain") for mark in UNSEEN),
+        *(({"pairs": [*PAIRS, ("in", mark)]}, "not plain|empty") for mark in UNSEEN),
+    ],
+)
+def test_a_wrong_matching_exercise_is_refused(changes, message):
+    with pytest.raises(ValidationError, match=message):
+        match(**changes)
+
+
+def test_a_changed_pair_is_a_new_exercise():
+    changed = match([("near", "close to"), *PAIRS[1:]])
+    assert len({match().key, changed.key, match(PAIRS[::-1]).key, match(kind="reply").key}) == 4
+    assert match(explanation="Near and under say where something is.").key == match().key
 
 
 @pytest.mark.parametrize(
@@ -222,6 +345,14 @@ def test_the_examples_themselves_are_right():
         (choice, {"answer": "..."}, "empty"),
         (choice, {"answer": "isn't", "distractors": ["is not", "are"]}, "mean the same"),
         (choice, {"answer": "can't", "distractors": ["cannot", "are"]}, "mean the same"),
+        (choice, {"answer": "shan't be", "distractors": ["shall not be", "are"]}, "mean the same"),
+        (choice, {"answer": "shouldn't've been", "distractors": ["should not have been", "are"]}, "mean the same"),
+        (choice, {"sentence": "___ late.", "answer": "I'd've been", "distractors": ["I would have been", "I"]}, "mean the same"),
+        (choice, {"sentence": "Why ___ me?", "answer": "didn't you tell", "distractors": ["did you not tell", "you tell"]}, "mean the same"),
+        (choice, {"sentence": "___ ready?", "answer": "Aren't they", "distractors": ["Are they not", "They are"]}, "mean the same"),
+        (choice, {"sentence": "___ help?", "answer": "Can't my brother", "distractors": ["Can my brother not", "Can my"]}, "mean the same"),
+        (choice, {"answer": "is" + "'s" * 20, "distractors": ["are", "be"]}, "too many short forms"),
+        (choice, {"answer": "is a's b's c's d's e's", "distractors": ["are", "be"]}, "too many short forms"),
         (choice, {"sentence": "___ here.", "answer": "Mia is", "distractors": ["Mia's", "Mia are"]}, "mean the same"),
         (choice, {"sentence": "___ been here.", "answer": "Mia's", "distractors": ["Mia has", "Mia"]}, "mean the same"),
         (choice, {"answer": "'is'"}, "a quote"),
@@ -282,6 +413,46 @@ def test_a_changed_question_is_a_new_exercise_and_a_better_explanation_is_not():
     assert len({old.key, *(gap(**{field: value}).key for field, value in changes.items())}) == 5
 
 
+@pytest.mark.parametrize(
+    ("answer", "same"),
+    [
+        ("didn't you call", "did you not call"),
+        ("didn't both teams play", "did both teams not play"),
+        ("didn't Tom's brother come", "did Tom's brother not come"),
+        ("didn't two students come", "did two students not come"),
+        ("didn't the people next door come", "did the people next door not come"),
+        ("didn't his arrive", "did his not arrive"),
+        ("didn't this happen", "did this not happen"),
+    ],
+)
+def test_a_question_with_not_in_another_place_is_no_wrong_option(answer, same):
+    with pytest.raises(ValidationError, match="can mean the same"):
+        choice(sentence="Why ___ yesterday?", answer=answer, distractors=[same, "did"])
+
+
+@pytest.mark.parametrize(
+    ("answer", "wrong"),
+    [
+        ("didn't you call", "did you call not"),
+        ("didn't this happen", "did this happen not"),
+        ("didn't you try to call", "did you try not to call"),
+    ],
+)
+def test_a_wrong_place_for_not_is_practised_only_when_somebody_has_read_it(answer, wrong):
+    exercise = {"sentence": "Why ___ yesterday?", "answer": answer, "distractors": [wrong, "did"]}
+    with pytest.raises(ValidationError, match="can mean the same"):
+        choice(**exercise)
+    assert choice(**exercise, read_as_wrong=[wrong]).options == [answer, wrong, "did"]
+
+
+def test_reading_an_option_excuses_nothing_else():
+    exercise = {"sentence": "Why ___ late?", "answer": "is Mia not", "distractors": ["Mia's not", "Mia is not"]}
+    with pytest.raises(ValidationError, match="can mean the same"):
+        choice(**exercise, read_as_wrong=["Mia's not", "Mia is not"])
+    with pytest.raises(ValidationError, match="no wrong option"):
+        choice(read_as_wrong=["is"])
+
+
 def test_the_same_question_with_its_answers_the_other_way_round_is_refused(folder):
     def twice(exercises):
         exercises[8:10] = [
@@ -313,7 +484,7 @@ def test_a_skill_needs_a_file_for_every_level(folder):
 
 def test_a_file_needs_exactly_its_number_of_exercises(folder):
     rewrite(folder, lambda exercises: exercises.pop())
-    with pytest.raises(ValueError, match="has 29 exercises"):
+    with pytest.raises(ValueError, match="has 34 exercises"):
         load_exercises(folder)
 
 

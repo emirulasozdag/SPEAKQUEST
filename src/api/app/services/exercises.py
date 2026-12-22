@@ -7,6 +7,9 @@ Rules (engines/exercises.py):
   the stored result back and changes nothing;
 - the right answer leaves the server only together with the result of the player's own answer;
 - nothing here touches skill scores, XP, badges, trust or the story.
+
+The history (#186) reads the stored rounds back. Its numbers come from the stored answers, so they
+stay as they were when a question is changed or taken out later.
 """
 
 import random
@@ -16,18 +19,29 @@ from functools import lru_cache
 from typing import Literal
 
 from psycopg.errors import UniqueViolation
-from sqlalchemy import func, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.content.exercise_bank import Exercise, ExerciseBank, load_exercises
 from app.engines.categories import SkillCategory
-from app.engines.exercises import ANSWER_MAX_CHARS, LastAnswer, clean_answer, is_readable, pick_round
+from app.engines.exercises import (
+    ANSWER_MAX_CHARS,
+    LastAnswer,
+    clean_answer,
+    is_readable,
+    pick_mistakes,
+    pick_round,
+)
 from app.models.exercise import ExerciseAnswer, ExerciseRound, RoundStatus
 from app.models.player import EnglishLevel, ExplanationLanguage, PlayerProfile
 from app.services.learning import get_learning_targets
 from app.services.locks import lock_player
 from app.services.players import get_profile
+
+
+# Rounds of one skill in its chart: the latest ones, as many as can be told apart on a phone
+CHART_ROUNDS = 20
 
 
 class RoundNotFoundError(Exception):
@@ -40,7 +54,15 @@ class ExerciseRefusedError(Exception):
     def __init__(
         self,
         reason: Literal[
-            "no_character", "not_open", "another_round", "finished", "not_in_round", "empty", "too_long", "unreadable"
+            "no_character",
+            "not_open",
+            "no_mistakes",
+            "another_round",
+            "finished",
+            "not_in_round",
+            "empty",
+            "too_long",
+            "unreadable",
         ],
         message: str,
     ) -> None:
@@ -92,6 +114,8 @@ class RoundView:
     round: ExerciseRound
     items: tuple[RoundItem, ...]
     explanation_language: ExplanationLanguage
+    # Every stored answer, also to the questions that are not in `items` any more
+    answers: tuple[ExerciseAnswer, ...]
 
     @property
     def status(self) -> RoundStatus:
@@ -99,11 +123,48 @@ class RoundView:
         taken out after the round began, so no answer will ever come to end it."""
         return RoundStatus(self.round.status) if self._has_open_items() else RoundStatus.FINISHED
 
+    @property
+    def finished_at(self) -> datetime | None:
+        """None while it is open. A round that is over because its open questions are gone ended with
+        its last answer: the day must not change when the next round starts."""
+        if self.round.finished_at is not None or self.status == RoundStatus.ACTIVE:
+            return self.round.finished_at
+        return max((answer.answered_at for answer in self.answers), default=self.round.started_at)
+
     def _has_open_items(self) -> bool:
         return any(item.answer is None for item in self.items)
 
+    @property
+    def left_out(self) -> int:
+        """The questions that were changed or taken out since, and are not in `items`."""
+        return len(self.round.exercise_ids) - len(self.items)
+
     def item(self, exercise_id: str) -> RoundItem | None:
         return next((item for item in self.items if item.exercise.id == exercise_id), None)
+
+
+@dataclass(frozen=True)
+class FinishedRound:
+    """A finished round in the history, counted from its stored answers."""
+
+    id: int
+    category: SkillCategory
+    level: EnglishLevel
+    total: int
+    answered: int
+    correct: int
+    finished_at: datetime
+
+
+@dataclass(frozen=True)
+class History:
+    """One page of the finished rounds."""
+
+    rounds: tuple[FinishedRound, ...]
+    # Every finished round of the player
+    total: int
+    # Those that come after this page
+    older: int
 
 
 def get_options(db: Session, user_id: int) -> ExerciseOptions | None:
@@ -126,9 +187,14 @@ def get_options(db: Session, user_id: int) -> ExerciseOptions | None:
 
 
 def start_round(
-    db: Session, user_id: int, category: SkillCategory | None = None, level: EnglishLevel | None = None
+    db: Session,
+    user_id: int,
+    category: SkillCategory | None = None,
+    level: EnglishLevel | None = None,
+    mistakes: bool = False,
 ) -> RoundView:
-    """Open a round; without a skill or level, the suggested one."""
+    """Open a round; without a skill or level, the suggested one. With `mistakes` it has only
+    exercises whose latest answer was wrong; without a skill or level, from where most of them are."""
     lock_player(db, user_id)
     profile = get_profile(db, user_id)
     if profile is None:
@@ -136,15 +202,16 @@ def start_round(
     if (active := _active_round(db, user_id)) is not None:
         if active.status == RoundStatus.ACTIVE:
             raise _another_round()
-        _finish(active.round)
+        _finish(active)
         db.flush()
-    suggested_category, suggested_level = _suggestion(db, profile)
-    chosen = (category or suggested_category, level or suggested_level)
-    exercises = exercise_bank().sets.get(chosen)
-    if exercises is None:
-        raise ExerciseRefusedError("not_open", "There are no exercises for this skill yet.")
-
-    picked = pick_round([exercise_bank().keys[exercise.id] for exercise in exercises], _last_answers(db, user_id), random.Random())
+    if mistakes:
+        chosen, picked = _mistakes(_last_answers(db, user_id), category, level)
+    else:
+        suggested_category, suggested_level = _suggestion(db, profile)
+        chosen = (category or suggested_category, level or suggested_level)
+        if chosen not in exercise_bank().sets:
+            raise ExerciseRefusedError("not_open", "There are no exercises for this skill yet.")
+        picked = pick_round(_keys(*chosen), _last_answers(db, user_id), random.Random())
     row = ExerciseRound(
         user_id=user_id,
         category=chosen[0].value,
@@ -191,6 +258,7 @@ def get_round(db: Session, user_id: int, round_id: int) -> RoundView:
         round=row,
         items=tuple(RoundItem(by_key[key], answers.get(key)) for key in row.exercise_ids if key in by_key),
         explanation_language=ExplanationLanguage(profile.explanation_language if profile else ExplanationLanguage.TR),
+        answers=tuple(answers.values()),
     )
 
 
@@ -226,7 +294,7 @@ def answer_exercise(db: Session, user_id: int, round_id: int, exercise_id: str, 
         )
     )
     if all(other.answer is not None for other in view.items if other is not item):
-        _finish(row)
+        _finish(view)
     try:
         db.flush()
         # Read back, so the round looks the same here and when it is opened again later
@@ -248,16 +316,95 @@ def finish_round(db: Session, user_id: int, round_id: int) -> RoundView:
     lock_player(db, user_id)
     view = get_round(db, user_id, round_id)
     if view.round.status == RoundStatus.ACTIVE:
-        _finish(view.round)
+        _finish(view)
         db.flush()
         view = get_round(db, user_id, round_id)
     db.commit()
     return view
 
 
-def _finish(row: ExerciseRound) -> None:
-    row.status = RoundStatus.FINISHED
-    row.finished_at = datetime.now(timezone.utc)
+def get_history(db: Session, user_id: int, limit: int, before: int | None = None) -> History:
+    """The player's finished rounds, the newest first. A page goes on after the round `before`: rounds
+    finished in the meantime do not move it, as an offset would."""
+    finished = _finished_rounds(db, user_id).subquery()
+    # Counted by the query that reads the rows: a round that ends between two queries would be in only one
+    counted = select(
+        finished,
+        func.row_number().over(order_by=finished.c.id.desc()).label("place"),
+        func.count().over().label("total"),
+    ).subquery()
+    page = select(counted).order_by(counted.c.id.desc()).limit(limit)
+    rows = db.execute(page if before is None else page.where(counted.c.id < before)).all()
+    if not rows:
+        total = 0 if before is None else db.scalar(select(func.count()).select_from(finished))
+        return History((), total, 0)
+    return History(tuple(_finished_round(row) for row in rows), rows[-1].total, rows[-1].total - rows[-1].place)
+
+
+def get_progress(db: Session, user_id: int) -> dict[SkillCategory, list[FinishedRound]]:
+    """The latest rounds of each skill that have an answer, the oldest first: the points of its chart."""
+    finished = _finished_rounds(db, user_id).subquery()
+    newest = func.row_number().over(partition_by=finished.c.category, order_by=finished.c.id.desc())
+    ranked = select(finished, newest.label("place")).where(finished.c.answered > 0).subquery()
+    rows = db.execute(select(ranked).where(ranked.c.place <= CHART_ROUNDS).order_by(ranked.c.id)).all()
+    points: dict[SkillCategory, list[FinishedRound]] = {skill: [] for skill in SkillCategory}
+    for row in rows:
+        points[SkillCategory(row.category)].append(_finished_round(row))
+    return points
+
+
+def _finished_rounds(db: Session, user_id: int):
+    """The query for the player's finished rounds with their counts."""
+    answers = (
+        select(
+            ExerciseAnswer.round_id,
+            func.count().label("answered"),
+            func.sum(case((ExerciseAnswer.correct, 1), else_=0)).label("correct"),
+            func.max(ExerciseAnswer.answered_at).label("last_answer_at"),
+        )
+        .where(ExerciseAnswer.user_id == user_id)
+        .group_by(ExerciseAnswer.round_id)
+        .subquery()
+    )
+    # Over because its open questions are gone, and only stored as finished when the next one starts
+    active = _active_round(db, user_id)
+    over = active.round.id if active and active.status == RoundStatus.FINISHED else None
+    return (
+        select(
+            ExerciseRound.id,
+            ExerciseRound.category,
+            ExerciseRound.level,
+            ExerciseRound.exercise_ids,
+            func.coalesce(answers.c.answered, 0).label("answered"),
+            func.coalesce(answers.c.correct, 0).label("correct"),
+            func.coalesce(ExerciseRound.finished_at, answers.c.last_answer_at, ExerciseRound.started_at).label(
+                "finished_at"
+            ),
+        )
+        .outerjoin(answers, answers.c.round_id == ExerciseRound.id)
+        .where(
+            ExerciseRound.user_id == user_id,
+            or_(ExerciseRound.status == RoundStatus.FINISHED, ExerciseRound.id == over),
+        )
+    )
+
+
+def _finished_round(row) -> FinishedRound:
+    return FinishedRound(
+        id=row.id,
+        category=SkillCategory(row.category),
+        level=EnglishLevel(row.level),
+        total=len(row.exercise_ids),
+        answered=row.answered,
+        correct=row.correct,
+        finished_at=row.finished_at,
+    )
+
+
+def _finish(view: RoundView) -> None:
+    ended_at = view.finished_at or datetime.now(timezone.utc)
+    view.round.status = RoundStatus.FINISHED
+    view.round.finished_at = ended_at
 
 
 def _another_round() -> ExerciseRefusedError:
@@ -272,11 +419,33 @@ def _suggestion(db: Session, profile: PlayerProfile) -> tuple[SkillCategory, Eng
     return next(target.category for target in targets if target.category in open_skills), level
 
 
+def _keys(skill: SkillCategory, level: EnglishLevel) -> list[str]:
+    """What the exercises of this skill at this level are stored with."""
+    return [exercise_bank().keys[exercise.id] for exercise in exercise_bank().sets[skill, level]]
+
+
 def _level_status(skill: SkillCategory, level: EnglishLevel, last: dict[str, LastAnswer]) -> LevelStatus:
-    exercises = exercise_bank().sets[skill, level]
-    keys = [exercise_bank().keys[exercise.id] for exercise in exercises]
+    keys = _keys(skill, level)
     answers = [last[key] for key in keys if key in last]
-    return LevelStatus(level, len(exercises), len(answers), sum(answer.correct for answer in answers))
+    return LevelStatus(level, len(keys), len(answers), sum(answer.correct for answer in answers))
+
+
+def _mistakes(
+    last: dict[str, LastAnswer], category: SkillCategory | None, level: EnglishLevel | None
+) -> tuple[tuple[SkillCategory, EnglishLevel], list[str]]:
+    """The skill and level with the most exercises answered wrong last time, and those exercises. A
+    skill or level that is given is kept to."""
+    wrong = {
+        (skill, at): sum(1 for key in _keys(skill, at) if key in last and not last[key].correct)
+        for skill in exercise_bank().skills
+        for at in EnglishLevel
+        if category in (None, skill) and level in (None, at)
+    }
+    # The first one when two have as many
+    chosen = max(wrong, key=wrong.get, default=None)
+    if chosen is None or not wrong[chosen]:
+        raise ExerciseRefusedError("no_mistakes", "You have no mistakes left to practise here. Well done!")
+    return chosen, pick_mistakes(_keys(*chosen), last, random.Random())
 
 
 def _last_answers(db: Session, user_id: int) -> dict[str, LastAnswer]:

@@ -1,0 +1,333 @@
+[
+  {
+    "id": "qf_a1_01",
+    "type": "choice",
+    "sentence": "___ is your name?",
+    "answer": "What",
+    "distractors": ["Who", "When", "Why"],
+    "explanation": "To ask for a name, use what: What is your name?",
+    "explanation_tr": "İsim sormak için what kullanılır: What is your name?"
+  },
+  {
+    "id": "qf_a1_02",
+    "type": "choice",
+    "sentence": "___ do you live: in London or in Leeds?",
+    "answer": "Where",
+    "distractors": ["Who", "What", "When"],
+    "explanation": "London and Leeds are cities. To ask about a place, use where.",
+    "explanation_tr": "London ve Leeds birer şehirdir. Yer sormak için where kullanılır."
+  },
+  {
+    "id": "qf_a1_03",
+    "type": "choice",
+    "sentence": "___ Mia a student?",
+    "answer": "Is",
+    "distractors": ["Does", "Are", "Do"],
+    "explanation": "Student is a noun, so the question needs be. With Mia it is \"is\".",
+    "explanation_tr": "Student bir isimdir, bu yüzden soruda be gerekir. Mia ile \"is\" olur."
+  },
+  {
+    "id": "qf_a1_04",
+    "type": "choice",
+    "sentence": "___ you speak Turkish?",
+    "answer": "Do",
+    "distractors": ["Are", "Does", "Is"],
+    "explanation": "Speak is the main verb here, so this question needs do before you: Do you speak Turkish?",
+    "explanation_tr": "Burada ana fiil speak'tir, bu yüzden bu soruda you'dan önce do gelir: Do you speak Turkish?"
+  },
+  {
+    "id": "qf_a1_05",
+    "type": "choice",
+    "sentence": "___ old is your brother?",
+    "answer": "How",
+    "distractors": ["What", "Who", "Where"],
+    "explanation": "To ask about age, say \"how old\".",
+    "explanation_tr": "Yaş sormak için \"how old\" denir."
+  },
+  {
+    "id": "qf_a1_06",
+    "type": "choice",
+    "sentence": "What time ___ it?",
+    "answer": "is",
+    "distractors": ["does", "are", "do"],
+    "explanation": "To ask the time, say \"What time is it?\"",
+    "explanation_tr": "Saati sormak için \"What time is it?\" denir."
+  },
+  {
+    "id": "qf_a1_07",
+    "type": "choice",
+    "sentence": "___ Alex like football?",
+    "answer": "Does",
+    "distractors": ["Do", "Is", "Are"],
+    "explanation": "Alex is one person and like is a verb, so start with does.",
+    "explanation_tr": "Alex tek kişidir ve like bir fiildir, bu yüzden soru does ile başlar."
+  },
+  {
+    "id": "qf_a1_08",
+    "type": "choice",
+    "sentence": "Where ___ you from?",
+    "answer": "are",
+    "distractors": ["do", "is", "does"],
+    "explanation": "There is no other verb here, so use be. With you it is \"are\".",
+    "explanation_tr": "Burada başka fiil yoktur, bu yüzden be kullanılır. You ile \"are\" olur."
+  },
+  {
+    "id": "qf_a1_09",
+    "type": "gap",
+    "sentence": "___ hungry now?",
+    "hint": "(you / be)",
+    "answer": "Are you",
+    "explanation": "In a question, be comes before you: are you.",
+    "explanation_tr": "Soruda be, you'dan önce gelir: are you."
+  },
+  {
+    "id": "qf_a1_10",
+    "type": "gap",
+    "sentence": "___ at the café every day?",
+    "hint": "(she / work, Present Simple)",
+    "answer": "Does she work",
+    "explanation": "For what she does every day, ask with does + she + work. Work has no -s here.",
+    "explanation_tr": "Her gün yaptığı iş does + she + work ile sorulur. Burada work -s almaz."
+  },
+  {
+    "id": "qf_a1_11",
+    "type": "gap",
+    "sentence": "___ a car now?",
+    "hint": "(you / have)",
+    "answer": "Do you have",
+    "also": ["Have you got", "Have you"],
+    "explanation": "\"Do you have\" and \"have you got\" are the usual questions. \"Have you a car\" is right too, but you hear it less.",
+    "explanation_tr": "Yaygın sorular \"do you have\" ve \"have you got\" biçimleridir. \"Have you a car\" da doğrudur ama daha az duyulur."
+  },
+  {
+    "id": "qf_a1_12",
+    "type": "gap",
+    "sentence": "___ today?",
+    "hint": "(how / you / be)",
+    "answer": "How are you",
+    "also": ["How're you"],
+    "explanation": "In a question, be comes before you: How are you?",
+    "explanation_tr": "Soruda be, you'dan önce gelir: How are you?"
+  },
+  {
+    "id": "qf_a1_13",
+    "type": "gap",
+    "sentence": "___ help me, please?",
+    "hint": "(can / you)",
+    "answer": "Can you",
+    "also": ["Could you"],
+    "explanation": "Can comes before you, and there is no do. \"Could you\" is right too and more polite.",
+    "explanation_tr": "Can, you'dan önce gelir ve do kullanılmaz. \"Could you\" da doğrudur ve daha kibardır."
+  },
+  {
+    "id": "qf_a1_14",
+    "type": "gap",
+    "sentence": "Excuse me, where ___ the toilets?",
+    "hint": "(be)",
+    "answer": "are",
+    "explanation": "\"The toilets\" is plural, so ask with \"are\".",
+    "explanation_tr": "\"The toilets\" çoğuldur, bu yüzden \"are\" ile sorulur."
+  },
+  {
+    "id": "qf_a1_15",
+    "type": "gap",
+    "sentence": "What ___ for breakfast every day?",
+    "hint": "(they / eat, Present Simple)",
+    "answer": "do they eat",
+    "explanation": "After what, the order is do + they + eat.",
+    "explanation_tr": "What'tan sonra sıra do + they + eat olur."
+  },
+  {
+    "id": "qf_a1_16",
+    "type": "gap",
+    "sentence": "When ___ home yesterday?",
+    "hint": "(he / come)",
+    "answer": "did he come",
+    "explanation": "Yesterday is the day before today, so ask with did. Come does not change: did he come.",
+    "explanation_tr": "Yesterday \"dün\" demektir, bu yüzden did ile sorulur. Come değişmez: did he come."
+  },
+  {
+    "id": "qf_a1_17",
+    "type": "order",
+    "answer": "What is your favourite colour?",
+    "explanation": "The order is: What + is + your favourite colour. Favourite comes before colour.",
+    "explanation_tr": "Sıra şöyledir: What + is + your favourite colour. Favourite, colour'dan önce gelir."
+  },
+  {
+    "id": "qf_a1_18",
+    "type": "order",
+    "answer": "When does the bank open?",
+    "explanation": "The order is: When + does + the bank + open.",
+    "explanation_tr": "Sıra şöyledir: When + does + the bank + open; soru kelimesi başta durur."
+  },
+  {
+    "id": "qf_a1_19",
+    "type": "order",
+    "answer": "How do you spell your name?",
+    "explanation": "The order is: How + do + you + spell + your name.",
+    "explanation_tr": "Sıra şöyledir: How + do + you + spell + your name; fiil you'dan sonra gelir."
+  },
+  {
+    "id": "qf_a1_20",
+    "type": "order",
+    "answer": "How many children do they have?",
+    "explanation": "How many and children stay together. Then comes do + they + have.",
+    "explanation_tr": "How many ile children yan yana durur. Sonra do + they + have gelir."
+  },
+  {
+    "id": "qf_a1_21",
+    "type": "order",
+    "answer": "Who is your English teacher?",
+    "explanation": "The order is: Who + is + person. English comes before teacher.",
+    "explanation_tr": "Sıra şöyledir: Who + is + kişi. English, teacher'dan önce gelir."
+  },
+  {
+    "id": "qf_a1_22",
+    "type": "order",
+    "answer": "What do you do on Sundays?",
+    "also": ["On Sundays what do you do?"],
+    "explanation": "The first do makes the question. The second do is the main verb.",
+    "explanation_tr": "İlk do soruyu kurar. İkinci do ana fiildir."
+  },
+  {
+    "id": "qf_a1_23",
+    "type": "order",
+    "answer": "Why are you late today?",
+    "also": ["Today why are you late?"],
+    "explanation": "After why, are comes before you.",
+    "explanation_tr": "Why'dan sonra are, you'dan önce gelir."
+  },
+  {
+    "id": "qf_a1_24",
+    "type": "fix",
+    "sentence": "Where you live now?",
+    "mistake": "you live",
+    "answer": "do you live",
+    "explanation": "Live is the main verb here, so this question needs do before you: Where do you live now?",
+    "explanation_tr": "Burada ana fiil live'dır, bu yüzden bu soruda you'dan önce do gerekir: Where do you live now?"
+  },
+  {
+    "id": "qf_a1_25",
+    "type": "fix",
+    "sentence": "Do she like pizza these days?",
+    "mistake": "Do",
+    "answer": "Does",
+    "explanation": "With she, this question starts with does, not do.",
+    "explanation_tr": "She ile bu soru do ile değil does ile başlar."
+  },
+  {
+    "id": "qf_a1_26",
+    "type": "fix",
+    "sentence": "How old you are?",
+    "mistake": "you are",
+    "answer": "are you",
+    "explanation": "In a question, are comes before you.",
+    "explanation_tr": "Soruda are, you'dan önce gelir."
+  },
+  {
+    "id": "qf_a1_27",
+    "type": "fix",
+    "sentence": "Can you to swim?",
+    "mistake": "to swim",
+    "answer": "swim",
+    "explanation": "After can, the verb has no \"to\".",
+    "explanation_tr": "Can'den sonra fiil \"to\" almaz."
+  },
+  {
+    "id": "qf_a1_28",
+    "type": "fix",
+    "sentence": "What means this message?",
+    "mistake": "means this message",
+    "answer": "does this message mean",
+    "explanation": "Mean is a verb, so ask with does: does + this message + mean.",
+    "explanation_tr": "Mean bir fiildir, bu yüzden does ile sorulur: does + this message + mean."
+  },
+  {
+    "id": "qf_a1_29",
+    "type": "fix",
+    "sentence": "Where is my shoes now?",
+    "mistake": "is",
+    "answer": "are",
+    "explanation": "\"My shoes\" is plural, so ask with \"are\", not \"is\".",
+    "explanation_tr": "\"My shoes\" çoğuldur, bu yüzden \"is\" değil \"are\" ile sorulur."
+  },
+  {
+    "id": "qf_a1_30",
+    "type": "fix",
+    "sentence": "Do you can open the window?",
+    "mistake": "Do you can",
+    "answer": "Can you",
+    "explanation": "Can comes before you, and there is no do.",
+    "explanation_tr": "Can, you'dan önce gelir ve do kullanılmaz: Can you open the window?"
+  },
+  {
+    "id": "qf_a1_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "What is", "partner": "your job?" },
+      { "item": "How old are", "partner": "your children?" },
+      { "item": "Where do", "partner": "you live?" },
+      { "item": "How many brothers", "partner": "do you have?" },
+      { "item": "What time does", "partner": "the lesson end?" }
+    ],
+    "explanation": "In these questions is, are, do or does comes before the subject: Where do you live? What time does the lesson end?",
+    "explanation_tr": "Bu sorularda is, are, do ya da does özneden önce gelir: Where do you live? What time does the lesson end?"
+  },
+  {
+    "id": "qf_a1_32",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Who is that woman?", "partner": "She's my aunt." },
+      { "item": "What is in the bag?", "partner": "Apples and bread." },
+      { "item": "Where is my pen?", "partner": "On the table." },
+      { "item": "When is your birthday?", "partner": "In March." },
+      { "item": "How are you?", "partner": "Fine, thanks." }
+    ],
+    "explanation": "Who asks about a person, what about a thing, where about a place and when about a time. How are you? asks how somebody feels.",
+    "explanation_tr": "Who ile kişi, what ile bir şey, where ile yer, when ile zaman sorulur. How are you? \"Nasılsın?\" demektir."
+  },
+  {
+    "id": "qf_a1_33",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Can you swim?", "partner": "Yes, I can." },
+      { "item": "Is this your coat?", "partner": "No, it isn't." },
+      { "item": "Do you know Rosa?", "partner": "Yes, I do." },
+      { "item": "Have you got a pen?", "partner": "No, I haven't." },
+      { "item": "Are they your friends?", "partner": "Yes, they are." }
+    ],
+    "explanation": "The first word of the question comes back in the short answer: can, is, do, have, are.",
+    "explanation_tr": "Sorunun ilk kelimesi kısa cevapta yeniden gelir: can, is, do, have, are."
+  },
+  {
+    "id": "qf_a1_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Can I", "partner": "sit next to you?" },
+      { "item": "Are you", "partner": "hungry?" },
+      { "item": "Do you", "partner": "like this song?" },
+      { "item": "Is there", "partner": "a bank near here?" },
+      { "item": "How much", "partner": "is it?" }
+    ],
+    "explanation": "In Can I sit …? and Do you like …? the verbs sit and like come after I and you. In Are you hungry? there is only one verb, and are comes before you.",
+    "explanation_tr": "Can I sit …? ve Do you like …? sorularında sit ve like, I ve you'dan sonra gelir. Are you hungry? sorusunda ise tek fiil vardır ve are, you'dan önce gelir."
+  },
+  {
+    "id": "qf_a1_35",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "who", "partner": "asks about a person" },
+      { "item": "where", "partner": "asks about a place" },
+      { "item": "when", "partner": "asks about a time" },
+      { "item": "why", "partner": "asks for a reason" },
+      { "item": "how many", "partner": "asks for a number" }
+    ],
+    "explanation": "The question word tells you what to answer: Where is it? needs a place, and Why is it late? needs a reason.",
+    "explanation_tr": "Soru kelimesi ne cevap verileceğini gösterir: Where is it? bir yer, Why is it late? bir neden ister. How many ile sayı sorulur."
+  }
+]

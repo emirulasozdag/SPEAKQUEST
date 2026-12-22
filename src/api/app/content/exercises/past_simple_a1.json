@@ -1,0 +1,337 @@
+[
+  {
+    "id": "pa_a1_01",
+    "type": "choice",
+    "sentence": "I ___ at home yesterday evening.",
+    "answer": "was",
+    "distractors": ["were", "am", "is"],
+    "explanation": "Yesterday evening was in the past. In the past, say \"I was\".",
+    "explanation_tr": "Yesterday evening \"dün akşam\" demektir. Geçmişte I ile \"was\" kullanılır."
+  },
+  {
+    "id": "pa_a1_02",
+    "type": "choice",
+    "sentence": "The shops ___ closed on Sunday morning.",
+    "answer": "were",
+    "distractors": ["was", "is", "be"],
+    "explanation": "There is more than one shop, so the past of be is \"were\".",
+    "explanation_tr": "Birden fazla dükkân vardır, bu yüzden be fiilinin geçmiş hâli \"were\" olur."
+  },
+  {
+    "id": "pa_a1_03",
+    "type": "choice",
+    "sentence": "Mia ___ to the market yesterday.",
+    "answer": "went",
+    "distractors": ["go", "goes", "goed"],
+    "explanation": "Go is irregular. Its past form is \"went\", not \"goed\".",
+    "explanation_tr": "Go düzensiz bir fiildir. Geçmiş hâli \"goed\" değil \"went\" olur."
+  },
+  {
+    "id": "pa_a1_04",
+    "type": "choice",
+    "sentence": "We ___ a film last night.",
+    "answer": "watched",
+    "distractors": ["watch", "watches", "watching"],
+    "explanation": "Last night was in the past. Watch is regular: watch + -ed.",
+    "explanation_tr": "Last night \"dün gece\" demektir. Watch düzenli bir fiildir: watch + -ed olur."
+  },
+  {
+    "id": "pa_a1_05",
+    "type": "choice",
+    "sentence": "Alex ___ his keys at home yesterday.",
+    "answer": "left",
+    "distractors": ["leave", "leaves", "leaved"],
+    "explanation": "Leave is irregular. Its past form is \"left\".",
+    "explanation_tr": "Leave düzensiz bir fiildir. Geçmiş hâli \"left\" olur."
+  },
+  {
+    "id": "pa_a1_06",
+    "type": "choice",
+    "sentence": "I ___ go to work yesterday.",
+    "answer": "didn't",
+    "distractors": ["don't", "wasn't", "doesn't"],
+    "explanation": "Go is the main verb, so the negative of \"I went\" is \"I didn't go\".",
+    "explanation_tr": "Ana fiil go'dur, bu yüzden \"I went\" cümlesinin olumsuzu \"I didn't go\" olur."
+  },
+  {
+    "id": "pa_a1_07",
+    "type": "choice",
+    "sentence": "___ you at the café last night?",
+    "answer": "Were",
+    "distractors": ["Was", "Did", "Are"],
+    "explanation": "There is no other verb here, so you need be. The past of be with you is \"were\".",
+    "explanation_tr": "Burada başka fiil yoktur, bu yüzden be gerekir. You ile geçmiş hâli \"were\" olur."
+  },
+  {
+    "id": "pa_a1_08",
+    "type": "choice",
+    "sentence": "My parents ___ in London two weeks ago.",
+    "answer": "arrived",
+    "distractors": ["arrive", "arrives", "arriving"],
+    "explanation": "Two weeks ago was in the past. Arrive ends in -e, so it only takes -d.",
+    "explanation_tr": "Two weeks ago \"iki hafta önce\" demektir. Arrive -e ile bittiği için yalnız -d alır."
+  },
+  {
+    "id": "pa_a1_09",
+    "type": "gap",
+    "sentence": "Olivia ___ late for work yesterday.",
+    "hint": "(be)",
+    "answer": "was",
+    "explanation": "Olivia is one person, so the past of be is \"was\".",
+    "explanation_tr": "Olivia tek kişidir, bu yüzden be fiilinin geçmiş hâli \"was\" olur."
+  },
+  {
+    "id": "pa_a1_10",
+    "type": "gap",
+    "sentence": "The rain ___ at six o'clock yesterday.",
+    "hint": "(start)",
+    "answer": "started",
+    "explanation": "Start is regular: start + -ed.",
+    "explanation_tr": "Start düzenli bir fiildir: start + -ed olur."
+  },
+  {
+    "id": "pa_a1_11",
+    "type": "gap",
+    "sentence": "Rosa ___ two cups of tea at breakfast yesterday.",
+    "hint": "(drink)",
+    "answer": "drank",
+    "explanation": "Drink is irregular. Its past form is \"drank\".",
+    "explanation_tr": "Drink düzensiz bir fiildir. Geçmiş hâli \"drank\" olur."
+  },
+  {
+    "id": "pa_a1_12",
+    "type": "gap",
+    "sentence": "My brother ___ a new phone last week.",
+    "hint": "(buy)",
+    "answer": "bought",
+    "explanation": "Buy is irregular. Its past form is \"bought\".",
+    "explanation_tr": "Buy düzensiz bir fiildir. Geçmiş hâli \"bought\" olur."
+  },
+  {
+    "id": "pa_a1_13",
+    "type": "gap",
+    "sentence": "The children ___ tired after the party last Saturday.",
+    "hint": "(be)",
+    "answer": "were",
+    "explanation": "\"The children\" is plural, so use \"were\".",
+    "explanation_tr": "\"The children\" çoğuldur, bu yüzden \"were\" kullanılır."
+  },
+  {
+    "id": "pa_a1_14",
+    "type": "gap",
+    "sentence": "I ___ breakfast yesterday morning because I got up late.",
+    "hint": "(not / eat)",
+    "answer": "didn't eat",
+    "also": ["did not eat"],
+    "explanation": "The negative of \"I ate\" is \"I didn't eat\", or in full \"I did not eat\". The verb stays eat.",
+    "explanation_tr": "\"I ate\" cümlesinin olumsuzu \"I didn't eat\", uzun hâliyle \"I did not eat\" olur. Fiil eat olarak kalır."
+  },
+  {
+    "id": "pa_a1_15",
+    "type": "gap",
+    "sentence": "___ to your sister last night?",
+    "hint": "(you / speak)",
+    "answer": "Did you speak",
+    "explanation": "Speak is the main verb, so this question starts with \"Did you\". Speak does not change.",
+    "explanation_tr": "Ana fiil speak'tir, bu yüzden bu soru \"Did you\" ile başlar. Speak değişmez."
+  },
+  {
+    "id": "pa_a1_16",
+    "type": "gap",
+    "sentence": "Alex ___ at school last Friday.",
+    "hint": "(not / be)",
+    "answer": "wasn't",
+    "also": ["was not"],
+    "explanation": "The negative of was is \"wasn't\". Be does not need didn't.",
+    "explanation_tr": "Was'ın olumsuzu \"wasn't\" olur. Be fiili didn't almaz."
+  },
+  {
+    "id": "pa_a1_17",
+    "type": "order",
+    "answer": "I was very tired last night.",
+    "also": ["Last night I was very tired."],
+    "keep_capital": true,
+    "explanation": "The order is: I + was + very tired. The time goes at the end or at the start.",
+    "explanation_tr": "Sıra şöyledir: I + was + very tired. Zaman sonda ya da başta durur."
+  },
+  {
+    "id": "pa_a1_18",
+    "type": "order",
+    "answer": "We had dinner at a small restaurant.",
+    "also": ["At a small restaurant we had dinner."],
+    "explanation": "Say \"we had dinner\" first and then the place. The place can also come first.",
+    "explanation_tr": "Önce \"we had dinner\", sonra yer söylenir. Yer başa da gelebilir."
+  },
+  {
+    "id": "pa_a1_19",
+    "type": "order",
+    "answer": "When did your train arrive?",
+    "explanation": "The order is: When + did + your train + arrive. Arrive has no -d after did.",
+    "explanation_tr": "Sıra şöyledir: When + did + your train + arrive. Did varken arrive -d almaz."
+  },
+  {
+    "id": "pa_a1_20",
+    "type": "order",
+    "answer": "They didn't have a car.",
+    "explanation": "The order is: they + didn't + have + thing.",
+    "explanation_tr": "Sıra şöyledir: they + didn't + have + nesne."
+  },
+  {
+    "id": "pa_a1_21",
+    "type": "order",
+    "answer": "The weather was cold and windy.",
+    "also": ["The weather was windy and cold.", "Cold and windy was the weather.", "Windy and cold was the weather."],
+    "explanation": "The usual order is: the weather + was + two adjectives with \"and\". The adjectives can change places.",
+    "explanation_tr": "Normal sıra şöyledir: the weather + was + \"and\" ile bağlı iki sıfat. Sıfatlar yer değiştirebilir."
+  },
+  {
+    "id": "pa_a1_22",
+    "type": "order",
+    "answer": "He found ten pounds in the street.",
+    "also": ["In the street he found ten pounds."],
+    "explanation": "The order is: he + found + thing + place. The place can also come first.",
+    "explanation_tr": "Sıra şöyledir: he + found + nesne + yer. Yer başa da gelebilir."
+  },
+  {
+    "id": "pa_a1_23",
+    "type": "order",
+    "answer": "I didn't know the answer.",
+    "keep_capital": true,
+    "explanation": "The order is: I + didn't + know + thing.",
+    "explanation_tr": "Sıra şöyledir: I + didn't + know + nesne."
+  },
+  {
+    "id": "pa_a1_24",
+    "type": "fix",
+    "sentence": "I goed to the park on Saturday.",
+    "mistake": "goed",
+    "answer": "went",
+    "explanation": "Go does not take -ed. Its past form is \"went\".",
+    "explanation_tr": "Go -ed almaz. Geçmiş hâli \"went\" olur."
+  },
+  {
+    "id": "pa_a1_25",
+    "type": "fix",
+    "sentence": "They was happy with their new flat.",
+    "mistake": "was",
+    "answer": "were",
+    "explanation": "With they, the past of be is \"were\".",
+    "explanation_tr": "They ile be fiilinin geçmiş hâli \"were\" olur."
+  },
+  {
+    "id": "pa_a1_26",
+    "type": "fix",
+    "sentence": "Mia didn't went to work yesterday.",
+    "mistake": "didn't went",
+    "answer": "didn't go",
+    "also": ["did not go"],
+    "explanation": "Didn't already shows the past, so the verb stays go.",
+    "explanation_tr": "Geçmişi zaten didn't gösterir, bu yüzden fiil go olarak kalır."
+  },
+  {
+    "id": "pa_a1_27",
+    "type": "fix",
+    "sentence": "Rosa buyed some bread this morning.",
+    "mistake": "buyed",
+    "answer": "bought",
+    "explanation": "Buy is irregular: bought, not \"buyed\".",
+    "explanation_tr": "Buy düzensizdir: \"buyed\" değil bought olur."
+  },
+  {
+    "id": "pa_a1_28",
+    "type": "fix",
+    "sentence": "Did you saw my message last night?",
+    "mistake": "saw",
+    "answer": "see",
+    "explanation": "Did already shows the past, so use see, not saw.",
+    "explanation_tr": "Geçmişi zaten did gösterir, bu yüzden saw değil see kullanılır."
+  },
+  {
+    "id": "pa_a1_29",
+    "type": "fix",
+    "sentence": "I am born in Ankara.",
+    "mistake": "am",
+    "answer": "was",
+    "explanation": "In English you say \"I was born\", with was, and then the place.",
+    "explanation_tr": "İngilizcede doğum yeri \"I was born in\" ile söylenir; am değil was kullanılır."
+  },
+  {
+    "id": "pa_a1_30",
+    "type": "fix",
+    "sentence": "She stoped at the red light.",
+    "mistake": "stoped",
+    "answer": "stopped",
+    "explanation": "Stop has one syllable and ends in one vowel + p, so write the p twice: stopped.",
+    "explanation_tr": "Stop tek hecelidir ve tek sesli harf + p ile biter, bu yüzden p iki kez yazılır: stopped."
+  },
+  {
+    "id": "pa_a1_31",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Where did you go yesterday?", "partner": "To the museum." },
+      { "item": "When did you get home?", "partner": "At ten o'clock." },
+      { "item": "Who did you meet?", "partner": "My friend Alex." },
+      { "item": "What did you eat?", "partner": "Fish and chips." },
+      { "item": "Was it good?", "partner": "Yes, it was." }
+    ],
+    "explanation": "Where asks for a place, when for a time and who for a person. What did you eat? asks about the food, and Was it good? needs yes or no.",
+    "explanation_tr": "Where ile yer, when ile zaman, who ile kişi sorulur. What did you eat? ne yediğini sorar; Was it good? sorusuna yes ya da no ile cevap verilir."
+  },
+  {
+    "id": "pa_a1_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "I wrote", "partner": "an email to my boss." },
+      { "item": "We drank", "partner": "orange juice." },
+      { "item": "She wore", "partner": "a blue dress." },
+      { "item": "He drove", "partner": "his father's car." },
+      { "item": "They sang", "partner": "a happy song." }
+    ],
+    "explanation": "These verbs have no -ed: write, wrote; drink, drank; wear, wore; drive, drove; sing, sang.",
+    "explanation_tr": "Bu fiiller -ed almaz: write, wrote; drink, drank; wear, wore; drive, drove; sing, sang."
+  },
+  {
+    "id": "pa_a1_33",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Did you sleep well?", "partner": "Yes, I did." },
+      { "item": "Were you at work?", "partner": "No, I wasn't." },
+      { "item": "Did she phone you?", "partner": "No, she didn't." },
+      { "item": "Was Mia ill?", "partner": "Yes, she was." },
+      { "item": "Were they late?", "partner": "Yes, they were." }
+    ],
+    "explanation": "Did you …? gets a short answer with did or didn't: Yes, I did. Was and were change with the person: Were you at work? No, I wasn't.",
+    "explanation_tr": "\"Did you …?\" sorusuna did ya da didn't ile kısa cevap verilir: Yes, I did. Was ve were kişiye göre değişir: Were you at work? No, I wasn't."
+  },
+  {
+    "id": "pa_a1_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "My hands were cold,", "partner": "so I put on my gloves." },
+      { "item": "I was hungry,", "partner": "so I made a sandwich." },
+      { "item": "The bus didn't come,", "partner": "so we were late for school." },
+      { "item": "She lost her key,", "partner": "so she couldn't open the door." },
+      { "item": "The baby was tired,", "partner": "so he slept all morning." }
+    ],
+    "explanation": "So gives the result. Some of the past forms here are put, made, were and slept. Say couldn't for something that was not possible.",
+    "explanation_tr": "So sonucu gösterir. Buradaki geçmiş biçimlerin bazıları put, made, were ve slept'tir. Mümkün olmayan bir şey için couldn't kullanılır."
+  },
+  {
+    "id": "pa_a1_35",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "What was the weather like?", "partner": "Sunny and warm." },
+      { "item": "How was your weekend?", "partner": "I had a great time with my cousins." },
+      { "item": "How much was the ticket?", "partner": "Ten pounds." },
+      { "item": "How old were you then?", "partner": "I was six." },
+      { "item": "Why were you late?", "partner": "Because I missed the bus." }
+    ],
+    "explanation": "The first question asks about the weather and the second about your weekend. How much asks for a price, how old for an age and why for a reason.",
+    "explanation_tr": "İlk soru havayı, ikincisi hafta sonunu sorar. How much ile fiyat, how old ile yaş, why ile neden sorulur."
+  }
+]

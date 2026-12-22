@@ -9,7 +9,9 @@ import {
   getSkills,
   handleApiError,
 } from "../api.js";
+import { ACTION } from "../components/actions.js";
 import { emptyNote } from "../components/page-state.js";
+import { practiceUrl } from "../components/practice.js";
 import { showAlert } from "../components/form.js";
 import { errorsUrl } from "../components/error-list.js";
 import { explanationNote } from "../components/explanation.js";
@@ -103,8 +105,15 @@ function showTarget(target) {
   panel.querySelector("p.mb-0").textContent = target.message;
   // The skill's short rule with two examples (#121)
   const rule = ruleButton(target.category);
-  rule.classList.add("mt-2");
-  panel.append(rule);
+  // Short exercises on the same skill (#177); the practice page says so when it has none yet
+  const practise = document.createElement("a");
+  practise.className = "btn btn-sm btn-primary";
+  practise.href = practiceUrl(target.category);
+  practise.textContent = ACTION.practise;
+  const ways = document.createElement("div");
+  ways.className = "d-flex flex-wrap align-items-center gap-3 mt-2";
+  ways.append(practise, rule);
+  panel.append(ways);
   panel.hidden = false;
 }
 

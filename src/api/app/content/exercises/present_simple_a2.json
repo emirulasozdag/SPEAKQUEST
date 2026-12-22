@@ -263,5 +263,75 @@
     "answer": "Do",
     "explanation": "Like means enjoy here, so ask with do: Do you like ...?",
     "explanation_tr": "Like burada \"sevmek\" demektir, bu yüzden soru do ile kurulur: Do you like ...?"
+  },
+  {
+    "id": "ps_a2_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "When it rains,", "partner": "I take my umbrella." },
+      { "item": "If you heat ice,", "partner": "it turns into water." },
+      { "item": "When I'm tired,", "partner": "I go to bed early." },
+      { "item": "When the café is busy,", "partner": "we need more staff." },
+      { "item": "If you don't water plants,", "partner": "they die." }
+    ],
+    "explanation": "Both parts are in the present simple. It is for facts, such as what happens to ice when you heat it, and for habits, such as taking an umbrella.",
+    "explanation_tr": "İki bölümde de geniş zaman vardır. Buzun suya dönüşmesi genel bir gerçek, yağmurda şemsiye almak ise bir alışkanlıktır."
+  },
+  {
+    "id": "ps_a2_32",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "How often do you see your parents?", "partner": "Twice a month." },
+      { "item": "How long does the journey take?", "partner": "About an hour." },
+      { "item": "How much does the ticket cost?", "partner": "Three pounds." },
+      { "item": "How far is the station?", "partner": "Two miles from here." },
+      { "item": "How many stops are there?", "partner": "Only four." }
+    ],
+    "explanation": "How often asks how regularly something happens: twice a month. How long asks about time and how far about distance. Here how much asks for the price and how many for the number of stops.",
+    "explanation_tr": "How often sıklığı, how long süreyi, how far uzaklığı sorar. Burada how much biletin fiyatını, how many ise durak sayısını sorar."
+  },
+  {
+    "id": "ps_a2_33",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "My neighbour plays the drums,", "partner": "so it is never quiet." },
+      { "item": "Olivia doesn't eat meat,", "partner": "so she orders the salad." },
+      { "item": "The lift doesn't work,", "partner": "so we use the stairs." },
+      { "item": "The library closes at five,", "partner": "so I can't go there after work." },
+      { "item": "Buses don't run at night,", "partner": "so people take taxis." }
+    ],
+    "explanation": "So gives the result. With he, she, it or a singular noun such as the lift, say plays, closes or doesn't. With a plural such as buses, say don't.",
+    "explanation_tr": "So sonucu söyler. He, she, it ya da the lift gibi tekil bir isimle plays, closes, doesn't; buses gibi çoğul bir isimle don't kullanılır."
+  },
+  {
+    "id": "ps_a2_34",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "What does Mia do?", "partner": "She's a waitress." },
+      { "item": "What does Mia look like?", "partner": "She's tall with dark hair." },
+      { "item": "What does Mia like?", "partner": "Old films and jazz." },
+      { "item": "What is Mia like?", "partner": "She's kind and funny." },
+      { "item": "Where does Mia come from?", "partner": "Leeds, in the north." }
+    ],
+    "explanation": "\"What does Mia do?\" asks about her job and \"What does Mia look like?\" about how she looks. \"What does Mia like?\" asks what she enjoys, and \"What is Mia like?\" about her character.",
+    "explanation_tr": "\"What does Mia do?\" işini, \"What does Mia look like?\" dış görünüşünü, \"What does Mia like?\" sevdiği şeyleri, \"What is Mia like?\" ise nasıl biri olduğunu sorar."
+  },
+  {
+    "id": "ps_a2_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "This soup tastes", "partner": "too salty." },
+      { "item": "This scarf feels", "partner": "soft in my hands." },
+      { "item": "The music sounds", "partner": "too loud for the neighbours." },
+      { "item": "The room smells", "partner": "of fresh paint." },
+      { "item": "Your new haircut looks", "partner": "great from the back." }
+    ],
+    "explanation": "Taste, feel, sound and look take an adjective: tastes salty, feels soft. Smell of names what you can smell.",
+    "explanation_tr": "Taste, feel, sound ve look sıfat alır: tastes salty, feels soft. Smell of ise neyin kokusu olduğunu söyler."
   }
 ]

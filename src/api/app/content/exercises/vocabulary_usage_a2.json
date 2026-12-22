@@ -1,0 +1,337 @@
+[
+  {
+    "id": "vu_a2_01",
+    "type": "choice",
+    "sentence": "Can I ___ your pen for a minute?",
+    "answer": "borrow",
+    "distractors": ["lend", "owe", "buy"],
+    "explanation": "You borrow something from somebody, and they lend it to you.",
+    "explanation_tr": "Borrow \"ödünç almak\", lend \"ödünç vermek\" demektir. Burada kalemi alacak olan benim."
+  },
+  {
+    "id": "vu_a2_02",
+    "type": "choice",
+    "sentence": "I ___ the bus this morning, so I was late.",
+    "answer": "missed",
+    "distractors": ["lost", "forgot", "failed"],
+    "explanation": "You miss a bus or a train. You lose your keys.",
+    "explanation_tr": "Otobüs ya da tren kaçırmak miss, anahtar kaybetmek lose ile söylenir."
+  },
+  {
+    "id": "vu_a2_03",
+    "type": "choice",
+    "sentence": "He ___ a lot of money in his new job.",
+    "answer": "earns",
+    "distractors": ["wins", "does", "costs"],
+    "explanation": "You earn money when you work. You win it in a game.",
+    "explanation_tr": "Çalışarak para kazanmak earn, oyunda kazanmak win ile söylenir."
+  },
+  {
+    "id": "vu_a2_04",
+    "type": "choice",
+    "sentence": "She gave me some good ___ about the interview.",
+    "answer": "advice",
+    "distractors": ["advices", "advise", "an advice"],
+    "explanation": "Advice has no plural and no \"an\". Advise, with s, is the verb.",
+    "explanation_tr": "Advice çoğul yapılmaz ve \"an\" almaz. S ile yazılan advise ise fiildir."
+  },
+  {
+    "id": "vu_a2_05",
+    "type": "choice",
+    "sentence": "The ___ was long, but we saw beautiful places on the way.",
+    "answer": "journey",
+    "distractors": ["travel", "trips", "travels"],
+    "explanation": "A journey is one time you go from one place to another. Travel is the general word.",
+    "explanation_tr": "Journey bir yerden bir yere yapılan tek yolculuktur. Travel ise genel olarak seyahattir."
+  },
+  {
+    "id": "vu_a2_06",
+    "type": "choice",
+    "sentence": "Don't forget to ___ your teeth.",
+    "answer": "brush",
+    "distractors": ["sweep", "cut", "paint"],
+    "explanation": "You brush your teeth and your hair. You sweep the floor.",
+    "explanation_tr": "Diş ve saç için brush, yer süpürmek için sweep kullanılır."
+  },
+  {
+    "id": "vu_a2_07",
+    "type": "choice",
+    "sentence": "The film was so ___ that I fell asleep.",
+    "answer": "boring",
+    "distractors": ["bored", "bore", "interested"],
+    "explanation": "The film is boring, and the person who watches it is bored.",
+    "explanation_tr": "Film boring'dir, yani sıkıcı; izleyen kişi ise bored, yani sıkılmıştır."
+  },
+  {
+    "id": "vu_a2_08",
+    "type": "choice",
+    "sentence": "I'm ___ weight because I don't have time to eat.",
+    "answer": "losing",
+    "distractors": ["missing", "falling", "forgetting"],
+    "explanation": "Say lose weight, and the opposite is put on weight.",
+    "explanation_tr": "Kilo vermek lose weight, kilo almak put on weight ile söylenir."
+  },
+  {
+    "id": "vu_a2_09",
+    "type": "gap",
+    "sentence": "Could you ___ me five pounds until Friday?",
+    "hint": "(borrow / lend)",
+    "answer": "lend",
+    "explanation": "The other person gives you the money, so they lend it.",
+    "explanation_tr": "Parayı karşıdaki kişi verir, bu yüzden lend kullanılır."
+  },
+  {
+    "id": "vu_a2_10",
+    "type": "gap",
+    "sentence": "I ___ my umbrella on the bus yesterday.",
+    "hint": "(forget / leave)",
+    "answer": "left",
+    "explanation": "When you name the place, use leave: I left it on the bus.",
+    "explanation_tr": "Yer söyleniyorsa leave kullanılır: I left it on the bus."
+  },
+  {
+    "id": "vu_a2_11",
+    "type": "gap",
+    "sentence": "We ___ a lot of fun at the party last night.",
+    "hint": "(have / make, Past Simple)",
+    "answer": "had",
+    "explanation": "Say have fun. The past is had.",
+    "explanation_tr": "Eğlenmek have fun ile söylenir. Geçmişi had olur."
+  },
+  {
+    "id": "vu_a2_12",
+    "type": "gap",
+    "sentence": "Rosa ___ only one mistake in yesterday's test.",
+    "hint": "(do / make)",
+    "answer": "made",
+    "explanation": "Say make a mistake. The past is made.",
+    "explanation_tr": "Hata yapmak make a mistake ile söylenir. Geçmişi made olur."
+  },
+  {
+    "id": "vu_a2_13",
+    "type": "gap",
+    "sentence": "I was really ___ when I heard the good news.",
+    "hint": "(surprised / surprising)",
+    "answer": "surprised",
+    "explanation": "The word with -ed says how a person feels. The news is surprising.",
+    "explanation_tr": "-ed'li kelime kişinin duygusunu anlatır. Haberin kendisi ise surprising'dir."
+  },
+  {
+    "id": "vu_a2_14",
+    "type": "gap",
+    "sentence": "We should ___ a taxi because of the rain.",
+    "hint": "(take / make)",
+    "answer": "take",
+    "explanation": "Say take a taxi, take a bus or take a train.",
+    "explanation_tr": "Taksi, otobüs ve tren için take kullanılır: take a taxi."
+  },
+  {
+    "id": "vu_a2_15",
+    "type": "gap",
+    "sentence": "My uncle ___ me a funny story last night.",
+    "hint": "(say / tell, Past Simple)",
+    "answer": "told",
+    "explanation": "You tell somebody a story. The past of tell is told.",
+    "explanation_tr": "Hikâye anlatmak tell somebody a story ile söylenir. Tell'in geçmişi told olur."
+  },
+  {
+    "id": "vu_a2_16",
+    "type": "gap",
+    "sentence": "How long does it ___ to get to the airport?",
+    "hint": "(take / last)",
+    "answer": "take",
+    "explanation": "\"How long does it take to …?\" asks how much time you need. Last says how long something goes on.",
+    "explanation_tr": "\"How long does it take to …?\" bir iş için ne kadar zaman gerektiğini sorar. Last ise bir şeyin ne kadar sürdüğünü anlatır."
+  },
+  {
+    "id": "vu_a2_17",
+    "type": "order",
+    "answer": "Could you do me a favour?",
+    "also": ["You could do me a favour?"],
+    "explanation": "Do somebody a favour means help them. \"Could you …?\" asks politely. \"You could …?\" can show surprise or check what somebody said.",
+    "explanation_tr": "Do somebody a favour, birine iyilik yapmak demektir. \"Could you …?\" kibar bir ricadır. \"You could …?\" ise şaşkınlık gösterebilir ya da söyleneni doğrulatabilir."
+  },
+  {
+    "id": "vu_a2_18",
+    "type": "order",
+    "answer": "She is looking after her neighbour's cat.",
+    "explanation": "Look after means take care of.",
+    "explanation_tr": "Look after \"bakmak, ilgilenmek\" demektir; look at ise gözle bakmaktır."
+  },
+  {
+    "id": "vu_a2_19",
+    "type": "order",
+    "answer": "It takes ten minutes on foot.",
+    "also": ["On foot it takes ten minutes."],
+    "explanation": "On foot means walking.",
+    "explanation_tr": "On foot \"yürüyerek\" demektir. Sonda ya da başta durur."
+  },
+  {
+    "id": "vu_a2_20",
+    "type": "order",
+    "answer": "The shops are crowded at weekends.",
+    "also": ["At weekends the shops are crowded."],
+    "explanation": "Crowded means full of people.",
+    "explanation_tr": "Crowded \"kalabalık\" demektir: içeride çok insan vardır."
+  },
+  {
+    "id": "vu_a2_21",
+    "type": "order",
+    "answer": "He spends too much money on clothes.",
+    "also": ["On clothes he spends too much money."],
+    "explanation": "You spend money on something. The usual order is money first and then on clothes.",
+    "explanation_tr": "Bir şeye para harcamak spend money on something ile söylenir. Normal sırada önce money, sonra on clothes gelir."
+  },
+  {
+    "id": "vu_a2_22",
+    "type": "order",
+    "answer": "She fell in love with the city.",
+    "explanation": "You can fall in love with a person or with a place.",
+    "explanation_tr": "Fall in love with, bir kişiye ya da bir yere âşık olmak demektir."
+  },
+  {
+    "id": "vu_a2_23",
+    "type": "order",
+    "answer": "What a lovely surprise this is!",
+    "explanation": "The order is What a + adjective + noun, and then this + is.",
+    "explanation_tr": "Sıra şöyledir: What a + sıfat + isim, sonra this + is. Bu cümle güçlü bir duygu gösterir."
+  },
+  {
+    "id": "vu_a2_24",
+    "type": "fix",
+    "sentence": "I'm agree with you.",
+    "mistake": "I'm agree",
+    "answer": "I agree",
+    "also": ["I do agree", "I'm in agreement", "I am in agreement"],
+    "explanation": "Agree is a verb here, so am is not needed: I agree. I do agree is stronger, and I am in agreement is more formal.",
+    "explanation_tr": "Agree burada fiildir, bu yüzden am gerekmez: I agree. I do agree daha güçlü, I am in agreement ise daha resmîdir."
+  },
+  {
+    "id": "vu_a2_25",
+    "type": "fix",
+    "sentence": "She said me that she was tired.",
+    "mistake": "said",
+    "answer": "told",
+    "also": ["said to"],
+    "explanation": "With me, use told me or said to me. Without the person, \"She said that she was tired\" is right.",
+    "explanation_tr": "Kişi söylenince told me ya da said to me denir. Kişi söylenmezse \"She said that she was tired\" doğrudur."
+  },
+  {
+    "id": "vu_a2_26",
+    "type": "fix",
+    "sentence": "We made shopping on Saturday.",
+    "mistake": "made shopping",
+    "answer": "went shopping",
+    "also": ["did some shopping", "did the shopping", "did our shopping", "did a bit of shopping", "shopped"],
+    "explanation": "Say go shopping or do some shopping, not make shopping. The verb shop alone is right too.",
+    "explanation_tr": "Alışverişte make kullanılmaz: go shopping ya da do some shopping denir. Tek başına shop fiili de doğrudur."
+  },
+  {
+    "id": "vu_a2_27",
+    "type": "fix",
+    "sentence": "I always make the housework at weekends.",
+    "mistake": "make",
+    "answer": "do",
+    "explanation": "Say do the housework, not make.",
+    "explanation_tr": "Ev işi yapmak make ile değil do the housework ile söylenir."
+  },
+  {
+    "id": "vu_a2_28",
+    "type": "fix",
+    "sentence": "Please close the TV before you go to bed.",
+    "mistake": "close the TV",
+    "answer": "turn off the TV",
+    "also": ["switch off the TV", "turn the TV off", "switch the TV off"],
+    "explanation": "For a TV, say turn off or switch off. Off can also come after the TV: turn the TV off.",
+    "explanation_tr": "Televizyon için turn off ya da switch off denir. Off sona da gelebilir: turn the TV off."
+  },
+  {
+    "id": "vu_a2_29",
+    "type": "fix",
+    "sentence": "There was too many traffic this morning.",
+    "mistake": "many",
+    "answer": "much",
+    "explanation": "Traffic is uncountable, so say too much. Too many goes with things you can count: too many cars.",
+    "explanation_tr": "Traffic sayılamaz, bu yüzden too much denir. Too many ise sayılabilen şeyler içindir: too many cars."
+  },
+  {
+    "id": "vu_a2_30",
+    "type": "fix",
+    "sentence": "I passed a great holiday in Izmir.",
+    "mistake": "passed",
+    "answer": "had",
+    "also": ["spent", "enjoyed", "went on", "took"],
+    "explanation": "With holiday, say have, spend, enjoy or take. You can also go on a holiday. Pass is not used like this.",
+    "explanation_tr": "Holiday ile have, spend, enjoy ya da take kullanılır; go on a holiday de denir. Pass burada kullanılmaz."
+  },
+  {
+    "id": "vu_a2_31",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "passport", "partner": "it shows who you are when you go abroad" },
+      { "item": "luggage", "partner": "the bags you travel with" },
+      { "item": "platform", "partner": "the place where you wait for a train" },
+      { "item": "gate", "partner": "the place in an airport where you get on a plane" },
+      { "item": "return ticket", "partner": "a ticket to a place and back" }
+    ],
+    "explanation": "At a station you wait on a platform, and at an airport you go to a gate. Luggage has no plural: say two pieces of luggage.",
+    "explanation_tr": "Platform istasyondaki peron, gate havaalanındaki biniş kapısıdır. Luggage çoğul yapılmaz. Return ticket gidiş dönüş biletidir."
+  },
+  {
+    "id": "vu_a2_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Can you do", "partner": "me a favour?" },
+      { "item": "I need to make", "partner": "a phone call." },
+      { "item": "We had", "partner": "a great time at the beach." },
+      { "item": "I took", "partner": "my dog for a walk." },
+      { "item": "He told", "partner": "us a funny story." }
+    ],
+    "explanation": "These words go together: do somebody a favour, make a phone call, have a great time, take a dog for a walk, tell somebody a story.",
+    "explanation_tr": "Bu kelimeler birlikte kullanılır: do somebody a favour, make a phone call, have a great time, take a dog for a walk, tell somebody a story."
+  },
+  {
+    "id": "vu_a2_33",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "bored", "partner": "not interested in what you are doing" },
+      { "item": "proud", "partner": "pleased with what you have done" },
+      { "item": "nervous", "partner": "worried before something important" },
+      { "item": "lonely", "partner": "sad because you are alone" },
+      { "item": "surprised", "partner": "how you feel when something unexpected happens" }
+    ],
+    "explanation": "You can be nervous before an exam, proud of a good result and surprised by news that you did not expect.",
+    "explanation_tr": "Sınavdan önce gergin (nervous) olabilir, iyi bir sonuçla gurur duyabilir (proud), beklemediğin bir habere şaşırabilirsin (surprised). Bored canı sıkılan, lonely yalnızlık çeken demektir."
+  },
+  {
+    "id": "vu_a2_34",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "butcher's", "partner": "a shop that sells meat" },
+      { "item": "chemist's", "partner": "a shop that sells medicine" },
+      { "item": "newsagent's", "partner": "a shop that sells papers and magazines" },
+      { "item": "greengrocer's", "partner": "a shop that sells fruit and vegetables" },
+      { "item": "florist's", "partner": "a shop that sells flowers" }
+    ],
+    "explanation": "A butcher's is a butcher's shop: after the possessive 's we can leave out the word shop. In Britain, people buy medicine at a chemist's.",
+    "explanation_tr": "A butcher's kasap dükkânı demektir: iyelik bildiren 's ekinden sonra shop söylenmeyebilir. İngiltere'de eczaneye a chemist's de denir."
+  },
+  {
+    "id": "vu_a2_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Please fill in", "partner": "this form." },
+      { "item": "Take off", "partner": "your wet shoes at the door." },
+      { "item": "Pick up", "partner": "that coin from the floor." },
+      { "item": "Try on", "partner": "this jacket before you buy it." },
+      { "item": "Look after", "partner": "my cat while I'm away." }
+    ],
+    "explanation": "The small word changes the meaning: take off clothes that you are wearing, try on clothes to see if they fit, look after a pet.",
+    "explanation_tr": "Fiilin yanındaki küçük kelime anlamı değiştirir: take off çıkarmak, try on denemek, look after bakmak demektir."
+  }
+]

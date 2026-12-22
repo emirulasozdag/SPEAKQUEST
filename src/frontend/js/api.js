@@ -3,6 +3,7 @@
 import { loginUrl } from "./components/navigation.js";
 import { showToast } from "./components/toast.js";
 import { clearSession, getSession } from "./state.js";
+import { hasValidSession, noteLeaving } from "./state.js";
 
 const API_BASE = "/api";
 export const LOGIN_PAGE = "/pages/login.html";
@@ -42,16 +43,59 @@ export async function apiRequest(path, { method = "GET", body, token } = {}) {
   return data;
 }
 
+// Whose page this is: the player who was logged in when it was opened
+const openedBy = hasValidSession() ? getSession().userId : null;
+
+// The player can log out in another tab, or another one can log in there. This page then acts for
+// nobody: a click must not change the new player's game, and a late answer to the old player must
+// neither end the new one's session nor bring back the one that was left (#177).
+function stayWithPlayer() {
+  const { userId } = getSession();
+  if (!openedBy || userId === openedBy) return;
+  if (userId) openAgain();
+  else redirectToLogin();
+  throw new ApiError(401, "The player of this page is not logged in any more.");
+}
+
+/** For logging out on purpose: a late answer must not open the login page on the way out, and a
+ * login that is still on its way in another tab must not bring the player back. */
+export function leaveOnPurpose() {
+  // First the session: a full storage has room for the note only then
+  clearSession();
+  noteLeaving();
+  leavingForLogin = true;
+}
+
+function openAgain() {
+  leavingForLogin = true;
+  window.location.reload();
+}
+
+// `refused`: the token the server did not take. When the same player has logged in again in another
+// tab, that session stays and the page is opened again with it.
+function endSession(refused) {
+  const { token } = getSession();
+  if (token && token !== refused) openAgain();
+  else redirectToLogin();
+}
+
 // For endpoints that need a logged-in player. An expired or invalid session ends here:
 // the player is sent back to the login page.
 export async function authRequest(path, options = {}) {
+  stayWithPlayer();
+  const { token } = getSession();
   try {
     return await apiRequest(path, { ...options, token: getSession().token });
   } catch (error) {
+    stayWithPlayer();
+    if (error.status === 401) endSession(token);
     if (error.status === 401) {
       redirectToLogin();
     }
     throw error;
+  } finally {
+    // What the old player asked for may be done, but nothing may be changed for the new one
+    stayWithPlayer();
   }
 }
 
@@ -120,6 +164,11 @@ export function demoLogin(slug) {
   return apiRequest("/demo/login", { method: "POST", body: { slug } });
 }
 
+/** Whose token this is, before it becomes the session of this browser. */
+export function getPlayerOf(token) {
+  return apiRequest("/auth/me", { token });
+}
+
 export function getCurrentUser() {
   return authRequest("/auth/me");
 }
@@ -141,6 +190,8 @@ export function deleteAccount(password) {
 
 // Download my data (#135): the file the server builds for this request, and the name it gave it
 export async function downloadPlayerData() {
+  stayWithPlayer();
+  const { token } = getSession();
   let response;
   try {
     response = await fetch(`${API_BASE}/player/export`, { headers: requestHeaders(getSession().token) });
@@ -149,6 +200,8 @@ export async function downloadPlayerData() {
   }
   if (!response.ok) {
     const data = await response.json().catch(() => null);
+    stayWithPlayer();
+    if (response.status === 401) endSession(token);
     if (response.status === 401) {
       redirectToLogin();
     }
@@ -156,7 +209,9 @@ export async function downloadPlayerData() {
   }
   const disposition = response.headers.get("Content-Disposition") ?? "";
   const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "speakquest-my-data.json";
-  return { blob: await response.blob(), filename };
+  const blob = await response.blob();
+  stayWithPlayer();
+  return { blob, filename };
 }
 
 export function getProfile() {
@@ -368,6 +423,46 @@ export function sendChatMessage(chatId, message, practice = false) {
 
 export function finishChat(chatId) {
   return authRequest(`/chats/${encodeURIComponent(chatId)}/finish`, { method: "POST" });
+}
+
+// The exercise workshop (#176, #177): short rounds of exercises on one skill. The server checks the
+// answers; the right one comes back only with the result of the player's own answer.
+export function getExerciseOptions() {
+  return authRequest("/exercises/options");
+}
+
+export function startExerciseRound(category, level) {
+  return authRequest("/exercises/rounds", { method: "POST", body: { category, level } });
+}
+
+/** A round of the questions answered wrong last time; without a skill and level, where most of them are (#186). */
+export function startMistakesRound(category = null, level = null) {
+  return authRequest("/exercises/rounds", { method: "POST", body: { category, level, mistakes: true } });
+}
+
+/** The finished rounds, the newest first (#186). */
+export function getExerciseHistory(limit, before = null) {
+  return authRequest(`/exercises/rounds?${new URLSearchParams({ limit, ...(before && { before }) })}`);
+}
+
+/** The latest rounds of every skill, for the chart (#186). */
+export function getExerciseProgress() {
+  return authRequest("/exercises/progress");
+}
+
+export function getExerciseRound(roundId) {
+  return authRequest(`/exercises/rounds/${encodeURIComponent(roundId)}`);
+}
+
+export function answerExercise(roundId, exerciseId, answer) {
+  return authRequest(`/exercises/rounds/${encodeURIComponent(roundId)}/answers`, {
+    method: "POST",
+    body: { exercise_id: exerciseId, answer },
+  });
+}
+
+export function finishExerciseRound(roundId) {
+  return authRequest(`/exercises/rounds/${encodeURIComponent(roundId)}/finish`, { method: "POST" });
 }
 
 // The level test (#95): questions without answers, and the scored suggestion

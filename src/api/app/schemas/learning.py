@@ -14,7 +14,7 @@ from app.engines.learning import (
     TargetReason,
     example_sentence,
 )
-from app.engines.review import CARDS_PER_DAY, Card, Deck, find_mistake
+from app.engines.review import CARDS_PER_DAY, Card, Deck, find_mistake, utf16_span
 from app.models.player import ExplanationLanguage
 from app.schemas.request import RequestBody
 
@@ -146,12 +146,6 @@ class TimelineOut(BaseModel):
 REVIEW_ANSWER_MAX_LENGTH = 500
 
 
-def _utf16_length(text: str) -> int:
-    """Length as JavaScript counts it (UTF-16 code units), so the page's slice() finds the same place
-    even after an emoji in the sentence."""
-    return len(text.encode("utf-16-le")) // 2
-
-
 class ReviewCardOut(BaseModel):
     """A card of today's deck. The correction is not sent: the answer is checked on the server."""
 
@@ -175,7 +169,7 @@ class ReviewCardOut(BaseModel):
         mistake = card.mistake
         mark = find_mistake(mistake.sentence, mistake.original)
         if mark:
-            mark = tuple(_utf16_length(mistake.sentence[:at]) for at in mark)
+            mark = utf16_span(mistake.sentence, mark)
         return cls(
             error_id=mistake.error_id,
             category=mistake.category,

@@ -266,5 +266,74 @@
     "answer": "are",
     "explanation": "There is more than one flower, so use \"are\".",
     "explanation_tr": "Birden fazla çiçek var, bu yüzden \"are\" kullanılır."
+  },
+  {
+    "id": "ps_a1_31",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "What time do you get up?", "partner": "At half past six." },
+      { "item": "Where does Mia work?", "partner": "In a café." },
+      { "item": "Who makes the coffee?", "partner": "Rosa does." },
+      { "item": "How do you go to work?", "partner": "By bus." },
+      { "item": "Do you like tea?", "partner": "Yes, I do." }
+    ],
+    "explanation": "What time asks for a time, where for a place and who for a person. Here how asks for the way you travel. Do you like tea? needs yes or no.",
+    "explanation_tr": "What time ile saat, where ile yer, who ile kişi sorulur. Burada how neyle gidildiğini sorar. Do you like tea? sorusuna yes ya da no ile cevap verilir."
+  },
+  {
+    "id": "ps_a1_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "A cow", "partner": "gives us milk." },
+      { "item": "A nurse", "partner": "works in a hospital." },
+      { "item": "Bees", "partner": "make honey." },
+      { "item": "Fish", "partner": "live in water." },
+      { "item": "The sun", "partner": "is very hot." }
+    ],
+    "explanation": "A cow and a nurse are singular, so the verb has -s: gives, works. Bees and fish are plural here, so it has none.",
+    "explanation_tr": "A cow ve a nurse tekildir, bu yüzden fiil -s alır: gives, works. Bees ve fish burada çoğuldur, fiil -s almaz."
+  },
+  {
+    "id": "ps_a1_33",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Are you tired?", "partner": "Yes, I am." },
+      { "item": "Does she live here?", "partner": "No, she doesn't." },
+      { "item": "Do they have a car?", "partner": "No, they don't." },
+      { "item": "Is it cold today?", "partner": "Yes, it is." },
+      { "item": "Is Alex at home?", "partner": "No, he isn't." }
+    ],
+    "explanation": "The short answer uses the same kind of verb, in the form for the person: Are you …? Yes, I am. Does she …? No, she doesn't.",
+    "explanation_tr": "Kısa cevap aynı fiille, kişiye uygun biçimde verilir: Are you …? sorusuna Yes, I am; Does she …? sorusuna No, she doesn't denir."
+  },
+  {
+    "id": "ps_a1_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "My name", "partner": "is Olivia." },
+      { "item": "I", "partner": "am twenty years old." },
+      { "item": "You", "partner": "are a good friend." },
+      { "item": "My brother", "partner": "has two children." }
+    ],
+    "explanation": "Say I am, you are and my name is. With my brother, have changes to has.",
+    "explanation_tr": "I am, you are ve my name is denir. My brother ile have fiili has olur."
+  },
+  {
+    "id": "ps_a1_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "I drink", "partner": "a cup of tea." },
+      { "item": "We watch", "partner": "a film." },
+      { "item": "She reads", "partner": "a book." },
+      { "item": "He plays", "partner": "the guitar." },
+      { "item": "They wear", "partner": "a uniform." }
+    ],
+    "explanation": "The verb tells you what comes next: you drink tea, watch a film and wear a uniform. After he and she the verb has -s.",
+    "explanation_tr": "Devamını fiil söyler: çay içilir, film izlenir, üniforma giyilir. He ve she ile fiil -s alır."
   }
 ]

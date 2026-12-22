@@ -7,8 +7,9 @@ one of them stops the tests and the start, never a player's round.
 
 import hashlib
 import json
+import re
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from functools import cached_property
 from itertools import combinations
 from pathlib import Path
@@ -22,7 +23,10 @@ from app.engines.categories import SkillCategory
 from app.engines.exercises import (
     ANSWER_MAX_CHARS,
     GAP,
+    PAIR_MARK,
     ExerciseType,
+    MatchKind,
+    chosen_partners,
     fill_gap,
     has_wrong_order,
     is_readable,
@@ -36,10 +40,14 @@ from app.engines.review import find_mistake
 from app.models.player import EnglishLevel
 
 EXERCISES_DIR = CONTENT_DIR / "exercises"
-# Every skill has this many exercises at every level: three rounds without a repeat
-EXERCISES_PER_LEVEL = 30
+# Every skill has this many exercises at every level: more than three rounds without a repeat
+EXERCISES_PER_LEVEL = 35
 # Every type appears at least this often in a file, so no round is all of one kind for long
 MIN_PER_TYPE = 5
+# A matching exercise has this many pairs
+MIN_PAIRS, MAX_PAIRS = 4, 5
+# What a pair is written with: a keyboard's characters, letters with accents ("café"), quotes and dashes
+_PLAIN_TEXT = re.compile("[ -~£€À-ÖØ-öø-ÿ‘’“”–—…]+")
 # What an ending can stand for; used to find options that say the same, never to check an answer
 _ENDINGS = {
     "n't": (" not",),
@@ -50,7 +58,11 @@ _ENDINGS = {
     "'s": (" is", " has"),
     "'d": (" would", " had"),
 }
-_IRREGULAR = {"can't": "can not", "cannot": "can not", "won't": "will not"}
+_IRREGULAR = {"can't": "can not", "cannot": "can not", "won't": "will not", "shan't": "shall not"}
+# "shouldn't've" has two; no word has more
+_MAX_ENDINGS = 2
+# "It's Mia's sister's" has 27 readings; an option with more than this is no option to practise with
+_MAX_READINGS = 100
 
 ExerciseId = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$", max_length=30)]
 Sentence = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
@@ -58,17 +70,43 @@ Words = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, ma
 Explanation = Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=240)]
 
 
+def _word_forms(word: str, endings: int = _MAX_ENDINGS) -> set[str]:
+    """The word, and what it stands for. It can hold two short forms: "shouldn't've"."""
+    word = _IRREGULAR.get(word, word)
+    forms = {word}
+    for ending, longs in _ENDINGS.items():
+        if word.endswith(ending):
+            if not endings:
+                raise ValueError(f"{word!r} has too many short forms")
+            forms |= {start + long for start in _word_forms(word.removesuffix(ending), endings - 1) for long in longs}
+    return forms
+
+
 def _long_forms(text: str) -> set[str]:
     """Everything the text can stand for when its short forms are written out, and the text itself."""
     readings = {""}
     for word in words_of(text):
-        word = _IRREGULAR.get(word, word)
-        forms = {word}
-        for ending, longs in _ENDINGS.items():
-            if word.endswith(ending):
-                forms |= {word.removesuffix(ending) + long for long in longs}
+        forms = _word_forms(word)
+        if len(readings) * len(forms) > _MAX_READINGS:
+            raise ValueError(f"{text!r} has too many short forms")
         readings = {f"{start} {form}".strip() for start in readings for form in forms}
     return readings
+
+
+def _question_forms(text: str) -> set[str]:
+    """The same for words of a question. There "not" can also stand after the subject when it is
+    written out: "didn't you tell" is "did you not tell". No rule knows where the subject ends, so
+    every place is tried, also the wrong ones: `read_as_wrong` is for those."""
+    readings = set()
+    words = words_of(text)
+    for at, word in enumerate(words):
+        if word.endswith("n't"):
+            start = _IRREGULAR.get(word, word.removesuffix("n't")).removesuffix(" not")
+            rest = words[at + 1 :]
+            for place in range(1, len(rest) + 1):
+                moved = [*words[:at], start, *rest[:place], "not", *rest[place:]]
+                readings |= _long_forms(" ".join(moved))
+    return readings | _long_forms(text)
 
 
 def public_id(key: str) -> str:
@@ -131,16 +169,28 @@ class ChoiceExercise(_GapSentence):
 
     type: Literal[ExerciseType.CHOICE]
     distractors: list[Words] = Field(min_length=2, max_length=3)
+    # Of these, the ones that are refused as another way to ask the same, although whoever wrote the
+    # question knows that they are wrong: "did you call not" next to "didn't you call"
+    read_as_wrong: list[Words] = []
 
     @model_validator(mode="after")
     def check_options(self) -> "ChoiceExercise":
         self._check_parts(self.options)
         # "Mia's" cannot be wrong next to "Mia is"
-        for one, other in combinations(self.options, 2):
-            if _long_forms(one) & _long_forms(other):
-                raise ValueError(f"exercise {self.id!r}: the options {one!r} and {other!r} can mean the same")
+        self._check_readings(self.options, _long_forms)
+        if self.sentence.endswith("?"):
+            unread = [option for option in self.options if option not in self.read_as_wrong]
+            self._check_readings(unread, _question_forms)
+        if not set(self.read_as_wrong) <= set(self.distractors):
+            raise ValueError(f"exercise {self.id!r}: `read_as_wrong` has something that is no wrong option")
         self._check_accepted([self.solution])
         return self
+
+    def _check_readings(self, options: list[str], forms: Callable[[str], set[str]]) -> None:
+        readings = [(option, forms(option)) for option in options]
+        for (one, its), (other, others) in combinations(readings, 2):
+            if its & others:
+                raise ValueError(f"exercise {self.id!r}: the options {one!r} and {other!r} can mean the same")
 
     @property
     def sentences(self) -> list[str]:
@@ -252,8 +302,58 @@ class FixExercise(_ExerciseBase):
         return same_words(answer, [self.answer, *self.also, *self.sentences])
 
 
+class MatchPair(_ContentModel):
+    item: Words
+    partner: Words
+
+
+class MatchExercise(_ExerciseBase):
+    """Find the partner of every item (#185). The items are shown in the order of the file, the
+    partners mixed up. It is one exercise: right when every pair is right."""
+
+    type: Literal[ExerciseType.MATCH]
+    kind: MatchKind
+    pairs: list[MatchPair] = Field(min_length=MIN_PAIRS, max_length=MAX_PAIRS)
+
+    @model_validator(mode="after")
+    def check_pairs(self) -> "MatchExercise":
+        for column in (self.items, self.partners):
+            self._check_accepted(column)
+            # A copied text can hold characters that cannot be seen: two partners would look the same
+            if not all(_PLAIN_TEXT.fullmatch(text) for text in column):
+                raise ValueError(f"exercise {self.id!r}: a pair has a character that is not plain English text")
+            if any(PAIR_MARK.strip() in text for text in column):
+                raise ValueError(f"exercise {self.id!r}: a pair cannot have {PAIR_MARK.strip()!r} in it")
+        self._check_accepted([self.answer])
+        return self
+
+    @property
+    def items(self) -> list[str]:
+        return [pair.item for pair in self.pairs]
+
+    @property
+    def partners(self) -> list[str]:
+        return [pair.partner for pair in self.pairs]
+
+    @property
+    def answer(self) -> str:
+        """The partners in the order of the items, as the page sends them."""
+        return PAIR_MARK.join(self.partners)
+
+    @property
+    def solution(self) -> str:
+        return self.answer
+
+    @property
+    def sentences(self) -> list[str]:
+        return [f"{pair.item} {pair.partner}" for pair in self.pairs]
+
+    def accepts(self, answer: str) -> bool:
+        return chosen_partners(answer, self.partners) == self.partners
+
+
 Exercise = Annotated[
-    ChoiceExercise | GapExercise | OrderExercise | FixExercise,
+    ChoiceExercise | GapExercise | OrderExercise | FixExercise | MatchExercise,
     Field(discriminator="type"),
 ]
 _EXERCISE_LIST = TypeAdapter(list[Exercise])

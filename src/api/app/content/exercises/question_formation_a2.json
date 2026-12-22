@@ -1,0 +1,335 @@
+[
+  {
+    "id": "qf_a2_01",
+    "type": "choice",
+    "sentence": "How ___ sugar do we need?",
+    "answer": "much",
+    "distractors": ["many", "often", "long"],
+    "explanation": "Here you ask about an amount of sugar, not about single things, so say how much.",
+    "explanation_tr": "Burada tek tek şeyler değil, şekerin miktarı sorulur; bu yüzden how much denir."
+  },
+  {
+    "id": "qf_a2_02",
+    "type": "choice",
+    "sentence": "___ bag is this: yours or Mia's?",
+    "answer": "Whose",
+    "distractors": ["Who", "Who's", "Where"],
+    "explanation": "Whose asks who has something. Who's is the short form of who is or who has.",
+    "explanation_tr": "Whose bir şeyin kimin olduğunu sorar. Who's ise who is ya da who has'in kısa biçimidir."
+  },
+  {
+    "id": "qf_a2_03",
+    "type": "choice",
+    "sentence": "___ do you go to the gym: every day or once a week?",
+    "answer": "How often",
+    "distractors": ["How long", "How many", "How far"],
+    "explanation": "\"Every day\" and \"once a week\" are answers to how often.",
+    "explanation_tr": "\"Every day\" ve \"once a week\" ne kadar sık olduğunu söyler; bunun sorusu how often'dır."
+  },
+  {
+    "id": "qf_a2_04",
+    "type": "choice",
+    "sentence": "What ___ you going to do this weekend?",
+    "answer": "are",
+    "distractors": ["do", "will", "did"],
+    "explanation": "Going to is used with be, so the question is are + you + going to.",
+    "explanation_tr": "Going to, be ile kullanılır, bu yüzden soru are + you + going to olur."
+  },
+  {
+    "id": "qf_a2_05",
+    "type": "choice",
+    "sentence": "Who ___ this cake for us yesterday?",
+    "answer": "made",
+    "distractors": ["did made", "does make", "making"],
+    "explanation": "We ask about the person who did it, so who is the subject and there is no did.",
+    "explanation_tr": "Yapan kişiyi soruyoruz; who öznedir, bu yüzden did gelmez."
+  },
+  {
+    "id": "qf_a2_06",
+    "type": "choice",
+    "sentence": "How ___ is the station from here?",
+    "answer": "far",
+    "distractors": ["long", "often", "much"],
+    "explanation": "To ask about distance, say \"how far\".",
+    "explanation_tr": "Uzaklık sormak için \"how far\" denir."
+  },
+  {
+    "id": "qf_a2_07",
+    "type": "choice",
+    "sentence": "___ was the weather like in Izmir?",
+    "answer": "What",
+    "distractors": ["How", "Which", "Where"],
+    "explanation": "What was … like asks for a description. You can also ask \"How was the weather?\", without like.",
+    "explanation_tr": "What was … like bir şeyin nasıl olduğunu sorar. Like olmadan \"How was the weather?\" da denir."
+  },
+  {
+    "id": "qf_a2_08",
+    "type": "choice",
+    "sentence": "When ___ the next bus leave?",
+    "answer": "does",
+    "distractors": ["is", "do", "has"],
+    "explanation": "The next bus is singular and leave is a verb, so use does.",
+    "explanation_tr": "The next bus tekildir ve leave bir fiildir, bu yüzden does kullanılır."
+  },
+  {
+    "id": "qf_a2_09",
+    "type": "gap",
+    "sentence": "How long ___ in London last summer?",
+    "hint": "(you / stay, Past Simple)",
+    "answer": "did you stay",
+    "explanation": "The stay ended last summer, so ask with did + you + stay.",
+    "explanation_tr": "Bu kalış geçen yaz bitmiştir, bu yüzden did + you + stay ile sorulur."
+  },
+  {
+    "id": "qf_a2_10",
+    "type": "gap",
+    "sentence": "___ at the party last night?",
+    "hint": "(they / be)",
+    "answer": "Were they",
+    "explanation": "Be makes a question without did: were + they.",
+    "explanation_tr": "Be fiili geçmişte did almaz, soruyu kendisi kurar: were + they."
+  },
+  {
+    "id": "qf_a2_11",
+    "type": "gap",
+    "sentence": "___ right now?",
+    "hint": "(what / you / do, Present Continuous)",
+    "answer": "What are you doing",
+    "also": ["What're you doing"],
+    "explanation": "The question is about what is happening at this moment, so use what + are + you + doing. You may also see the short form what're.",
+    "explanation_tr": "Soru tam şu anda olan bir işi sorar, bu yüzden what + are + you + doing kullanılır. Kısa biçimi what're de görülür."
+  },
+  {
+    "id": "qf_a2_12",
+    "type": "gap",
+    "sentence": "___ when he finishes school next year?",
+    "hint": "(what / he / going to / do)",
+    "answer": "What is he going to do",
+    "also": ["What's he going to do"],
+    "explanation": "For a plan, ask with what + is + he + going to + verb. What's is the short form.",
+    "explanation_tr": "Plan sormak için what + is + he + going to + fiil kullanılır. Kısa biçimi what's olur."
+  },
+  {
+    "id": "qf_a2_13",
+    "type": "gap",
+    "sentence": "Why ___ angry with me yesterday?",
+    "hint": "(she / be)",
+    "answer": "was she",
+    "explanation": "Angry is an adjective, so use be: was + she.",
+    "explanation_tr": "Angry bir sıfattır, bu yüzden be kullanılır: was + she."
+  },
+  {
+    "id": "qf_a2_14",
+    "type": "gap",
+    "sentence": "How many eggs ___ every time she makes this cake?",
+    "hint": "(Mia / use)",
+    "answer": "does Mia use",
+    "explanation": "After \"how many eggs\", the order is does + Mia + use.",
+    "explanation_tr": "\"How many eggs\" bölümünden sonra sıra does + Mia + use olur."
+  },
+  {
+    "id": "qf_a2_15",
+    "type": "gap",
+    "sentence": "Where ___ this lovely coat last winter?",
+    "hint": "(you / buy)",
+    "answer": "did you buy",
+    "explanation": "Last winter is over, so ask with did. Buy does not change after did.",
+    "explanation_tr": "Last winter \"geçen kış\" demektir, bu yüzden did ile sorulur. Did'den sonra buy değişmez."
+  },
+  {
+    "id": "qf_a2_16",
+    "type": "gap",
+    "sentence": "___ any brothers or sisters?",
+    "hint": "(Alex / have)",
+    "answer": "Does Alex have",
+    "also": ["Has Alex got", "Has Alex"],
+    "explanation": "\"Does Alex have any …?\" and \"Has Alex got any …?\" are the usual questions. \"Has Alex any …?\" is right too, but you hear it less.",
+    "explanation_tr": "Yaygın sorular \"Does Alex have any …?\" ve \"Has Alex got any …?\" biçimleridir. \"Has Alex any …?\" de doğrudur ama daha az duyulur."
+  },
+  {
+    "id": "qf_a2_17",
+    "type": "order",
+    "answer": "How long does the journey take?",
+    "explanation": "How long asks about time. Then comes does + the journey + take.",
+    "explanation_tr": "How long süreyi sorar. Sonra does + the journey + take gelir."
+  },
+  {
+    "id": "qf_a2_18",
+    "type": "order",
+    "answer": "Which bus goes to the airport?",
+    "explanation": "Which bus is the subject, so there is no does.",
+    "explanation_tr": "Which bus öznedir, bu yüzden does gelmez."
+  },
+  {
+    "id": "qf_a2_19",
+    "type": "order",
+    "answer": "What did you have for lunch?",
+    "also": ["For lunch what did you have?"],
+    "explanation": "The question is what + did + you + have. For lunch comes at the end or at the start.",
+    "explanation_tr": "Soru what + did + you + have ile kurulur. For lunch sonda ya da başta durur."
+  },
+  {
+    "id": "qf_a2_20",
+    "type": "order",
+    "answer": "Why did you close the window?",
+    "explanation": "The order is: Why + did + you + close + thing.",
+    "explanation_tr": "Sıra şöyledir: Why + did + you + close + nesne."
+  },
+  {
+    "id": "qf_a2_21",
+    "type": "order",
+    "answer": "Who do you want to invite?",
+    "explanation": "You is the subject here, so the question needs do: Who + do + you + want.",
+    "explanation_tr": "Burada özne you'dur, bu yüzden do gerekir: Who + do + you + want."
+  },
+  {
+    "id": "qf_a2_22",
+    "type": "order",
+    "answer": "What are you going to wear tonight?",
+    "also": ["Tonight what are you going to wear?"],
+    "explanation": "The order is: What + are + you + going to + verb.",
+    "explanation_tr": "Sıra şöyledir: What + are + you + going to + fiil."
+  },
+  {
+    "id": "qf_a2_23",
+    "type": "order",
+    "answer": "How often does it rain here?",
+    "also": ["Here how often does it rain?"],
+    "explanation": "How often is followed by does + it + rain. Here comes at the end or at the start.",
+    "explanation_tr": "How often'dan sonra does + it + rain gelir. Here sonda ya da başta durur."
+  },
+  {
+    "id": "qf_a2_24",
+    "type": "fix",
+    "sentence": "How many money do you have?",
+    "mistake": "many",
+    "answer": "much",
+    "explanation": "Money is uncountable in English, so say how much money. Pounds are countable: how many pounds.",
+    "explanation_tr": "Money İngilizcede sayılamayan bir isimdir, bu yüzden how much money denir. Pound ise sayılabilir: how many pounds."
+  },
+  {
+    "id": "qf_a2_25",
+    "type": "fix",
+    "sentence": "When you arrived in London?",
+    "mistake": "you arrived",
+    "answer": "did you arrive",
+    "explanation": "This question needs did before you. Did already shows the past, so use arrive, not arrived.",
+    "explanation_tr": "Bu soruda you'dan önce did gerekir. Geçmişi did gösterdiği için arrived değil arrive kullanılır."
+  },
+  {
+    "id": "qf_a2_26",
+    "type": "fix",
+    "sentence": "Who did told you the news?",
+    "mistake": "did told",
+    "answer": "told",
+    "also": ["did tell"],
+    "explanation": "Who is the subject, so we normally say who told you. \"Who did tell you\" is only for extra stress.",
+    "explanation_tr": "Özne who'dur, bu yüzden normalde who told you denir. \"Who did tell you\" yalnız özel vurgu içindir."
+  },
+  {
+    "id": "qf_a2_27",
+    "type": "fix",
+    "sentence": "What are they do at the moment?",
+    "mistake": "do",
+    "answer": "doing",
+    "explanation": "After are, the verb needs -ing for something that is happening now.",
+    "explanation_tr": "Are'dan sonra, şu an olan bir şey için fiil -ing alır."
+  },
+  {
+    "id": "qf_a2_28",
+    "type": "fix",
+    "sentence": "Where did she went on holiday?",
+    "mistake": "went",
+    "answer": "go",
+    "explanation": "Did already shows the past, so the verb is go.",
+    "explanation_tr": "Geçmişi zaten did gösterir, bu yüzden fiil go olur."
+  },
+  {
+    "id": "qf_a2_29",
+    "type": "fix",
+    "sentence": "Is there any shops near here now?",
+    "mistake": "Is",
+    "answer": "Are",
+    "explanation": "\"Any shops\" is plural, so ask \"are there\", not \"is there\".",
+    "explanation_tr": "\"Any shops\" çoğuldur, bu yüzden \"is there\" değil \"are there\" diye sorulur."
+  },
+  {
+    "id": "qf_a2_30",
+    "type": "fix",
+    "sentence": "How looks your new flat?",
+    "mistake": "looks your new flat",
+    "answer": "does your new flat look",
+    "explanation": "\"Your new flat\" is singular and look is the main verb, so use does. After does, look has no -s.",
+    "explanation_tr": "\"Your new flat\" tekildir ve ana fiil look'tur, bu yüzden does kullanılır. Bu durumda look sonuna -s almaz."
+  },
+  {
+    "id": "qf_a2_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "How long", "partner": "does the flight take?" },
+      { "item": "How far", "partner": "away is the airport?" },
+      { "item": "How often", "partner": "do you see your cousins?" },
+      { "item": "How much", "partner": "sugar do you want?" },
+      { "item": "How tall", "partner": "is your brother?" }
+    ],
+    "explanation": "Here how long asks about time, how far about distance, how often about how regularly something happens, and how tall about height. Sugar is uncountable, so say how much.",
+    "explanation_tr": "Burada how long süreyi, how far uzaklığı, how often sıklığı, how tall boyu sorar. Sugar sayılamaz, bu yüzden how much kullanılır."
+  },
+  {
+    "id": "qf_a2_32",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Who called Mia?", "partner": "Alex called her." },
+      { "item": "Who did Mia call?", "partner": "She called Alex." },
+      { "item": "What did Mia say?", "partner": "That she was busy." },
+      { "item": "Where did Mia call from?", "partner": "From the airport." },
+      { "item": "When did Mia call?", "partner": "Around lunchtime." }
+    ],
+    "explanation": "In \"Who called Mia?\" who is the person who called, so there is no did. In \"Who did Mia call?\" Mia is the one who called.",
+    "explanation_tr": "\"Who called Mia?\" sorusunda arayan kişi sorulur, bu yüzden did yoktur. \"Who did Mia call?\" sorusunda ise arayan Mia'dır."
+  },
+  {
+    "id": "qf_a2_33",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Would you like some tea?", "partner": "Yes, with milk, please." },
+      { "item": "Shall we go to the park?", "partner": "Good idea. Let's go." },
+      { "item": "Can you carry this for me?", "partner": "Of course. It looks heavy." },
+      { "item": "Could I use your phone?", "partner": "Sure, but the battery is low." },
+      { "item": "What would you like to eat?", "partner": "I'll have the soup." }
+    ],
+    "explanation": "Here \"Would you like …?\" offers something, \"Shall we …?\" suggests something, \"Can you …?\" asks for help and \"Could I …?\" asks if you may do something.",
+    "explanation_tr": "Burada \"Would you like …?\" ile bir şey ikram edilir, \"Shall we …?\" ile öneride bulunulur, \"Can you …?\" ile yardım, \"Could I …?\" ile izin istenir."
+  },
+  {
+    "id": "qf_a2_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Have you", "partner": "ever been to Wales?" },
+      { "item": "Are you", "partner": "going out tonight?" },
+      { "item": "Did you", "partner": "sleep well last night?" },
+      { "item": "Does the bus", "partner": "stop near the library?" },
+      { "item": "Is there", "partner": "anything on TV?" }
+    ],
+    "explanation": "The first word decides the form: have you been, are you going, did you sleep, does it stop.",
+    "explanation_tr": "Fiilin biçimini ilk kelime belirler: have you been, are you going, did you sleep, does it stop."
+  },
+  {
+    "id": "qf_a2_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Who are you waiting", "partner": "for?" },
+      { "item": "What are you afraid", "partner": "of?" },
+      { "item": "Who is she talking", "partner": "to?" },
+      { "item": "What is he good", "partner": "at?" },
+      { "item": "Where do you come", "partner": "from?" }
+    ],
+    "explanation": "The small word stays at the end of the question: wait for, afraid of, talk to, good at, come from.",
+    "explanation_tr": "Edat sorunun sonunda kalır: wait for, afraid of, talk to, good at, come from."
+  }
+]

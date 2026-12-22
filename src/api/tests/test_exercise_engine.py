@@ -8,6 +8,7 @@ import pytest
 from app.engines.exercises import (
     ROUND_SIZE,
     LastAnswer,
+    chosen_partners,
     clean_answer,
     fill_gap,
     has_wrong_order,
@@ -113,6 +114,22 @@ def test_options_keep_their_order_within_a_round_and_change_between_rounds():
     # The right answer (the first one) is found at every place
     assert {order.index("is") for order in orders} == {0, 1, 2, 3}
     assert options == ["is", "are", "am", "be"]
+
+
+def test_the_partners_are_read_in_the_order_of_the_items():
+    partners = ["not far", "below", "it's here.", "at the back"]
+
+    assert chosen_partners("not far / below / it's here. / at the back", partners) == partners
+    # Compared like every other answer: capitals, spaces, quotes and punctuation do not count
+    assert chosen_partners("Not  far./BELOW / it’s here / “at the back”", partners) == partners
+    assert chosen_partners("below / not far / it's here / at the back", partners) == ["below", "not far", *partners[2:]]
+    # A partner given twice is chosen twice, and something else is no partner
+    assert chosen_partners("below / below / above / ", partners) == ["below", "below", None, None]
+
+
+@pytest.mark.parametrize("answer", ["", "zzz", "not far", "not far / below / it's here", "not far / below / it's here / at the back / below"])
+def test_an_answer_that_is_not_one_partner_for_each_item_has_none(answer):
+    assert chosen_partners(answer, ["not far", "below", "it's here", "at the back"]) == [None] * 4
 
 
 def test_the_words_never_come_in_a_right_order():

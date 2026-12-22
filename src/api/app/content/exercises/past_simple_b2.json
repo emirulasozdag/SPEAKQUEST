@@ -1,0 +1,336 @@
+[
+  {
+    "id": "pa_b2_01",
+    "type": "choice",
+    "sentence": "It's high time we ___ the roof.",
+    "answer": "repaired",
+    "distractors": ["repairing", "have repaired", "will repair"],
+    "explanation": "After it's high time + subject, a past form speaks about what should happen now.",
+    "explanation_tr": "It's high time + özneden sonra geçmiş biçim, şimdi olması gereken şeyi anlatır."
+  },
+  {
+    "id": "pa_b2_02",
+    "type": "choice",
+    "sentence": "Not only ___ late, but he also forgot the contract.",
+    "answer": "did he arrive",
+    "distractors": ["he arrived", "he did arrive", "arrived he"],
+    "explanation": "Here not only comes before a whole clause, so the clause takes question order: did he arrive.",
+    "explanation_tr": "Burada not only bütün bir cümleciğin önündedir, bu yüzden cümlecik soru sırası alır: did he arrive."
+  },
+  {
+    "id": "pa_b2_03",
+    "type": "choice",
+    "sentence": "I'd rather you ___ anyone about this yet.",
+    "answer": "didn't tell",
+    "distractors": ["won't tell", "can't tell", "to not tell"],
+    "explanation": "After I'd rather + another person, a past form says what you want now: didn't tell.",
+    "explanation_tr": "I'd rather + başka bir kişiden sonra geçmiş biçim, şimdiki isteği anlatır: didn't tell."
+  },
+  {
+    "id": "pa_b2_04",
+    "type": "choice",
+    "sentence": "After the long flight, Olivia ___ down for an hour.",
+    "answer": "lay",
+    "distractors": ["lied", "laid", "lain"],
+    "explanation": "Lie in the sense of lying in bed has the past form lay. Laid means put something down, and lied means did not tell the truth.",
+    "explanation_tr": "Uzanmak anlamındaki lie fiilinin geçmişi lay'dir. Laid bir şeyi bir yere koydu, lied ise yalan söyledi demektir."
+  },
+  {
+    "id": "pa_b2_05",
+    "type": "choice",
+    "sentence": "I ___ lock the door; I remember checking it twice.",
+    "answer": "did",
+    "distractors": ["was", "have", "had"],
+    "explanation": "Did + basic verb makes a positive statement stronger: I did lock the door.",
+    "explanation_tr": "Did + yalın fiil olumlu cümleyi güçlendirir: I did lock the door."
+  },
+  {
+    "id": "pa_b2_06",
+    "type": "choice",
+    "sentence": "At no point ___ us about the extra charge.",
+    "answer": "did they warn",
+    "distractors": ["they warned", "they did warn", "did they warned"],
+    "explanation": "At no point is negative and comes first, so did goes before the subject.",
+    "explanation_tr": "At no point olumsuzdur ve başta durur, bu yüzden did özneden önce gelir."
+  },
+  {
+    "id": "pa_b2_07",
+    "type": "choice",
+    "sentence": "The landlord didn't fix the heating, and ___ the council.",
+    "answer": "neither did",
+    "distractors": ["so did", "neither was", "either did"],
+    "explanation": "The landlord didn't fix it, and the council didn't fix it. For the second negative, use neither + did + subject.",
+    "explanation_tr": "Ev sahibi de belediye de ısıtmayı onarmamıştır. İkinci olumsuz için neither + did + özne kullanılır."
+  },
+  {
+    "id": "pa_b2_08",
+    "type": "choice",
+    "sentence": "If only I ___ more time to finish this report today.",
+    "answer": "had",
+    "distractors": ["have", "will have", "am having"],
+    "explanation": "If only + a past form is a wish about now: I don't have enough time today.",
+    "explanation_tr": "If only + geçmiş biçim şimdiyle ilgili bir dilektir: bugün yeterince zamanım yoktur."
+  },
+  {
+    "id": "pa_b2_09",
+    "type": "gap",
+    "sentence": "Prices ___ by ten per cent last year, but they are rising again now.",
+    "hint": "(fall)",
+    "answer": "fell",
+    "also": ["did fall"],
+    "explanation": "Fall is irregular: fall, fell, fallen. Did fall is right too: it stresses the contrast with now.",
+    "explanation_tr": "Fall düzensizdir: fall, fell, fallen. Did fall da doğrudur; bugünle olan karşıtlığı vurgular."
+  },
+  {
+    "id": "pa_b2_10",
+    "type": "gap",
+    "sentence": "In 2019 the council ___ advice from three experts, and none of them agreed.",
+    "hint": "(seek)",
+    "answer": "sought",
+    "explanation": "Seek means to look for or ask for; its past form is sought.",
+    "explanation_tr": "Seek aramak ya da istemek demektir; geçmiş hâli sought olur."
+  },
+  {
+    "id": "pa_b2_11",
+    "type": "gap",
+    "sentence": "It's about time somebody ___ the neighbours the truth.",
+    "hint": "(tell)",
+    "answer": "told",
+    "also": ["did tell"],
+    "explanation": "After it's about time + subject comes a past form, although the meaning is now. Did tell has more stress.",
+    "explanation_tr": "It's about time + özneden sonra, anlam şimdi olsa da geçmiş biçim gelir. Did tell daha vurguludur."
+  },
+  {
+    "id": "pa_b2_12",
+    "type": "gap",
+    "sentence": "Hardly anyone ___ a word during yesterday's meeting.",
+    "hint": "(say)",
+    "answer": "said",
+    "explanation": "Hardly anyone is already negative in meaning, so the verb is positive: said.",
+    "explanation_tr": "Hardly anyone zaten olumsuz anlamlıdır, bu yüzden fiil olumlu olur: said."
+  },
+  {
+    "id": "pa_b2_13",
+    "type": "gap",
+    "sentence": "Only when the lights went out ___ how quiet the street was.",
+    "hint": "(we / notice)",
+    "answer": "did we notice",
+    "explanation": "After only when + a clause at the start, the main part takes question order.",
+    "explanation_tr": "Başta only when + cümlecik varsa ana bölüm soru sırası alır: did we notice."
+  },
+  {
+    "id": "pa_b2_14",
+    "type": "gap",
+    "sentence": "I wish the walls ___ so thin.",
+    "hint": "(not / be)",
+    "answer": "weren't",
+    "also": ["were not"],
+    "explanation": "The walls are thin now. A wish about now takes a past form.",
+    "explanation_tr": "Duvarlar şu anda incedir. Şimdiyle ilgili dilek geçmiş biçim alır."
+  },
+  {
+    "id": "pa_b2_15",
+    "type": "gap",
+    "sentence": "The ground ___ for several seconds, and a few plates fell.",
+    "hint": "(shake)",
+    "answer": "shook",
+    "explanation": "Shake is irregular: shake, shook, shaken.",
+    "explanation_tr": "Shake düzensizdir: shake, shook, shaken olur."
+  },
+  {
+    "id": "pa_b2_16",
+    "type": "gap",
+    "sentence": "What would you do if you ___ your job tomorrow?",
+    "hint": "(lose)",
+    "answer": "lost",
+    "explanation": "Imagine that you lose your job tomorrow. In this second conditional, use the past form \"lost\" after if and \"would\" in the main part.",
+    "explanation_tr": "Yarın işini kaybettiğini varsay. Bu ikinci koşul cümlesinde if bölümünde fiilin geçmiş zaman biçimi \"lost\", ana cümlede \"would\" kullanılır."
+  },
+  {
+    "id": "pa_b2_17",
+    "type": "order",
+    "answer": "Little did we know what was coming.",
+    "explanation": "Little at the start is negative (we had no idea), so did comes before we.",
+    "explanation_tr": "Baştaki little olumsuzdur (hiç bilmiyorduk), bu yüzden did, we'den önce gelir."
+  },
+  {
+    "id": "pa_b2_18",
+    "type": "order",
+    "answer": "Never did I think of giving up.",
+    "also": ["I never did think of giving up.", "I did think of never giving up."],
+    "explanation": "With never at the start, use did I think: giving up was not in my mind. In \"I did think of never giving up\", I had the idea of carrying on no matter what.",
+    "explanation_tr": "Never başa gelince did I think sırası kullanılır: vazgeçmek aklımdan geçmedi. \"I did think of never giving up\" ise ne olursa olsun vazgeçmemeyi düşündüm demektir."
+  },
+  {
+    "id": "pa_b2_19",
+    "type": "order",
+    "answer": "It was the noise that woke us.",
+    "explanation": "It was + noun + that puts the stress on the noise.",
+    "explanation_tr": "It was + isim + that yapısı vurguyu the noise üzerine koyar."
+  },
+  {
+    "id": "pa_b2_20",
+    "type": "order",
+    "answer": "What he said made no sense.",
+    "also": ["He said what made no sense."],
+    "explanation": "What he said is one long subject of made. In \"He said what made no sense\" the subject of the sentence is he.",
+    "explanation_tr": "What he said, made fiilinin uzun öznesidir. \"He said what made no sense\" dizilişinde ise cümlenin öznesi he'dir."
+  },
+  {
+    "id": "pa_b2_21",
+    "type": "order",
+    "answer": "None of the witnesses remembered his face.",
+    "also": ["None of his witnesses remembered the face."],
+    "explanation": "None of + the or his + a plural noun is the subject. None is already negative, so the verb is positive.",
+    "explanation_tr": "Özne none of + the ya da his + çoğul isimdir. None zaten olumsuz olduğu için fiil olumlu kalır."
+  },
+  {
+    "id": "pa_b2_22",
+    "type": "order",
+    "answer": "So loud was the music that nobody slept.",
+    "also": ["The music was so loud that nobody slept."],
+    "explanation": "So + adjective at the start is followed by was + subject. The plain order is also right.",
+    "explanation_tr": "Baştaki so + sıfattan sonra was + özne gelir. Düz sıra da doğrudur."
+  },
+  {
+    "id": "pa_b2_23",
+    "type": "order",
+    "answer": "Where she went remained a mystery.",
+    "also": ["A mystery remained where she went.", "She went where a mystery remained.", "Where a mystery remained, she went."],
+    "explanation": "Where she went is an indirect question, so it has the order of a statement. In the other orders, where names the place.",
+    "explanation_tr": "Where she went dolaylı bir sorudur, bu yüzden düz cümle sırasındadır. Öteki dizilişlerde where bir yeri anlatır."
+  },
+  {
+    "id": "pa_b2_24",
+    "type": "fix",
+    "sentence": "Not until midnight we heard the news.",
+    "mistake": "we heard",
+    "answer": "did we hear",
+    "explanation": "Not until + time at the start needs question order: did we hear.",
+    "explanation_tr": "Başta not until + zaman varsa soru sırası gerekir: did we hear."
+  },
+  {
+    "id": "pa_b2_25",
+    "type": "fix",
+    "sentence": "I wish I know the answer to that.",
+    "mistake": "know",
+    "answer": "knew",
+    "also": ["did know"],
+    "explanation": "The wish is about now, but after I wish the verb takes a past form: knew, or with more stress did know.",
+    "explanation_tr": "Dilek şimdiyle ilgilidir ama I wish'ten sonra geçmiş biçim gelir: knew, daha vurgulu hâliyle did know."
+  },
+  {
+    "id": "pa_b2_26",
+    "type": "fix",
+    "sentence": "The number of complaints rised sharply last month.",
+    "mistake": "rised",
+    "answer": "rose",
+    "explanation": "Rise is irregular: rise, rose, risen.",
+    "explanation_tr": "Rise düzensizdir: rise, rose, risen olur."
+  },
+  {
+    "id": "pa_b2_27",
+    "type": "fix",
+    "sentence": "They overcomed every problem in the end.",
+    "mistake": "overcomed",
+    "answer": "overcame",
+    "explanation": "Overcome changes like come: overcame.",
+    "explanation_tr": "Overcome, come gibi değişir: overcame olur."
+  },
+  {
+    "id": "pa_b2_28",
+    "type": "fix",
+    "sentence": "Mia didn't call, and neither I did.",
+    "mistake": "I did",
+    "answer": "did I",
+    "explanation": "After neither, did comes before the subject: neither did I.",
+    "explanation_tr": "Neither'dan sonra did özneden önce gelir: neither did I."
+  },
+  {
+    "id": "pa_b2_29",
+    "type": "fix",
+    "sentence": "The letters that was in the drawer disappeared.",
+    "mistake": "was",
+    "answer": "were",
+    "explanation": "\"That\" stands for \"the letters\", and this is plural, so use were.",
+    "explanation_tr": "Buradaki \"that\", çoğul olan \"the letters\" yerine geçer; bu yüzden were kullanılır."
+  },
+  {
+    "id": "pa_b2_30",
+    "type": "fix",
+    "sentence": "If I would have a garden, I'd grow tomatoes.",
+    "mistake": "would have",
+    "answer": "had",
+    "explanation": "Would belongs in the result part. The if part takes the past form had.",
+    "explanation_tr": "Would sonuç bölümünde durur. If bölümü geçmiş biçim alır: had olur."
+  },
+  {
+    "id": "pa_b2_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The moment I opened the door,", "partner": "the alarm went off." },
+      { "item": "It wasn't until the meeting", "partner": "that I understood the problem." },
+      { "item": "He had hardly left", "partner": "when it started to rain." },
+      { "item": "They didn't so much argue", "partner": "as shout at each other." },
+      { "item": "She never felt prouder", "partner": "than when her son graduated." }
+    ],
+    "explanation": "The moment I opened the door means as soon as I opened it. He had hardly left when it started to rain means that the rain began just after he left.",
+    "explanation_tr": "The moment I opened the door \"kapıyı açar açmaz\" demektir. He had hardly left when it started to rain, o çıktıktan hemen sonra yağmur başladı demektir."
+  },
+  {
+    "id": "pa_b2_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "If I knew the answer,", "partner": "I'd tell you." },
+      { "item": "Suppose you won a lot of money,", "partner": "what would you spend it on?" },
+      { "item": "She talks to me as if", "partner": "I were a child." },
+      { "item": "It's high time", "partner": "the council fixed that road." }
+    ],
+    "explanation": "These past forms are about now or the future. They show something that is only imagined or, after it's high time, something that should already be done.",
+    "explanation_tr": "Bu geçmiş biçimler şimdiyle ya da gelecekle ilgilidir. Yalnızca varsayılan bir şeyi, it's high time'dan sonra ise çoktan yapılmış olması gereken bir işi gösterir."
+  },
+  {
+    "id": "pa_b2_33",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "overslept", "partner": "slept longer than planned" },
+      { "item": "misunderstood", "partner": "got the wrong idea" },
+      { "item": "overcame", "partner": "dealt with a problem successfully" },
+      { "item": "overheard", "partner": "heard what somebody said without meaning to" },
+      { "item": "overtook", "partner": "passed somebody going the same way" }
+    ],
+    "explanation": "These verbs change like the verb inside them: sleep, slept, so oversleep, overslept; take, took, so overtake, overtook; come, came, so overcome, overcame.",
+    "explanation_tr": "Bu fiiller, içlerindeki kısa fiil gibi değişir. Sleep fiilinin geçmişi slept, oversleep fiilininki overslept olur. Take fiilinin geçmişi took, overtake fiilininki overtook olur."
+  },
+  {
+    "id": "pa_b2_34",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "What became of the old factory?", "partner": "It was turned into flats." },
+      { "item": "How come you never said anything?", "partner": "I didn't want to worry you." },
+      { "item": "Who was it that complained?", "partner": "The couple in room six." },
+      { "item": "What took you so long?", "partner": "The motorway was closed." },
+      { "item": "What was this tool used for?", "partner": "Cutting glass, apparently." }
+    ],
+    "explanation": "What became of asks what happened to something later. What took you so long asks why something took so much time: here, the motorway was closed.",
+    "explanation_tr": "What became of bir şeye sonradan ne olduğunu sorar. What took you so long ise bir işin neden bu kadar uzun sürdüğünü sorar: burada otoyol kapalıydı."
+  },
+  {
+    "id": "pa_b2_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The company grew so fast", "partner": "that it ran out of desks." },
+      { "item": "He spoke too quietly", "partner": "for anyone to hear." },
+      { "item": "The box wasn't strong enough", "partner": "to hold the books." },
+      { "item": "Much as I liked the flat,", "partner": "I couldn't afford it." },
+      { "item": "The more he explained,", "partner": "the less I understood." }
+    ],
+    "explanation": "Look for the partner words: so … that, too … for somebody to, enough to, the more … the less. Much as means although.",
+    "explanation_tr": "Birlikte kullanılan sözlere bak: so … that, too … for somebody to, enough to, the more … the less. Much as \"her ne kadar\" demektir."
+  }
+]

@@ -64,6 +64,19 @@ export function unsentDraft(userId, questId, messages, storage) {
   return draft;
 }
 
+/** The names of one player's drafts that start with `group`, such as those of one exercise round (#177). */
+export function draftNames(userId, group, storage) {
+  if (!userId) return [];
+  try {
+    const target = storage ?? browserStorage();
+    const keys = Array.from({ length: target.length }, (_, index) => target.key(index));
+    return keys.filter((key) => key.startsWith(prefixOf(userId) + group)).map((key) => key.slice(prefixOf(userId).length));
+  } catch {
+    // Nothing was stored, or it cannot be reached
+    return [];
+  }
+}
+
 function clearWhere(userId, isOver, storage) {
   if (!userId) return;
   try {

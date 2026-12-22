@@ -6,14 +6,16 @@ import pytest
 from sqlalchemy import func, null, select, update
 from sqlalchemy.exc import IntegrityError
 
-from app.content.exercise_bank import EXERCISES_PER_LEVEL, ExerciseBank, OrderExercise, load_exercises
+from app.content.exercise_bank import EXERCISES_PER_LEVEL, ExerciseBank, MatchExercise, OrderExercise, load_exercises
 from app.engines.categories import SkillCategory
-from app.engines.exercises import ANSWER_MAX_CHARS, ROUND_SIZE, ExerciseType
+from app.engines.exercises import ANSWER_MAX_CHARS, PAIR_MARK, ROUND_SIZE, ExerciseType, words_of
+from app.engines.review import find_mistake, utf16_span
 from app.models import Base
 from app.models import exercise as exercise_model
 from app.models.exercise import ExerciseAnswer, ExerciseRound
-from app.models.player import PlayerProfile
+from app.models.player import ExplanationLanguage, PlayerProfile
 from app.models.user import User
+from app.schemas.exercises import _result
 from app.services import exercises as exercise_service
 from app.services.users import remove_account
 from tests.test_dialogue_message import EMAIL, headers, seeded  # noqa: F401  (fixtures)
@@ -111,7 +113,8 @@ def test_nothing_the_page_knows_gives_the_answer_away(client, headers, db_sessio
     """The right option comes first in the files, and the stored key is made from the right answer:
     neither the order nor the ids the page gets may be worked out from them."""
     kinds = {kind: [e for e in BANK.sets["present_simple", "A1"] if e.type == kind] for kind in ExerciseType}
-    picked = [exercise for exercises in kinds.values() for exercise in exercises[:3]][:ROUND_SIZE]
+    picked = [exercise for exercises in kinds.values() for exercise in exercises[:2]]
+    assert len(picked) == ROUND_SIZE
     monkeypatch.setattr(exercise_service, "pick_round", lambda *args: [BANK.keys[e.id] for e in picked])
     # Three fixed secrets, so the orders below do not depend on luck
     fixed = iter(number * 32 for number in "123")
@@ -131,14 +134,15 @@ def test_nothing_the_page_knows_gives_the_answer_away(client, headers, db_sessio
             assert secret not in round_page.text and secret not in exported.text
         choices = [shown["options"] for shown in data["exercises"] if shown["type"] == "choice"]
         mixed = [shown["words"] for shown in data["exercises"] if shown["type"] == "order"]
-        assert len(choices) == len(mixed) == 3
-        orders.append((choices, mixed))
+        matches = [shown["partners"] for shown in data["exercises"] if shown["type"] == "match"]
+        assert len(choices) == len(mixed) == len(matches) == 2
+        orders.append((choices, mixed, matches))
         client.post(f"{ROUNDS}/{data['id']}/finish", headers=headers)
     # The same exercises in another round of the same player come in another order
     for first, second, third in zip(*orders, strict=True):
         assert first != second != third != first
     # The first option of the files, the right one, does not stay first
-    assert any(options[0] != exercise.answer for choices, _ in orders for options, exercise in zip(choices, picked))
+    assert any(options[0] != exercise.answer for choices, *_ in orders for options, exercise in zip(choices, picked))
 
 
 def test_every_round_has_its_own_secret(client, headers, db_session):  # noqa: F811
@@ -158,10 +162,15 @@ def test_the_right_answers_are_not_sent_before_the_player_answers(client, header
             if isinstance(exercise, OrderExercise):
                 assert shown["sentence"] is None
                 assert not exercise.accepts(" ".join(shown["words"]))
+            elif isinstance(exercise, MatchExercise):
+                assert (shown["sentence"], shown["items"]) == (None, exercise.items)
+                assert sorted(shown["partners"]) == sorted(exercise.partners)
             else:
                 assert shown["sentence"] == exercise.sentence
                 assert shown["hint"] == getattr(exercise, "hint", None)
                 assert shown["mistake"] == getattr(exercise, "mistake", None)
+                marked = shown["sentence"][shown["mark_start"] : shown["mark_end"]] if shown["mistake"] else None
+                assert marked == shown["mistake"]
                 assert sorted(shown["options"]) == sorted(getattr(exercise, "options", []))
         client.post(f"{ROUNDS}/{data['id']}/finish", headers=headers)
 
@@ -178,6 +187,11 @@ def test_an_answer_comes_back_with_its_result_only(client, headers):  # noqa: F8
         "answer": exercise.answer,
         "right_answer": exercise.answer,
         "right_sentence": exercise.solution,
+        "player_sentence": exercise.solution if isinstance(exercise, OrderExercise) else None,
+        "pairs": [
+            {"item": pair.item, "partner": pair.partner, "chosen": pair.partner, "correct": True}
+            for pair in getattr(exercise, "pairs", [])
+        ],
         "explanation": exercise.explanation_tr,
         "explanation_language": "tr",
     }
@@ -192,6 +206,75 @@ def test_a_wrong_answer_shows_the_right_one(client, headers):  # noqa: F811
     result = answer(client, headers, data["id"], name, WRONG).json()["exercises"][0]["result"]
 
     assert (result["correct"], result["answer"], result["right_answer"]) == (False, WRONG, BY_ID[name].answer)
+
+
+def matching_round(client, headers, monkeypatch, skill="vocabulary_usage", level="A2") -> tuple[dict, list]:  # noqa: F811
+    """A round of the five matching exercises of a skill and a level (#185)."""
+    picked = [exercise for exercise in BANK.sets[skill, level] if isinstance(exercise, MatchExercise)]
+    monkeypatch.setattr(exercise_service, "pick_round", lambda *args: [BANK.keys[exercise.id] for exercise in picked])
+    return start(client, headers, category=skill, level=level), picked
+
+
+# The places of the partners in the file, as the rounds with the keys "111…", "222…" and "333…" show
+# them: one row for every question. A place that stays is luck, and is not avoided.
+MIXED = [
+    [(1, 2, 0, 3, 4), (2, 4, 1, 0, 3), (1, 0, 3, 2, 4), (3, 2, 0, 1, 4), (3, 1, 4, 0, 2)],
+    [(4, 3, 0, 1, 2), (4, 0, 3, 2, 1), (3, 4, 1, 0, 2), (4, 1, 2, 0, 3), (1, 4, 2, 3, 0)],
+    [(0, 3, 1, 4, 2), (3, 1, 4, 0, 2), (1, 2, 0, 3, 4), (2, 1, 0, 4, 3), (0, 4, 3, 1, 2)],
+]
+
+
+def test_a_matching_question_says_nothing_about_its_pairs(client, headers, monkeypatch):  # noqa: F811
+    orders = []
+    fixed = iter(number * 32 for number in "123")
+    monkeypatch.setattr(exercise_model, "secrets", SimpleNamespace(token_hex=lambda size: next(fixed)))
+    for _ in range(3):
+        data, picked = matching_round(client, headers, monkeypatch)
+        for shown, exercise in zip(data["exercises"], picked, strict=True):
+            assert (shown["type"], shown["kind"], shown["items"]) == ("match", exercise.kind, exercise.items)
+            assert sorted(shown["partners"]) == sorted(exercise.partners)
+            told = {name for name, value in shown.items() if value not in (None, [])}
+            assert told == {"id", "type", "kind", "items", "partners"}
+        places = [
+            tuple(exercise.partners.index(partner) for partner in shown["partners"])
+            for shown, exercise in zip(data["exercises"], picked, strict=True)
+        ]
+        orders.append(places)
+        assert client.get(f"{ROUNDS}/{data['id']}", headers=headers).json() == data
+        client.post(f"{ROUNDS}/{data['id']}/finish", headers=headers)
+    assert orders == MIXED
+
+
+def test_a_wrong_match_says_which_pairs_are_right(client, headers, monkeypatch):  # noqa: F811
+    data, (first, second, third, *_) = matching_round(client, headers, monkeypatch)
+    one, two, *others = first.partners
+
+    after = answer(client, headers, data["id"], first.id, PAIR_MARK.join([two, one, *others])).json()
+
+    result = after["exercises"][0]["result"]
+    assert not result["correct"] and after["correct"] == 0
+    assert [(pair["item"], pair["partner"]) for pair in result["pairs"]] == [(pair.item, pair.partner) for pair in first.pairs]
+    assert [pair["chosen"] for pair in result["pairs"]] == [two, one, *others]
+    assert [pair["correct"] for pair in result["pairs"]] == [False, False, *[True] * len(others)]
+    assert result["explanation"] == first.explanation_tr
+    assert after["exercises"][1]["result"] is None
+
+    # One partner everywhere is no way to collect right pairs, and nonsense is just wrong
+    after = answer(client, headers, data["id"], second.id, PAIR_MARK.join([second.partners[0]] * len(second.pairs))).json()
+    assert [pair["correct"] for pair in after["exercises"][1]["result"]["pairs"]] == [True] + [False] * (len(second.pairs) - 1)
+    assert not after["exercises"][1]["result"]["correct"]
+    after = answer(client, headers, data["id"], third.id, WRONG).json()
+    assert {pair["chosen"] for pair in after["exercises"][2]["result"]["pairs"]} == {None}
+    assert after["correct"] == 0
+
+
+def test_a_right_match_counts_like_every_other_answer(client, headers, monkeypatch):  # noqa: F811
+    data, picked = matching_round(client, headers, monkeypatch, "question_formation", "B1")
+
+    done = play(client, headers, data)
+
+    assert (done["status"], done["correct"], done["total"]) == ("finished", len(picked), len(picked))
+    assert all(pair["correct"] for shown in done["exercises"] for pair in shown["result"]["pairs"])
 
 
 def test_the_explanation_is_in_the_players_language(client, headers, db_session):  # noqa: F811
@@ -310,10 +393,13 @@ def test_new_exercises_come_before_the_ones_already_answered(client, headers):  
     for _ in range(3):
         seen += [exercise["id"] for exercise in play(client, headers, start(client, headers), wrong=2)["exercises"]]
 
-    assert len(set(seen)) == EXERCISES_PER_LEVEL
-    # Everything has been seen: the six wrong ones come back first
-    wrong = {name for number in range(3) for name in seen[number * 10 : number * 10 + 2]}
-    assert wrong <= {exercise["id"] for exercise in start(client, headers)["exercises"]}
+    assert len(set(seen)) == 3 * ROUND_SIZE
+    # The new ones that are left, and then the first of the six wrong ones
+    wrong = [name for number in range(3) for name in seen[number * 10 : number * 10 + 2]]
+    fourth = {exercise["id"] for exercise in start(client, headers)["exercises"]}
+    left = EXERCISES_PER_LEVEL - len(seen)
+    assert len(fourth - set(seen)) == left == 5
+    assert fourth & set(seen) == set(wrong[: ROUND_SIZE - left])
 
 
 def test_the_latest_answer_to_an_exercise_decides_what_the_player_knows(client, headers):  # noqa: F811
@@ -383,10 +469,15 @@ def test_a_round_belongs_to_its_player(client, headers, db_session):  # noqa: F8
 
 def use_edited(monkeypatch, changes: dict[str, dict]) -> None:
     """The exercise files after an update: these fields of these exercises are different."""
-    sets = {
-        key: tuple(exercise.model_copy(update=changes.get(exercise.id, {})) for exercise in exercises)
-        for key, exercises in BANK.sets.items()
-    }
+
+    def edited(exercise):
+        change = changes.get(exercise.id, {})
+        if isinstance(exercise, MatchExercise) and "answer" in change:
+            # Its answer is made from the pairs, so another one needs another pair
+            change = {"pairs": [exercise.pairs[0].model_copy(update={"partner": change["answer"]}), *exercise.pairs[1:]]}
+        return exercise.model_copy(update=change)
+
+    sets = {key: tuple(edited(exercise) for exercise in exercises) for key, exercises in BANK.sets.items()}
     bank = ExerciseBank(sets)
     monkeypatch.setattr(exercise_service, "exercise_bank", lambda: bank)
 
@@ -493,3 +584,21 @@ def test_the_database_error_of_another_rule_is_not_taken_for_a_second_round(clie
             db_session.flush()
         db_session.rollback()
         assert exercise_service._breaks(caught.value, *rule) is is_second_round
+
+
+def test_the_marked_words_are_counted_as_the_browser_counts():
+    sentence = "\N{GRINNING FACE} He cook lunch."
+    assert utf16_span(sentence, find_mistake(sentence, "cook")) == (6, 10)
+    assert utf16_span("He cook lunch.", (3, 7)) == (3, 7)
+
+
+def test_every_right_order_comes_back_as_the_sentence_it_is():
+    """The words come without commas: "What time is it do you know?" would teach a mistake."""
+    orders = [exercise for exercise in BY_ID.values() if isinstance(exercise, OrderExercise)]
+    assert any("," in sentence for exercise in orders for sentence in exercise.also)
+    for exercise in orders:
+        for sentence in exercise.sentences:
+            given = SimpleNamespace(correct=True, answer=" ".join(words_of(sentence)))
+            assert _result(exercise, given, ExplanationLanguage.TR).player_sentence == sentence
+        wrong = SimpleNamespace(correct=False, answer=WRONG)
+        assert _result(exercise, wrong, ExplanationLanguage.TR).player_sentence is None

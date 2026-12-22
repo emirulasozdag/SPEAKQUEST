@@ -258,6 +258,7 @@ def test_the_next_quest_after_a_finished_one_asks_too(page: Page, console, game_
     log_in(page, "player@example.com")
     page.get_by_role("link", name="Continue quest").click()
     page.locator("#complete-box").get_by_role("button", name="Complete quest").click()
+    finished = game_api.quest("meet_your_neighbor")["id"]
     following = page.locator("#celebration-next")
     expect(following).to_contain_text("Next quest")
     chat = game_api.call("POST", "/chats", json={"npc_slug": "alex"}).json()
@@ -269,6 +270,6 @@ def test_the_next_quest_after_a_finished_one_asks_too(page: Page, console, game_
     assert chat_status(game_api, chat) == "active"
     following.click()
     page.get_by_role("dialog", name="End your chat with Alex?").get_by_role("button", name="Start quest").click()
-    expect(page).to_have_url(re.compile(r"/pages/dialogue\.html\?quest=(?!1$)\d+$"))
+    expect(page).to_have_url(re.compile(rf"/pages/dialogue\.html\?quest=(?!{finished}$)\d+$"))
     assert chat_status(game_api, chat) == "finished"
     assert console.errors == []

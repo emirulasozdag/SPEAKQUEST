@@ -1,18 +1,28 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.models.user import User
-from app.schemas.exercises import ExerciseAnswerIn, ExerciseOptionsOut, RoundOut, StartRoundRequest
+from app.schemas.exercises import (
+    ExerciseAnswerIn,
+    ExerciseOptionsOut,
+    ExerciseProgressOut,
+    RoundHistoryOut,
+    RoundOut,
+    StartRoundRequest,
+)
 from app.schemas.request import RowId
 from app.services import exercises as exercise_service
 
 router = APIRouter(prefix="/exercises", tags=["exercises"])
 
+MAX_ROUNDS_PAGE = 50
+
 _REFUSAL_STATUS = {
     "no_character": status.HTTP_409_CONFLICT,
     "not_open": status.HTTP_409_CONFLICT,
+    "no_mistakes": status.HTTP_409_CONFLICT,
     "another_round": status.HTTP_409_CONFLICT,
     "finished": status.HTTP_409_CONFLICT,
     "not_in_round": status.HTTP_404_NOT_FOUND,
@@ -46,14 +56,37 @@ def exercise_options(
 def start_round(
     payload: StartRoundRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ) -> RoundOut:
-    """Start a round of exercises on one skill at one level.
+    """Start a round of exercises on one skill at one level, or of the player's mistakes there.
 
-    409 without a character, for a skill that has no exercises yet, or while another round is open.
+    409 without a character, for a skill that has no exercises yet, without a mistake to practise, or
+    while another round is open.
     """
     try:
-        return RoundOut.of(exercise_service.start_round(db, current_user.id, payload.category, payload.level))
+        return RoundOut.of(
+            exercise_service.start_round(db, current_user.id, payload.category, payload.level, payload.mistakes)
+        )
     except exercise_service.ExerciseRefusedError as refused:
         raise _refused(refused) from None
+
+
+@router.get("/rounds", response_model=RoundHistoryOut)
+def round_history(
+    limit: int = Query(10, ge=1, le=MAX_ROUNDS_PAGE),
+    before: int | None = Query(None, ge=1, le=2**31 - 1),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> RoundHistoryOut:
+    """The player's finished rounds, the newest first; `before` is the last round of the page before."""
+    return RoundHistoryOut.of(exercise_service.get_history(db, current_user.id, limit, before))
+
+
+@router.get("/progress", response_model=ExerciseProgressOut)
+def exercise_progress(
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> ExerciseProgressOut:
+    """How the latest rounds of each skill went, the oldest first. Not the skill scores: those come
+    from conversations only."""
+    return ExerciseProgressOut.of(exercise_service.get_progress(db, current_user.id))
 
 
 @router.get("/rounds/{round_id}", response_model=RoundOut)

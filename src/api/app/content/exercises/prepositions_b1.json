@@ -1,0 +1,340 @@
+[
+  {
+    "id": "pr_b1_01",
+    "type": "choice",
+    "sentence": "It depends ___ the weather.",
+    "answer": "on",
+    "distractors": ["of", "from", "to"],
+    "explanation": "Depend goes with on: it depends on the weather.",
+    "explanation_tr": "Depend, on ile kullanılır: it depends on the weather."
+  },
+  {
+    "id": "pr_b1_02",
+    "type": "choice",
+    "sentence": "I'm really looking forward ___ you again.",
+    "answer": "to seeing",
+    "distractors": ["to see", "seeing", "for seeing"],
+    "explanation": "In look forward to, to is a preposition, so the verb after it takes -ing.",
+    "explanation_tr": "Look forward to içindeki to bir edattır, bu yüzden ardından gelen fiil -ing alır."
+  },
+  {
+    "id": "pr_b1_03",
+    "type": "choice",
+    "sentence": "She apologised ___ being late.",
+    "answer": "for",
+    "distractors": ["of", "to", "with"],
+    "explanation": "You apologise for something, and to a person.",
+    "explanation_tr": "Bir şey için apologise for, bir kişiye apologise to denir."
+  },
+  {
+    "id": "pr_b1_04",
+    "type": "choice",
+    "sentence": "We stayed inside because ___ the rain.",
+    "answer": "of",
+    "distractors": ["from", "for", "to"],
+    "explanation": "The rain is a noun phrase, so use because of. Because alone needs a subject and a verb: because it was raining.",
+    "explanation_tr": "The rain bir isim grubudur, bu yüzden because of gerekir. Yalnız because'dan sonra özne ve fiil gelir: because it was raining."
+  },
+  {
+    "id": "pr_b1_05",
+    "type": "choice",
+    "sentence": "The report must be ready ___ Friday at the latest.",
+    "answer": "by",
+    "distractors": ["until", "in", "since"],
+    "explanation": "By Friday means on Friday or before it. Until says how long something goes on.",
+    "explanation_tr": "By Friday \"en geç cuma\" demektir. Until ise bir şeyin ne zamana kadar sürdüğünü söyler."
+  },
+  {
+    "id": "pr_b1_06",
+    "type": "choice",
+    "sentence": "He fell asleep ___ the film.",
+    "answer": "during",
+    "distractors": ["while", "since", "among"],
+    "explanation": "The film is a noun phrase, so say during the film. With while, you could say while he was watching it or while watching it.",
+    "explanation_tr": "The film bir isim grubudur, bu yüzden during the film denir. Aynı şey while he was watching it ya da while watching it ile de anlatılabilir."
+  },
+  {
+    "id": "pr_b1_07",
+    "type": "choice",
+    "sentence": "This song reminds me ___ my school days.",
+    "answer": "of",
+    "distractors": ["from", "to", "with"],
+    "explanation": "The song brings back the past. For this meaning, say remind somebody of something.",
+    "explanation_tr": "Şarkı geçmişi akla getirir. Bu anlam remind somebody of something ile söylenir."
+  },
+  {
+    "id": "pr_b1_08",
+    "type": "choice",
+    "sentence": "I'm fed up ___ this noise.",
+    "answer": "with",
+    "distractors": ["from", "to", "for"],
+    "explanation": "Say \"fed up with\" something when you have had enough of it.",
+    "explanation_tr": "Bir şeyden bıkınca \"fed up with\" kalıbı kullanılır."
+  },
+  {
+    "id": "pr_b1_09",
+    "type": "gap",
+    "sentence": "The police are ___ the missing painting.",
+    "hint": "(look, try to find)",
+    "answer": "looking for",
+    "explanation": "Look for means try to find. Look at means use your eyes, and look after means take care of.",
+    "explanation_tr": "Look for aramak demektir. Look at bakmak, look after ise ilgilenmek anlamına gelir."
+  },
+  {
+    "id": "pr_b1_10",
+    "type": "gap",
+    "sentence": "Alex has been interested ___ history since he was a child.",
+    "hint": "(one preposition)",
+    "answer": "in",
+    "explanation": "Interested goes with in.",
+    "explanation_tr": "Interested, in ile kullanılır: interested in history."
+  },
+  {
+    "id": "pr_b1_11",
+    "type": "gap",
+    "sentence": "How much did you ___ that coat?",
+    "hint": "(pay)",
+    "answer": "pay for",
+    "explanation": "You pay a person or a price, but you pay for the thing you buy.",
+    "explanation_tr": "Kişi ya da tutar pay'den hemen sonra gelir ama satın alınan şey için pay for denir."
+  },
+  {
+    "id": "pr_b1_12",
+    "type": "gap",
+    "sentence": "We finally ___ the top of the hill at noon.",
+    "hint": "(get + one preposition: reached)",
+    "answer": "got to",
+    "explanation": "Get to a place means reach it. The past of get is got.",
+    "explanation_tr": "Get to bir yere varmak demektir. Get fiilinin geçmişi got olur."
+  },
+  {
+    "id": "pr_b1_13",
+    "type": "gap",
+    "sentence": "Everyone here is worried ___ the new road.",
+    "hint": "(one preposition)",
+    "answer": "about",
+    "also": ["by", "over"],
+    "explanation": "Worried about is the usual choice. Worried by and worried over are right too.",
+    "explanation_tr": "En yaygını worried about biçimidir. Worried by ve worried over da doğrudur."
+  },
+  {
+    "id": "pr_b1_14",
+    "type": "gap",
+    "sentence": "The bridge was built ___ local workers in 1890.",
+    "hint": "(by, from or to)",
+    "answer": "by",
+    "explanation": "In a passive sentence, by shows who did it.",
+    "explanation_tr": "Edilgen cümlede işi kimin yaptığını by gösterir."
+  },
+  {
+    "id": "pr_b1_15",
+    "type": "gap",
+    "sentence": "These tools ___ our neighbour, so please be careful with them.",
+    "hint": "(belong)",
+    "answer": "belong to",
+    "explanation": "Belong needs to before the owner. Tools is plural, so there is no -s.",
+    "explanation_tr": "Belong, sahibinden önce to ister. Tools çoğul olduğu için -s gelmez."
+  },
+  {
+    "id": "pr_b1_16",
+    "type": "gap",
+    "sentence": "The tenants ___ the noise to the council last week.",
+    "hint": "(complain, Past Simple, two words)",
+    "answer": "complained about",
+    "also": ["complained of"],
+    "explanation": "About shows the problem, and to shows who hears the complaint. Complain of is right here too, but more formal.",
+    "explanation_tr": "Şikâyetin konusu about ile, şikâyetin iletildiği kişi ya da kurum to ile söylenir. Burada daha resmî olan complain of da doğrudur."
+  },
+  {
+    "id": "pr_b1_17",
+    "type": "order",
+    "answer": "She was proud of her daughter's success.",
+    "also": ["Of her daughter's success she was proud."],
+    "explanation": "Proud goes with of: proud of her daughter's success.",
+    "explanation_tr": "Proud, of ile kullanılır: proud of her daughter's success."
+  },
+  {
+    "id": "pr_b1_18",
+    "type": "order",
+    "answer": "Which team does she play for?",
+    "also": ["For which team does she play?", "She does play for which team?"],
+    "explanation": "You play for a team. The usual question is Which team does she play for? For which team … is more formal. With which team at the end, you ask again because you are surprised.",
+    "explanation_tr": "Bir takımda oynamak play for a team ile söylenir. Olağan soruda for sonda durur, For which team … daha resmîdir. Which team'in sonda olduğu diziliş, duyduğuna şaşırıp yeniden sorarken kullanılır."
+  },
+  {
+    "id": "pr_b1_19",
+    "type": "order",
+    "answer": "They insisted on paying for dinner.",
+    "also": ["On paying for dinner they insisted."],
+    "explanation": "On is a preposition, so the verb after insist on takes -ing: insisted on paying. This is the usual order.",
+    "explanation_tr": "On bir edattır, bu yüzden insist on kalıbından sonra gelen fiil -ing alır: insisted on paying. Normal sıra budur."
+  },
+  {
+    "id": "pr_b1_20",
+    "type": "order",
+    "answer": "The house we stayed in was lovely.",
+    "explanation": "We stayed in the house, so it is the house we stayed in: in comes at the end of that part.",
+    "explanation_tr": "Stay in the house \"evde kalmak\" demektir. \"Kaldığımız ev\" derken in o bölümün sonunda durur: the house we stayed in."
+  },
+  {
+    "id": "pr_b1_21",
+    "type": "order",
+    "answer": "I haven't heard from her since June.",
+    "also": ["Since June I haven't heard from her."],
+    "keep_capital": true,
+    "explanation": "Hear from somebody means get a call or a message from them.",
+    "explanation_tr": "Hear from, birinden haber almak demektir; telefon ya da mesaj olabilir."
+  },
+  {
+    "id": "pr_b1_22",
+    "type": "order",
+    "answer": "Instead of driving we took the train.",
+    "also": ["We took the train instead of driving.", "We, instead of driving, took the train."],
+    "explanation": "A verb after instead of takes -ing. This part usually comes first or last.",
+    "explanation_tr": "Instead of kalıbından sonra gelen fiil -ing alır. Bu bölüm genellikle başta ya da sonda durur."
+  },
+  {
+    "id": "pr_b1_23",
+    "type": "order",
+    "answer": "Nobody agreed with my plan.",
+    "also": ["With my plan nobody agreed.", "Nobody with my plan agreed."],
+    "explanation": "Agree with a plan means think that it is right. With nobody, the verb stays positive: nobody agreed.",
+    "explanation_tr": "Agree with a plan, bir planı doğru bulmak demektir. Nobody ile fiil olumlu kalır: nobody agreed."
+  },
+  {
+    "id": "pr_b1_24",
+    "type": "fix",
+    "sentence": "We discussed about the plan for an hour.",
+    "mistake": "about the plan",
+    "answer": "the plan",
+    "explanation": "Discuss takes no about: discuss the plan. About goes with talk: talk about the plan.",
+    "explanation_tr": "Discuss fiilinden sonra about gelmez: discuss the plan. About ise talk ile kullanılır: talk about the plan."
+  },
+  {
+    "id": "pr_b1_25",
+    "type": "fix",
+    "sentence": "She explained me the problem.",
+    "mistake": "explained me the problem",
+    "answer": "explained the problem to me",
+    "also": ["explained to me the problem"],
+    "explanation": "The usual order is explain + something + to somebody: she explained the problem to me.",
+    "explanation_tr": "Birine bir şey açıklamanın normal sırası explain + şey + to + kişi olur: she explained the problem to me."
+  },
+  {
+    "id": "pr_b1_26",
+    "type": "fix",
+    "sentence": "I prefer tea than coffee.",
+    "mistake": "than",
+    "answer": "to",
+    "also": ["over", "rather than"],
+    "explanation": "Prefer one thing to another. \"Over\" and \"rather than\" are possible too, but not \"than\" alone.",
+    "explanation_tr": "Prefer one thing to another denir. \"Over\" ve \"rather than\" da olabilir ama tek başına \"than\" olmaz."
+  },
+  {
+    "id": "pr_b1_27",
+    "type": "fix",
+    "sentence": "He is responsible of the whole kitchen.",
+    "mistake": "of",
+    "answer": "for",
+    "explanation": "Responsible goes with for: responsible for the kitchen.",
+    "explanation_tr": "Responsible, for ile kullanılır: responsible for the kitchen."
+  },
+  {
+    "id": "pr_b1_28",
+    "type": "fix",
+    "sentence": "This book consists in twelve chapters.",
+    "mistake": "in",
+    "answer": "of",
+    "explanation": "Consist of says what the parts of something are.",
+    "explanation_tr": "Consist of bir şeyin hangi bölümlerden oluştuğunu söyler."
+  },
+  {
+    "id": "pr_b1_29",
+    "type": "fix",
+    "sentence": "We entered to the room quietly.",
+    "mistake": "to the room",
+    "answer": "the room",
+    "explanation": "When enter means go into a place, it normally has no preposition: enter the room.",
+    "explanation_tr": "Enter bir yere girmek anlamındaysa genellikle edat almaz: enter the room."
+  },
+  {
+    "id": "pr_b1_30",
+    "type": "fix",
+    "sentence": "The film is based in a true story.",
+    "mistake": "in",
+    "answer": "on",
+    "also": ["upon"],
+    "explanation": "Based on says where the story comes from. More formal: based upon.",
+    "explanation_tr": "Based on hikâyenin neye dayandığını söyler. Daha resmî biçimi based upon olur."
+  },
+  {
+    "id": "pr_b1_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The manager apologised", "partner": "for the delay." },
+      { "item": "The test consists", "partner": "of three parts." },
+      { "item": "He insisted", "partner": "on paying." },
+      { "item": "They succeeded", "partner": "in raising the money." },
+      { "item": "We compared it", "partner": "with last year's result." }
+    ],
+    "explanation": "After a preposition a verb takes -ing: insist on paying, succeed in raising.",
+    "explanation_tr": "Edattan sonra gelen fiil -ing alır: insist on paying, succeed in raising."
+  },
+  {
+    "id": "pr_b1_32",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "in advance", "partner": "before something happens" },
+      { "item": "on purpose", "partner": "not by accident" },
+      { "item": "at least", "partner": "not less than" },
+      { "item": "by heart", "partner": "from memory" },
+      { "item": "in charge of", "partner": "responsible for" }
+    ],
+    "explanation": "If you book a table in advance, you book it some time before the meal. If you know a poem by heart, you can say it without looking.",
+    "explanation_tr": "In advance \"önceden\", on purpose \"bilerek\", at least \"en az\", by heart \"ezbere\", in charge of \"sorumlu\" demektir."
+  },
+  {
+    "id": "pr_b1_33",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "He's responsible", "partner": "for the keys." },
+      { "item": "I'm fed up", "partner": "with this weather." },
+      { "item": "She's keen", "partner": "on climbing." },
+      { "item": "We're aware", "partner": "of the problem." },
+      { "item": "Their flat is similar", "partner": "to ours." }
+    ],
+    "explanation": "Learn each adjective with the preposition it has here: responsible for the keys, fed up with the weather, keen on climbing, aware of the problem, similar to ours.",
+    "explanation_tr": "Her sıfatı buradaki edatıyla birlikte öğren: responsible for \"sorumlu\", fed up with \"bıkmış\", keen on \"meraklı\", aware of \"farkında\", similar to \"benzer\" demektir."
+  },
+  {
+    "id": "pr_b1_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "There is a big difference", "partner": "between the two flats." },
+      { "item": "There was a rise", "partner": "in rents." },
+      { "item": "Nobody found a solution", "partner": "to the problem." },
+      { "item": "She gave no reason", "partner": "for leaving early." },
+      { "item": "He took a photo", "partner": "of the bridge." }
+    ],
+    "explanation": "Nouns have their prepositions too: a difference between, a rise in, a solution to, a reason for, a photo of.",
+    "explanation_tr": "İsimlerin de edatı vardır: a difference between, a rise in, a solution to, a reason for, a photo of."
+  },
+  {
+    "id": "pr_b1_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "I've worked here", "partner": "since 2020." },
+      { "item": "Please reply", "partner": "by Friday at the latest." },
+      { "item": "The baby woke up at some point", "partner": "during the night." },
+      { "item": "She held her breath", "partner": "for over a minute." },
+      { "item": "He didn't start school", "partner": "until he was six." }
+    ],
+    "explanation": "Since goes with a starting point, for with a length of time and by with a deadline. During tells us when something happens, and until tells us how long a situation continues.",
+    "explanation_tr": "Since başlangıç noktasını, for süreyi, by son tarihi belirtir. During bir şeyin hangi dönem içinde olduğunu, until ise bir durumun ne zamana kadar sürdüğünü gösterir."
+  }
+]

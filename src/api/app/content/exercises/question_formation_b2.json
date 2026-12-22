@@ -1,0 +1,336 @@
+[
+  {
+    "id": "qf_b2_01",
+    "type": "choice",
+    "sentence": "Let's take a taxi, ___?",
+    "answer": "shall we",
+    "distractors": ["will we", "do we", "don't we"],
+    "explanation": "The usual tag after let's is shall we.",
+    "explanation_tr": "Let's'ten sonra kullanılan eklenti shall we'dir."
+  },
+  {
+    "id": "qf_b2_02",
+    "type": "choice",
+    "sentence": "You'd rather stay at home, ___?",
+    "answer": "wouldn't you",
+    "distractors": ["hadn't you", "didn't you", "don't you"],
+    "explanation": "You'd rather stands for you would rather, so the tag uses would.",
+    "explanation_tr": "You'd rather, you would rather demektir, bu yüzden eklenti would ile kurulur."
+  },
+  {
+    "id": "qf_b2_03",
+    "type": "choice",
+    "sentence": "I'm late again, ___?",
+    "answer": "aren't I",
+    "distractors": ["isn't it", "don't I", "wasn't I"],
+    "explanation": "Standard English uses aren't I as the negative tag for I am.",
+    "explanation_tr": "Standart İngilizcede I am için olumsuz eklenti aren't I olur."
+  },
+  {
+    "id": "qf_b2_04",
+    "type": "choice",
+    "sentence": "Who do you think ___ the job?",
+    "answer": "will get",
+    "distractors": ["do get", "will he get", "is get"],
+    "explanation": "Do you think already makes the question, and who is the subject of will get.",
+    "explanation_tr": "Soruyu zaten do you think kurar; who, will get'in öznesidir."
+  },
+  {
+    "id": "qf_b2_05",
+    "type": "choice",
+    "sentence": "How come ___ so quiet today?",
+    "answer": "you are",
+    "distractors": ["are you", "do you", "were you"],
+    "explanation": "How come means why, but it is followed by the order of a statement.",
+    "explanation_tr": "How come neden demektir ama ardından düz cümle sırası gelir."
+  },
+  {
+    "id": "qf_b2_06",
+    "type": "choice",
+    "sentence": "What ___ you think that she was lying?",
+    "answer": "made",
+    "distractors": ["did made", "was made", "making"],
+    "explanation": "What is the subject of made, so there is no did.",
+    "explanation_tr": "What, made fiilinin öznesidir, bu yüzden did gelmez."
+  },
+  {
+    "id": "qf_b2_07",
+    "type": "choice",
+    "sentence": "I'd like to know ___ or not the heating is included.",
+    "answer": "whether",
+    "distractors": ["if", "that", "what"],
+    "explanation": "Directly before or not, only whether is possible, not if.",
+    "explanation_tr": "Hemen ardından or not geliyorsa if değil yalnız whether kullanılır."
+  },
+  {
+    "id": "qf_b2_08",
+    "type": "choice",
+    "sentence": "Hardly anyone understood him, ___?",
+    "answer": "did they",
+    "distractors": ["didn't they", "did he", "wasn't it"],
+    "explanation": "Hardly anyone is negative in meaning, so the tag is positive, and anyone becomes they.",
+    "explanation_tr": "Hardly anyone olumsuz anlamlıdır, bu yüzden eklenti olumlu olur; anyone yerine they gelir."
+  },
+  {
+    "id": "qf_b2_09",
+    "type": "gap",
+    "sentence": "There's nothing left to discuss, ___?",
+    "hint": "(question tag)",
+    "answer": "is there",
+    "explanation": "Nothing is negative, so the tag is positive, and there is repeated.",
+    "explanation_tr": "Nothing olumsuzdur, bu yüzden eklenti olumlu olur ve there tekrarlanır."
+  },
+  {
+    "id": "qf_b2_10",
+    "type": "gap",
+    "sentence": "What time do you think ___ last night?",
+    "hint": "(the concert / finish)",
+    "answer": "the concert finished",
+    "explanation": "After do you think, the rest has the order of a statement, without did.",
+    "explanation_tr": "Do you think'ten sonra gerisi did olmadan düz cümle sırasındadır."
+  },
+  {
+    "id": "qf_b2_11",
+    "type": "gap",
+    "sentence": "By whom ___ last Friday?",
+    "hint": "(this letter / sign)",
+    "answer": "was this letter signed",
+    "explanation": "By whom asks who did it, so the verb is passive: was + subject + signed.",
+    "explanation_tr": "By whom işi kimin yaptığını sorar, bu yüzden fiil edilgendir: was + özne + signed."
+  },
+  {
+    "id": "qf_b2_12",
+    "type": "gap",
+    "sentence": "Where ___ if you could choose any city?",
+    "hint": "(would / you / live, three words)",
+    "answer": "would you live",
+    "explanation": "The question is about an imagined choice, so ask with would + you + live.",
+    "explanation_tr": "Soru hayalî bir seçimi sorar, bu yüzden would + you + live ile kurulur."
+  },
+  {
+    "id": "qf_b2_13",
+    "type": "gap",
+    "sentence": "I have no idea how much ___ last month.",
+    "hint": "(the repairs / cost)",
+    "answer": "the repairs cost",
+    "explanation": "After I have no idea how much, use the order of a statement, without did. The past of cost is cost.",
+    "explanation_tr": "I have no idea how much'tan sonra did'siz düz cümle sırası gelir. Cost'un geçmişi de cost'tur."
+  },
+  {
+    "id": "qf_b2_14",
+    "type": "gap",
+    "sentence": "Why ___ us earlier that the lift was broken?",
+    "hint": "(nobody / tell, Past Simple)",
+    "answer": "did nobody tell",
+    "explanation": "Nobody is the subject, so did comes before it, and there is no second negative.",
+    "explanation_tr": "Özne nobody'dir, bu yüzden did ondan önce gelir ve ikinci bir olumsuzluk olmaz."
+  },
+  {
+    "id": "qf_b2_15",
+    "type": "gap",
+    "sentence": "You've never met my sister, ___?",
+    "hint": "(question tag)",
+    "answer": "have you",
+    "explanation": "Never makes the sentence negative, so the tag is positive: have you.",
+    "explanation_tr": "Never cümleyi olumsuz yapar, bu yüzden eklenti olumlu olur: have you."
+  },
+  {
+    "id": "qf_b2_16",
+    "type": "gap",
+    "sentence": "May I ask ___ the report that caused all this trouble?",
+    "hint": "(who / write, Past Simple or Present Perfect)",
+    "answer": "who wrote",
+    "also": ["who has written", "who's written"],
+    "explanation": "Who is the subject of write, so the verb follows it without did: who wrote, or who has written.",
+    "explanation_tr": "Who, write fiilinin öznesidir; bu yüzden fiil did olmadan arkasından gelir: who wrote ya da who has written."
+  },
+  {
+    "id": "qf_b2_17",
+    "type": "order",
+    "answer": "Who do you think will win?",
+    "also": ["Who will win do you think?"],
+    "explanation": "Do you think goes after who. It can also stand at the end.",
+    "explanation_tr": "Do you think, who'dan sonra gelir. Cümlenin sonunda da durabilir."
+  },
+  {
+    "id": "qf_b2_18",
+    "type": "order",
+    "answer": "What is it that you want?",
+    "explanation": "What is it that puts more stress on the question than what do you want.",
+    "explanation_tr": "What is it that yapısı, what do you want'tan daha vurgulu bir soru kurar."
+  },
+  {
+    "id": "qf_b2_19",
+    "type": "order",
+    "answer": "What on earth were you thinking of?",
+    "also": ["Of what on earth were you thinking?"],
+    "explanation": "On earth comes right after the question word and shows surprise or anger.",
+    "explanation_tr": "On earth soru kelimesinin hemen arkasına gelir ve şaşkınlık ya da kızgınlık gösterir."
+  },
+  {
+    "id": "qf_b2_20",
+    "type": "order",
+    "answer": "Do you know whether the shop is open?",
+    "also": ["Whether the shop is open do you know?", "You do know whether the shop is open?"],
+    "explanation": "After whether, use the order of a statement: the shop is open.",
+    "explanation_tr": "Whether'dan sonra düz cümle sırası kullanılır: the shop is open."
+  },
+  {
+    "id": "qf_b2_21",
+    "type": "order",
+    "answer": "How did you manage to fall asleep?",
+    "explanation": "Manage is followed by to + verb: manage to fall asleep.",
+    "explanation_tr": "Manage fiilinden sonra to + fiil gelir: manage to fall asleep."
+  },
+  {
+    "id": "qf_b2_22",
+    "type": "order",
+    "answer": "Why was nobody told about the delay?",
+    "also": ["Nobody was told about the delay why?"],
+    "explanation": "The usual question is why + was + subject. With why at the end, the speaker repeats a surprising piece of news.",
+    "explanation_tr": "Normal soru why + was + özne sırasındadır. Why sona gelirse konuşan kişi şaşırdığı bir haberi tekrarlar."
+  },
+  {
+    "id": "qf_b2_23",
+    "type": "order",
+    "answer": "Which of the two flats did you prefer?",
+    "also": ["Of the two flats which did you prefer?", "Which did you prefer of the two flats?"],
+    "explanation": "Which is the object, so did you prefer follows it. Of the two flats can come first, in the middle or at the end.",
+    "explanation_tr": "Which nesnedir, arkasından did you prefer gelir. Of the two flats başta, ortada ya da sonda durabilir."
+  },
+  {
+    "id": "qf_b2_24",
+    "type": "fix",
+    "sentence": "Do you know what time does the gate close every weekday?",
+    "mistake": "does the gate close",
+    "answer": "the gate closes",
+    "explanation": "Do you know makes the question, so the second part has no does and closes takes -s.",
+    "explanation_tr": "Soruyu do you know kurar; ikinci bölümde does olmaz ve closes -s alır."
+  },
+  {
+    "id": "qf_b2_25",
+    "type": "fix",
+    "sentence": "What do you think is he hiding?",
+    "mistake": "is he hiding",
+    "answer": "he is hiding",
+    "also": ["he's hiding"],
+    "explanation": "Do you think already makes the question, so he comes before is.",
+    "explanation_tr": "Soruyu zaten do you think kurar, bu yüzden he, is'ten önce gelir."
+  },
+  {
+    "id": "qf_b2_26",
+    "type": "fix",
+    "sentence": "He asked me where did I work.",
+    "mistake": "did I work",
+    "answer": "I worked",
+    "explanation": "In this reported question, the subject \"I\" comes before the verb. Change \"did I work\" to \"I worked\", which is still in the past.",
+    "explanation_tr": "Bu aktarılan soruda özne olan \"I\" fiilden önce gelir. Geçmiş zaman değişmez, bu yüzden \"did I work\" yerine \"I worked\" yazılır."
+  },
+  {
+    "id": "qf_b2_27",
+    "type": "fix",
+    "sentence": "How come did you miss the train yesterday?",
+    "mistake": "did you miss",
+    "answer": "you missed",
+    "explanation": "After how come, use the order of a statement: you missed, not did you miss.",
+    "explanation_tr": "How come'dan sonra düz cümle sırası gelir: did you miss değil you missed."
+  },
+  {
+    "id": "qf_b2_28",
+    "type": "fix",
+    "sentence": "Would you mind to wait outside?",
+    "mistake": "to wait",
+    "answer": "waiting",
+    "explanation": "After would you mind, the verb takes -ing.",
+    "explanation_tr": "Would you mind'dan sonra fiil -ing alır."
+  },
+  {
+    "id": "qf_b2_29",
+    "type": "fix",
+    "sentence": "The lift in our building rarely works, is it?",
+    "mistake": "is it",
+    "answer": "does it",
+    "explanation": "Rarely makes the sentence negative in meaning, and works is a present verb: does it.",
+    "explanation_tr": "Rarely cümleyi anlamca olumsuz yapar, works ise geniş zaman fiilidir: does it."
+  },
+  {
+    "id": "qf_b2_30",
+    "type": "fix",
+    "sentence": "Which one of these keys do open the front door?",
+    "mistake": "do open",
+    "answer": "opens",
+    "also": ["does open"],
+    "explanation": "Which one is a singular subject, so say opens. \"Does open\" is only for extra stress.",
+    "explanation_tr": "Which one tekil öznedir, bu yüzden opens denir. \"Does open\" yalnız özel vurgu içindir."
+  },
+  {
+    "id": "qf_b2_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Would you mind", "partner": "holding this for a second?" },
+      { "item": "Could you possibly", "partner": "lend me a charger?" },
+      { "item": "Is there any chance", "partner": "of a refund?" },
+      { "item": "Would it be possible", "partner": "to change rooms?" },
+      { "item": "I was wondering", "partner": "if you were free on Friday." }
+    ],
+    "explanation": "Polite requests have fixed patterns: mind doing, could you do, a chance of something, possible to do, wondering if.",
+    "explanation_tr": "Kibar ricaların kalıpları bellidir: mind doing, could you do, a chance of something, possible to do, wondering if."
+  },
+  {
+    "id": "qf_b2_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Nobody called,", "partner": "did they?" },
+      { "item": "Everyone has arrived,", "partner": "haven't they?" },
+      { "item": "There's no milk left,", "partner": "is there?" },
+      { "item": "I'm late,", "partner": "aren't I?" },
+      { "item": "You'd rather stay in,", "partner": "wouldn't you?" }
+    ],
+    "explanation": "Nobody and no make the meaning negative, so the tag is positive. Say they for nobody and everyone, and \"aren't I?\" after \"I'm\". In \"you'd rather\" the 'd is would.",
+    "explanation_tr": "Nobody ve no anlamı olumsuz yaptığı için sondaki soru olumludur. Nobody ve everyone için they, \"I'm\" için \"aren't I?\" denir. \"You'd rather\" içindeki 'd, would'dur."
+  },
+  {
+    "id": "qf_b2_33",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "What makes you think she's upset?", "partner": "She was in tears all morning." },
+      { "item": "Where does that leave us?", "partner": "Back where we started." },
+      { "item": "What are the chances of a refund?", "partner": "Slim, I'd say." },
+      { "item": "What's the point of arguing?", "partner": "There isn't any. Let it go." },
+      { "item": "How did we get into so much debt?", "partner": "One loan after another." }
+    ],
+    "explanation": "These are set questions: \"Where does that leave us?\" asks about our situation now, and \"What's the point?\" asks if it is any use.",
+    "explanation_tr": "Bunlar kalıp sorulardır: \"Where does that leave us?\" şimdi ne durumda olduğumuzu, \"What's the point?\" bir faydası olup olmadığını sorar."
+  },
+  {
+    "id": "qf_b2_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "What on earth", "partner": "were you thinking?" },
+      { "item": "Who else", "partner": "knows about this?" },
+      { "item": "Wherever did", "partner": "you find that hat?" },
+      { "item": "How dare you", "partner": "read my letters?" },
+      { "item": "What if", "partner": "nobody turns up?" }
+    ],
+    "explanation": "On earth and -ever make a question stronger or show surprise. \"How dare you …?\" shows anger, and the verb after it has no to: read, not to read.",
+    "explanation_tr": "On earth ve -ever soruyu güçlendirir ya da şaşkınlık gösterir. \"How dare you …?\" öfke bildirir; ardından gelen fiil to almaz: read denir, to read denmez."
+  },
+  {
+    "id": "qf_b2_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Do you have any idea", "partner": "where the nearest cash machine is?" },
+      { "item": "Could you tell me how long", "partner": "the repair will take?" },
+      { "item": "Would you happen to know whose", "partner": "umbrella this is?" },
+      { "item": "What do you suppose", "partner": "they meant by that?" },
+      { "item": "Can you remember whether", "partner": "I locked the back door?" }
+    ],
+    "explanation": "A question inside another question has the normal word order: where the cash machine is, how long the repair will take. Do you suppose stands after what.",
+    "explanation_tr": "Başka bir sorunun içindeki soruda düz sıra kullanılır: where the cash machine is, how long the repair will take. Do you suppose ise what'tan sonra gelir."
+  }
+]
