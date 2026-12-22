@@ -10,6 +10,7 @@ from app.models import Base
 from app.models.badge import PlayerBadge
 from app.models.content import Npc, QuestTemplate
 from app.models.dialogue import DialogueMessage, MessageHelp
+from app.models.exercise import ExerciseAnswer, ExerciseRound
 from app.models.free_chat import FreeChat
 from app.models.learning import LanguageError, PlacementSkill, ReviewCard, SkillObservation
 from app.models.quest_progress import QuestProgress
@@ -58,7 +59,10 @@ def fill_every_table(db_session, email: str, marker: str) -> None:
     db_session.flush()
     chat_player_line = DialogueMessage(free_chat_id=chat.id, role="player", text=f"{marker} I like London.")
     chat_npc_line = DialogueMessage(free_chat_id=chat.id, role="npc", text=f"{marker} Me too!")
-    db_session.add_all([chat_player_line, chat_npc_line])
+    exercises = ExerciseRound(
+        user_id=uid, category="past_simple", level="A2", status="active", exercise_ids=["past_a2_01"]
+    )
+    db_session.add_all([chat_player_line, chat_npc_line, exercises])
     db_session.flush()
     db_session.add_all([
         MessageHelp(message_id=npc_line.id, kind="simpler", text=f"{marker} Is that true?"),
@@ -72,6 +76,9 @@ def fill_every_table(db_session, email: str, marker: str) -> None:
         ReviewCard(
             user_id=uid, card_key=f"{marker}-card", streak=1, due_on=date(2026, 12, 24),
             last_reviewed_on=date(2026, 12, 21), reviews=2, correct_reviews=1,
+        ),
+        ExerciseAnswer(
+            user_id=uid, round_id=exercises.id, exercise_id="past_a2_01", answer=f"{marker} went", correct=True
         ),
         PlayerBadge(user_id=uid, badge_slug="first_words"),
         StoryDecision(user_id=uid, quest_template_id=quest.id, decision_key=f"{marker}-decision", choice="help"),
@@ -116,6 +123,11 @@ def test_the_file_has_every_part_of_the_players_data(client, db_session):
     assert data["mistakes"][0] | {"corrected": "I went", "explanation": "alpha explanation"} == data["mistakes"][0]
     assert data["level_test"][0] | {"category": "past_simple", "correct": 2, "total": 3} == data["level_test"][0]
     assert data["review_cards"][0]["due_on"] == "2026-12-24"
+    # Exercise rounds and the answers in them (#176)
+    assert data["exercise_rounds"][0]["exercise_ids"] == ["past_a2_01"]
+    exercise_answer = data["exercise_answers"][0]
+    assert (exercise_answer["answer"], exercise_answer["correct"]) == ("alpha went", True)
+    assert exercise_answer["round_id"] == data["exercise_rounds"][0]["id"]
     assert data["decisions"][0]["quest_title"] == quest["quest_title"]
     assert data["trust"][0]["npc_name"] and data["trust"][0]["trust"] == 2
     assert data["badges"][0]["badge_slug"] == "first_words"

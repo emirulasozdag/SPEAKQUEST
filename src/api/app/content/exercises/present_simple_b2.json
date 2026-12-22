@@ -1,0 +1,267 @@
+[
+  {
+    "id": "ps_b2_01",
+    "type": "choice",
+    "sentence": "Not only ___ the phones, but she also trains new staff.",
+    "answer": "does Olivia answer",
+    "distractors": ["Olivia answers", "do Olivia answer", "Olivia does answer"],
+    "explanation": "After not only at the start of a sentence, the order is as in a question: does + subject + verb.",
+    "explanation_tr": "Cümle başındaki not only'den sonra soru sırası gelir: does + özne + fiil."
+  },
+  {
+    "id": "ps_b2_02",
+    "type": "choice",
+    "sentence": "A number of residents ___ against the new plan.",
+    "answer": "are",
+    "distractors": ["is", "be", "being"],
+    "explanation": "A number of means several, so the verb is plural.",
+    "explanation_tr": "A number of birkaç demektir, bu yüzden fiil çoğuldur."
+  },
+  {
+    "id": "ps_b2_03",
+    "type": "choice",
+    "sentence": "The number of visitors ___ every spring.",
+    "answer": "rises",
+    "distractors": ["rise", "are rising", "raises"],
+    "explanation": "The subject is the number, so the verb is singular. Raise needs an object, rise does not.",
+    "explanation_tr": "Özne the number'dır, bu yüzden fiil tekildir. Raise nesne ister, rise istemez."
+  },
+  {
+    "id": "ps_b2_04",
+    "type": "choice",
+    "sentence": "Rarely ___ a complaint about the service.",
+    "answer": "do we get",
+    "distractors": ["we get", "we do get", "does we get"],
+    "explanation": "After rarely at the start of a sentence, use question word order: do we get.",
+    "explanation_tr": "Cümle başındaki rarely'den sonra soru sırası kullanılır: do we get."
+  },
+  {
+    "id": "ps_b2_05",
+    "type": "choice",
+    "sentence": "I do ___ your point, but I still disagree.",
+    "answer": "see",
+    "distractors": ["sees", "seeing", "to see"],
+    "explanation": "Do adds emphasis here, and the base form follows it: I do see.",
+    "explanation_tr": "Do burada vurgu katar ve arkasından yalın fiil gelir: I do see."
+  },
+  {
+    "id": "ps_b2_06",
+    "type": "choice",
+    "sentence": "Alex doesn't eat meat, and neither ___ Mia.",
+    "answer": "does",
+    "distractors": ["is", "do", "has"],
+    "explanation": "Neither repeats the helping verb of doesn't eat, so for Mia it is \"does\".",
+    "explanation_tr": "Neither, doesn't eat'in yardımcı fiilini tekrarlar; bu yüzden Mia için \"does\" gelir."
+  },
+  {
+    "id": "ps_b2_07",
+    "type": "choice",
+    "sentence": "What annoys me most ___ the noise at night.",
+    "answer": "is",
+    "distractors": ["are", "be", "do"],
+    "explanation": "The subject is the whole part what annoys me most, which is singular.",
+    "explanation_tr": "Özne what annoys me most kısmının tamamıdır ve tekildir."
+  },
+  {
+    "id": "ps_b2_08",
+    "type": "choice",
+    "sentence": "By the time the café ___, there's always a queue outside.",
+    "answer": "opens",
+    "distractors": ["will open", "open", "opening"],
+    "explanation": "By the time is followed by the Present Simple here, never by will.",
+    "explanation_tr": "By the time'dan sonra burada Present Simple gelir, will gelmez."
+  },
+  {
+    "id": "ps_b2_09",
+    "type": "gap",
+    "sentence": "The sign by the lift ___ that dogs must stay on a lead.",
+    "hint": "(say)",
+    "answer": "says",
+    "explanation": "For what a text tells us, English uses say in the Present Simple: the sign says.",
+    "explanation_tr": "Bir yazının ne dediği Present Simple ile anlatılır: the sign says."
+  },
+  {
+    "id": "ps_b2_10",
+    "type": "gap",
+    "sentence": "Neither the landlord nor the tenants ___ who keeps breaking the window.",
+    "hint": "(know)",
+    "answer": "know",
+    "explanation": "With neither ... nor, the verb agrees with the nearer subject: the tenants know.",
+    "explanation_tr": "Neither ... nor ile fiil yakındaki özneye uyar: the tenants know."
+  },
+  {
+    "id": "ps_b2_11",
+    "type": "gap",
+    "sentence": "The breakfast menu ___ of just four dishes.",
+    "hint": "(consist)",
+    "answer": "consists",
+    "explanation": "Consist of says what something is made of. The menu is singular: consists.",
+    "explanation_tr": "Consist of bir şeyin nelerden oluştuğunu anlatır. The menu tekildir: consists."
+  },
+  {
+    "id": "ps_b2_12",
+    "type": "gap",
+    "sentence": "Unless ___ the plan, work can't start in May.",
+    "hint": "(the mayor / approve)",
+    "answer": "the mayor approves",
+    "also": ["the mayor has approved", "the mayor's approved"],
+    "explanation": "Unless means \"if not\", and the Present Simple follows it here. \"The mayor has approved\" stresses that the approval must be complete.",
+    "explanation_tr": "Unless, \"eğer ... olmazsa\" anlamına gelir ve burada ardından Present Simple gelir. \"The mayor has approved\" onayın tamamlanmış olmasını vurgular."
+  },
+  {
+    "id": "ps_b2_13",
+    "type": "gap",
+    "sentence": "It ___ as if nobody is at home.",
+    "hint": "(look)",
+    "answer": "looks",
+    "explanation": "Look means seem here, so it is a state verb: it looks.",
+    "explanation_tr": "Look burada görünmek anlamındadır, yani durum fiilidir: it looks."
+  },
+  {
+    "id": "ps_b2_14",
+    "type": "gap",
+    "sentence": "Mathematics ___ her favourite subject these days.",
+    "hint": "(be)",
+    "answer": "is",
+    "explanation": "Mathematics ends in -s, but it is the name of one subject, so the verb is singular.",
+    "explanation_tr": "Mathematics -s ile biter ama tek bir dersin adıdır, bu yüzden fiil tekildir."
+  },
+  {
+    "id": "ps_b2_15",
+    "type": "gap",
+    "sentence": "What he says ___ what he does.",
+    "hint": "(not / match)",
+    "answer": "doesn't match",
+    "also": ["does not match"],
+    "explanation": "The subject what he says is singular, so the negative is doesn't match.",
+    "explanation_tr": "Özne olan what he says tekildir, bu yüzden olumsuzu doesn't match olur."
+  },
+  {
+    "id": "ps_b2_16",
+    "type": "gap",
+    "sentence": "Ten pounds ___ a lot to pay for a sandwich.",
+    "hint": "(be)",
+    "answer": "is",
+    "explanation": "A sum of money is one amount, so its verb is singular.",
+    "explanation_tr": "Bir para tutarı tek bir miktar sayılır, bu yüzden fiili tekildir."
+  },
+  {
+    "id": "ps_b2_17",
+    "type": "choice",
+    "sentence": "Seldom ___ about her job.",
+    "answer": "does she complain",
+    "distractors": ["she complains", "does she complains", "she does complain"],
+    "explanation": "When \"seldom\" comes first, the auxiliary verb goes before the subject. With \"she\" in the Present Simple, we say \"Seldom does she complain\".",
+    "explanation_tr": "\"Seldom\" cümlenin başına geldiğinde yardımcı fiil öznenin önüne geçer. Özne \"she\" ve zaman Present Simple olduğu için \"Seldom does she complain\" deriz."
+  },
+  {
+    "id": "ps_b2_18",
+    "type": "choice",
+    "sentence": "Mia pays a service charge, and ___ everyone else in the building.",
+    "answer": "so does",
+    "distractors": ["so do", "so is", "neither does"],
+    "explanation": "To say that others do the same, use so + does + subject. Everyone is singular.",
+    "explanation_tr": "Başkalarının da aynısını yaptığını söylemek için so + does + özne kullanılır. Everyone tekildir."
+  },
+  {
+    "id": "ps_b2_19",
+    "type": "order",
+    "answer": "What matters is how you treat people.",
+    "also": ["How you treat people is what matters.", "What matters is how people treat you.", "How people treat you is what matters."],
+    "explanation": "What matters can come first or last. If you and people change places, the meaning changes.",
+    "explanation_tr": "What matters başta ya da sonda olabilir. You ile people yer değiştirirse anlam da değişir."
+  },
+  {
+    "id": "ps_b2_20",
+    "type": "order",
+    "answer": "I wonder what she thinks about it.",
+    "keep_capital": true,
+    "explanation": "After I wonder, the question part has normal word order: what she thinks.",
+    "explanation_tr": "I wonder'dan sonra soru kısmı düz cümle sırasıyla gelir: what she thinks."
+  },
+  {
+    "id": "ps_b2_21",
+    "type": "order",
+    "answer": "Under no circumstances do we give refunds.",
+    "explanation": "After under no circumstances, the order is as in a question: do + subject + verb.",
+    "explanation_tr": "Under no circumstances'tan sonra soru sırası gelir: do + özne + fiil."
+  },
+  {
+    "id": "ps_b2_22",
+    "type": "order",
+    "answer": "The more he works, the less he sleeps.",
+    "also": ["The less he sleeps, the more he works.", "The more he sleeps, the less he works.", "The less he works, the more he sleeps."],
+    "explanation": "The pattern is: the + comparative in both parts. Either part can come first.",
+    "explanation_tr": "Kalıp şöyledir: iki bölümde de the + karşılaştırma. İki bölümden biri başa gelebilir."
+  },
+  {
+    "id": "ps_b2_23",
+    "type": "order",
+    "answer": "Each of the tenants pays the same rent.",
+    "explanation": "Before a plural noun, use each of + a word such as the, these or my. Here each takes a singular verb: each pays.",
+    "explanation_tr": "Çoğul isimden önce each of + the, these ya da my gibi bir belirleyici kullanılır. Burada each tekil fiil alır: each pays."
+  },
+  {
+    "id": "ps_b2_24",
+    "type": "fix",
+    "sentence": "Rarely he takes a holiday in summer.",
+    "mistake": "he takes",
+    "answer": "does he take",
+    "explanation": "After rarely at the start of a sentence, use question word order: does he take.",
+    "explanation_tr": "Cümle başındaki rarely'den sonra soru sırası kullanılır: does he take."
+  },
+  {
+    "id": "ps_b2_25",
+    "type": "fix",
+    "sentence": "The list of guests are on the table.",
+    "mistake": "are",
+    "answer": "is",
+    "explanation": "The subject is the list, not guests, so the verb is singular.",
+    "explanation_tr": "Özne guests değil the list'tir, bu yüzden fiil tekildir."
+  },
+  {
+    "id": "ps_b2_26",
+    "type": "fix",
+    "sentence": "The woman whose dogs bark all night live upstairs.",
+    "mistake": "live",
+    "answer": "lives",
+    "explanation": "The subject of the last verb is the woman, not the dogs: the woman lives.",
+    "explanation_tr": "Son fiilin öznesi köpekler değil the woman'dır: the woman lives."
+  },
+  {
+    "id": "ps_b2_27",
+    "type": "fix",
+    "sentence": "It is the tenants who pays for the repairs.",
+    "mistake": "pays",
+    "answer": "pay",
+    "explanation": "Who stands for the tenants, which is plural, so the verb is \"pay\".",
+    "explanation_tr": "Who burada çoğul olan the tenants yerine geçer, bu yüzden fiil \"pay\" olur."
+  },
+  {
+    "id": "ps_b2_28",
+    "type": "fix",
+    "sentence": "Nobody who lives here like the new lights.",
+    "mistake": "like",
+    "answer": "likes",
+    "explanation": "The subject is nobody, which takes a singular verb: nobody likes.",
+    "explanation_tr": "Özne nobody'dir ve tekil fiil alır: nobody likes."
+  },
+  {
+    "id": "ps_b2_29",
+    "type": "fix",
+    "sentence": "Alex works late, and so is Mia.",
+    "mistake": "is",
+    "answer": "does",
+    "explanation": "To say that Mia works late too, use \"so does Mia\". Does stands for works late and agrees with Mia.",
+    "explanation_tr": "Mia'nın da geç saatlere kadar çalıştığını söylemek için \"so does Mia\" kullanılır. Does, works late yerine geçer ve Mia ile uyumludur."
+  },
+  {
+    "id": "ps_b2_30",
+    "type": "fix",
+    "sentence": "Whether the roof leaks depend on how heavily it rains.",
+    "mistake": "depend",
+    "answer": "depends",
+    "explanation": "The subject is the whole part whether the roof leaks, which takes a singular verb.",
+    "explanation_tr": "Özne whether the roof leaks kısmının tamamıdır ve tekil fiil alır."
+  }
+]

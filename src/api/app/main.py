@@ -14,7 +14,21 @@ from app.core.errors import http_error_handler, validation_error_handler
 from app.core.frontend import FrontendFiles
 from app.core.logging import RequestContextMiddleware, configure_logging
 from app.core.security_headers import SecurityHeadersMiddleware
-from app.routers import auth, demo, dialogue, free_chat, health, learning, locations, placement, player, quests, story
+from app.routers import (
+    auth,
+    demo,
+    dialogue,
+    exercises,
+    free_chat,
+    health,
+    learning,
+    locations,
+    placement,
+    player,
+    quests,
+    story,
+)
+from app.services.exercises import exercise_bank
 
 settings = get_settings()
 configure_logging()
@@ -26,6 +40,8 @@ check_secret_key(settings, logging.getLogger("speakquest.startup"))
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     # Says in the log right away when migrations are waiting, without running them (#132)
     schema_status()
+    # A mistake in the exercise files stops the start, not a player's round (#176)
+    exercise_bank()
     yield
 
 
@@ -44,7 +60,20 @@ app.add_middleware(RequestContextMiddleware)
 # Added last, so it is the outermost layer and also covers error responses (core/security_headers.py)
 app.add_middleware(SecurityHeadersMiddleware)
 
-for router in (health, auth, player, locations, quests, dialogue, free_chat, learning, story, placement, demo):
+for router in (
+    health,
+    auth,
+    player,
+    locations,
+    quests,
+    dialogue,
+    free_chat,
+    learning,
+    exercises,
+    story,
+    placement,
+    demo,
+):
     app.include_router(router.router, prefix="/api")
 
 # Mounted last so /api/* routes take precedence over static files

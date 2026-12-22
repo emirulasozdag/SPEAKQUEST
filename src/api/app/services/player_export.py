@@ -17,7 +17,9 @@ from sqlalchemy.orm import Session
 
 from app.models.badge import PlayerBadge
 from app.models.content import Location, Npc, QuestTemplate
+from app.content.exercise_bank import public_id
 from app.models.dialogue import DialogueMessage, MessageHelp
+from app.models.exercise import ExerciseAnswer, ExerciseRound
 from app.models.free_chat import FreeChat
 from app.models.learning import LanguageError, PlacementSkill, ReviewCard, SkillObservation
 from app.models.player import PlayerProfile
@@ -49,11 +51,17 @@ LIST_SECTIONS: dict[type, str] = {
     SkillObservation: "skill_observations",
     PlacementSkill: "level_test",
     ReviewCard: "review_cards",
+    ExerciseRound: "exercise_rounds",
+    ExerciseAnswer: "exercise_answers",
     PlayerBadge: "badges",
 }
 
 # Tables that hang below quest_progress or free_chats, exported inside each quest or chat
 NESTED_MODELS = (DialogueMessage, MessageHelp)
+
+# Never in the file: the player's id, and the secret that mixes the options of an exercise round,
+# from which the right answers of an open round could be worked out (#176)
+HIDDEN_COLUMNS = ("user_id", "shuffle_key")
 
 
 def export_player_data(db: Session, user: User) -> dict[str, Any]:
@@ -72,6 +80,11 @@ def export_player_data(db: Session, user: User) -> dict[str, Any]:
         rows = db.scalars(select(model).where(model.user_id == uid).order_by(model.id))
         data[section] = [_row(row) for row in rows]
 
+    # Without the mark of the question, from which its right answer could be worked out (#176)
+    for row in data["exercise_rounds"]:
+        row["exercise_ids"] = [public_id(key) for key in row["exercise_ids"]]
+    for row in data["exercise_answers"]:
+        row["exercise_id"] = public_id(row["exercise_id"])
     _add_names(db, data)
     _add_conversations(db, uid, data["quests"], data["chats"])
     return data
@@ -127,11 +140,11 @@ def _add_conversations(db: Session, uid: int, quests: list[dict[str, Any]], chat
 
 
 def _row(row: Any, skip: tuple[str, ...] = ()) -> dict[str, Any]:
-    """Every column of the row except user_id, as JSON values."""
+    """Every column of the row except the hidden ones, as JSON values."""
     return {
         column.key: _plain(getattr(row, column.key))
         for column in inspect(type(row)).column_attrs
-        if column.key != "user_id" and column.key not in skip
+        if column.key not in HIDDEN_COLUMNS and column.key not in skip
     }
 
 

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.models.badge import PlayerBadge
 from app.models.content import QuestTemplate
 from app.models.dialogue import DialogueMessage, MessageHelp
+from app.models.exercise import ExerciseAnswer, ExerciseRound
 from app.models.free_chat import FreeChat
 from app.models.learning import LanguageError, PlacementSkill, ReviewCard, SkillObservation
 from app.models.player import DEFAULT_EXPLANATION_LANGUAGE, PlayerProfile
@@ -32,6 +33,9 @@ from app.services.story import get_story_state, new_story_state
 PROGRESS_MODELS = (
     PlayerBadge,
     ReviewCard,
+    # Answers point at their round, so they go first (#176)
+    ExerciseAnswer,
+    ExerciseRound,
     LanguageError,
     SkillObservation,
     PlacementSkill,

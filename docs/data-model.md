@@ -34,6 +34,8 @@ users 1──1 player_profiles
   ├──* player_badges      (badges.json'daki slug)
   ├──* placement_skills   (seviye testinin beceri sonuçları)
   ├──* review_cards       (tekrar destesindeki kartların durumu, anahtarla language_errors'a bağlı)
+  ├──* exercise_rounds    (alıştırma turları; sorular app/content/exercises/ içinde, #176)
+  │        └──* exercise_answers
   ├──* free_chats         *──1 npcs   (görevsiz serbest sohbet, #139)
   │        └──* dialogue_messages
   ├──* quest_progress     *──1 quest_templates
@@ -267,7 +269,8 @@ ile yazılır; düzeltme, beceri gözlemi ve NPC cümlesine yardım görevdeki g
 - Görev başlatmak açık sohbeti bitirir (`services/quests.finish_open_chats`).
 - Aynı oyuncunun yazma işlemleri önce oyuncunun `users` satırını kilitler (`services/locks.lock_player`):
   sohbet açma, AI cevabından sonra görev ya da sohbet mesajını yazma, görev başlatma ve tamamlama,
-  hikâye kararı, rozet verme, tekrar kartı cevabı, sıfırlama ve hesap silme. Böylece görev ile sohbet aynı anda
+  hikâye kararı, rozet verme, tekrar kartı cevabı, alıştırma turu açma, cevaplama ve bitirme (#176),
+  sıfırlama ve hesap silme. Böylece görev ile sohbet aynı anda
   açık kalamaz, sıfırlamanın ortasında sohbet açılamaz ve bu işlemler ile sıfırlama birbirini ters
   sırada beklemez (deadlock olmaz).
   Sıra her zaman önce oyuncu, sonra sohbet ya da görev satırıdır.
@@ -486,6 +489,49 @@ Karar yalnızca başlatılmış (aktif ya da tamamlanmış) bir görev için ver
 `GET /api/story/decisions/{quest_id}` seçenekleri etkileri olmadan döner. Hikâye sonu
 `choose_ending()` fonksiyonunda, `endings.json` sırasıyla seçilir.
 
+### `exercise_rounds` ve `exercise_answers` · uygulandı (#176)
+
+Alıştırma atölyesinin turları ve cevapları ([learning-engine.md](learning-engine.md), "Alıştırma
+atölyesi"). Sorular veritabanında değil, `app/content/exercises/` içindedir; satırlar yalnızca sorunun
+anahtarını tutar: kimliği ve sorunun içeriğinden çıkan kısa bir işaret (`ps_a1_01.361804ce`). Sorunun
+cümlesi ya da cevapları değişirse anahtar da değişir ve soru herkes için yeni bir soru olur; eski bir
+sonuç hiçbir zaman yeni cevabın yanında gösterilmez. Yalnızca açıklama değişirse anahtar aynı kalır.
+İşaret doğru cevaptan da hesaplandığı için sunucudan çıkmaz: sayfa ve dışa aktarılan dosya yalnızca kimliği
+(`ps_a1_01`) görür.
+
+`exercise_rounds`:
+
+| Alan | Tip | Not |
+|---|---|---|
+| id | int PK | |
+| user_id | int FK → users | cascade, index |
+| category | varchar(30) | beş beceriden biri |
+| level | varchar(2) | `A1`, `A2`, `B1`, `B2` |
+| status | varchar(10) | `active`, `finished` |
+| exercise_ids | json | turun soru anahtarları, gösterildikleri sırayla |
+| shuffle_key | varchar(32) | seçeneklerin ve kelimelerin karışık sırasını belirleyen rastgele gizli değer; sayfaya da dışa aktarılan dosyaya da girmez |
+| started_at | timestamptz | |
+| finished_at | timestamptz, null | |
+
+`exercise_answers`:
+
+| Alan | Tip | Not |
+|---|---|---|
+| id | int PK | cevapların sırasıdır; bir sorunun son cevabı en büyük kimliktir |
+| user_id | int FK → users | cascade, `(user_id, exercise_id)` index |
+| round_id | int FK → exercise_rounds | cascade, `user_id` ile birlikte (`fk_exercise_answers_round_user`), yani cevap ile turun oyuncusu hep aynıdır; `(round_id, exercise_id)` unique |
+| exercise_id | varchar(40) | sorunun anahtarı |
+| answer | varchar(200) | oyuncunun yazdığı |
+| correct | boolean | cevap verildiği andaki sonuç |
+| answered_at | timestamptz | |
+
+- Oyuncunun aynı anda tek açık turu olur (`uq_exercise_rounds_one_active_per_user`).
+- Bir turda soruya verilen **ilk cevap** sayılır; aynı istek yeniden gelirse kayıtlı sonuç döner.
+- Sonradan dosyadan çıkarılan ya da değiştirilen bir soru turda gösterilmez; turun geri kalanı bitirilebilir.
+  Cevaplanacak soru kalmadıysa tur bitmiş sayılır ve yeni tur açılınca `finished` yazılır.
+- Tur ve cevapları tek sorguyla okunur; aynı anda gelen son cevap yarım bir sonuç göstermez.
+- Satırlar oyun sıfırlanınca ya da hesap silinince silinir (`PROGRESS_MODELS`).
+
 ### `player_badges` · uygulandı (#93)
 
 | Alan | Tip | Not |
@@ -511,6 +557,7 @@ silindiği için seri de sıfırlanır; rozetler de `PROGRESS_MODELS` listesinde
 | AI servisi (`services/ai`) | Prompt için verilen bağlam | Hiçbir tablo | Evet. Sadece doğrulanmış `DialogueAnalysis` döner |
 | Learning Engine (`engines/learning.py`) | `skill_observations`, `language_errors`, `placement_skills`, oyuncunun `dialogue_messages` | `language_errors`, `skill_observations` | Hayır |
 | Tekrar destesi (`engines/review.py`, `services/review.py`) | `language_errors`, oyuncunun `dialogue_messages`, `review_cards` | `review_cards` | Hayır. Cevap Python'da, kayıtlı düzeltmeyle karşılaştırılır |
+| Alıştırma atölyesi (`engines/exercises.py`, `services/exercises.py`) | `app/content/exercises/`, `exercise_rounds`, `exercise_answers`; öneri için Learning Engine | `exercise_rounds`, `exercise_answers` | Hayır. Cevap Python'da, soru dosyasındaki kabul listesiyle karşılaştırılır |
 | Story Engine (`engines/story.py`) | `story_states`, `npc_relationships`, `story_decisions`, `quest_progress`, `quest_templates` | `story_states`, `npc_relationships`, `story_decisions` | Hayır. AI'nın önerdiği aksiyonu şablonun whitelist'ine göre kabul ya da reddeder |
 | Adaptive Quest Engine (`engines/quest.py`) | Learning ve Story Engine'in sonuçları, `quest_templates` | Hiçbir tablo | Hayır. Sadece öneri ve gerekçe döner |
 | Progression (`engines/progression.py`) | `quest_progress`, `player_profiles` | `player_profiles.xp`, `level`, `quest_progress.xp_awarded` | Hayır |
@@ -534,3 +581,4 @@ tabloları (`locations`, `npcs`, `quest_templates`) ve `users` dışındaki her 
 (`SINGLE_ROW_SECTIONS`, `LIST_SECTIONS`) ya da bir görevin içinde (`NESTED_MODELS`) dışa aktarıldığını
 denetler. `users`'tan yalnızca `email` ve `created_at` alınır; `password_hash`, `token_version` ve
 `user_id` hiçbir satırda yoktur. Tarihler UTC'dir. Belge istek anında üretilir, saklanmaz.
+Alıştırma turunun gizli karıştırma değeri (`shuffle_key`, #176) de dosyaya girmez.

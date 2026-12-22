@@ -1,0 +1,270 @@
+[
+  {
+    "id": "ps_a1_01",
+    "type": "choice",
+    "sentence": "Mia ___ from Manchester.",
+    "answer": "is",
+    "distractors": ["are", "am", "be"],
+    "explanation": "Mia is one person (she), so the verb be is \"is\".",
+    "explanation_tr": "Mia tek kişidir (she), bu yüzden be fiili \"is\" olur."
+  },
+  {
+    "id": "ps_a1_02",
+    "type": "choice",
+    "sentence": "We ___ neighbours.",
+    "answer": "are",
+    "distractors": ["is", "am", "be"],
+    "explanation": "With we, the verb be is \"are\".",
+    "explanation_tr": "We ile be fiili \"are\" olur."
+  },
+  {
+    "id": "ps_a1_03",
+    "type": "choice",
+    "sentence": "My flat ___ two bedrooms.",
+    "answer": "has",
+    "distractors": ["have", "haves", "having"],
+    "explanation": "My flat is one thing (it), so have becomes \"has\".",
+    "explanation_tr": "My flat tekildir; yerine it kullanabiliriz. Bu yüzden have \"has\" olur."
+  },
+  {
+    "id": "ps_a1_04",
+    "type": "choice",
+    "sentence": "Rosa ___ flowers at the market.",
+    "answer": "sells",
+    "distractors": ["sell", "selling", "selles"],
+    "explanation": "Rosa is one person, so sell takes -s: sells.",
+    "explanation_tr": "Rosa tek bir kişidir, bu yüzden sell -s alır: sells."
+  },
+  {
+    "id": "ps_a1_05",
+    "type": "choice",
+    "sentence": "I ___ coffee in the morning.",
+    "answer": "drink",
+    "distractors": ["drinks", "drinking", "am drink"],
+    "explanation": "With I, the verb has no -s: I drink.",
+    "explanation_tr": "I ile fiil -s almaz: I drink."
+  },
+  {
+    "id": "ps_a1_06",
+    "type": "choice",
+    "sentence": "They ___ live near my school.",
+    "answer": "don't",
+    "distractors": ["doesn't", "not", "isn't"],
+    "explanation": "With they, the negative is don't + live.",
+    "explanation_tr": "They ile olumsuz cümle don't + live olur."
+  },
+  {
+    "id": "ps_a1_07",
+    "type": "choice",
+    "sentence": "Alex ___ like loud music.",
+    "answer": "doesn't",
+    "distractors": ["don't", "isn't", "aren't"],
+    "explanation": "Alex is one person, so the negative is doesn't + like.",
+    "explanation_tr": "Alex tek bir kişidir, bu yüzden olumsuz cümle doesn't + like olur."
+  },
+  {
+    "id": "ps_a1_08",
+    "type": "choice",
+    "sentence": "The soup ___ hot. It's cold.",
+    "answer": "isn't",
+    "distractors": ["aren't", "doesn't", "don't"],
+    "explanation": "The soup is cold, so it isn't hot. Use isn't with the singular subject the soup.",
+    "explanation_tr": "Çorba soğuk olduğu için sıcak değildir. The soup tekil bir özne olduğu için isn't kullanılır."
+  },
+  {
+    "id": "ps_a1_09",
+    "type": "gap",
+    "sentence": "Olivia ___ in an office every day.",
+    "hint": "(work)",
+    "answer": "works",
+    "explanation": "Olivia is one person, so work takes -s: works.",
+    "explanation_tr": "Olivia tek bir kişidir, bu yüzden work -s alır: works."
+  },
+  {
+    "id": "ps_a1_10",
+    "type": "gap",
+    "sentence": "___ a new student here.",
+    "hint": "(I / be)",
+    "answer": "I am",
+    "also": ["I'm"],
+    "explanation": "With I, the verb be is \"am\". The short form is I'm.",
+    "explanation_tr": "I ile be fiili \"am\" olur. Kısa biçimi I'm'dir."
+  },
+  {
+    "id": "ps_a1_11",
+    "type": "gap",
+    "sentence": "Alex and Mia ___ my friends.",
+    "hint": "(be)",
+    "answer": "are",
+    "explanation": "Alex and Mia are two people (they), so use \"are\".",
+    "explanation_tr": "Alex ve Mia iki kişidir (they), bu yüzden \"are\" kullanılır."
+  },
+  {
+    "id": "ps_a1_12",
+    "type": "gap",
+    "sentence": "My sister ___ tea every day.",
+    "hint": "(drink)",
+    "answer": "drinks",
+    "explanation": "We can say she for my sister. With she, drink becomes drinks.",
+    "explanation_tr": "My sister yerine she kullanabiliriz. She ile drink fiili drinks olur."
+  },
+  {
+    "id": "ps_a1_13",
+    "type": "gap",
+    "sentence": "Now we ___ in a small flat near the river.",
+    "hint": "(live)",
+    "answer": "live",
+    "explanation": "With we, the verb has no -s: we live.",
+    "explanation_tr": "We ile fiil -s almaz: we live."
+  },
+  {
+    "id": "ps_a1_14",
+    "type": "gap",
+    "sentence": "He ___ meat because he's a vegetarian.",
+    "hint": "(not / eat)",
+    "answer": "doesn't eat",
+    "also": ["does not eat"],
+    "explanation": "When the subject is \"he\", use \"doesn't\" and the base form of the verb. We say \"He doesn't eat\", not \"He doesn't eats\".",
+    "explanation_tr": "Özne \"he\" olduğunda olumsuz cümlede \"doesn't\" kullanırız. Ardından fiilin yalın hâli gelir. \"He doesn't eat\" deriz."
+  },
+  {
+    "id": "ps_a1_15",
+    "type": "gap",
+    "sentence": "I ___ a car, so I always take the bus.",
+    "hint": "(not / have)",
+    "answer": "don't have",
+    "also": ["haven't got", "haven't", "do not have", "have not got"],
+    "explanation": "\"I don't have a car\" and \"I haven't got a car\" are both common. \"I haven't a car\" is less common.",
+    "explanation_tr": "\"I don't have a car\" ve \"I haven't got a car\" yaygın kullanımlardır. \"I haven't a car\" daha az kullanılır."
+  },
+  {
+    "id": "ps_a1_16",
+    "type": "gap",
+    "sentence": "Excuse me, ___ the bus stop?",
+    "hint": "(where / be)",
+    "answer": "where is",
+    "also": ["where's"],
+    "explanation": "The bus stop is one thing, so say \"where is\" or \"where's\".",
+    "explanation_tr": "The bus stop tekildir, bu yüzden \"where is\" ya da kısa biçimi \"where's\" kullanılır."
+  },
+  {
+    "id": "ps_a1_17",
+    "type": "order",
+    "answer": "My name is Elif.",
+    "also": ["Elif is my name."],
+    "explanation": "\"My name is Elif\" is the usual way to say it. \"Elif is my name\" is correct too.",
+    "explanation_tr": "Genellikle \"My name is Elif\" denir. \"Elif is my name\" de doğrudur."
+  },
+  {
+    "id": "ps_a1_18",
+    "type": "order",
+    "answer": "I live in a small flat.",
+    "keep_capital": true,
+    "explanation": "The order is: person + verb + place. The adjective small comes before flat.",
+    "explanation_tr": "Sıra şöyledir: kişi + fiil + yer. Small sıfatı flat'ten önce gelir."
+  },
+  {
+    "id": "ps_a1_19",
+    "type": "order",
+    "answer": "She doesn't drink coffee.",
+    "explanation": "The order is: person + doesn't + verb + thing.",
+    "explanation_tr": "Sıra şöyledir: kişi + doesn't + fiil + nesne."
+  },
+  {
+    "id": "ps_a1_20",
+    "type": "order",
+    "answer": "Where do your parents live?",
+    "explanation": "Use do because \"your parents\" is plural: Where do your parents live?",
+    "explanation_tr": "\"Your parents\" çoğul bir özne olduğu için do kullanılır: Where do your parents live?"
+  },
+  {
+    "id": "ps_a1_21",
+    "type": "order",
+    "answer": "The market is near the river.",
+    "also": ["The river is near the market.", "Near the river is the market.", "Near the market is the river."],
+    "explanation": "The usual order is: place + is + near + place.",
+    "explanation_tr": "En yaygın sıra şöyledir: yer + is + near + yer."
+  },
+  {
+    "id": "ps_a1_22",
+    "type": "order",
+    "answer": "My neighbour has two cats.",
+    "explanation": "The order is: person + has + number + thing.",
+    "explanation_tr": "Sıra şöyledir: kişi + has + sayı + nesne."
+  },
+  {
+    "id": "ps_a1_23",
+    "type": "order",
+    "answer": "We don't eat meat at home.",
+    "also": ["At home we don't eat meat."],
+    "explanation": "Use don't + eat. \"At home\" can come at the beginning or the end of the sentence.",
+    "explanation_tr": "\"Don't\" kelimesinden sonra \"eat\" gelir. \"At home\" cümlenin başında ya da sonunda olabilir."
+  },
+  {
+    "id": "ps_a1_24",
+    "type": "fix",
+    "sentence": "He cook dinner every evening.",
+    "mistake": "cook",
+    "answer": "cooks",
+    "explanation": "With he, the verb takes -s: he cooks.",
+    "explanation_tr": "He ile fiil -s alır: he cooks."
+  },
+  {
+    "id": "ps_a1_25",
+    "type": "fix",
+    "sentence": "She have a blue backpack.",
+    "mistake": "have",
+    "answer": "has",
+    "also": ["has got"],
+    "explanation": "With she, have becomes \"has\".",
+    "explanation_tr": "She ile have \"has\" olur."
+  },
+  {
+    "id": "ps_a1_26",
+    "type": "fix",
+    "sentence": "They is at the café.",
+    "mistake": "They is",
+    "answer": "They are",
+    "also": ["They're"],
+    "explanation": "With they, the verb be is \"are\". The short form is they're.",
+    "explanation_tr": "They ile be fiili \"are\" olur. Kısa biçimi they're'dir."
+  },
+  {
+    "id": "ps_a1_27",
+    "type": "fix",
+    "sentence": "I no like cold tea.",
+    "mistake": "no like",
+    "answer": "don't like",
+    "also": ["do not like"],
+    "explanation": "The negative of I like is \"I don't like\". \"No\" does not make a verb negative.",
+    "explanation_tr": "I like cümlesinin olumsuzu \"I don't like\" olur. \"No\" fiili olumsuz yapmaz."
+  },
+  {
+    "id": "ps_a1_28",
+    "type": "fix",
+    "sentence": "Mia don't work on Mondays.",
+    "mistake": "don't",
+    "answer": "doesn't",
+    "also": ["does not"],
+    "explanation": "Mia is one person, so use doesn't, not don't.",
+    "explanation_tr": "Mia tek bir kişidir, bu yüzden don't değil doesn't kullanılır."
+  },
+  {
+    "id": "ps_a1_29",
+    "type": "fix",
+    "sentence": "My parents lives in Turkey.",
+    "mistake": "lives",
+    "answer": "live",
+    "explanation": "My parents are two people (they), so the verb has no -s.",
+    "explanation_tr": "My parents iki kişidir (they), bu yüzden fiil -s almaz."
+  },
+  {
+    "id": "ps_a1_30",
+    "type": "fix",
+    "sentence": "The flowers is very beautiful.",
+    "mistake": "is",
+    "answer": "are",
+    "explanation": "There is more than one flower, so use \"are\".",
+    "explanation_tr": "Birden fazla çiçek var, bu yüzden \"are\" kullanılır."
+  }
+]

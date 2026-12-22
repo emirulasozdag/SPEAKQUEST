@@ -1,0 +1,322 @@
+"""The exercises of the workshop (#176): app/content/exercises/<skill>_<level>.json.
+
+One file holds the exercises of one skill at one level. A skill is open in the workshop when it has
+a file for every level; the files are read and checked together when the app starts, so a mistake in
+one of them stops the tests and the start, never a player's round.
+"""
+
+import hashlib
+import json
+from collections import Counter
+from collections.abc import Mapping
+from functools import cached_property
+from itertools import combinations
+from pathlib import Path
+from types import MappingProxyType
+from typing import Annotated, Literal
+
+from pydantic import Field, StringConstraints, TypeAdapter, model_validator
+
+from app.content.schema import CONTENT_DIR, _ContentModel, _require_unique
+from app.engines.categories import SkillCategory
+from app.engines.exercises import (
+    ANSWER_MAX_CHARS,
+    GAP,
+    ExerciseType,
+    fill_gap,
+    has_wrong_order,
+    is_readable,
+    replace_mistake,
+    same_anywhere,
+    same_words,
+    sentence_words,
+    words_of,
+)
+from app.engines.review import find_mistake
+from app.models.player import EnglishLevel
+
+EXERCISES_DIR = CONTENT_DIR / "exercises"
+# Every skill has this many exercises at every level: three rounds without a repeat
+EXERCISES_PER_LEVEL = 30
+# Every type appears at least this often in a file, so no round is all of one kind for long
+MIN_PER_TYPE = 5
+# What an ending can stand for; used to find options that say the same, never to check an answer
+_ENDINGS = {
+    "n't": (" not",),
+    "'m": (" am",),
+    "'re": (" are",),
+    "'ve": (" have",),
+    "'ll": (" will",),
+    "'s": (" is", " has"),
+    "'d": (" would", " had"),
+}
+_IRREGULAR = {"can't": "can not", "cannot": "can not", "won't": "will not"}
+
+ExerciseId = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$", max_length=30)]
+Sentence = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
+Words = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+Explanation = Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=240)]
+
+
+def _long_forms(text: str) -> set[str]:
+    """Everything the text can stand for when its short forms are written out, and the text itself."""
+    readings = {""}
+    for word in words_of(text):
+        word = _IRREGULAR.get(word, word)
+        forms = {word}
+        for ending, longs in _ENDINGS.items():
+            if word.endswith(ending):
+                forms |= {word.removesuffix(ending) + long for long in longs}
+        readings = {f"{start} {form}".strip() for start in readings for form in forms}
+    return readings
+
+
+def public_id(key: str) -> str:
+    """The id in a stored key."""
+    return key.partition(".")[0]
+
+
+class _ExerciseBase(_ContentModel):
+    id: ExerciseId
+    explanation: Explanation
+    explanation_tr: Explanation
+
+    @property
+    def key(self) -> str:
+        """What rounds and answers are stored with: the id and a mark of the question itself. When
+        the question or its answers change, it is a new exercise for every player, so a stored
+        result is never shown next to an answer it was not checked against. A better explanation
+        changes nothing.
+
+        It never leaves the server: the mark is made from the right answer too, so somebody could
+        try the options until the mark fits. The page and the export get the id (public_id)."""
+        question = self.model_dump(mode="json", exclude={"id", "explanation", "explanation_tr"}, exclude_defaults=True)
+        text = json.dumps(question, sort_keys=True, ensure_ascii=False)
+        return f"{self.id}.{hashlib.sha256(text.encode()).hexdigest()[:8]}"
+
+    def _check_accepted(self, sentences: list[str]) -> None:
+        """Every right answer can be given: it has words, fits in an answer, and is listed once."""
+        for text in sentences:
+            if not words_of(text) or len(text) > ANSWER_MAX_CHARS or not is_readable(text):
+                raise ValueError(f"exercise {self.id!r}: the answer {text!r} is empty, too long or not readable")
+        _require_unique([" ".join(words_of(text)) for text in sentences], f"answer in exercise {self.id!r}")
+
+    def _check_parts(self, parts: list[str]) -> None:
+        """The words that go into a sentence. "the tenants'" has to take the next word along, because
+        the apostrophe at the end of an answer does not count."""
+        for text in parts:
+            if not words_of(text):
+                raise ValueError(f"exercise {self.id!r}: the answer {text!r} is empty")
+            if not same_anywhere(text):
+                raise ValueError(f"exercise {self.id!r}: the answer {text!r} starts or ends with a quote or a bracket")
+
+
+class _GapSentence(_ExerciseBase):
+    sentence: Sentence
+    answer: Words
+
+    @model_validator(mode="after")
+    def check_gap(self):
+        if self.sentence.count(GAP) != 1:
+            raise ValueError(f"exercise {self.id!r}: the sentence needs one {GAP}")
+        return self
+
+    @property
+    def solution(self) -> str:
+        return fill_gap(self.sentence, self.answer)
+
+
+class ChoiceExercise(_GapSentence):
+    """Pick the option that fits the gap."""
+
+    type: Literal[ExerciseType.CHOICE]
+    distractors: list[Words] = Field(min_length=2, max_length=3)
+
+    @model_validator(mode="after")
+    def check_options(self) -> "ChoiceExercise":
+        self._check_parts(self.options)
+        # "Mia's" cannot be wrong next to "Mia is"
+        for one, other in combinations(self.options, 2):
+            if _long_forms(one) & _long_forms(other):
+                raise ValueError(f"exercise {self.id!r}: the options {one!r} and {other!r} can mean the same")
+        self._check_accepted([self.solution])
+        return self
+
+    @property
+    def sentences(self) -> list[str]:
+        """Every right sentence; each type of exercise has them."""
+        return [self.solution]
+
+    @property
+    def options(self) -> list[str]:
+        return [self.answer, *self.distractors]
+
+    def accepts(self, answer: str) -> bool:
+        return same_words(answer, [self.answer])
+
+
+class GapExercise(_GapSentence):
+    """Write the words that fit the gap; `hint` is what is shown after it, such as "(not / work)"."""
+
+    type: Literal[ExerciseType.GAP]
+    hint: Words
+    also: list[Words] = []
+
+    @model_validator(mode="after")
+    def check_answers(self) -> "GapExercise":
+        self._check_parts([self.answer, *self.also])
+        self._check_accepted(self.sentences)
+        return self
+
+    @property
+    def sentences(self) -> list[str]:
+        return [fill_gap(self.sentence, text) for text in (self.answer, *self.also)]
+
+    def accepts(self, answer: str) -> bool:
+        # The whole sentence is a right answer too
+        return same_words(answer, [self.answer, *self.also, *self.sentences])
+
+
+class OrderExercise(_ExerciseBase):
+    """Put the words of `answer` in order; `also` lists the other right orders."""
+
+    type: Literal[ExerciseType.ORDER]
+    answer: Sentence
+    also: list[Sentence] = []
+    # The first word is written with a capital anywhere in a sentence ("I", a name)
+    keep_capital: bool = False
+
+    @model_validator(mode="after")
+    def check_words(self) -> "OrderExercise":
+        words = words_of(self.answer)
+        if not all(len(words_of(word)) == 1 and same_anywhere(word) for word in self.answer.split()):
+            raise ValueError(f"exercise {self.id!r}: every part of the sentence must be one plain word")
+        if not 4 <= len(words) <= 14:
+            raise ValueError(f"exercise {self.id!r}: use 4 to 14 words")
+        if self.answer[-1] not in ".!?":
+            raise ValueError(f"exercise {self.id!r}: the sentence needs an end mark")
+        for other in self.also:
+            if Counter(words_of(other)) != Counter(words):
+                raise ValueError(f"exercise {self.id!r}: {other!r} does not have the same words")
+        self._check_accepted(self.sentences)
+        if not has_wrong_order(words, self.sentences):
+            raise ValueError(f"exercise {self.id!r}: every order of the words is right")
+        return self
+
+    @property
+    def solution(self) -> str:
+        return self.answer
+
+    @property
+    def sentences(self) -> list[str]:
+        return [self.answer, *self.also]
+
+    @cached_property
+    def words(self) -> tuple[list[str], str]:
+        return sentence_words(self.answer, self.keep_capital)
+
+    def accepts(self, answer: str) -> bool:
+        return same_words(answer, self.sentences)
+
+
+class FixExercise(_ExerciseBase):
+    """Write the marked words (`mistake`) of the sentence correctly."""
+
+    type: Literal[ExerciseType.FIX]
+    sentence: Sentence
+    mistake: Words
+    answer: Words
+    also: list[Words] = []
+
+    @model_validator(mode="after")
+    def check_mistake(self) -> "FixExercise":
+        found = find_mistake(self.sentence, self.mistake)
+        if found is None or find_mistake(self.sentence[found[1] :], self.mistake) is not None:
+            raise ValueError(f"exercise {self.id!r}: {self.mistake!r} must be in the sentence once")
+        self._check_parts([self.answer, *self.also])
+        self._check_accepted(self.sentences)
+        if self.accepts(self.mistake):
+            raise ValueError(f"exercise {self.id!r}: the mistake is accepted as an answer")
+        return self
+
+    @property
+    def solution(self) -> str:
+        return replace_mistake(self.sentence, self.mistake, self.answer)
+
+    @property
+    def sentences(self) -> list[str]:
+        return [replace_mistake(self.sentence, self.mistake, text) for text in (self.answer, *self.also)]
+
+    def accepts(self, answer: str) -> bool:
+        # The whole sentence is a right answer too
+        return same_words(answer, [self.answer, *self.also, *self.sentences])
+
+
+Exercise = Annotated[
+    ChoiceExercise | GapExercise | OrderExercise | FixExercise,
+    Field(discriminator="type"),
+]
+_EXERCISE_LIST = TypeAdapter(list[Exercise])
+
+# (skill, level) -> its exercises, in the order of the file
+ExerciseSets = Mapping[tuple[SkillCategory, EnglishLevel], tuple[Exercise, ...]]
+
+
+class ExerciseBank:
+    """Every exercise, by skill and level and by key."""
+
+    def __init__(self, sets: ExerciseSets) -> None:
+        self.sets: ExerciseSets = MappingProxyType(dict(sets))
+        self.by_key: Mapping[str, Exercise] = MappingProxyType(
+            {exercise.key: exercise for exercises in sets.values() for exercise in exercises}
+        )
+        # The key is worked out here and not again for every request
+        self.keys: Mapping[str, str] = MappingProxyType({exercise.id: key for key, exercise in self.by_key.items()})
+
+    @property
+    def skills(self) -> list[SkillCategory]:
+        """The open skills, in the order of SkillCategory."""
+        open_skills = {skill for skill, _ in self.sets}
+        return [skill for skill in SkillCategory if skill in open_skills]
+
+
+def file_name(skill: SkillCategory, level: EnglishLevel) -> str:
+    return f"{skill.value}_{level.value.lower()}.json"
+
+
+def load_exercises(exercises_dir: Path = EXERCISES_DIR) -> ExerciseBank:
+    """Read and validate every exercise file. Raises pydantic.ValidationError or ValueError when
+    something is wrong."""
+    expected = {file_name(skill, level): (skill, level) for skill in SkillCategory for level in EnglishLevel}
+    files = {path.name: path for path in exercises_dir.glob("*.json")}
+    if unknown := sorted(files.keys() - expected.keys()):
+        raise ValueError(f"unknown exercise files: {unknown}")
+
+    sets = {}
+    for name, key in expected.items():
+        if name in files:
+            exercises = _EXERCISE_LIST.validate_python(json.loads(files[name].read_text(encoding="utf-8")))
+            _check_file(name, exercises)
+            sets[key] = tuple(exercises)
+    if not sets:
+        raise ValueError(f"there are no exercise files in {exercises_dir}")
+    for skill in {skill for skill, _ in sets}:
+        if missing := [level.value for level in EnglishLevel if (skill, level) not in sets]:
+            raise ValueError(f"skill {skill.value!r} has no exercises at {missing}")
+
+    everything = [exercise for exercises in sets.values() for exercise in exercises]
+    _require_unique([exercise.id for exercise in everything], "exercise")
+    # Also when one lists as another answer what is the answer of the other
+    _require_unique(
+        [text for exercise in everything for text in {" ".join(words_of(right)) for right in exercise.sentences}],
+        "exercise sentence",
+    )
+    return ExerciseBank(sets)
+
+
+def _check_file(name: str, exercises: list[Exercise]) -> None:
+    if len(exercises) != EXERCISES_PER_LEVEL:
+        raise ValueError(f"{name} has {len(exercises)} exercises, not {EXERCISES_PER_LEVEL}")
+    types = Counter(exercise.type for exercise in exercises)
+    if rare := [kind.value for kind in ExerciseType if types[kind] < MIN_PER_TYPE]:
+        raise ValueError(f"{name} needs at least {MIN_PER_TYPE} exercises of each type: {rare}")

@@ -1,0 +1,267 @@
+[
+  {
+    "id": "ps_a2_01",
+    "type": "choice",
+    "sentence": "The shop ___ at nine and closes at six.",
+    "answer": "opens",
+    "distractors": ["open", "opening", "openes"],
+    "explanation": "The shop is singular, so both verbs take -s: opens and closes.",
+    "explanation_tr": "The shop tekildir, bu yüzden iki fiil de -s alır: opens ve closes."
+  },
+  {
+    "id": "ps_a2_02",
+    "type": "choice",
+    "sentence": "How often ___ you visit your family?",
+    "answer": "do",
+    "distractors": ["does", "are", "is"],
+    "explanation": "To ask a question with you and visit, put \"do\" before you.",
+    "explanation_tr": "You ve visit ile soru sorarken you'dan önce \"do\" gelir."
+  },
+  {
+    "id": "ps_a2_03",
+    "type": "choice",
+    "sentence": "My brother ___ football on Saturdays.",
+    "answer": "plays",
+    "distractors": ["play", "plaies", "playing"],
+    "explanation": "Before the y in play there is a vowel (a), so you only add -s: plays.",
+    "explanation_tr": "Play'deki y'den önce sesli harf (a) vardır, bu yüzden yalnız -s eklenir: plays."
+  },
+  {
+    "id": "ps_a2_04",
+    "type": "choice",
+    "sentence": "What time ___ the film start?",
+    "answer": "does",
+    "distractors": ["do", "is", "are"],
+    "explanation": "The film is singular, so the question needs \"does\". Start has no -s.",
+    "explanation_tr": "The film tekildir, bu yüzden soruda \"does\" gerekir. Start -s almaz."
+  },
+  {
+    "id": "ps_a2_05",
+    "type": "choice",
+    "sentence": "Mia ___ late for work.",
+    "answer": "is never",
+    "distractors": ["are never", "never be", "does never"],
+    "explanation": "Late is an adjective, so you need be. Never comes after is.",
+    "explanation_tr": "Late bir sıfattır, bu yüzden be fiili gerekir. Never, is'ten sonra gelir."
+  },
+  {
+    "id": "ps_a2_06",
+    "type": "choice",
+    "sentence": "Rosa and her son ___ have a car.",
+    "answer": "don't",
+    "distractors": ["doesn't", "aren't", "isn't"],
+    "explanation": "Rosa and her son are two people (they), so use \"don't\".",
+    "explanation_tr": "Rosa ve oğlu iki kişidir (they), bu yüzden \"don't\" kullanılır."
+  },
+  {
+    "id": "ps_a2_07",
+    "type": "choice",
+    "sentence": "Who ___ this umbrella belong to?",
+    "answer": "does",
+    "distractors": ["do", "is", "are"],
+    "explanation": "The subject is this umbrella, not who. It is singular, so use \"does\".",
+    "explanation_tr": "Özne who değil this umbrella'dır. Tekil olduğu için \"does\" kullanılır."
+  },
+  {
+    "id": "ps_a2_08",
+    "type": "choice",
+    "sentence": "There ___ three chairs in the kitchen.",
+    "answer": "are",
+    "distractors": ["is", "have", "be"],
+    "explanation": "There is more than one chair, so say \"there are\".",
+    "explanation_tr": "Birden fazla sandalye olduğu için \"there are\" denir."
+  },
+  {
+    "id": "ps_a2_09",
+    "type": "gap",
+    "sentence": "Olivia ___ her emails every morning.",
+    "hint": "(check)",
+    "answer": "checks",
+    "explanation": "This is a habit and Olivia is one person, so check takes -s: checks.",
+    "explanation_tr": "Bu bir alışkanlıktır ve Olivia tek bir kişidir, bu yüzden check -s alır: checks."
+  },
+  {
+    "id": "ps_a2_10",
+    "type": "gap",
+    "sentence": "My neighbour always ___ his hands before he cooks.",
+    "hint": "(wash)",
+    "answer": "washes",
+    "explanation": "Verbs that end in -sh take -es with he, she and it: washes.",
+    "explanation_tr": "-sh ile biten fiiller he, she, it ile -es alır: washes."
+  },
+  {
+    "id": "ps_a2_11",
+    "type": "gap",
+    "sentence": "The baby ___ a lot at night.",
+    "hint": "(cry)",
+    "answer": "cries",
+    "explanation": "Cry ends in a consonant + y, so the y becomes -ies: cries.",
+    "explanation_tr": "Cry sessiz harf + y ile biter, bu yüzden y harfi -ies olur: cries."
+  },
+  {
+    "id": "ps_a2_12",
+    "type": "gap",
+    "sentence": "The bus ___ here on Sundays, so we walk.",
+    "hint": "(not / stop)",
+    "answer": "doesn't stop",
+    "also": ["does not stop"],
+    "explanation": "The bus is singular: doesn't + stop, without -s on stop.",
+    "explanation_tr": "The bus tekildir: doesn't + stop kullanılır; stop -s almaz."
+  },
+  {
+    "id": "ps_a2_13",
+    "type": "gap",
+    "sentence": "My friends ___ the answer, so they always ask Alex.",
+    "hint": "(not / know)",
+    "answer": "don't know",
+    "also": ["do not know"],
+    "explanation": "We are talking about more than one friend, so use don't + know.",
+    "explanation_tr": "Birden fazla arkadaştan söz ettiğimiz için don't + know kullanılır."
+  },
+  {
+    "id": "ps_a2_14",
+    "type": "gap",
+    "sentence": "___ to work by bus, or does he walk?",
+    "hint": "(he / go)",
+    "answer": "Does he go",
+    "explanation": "In a question, does comes before the person and go has no -es.",
+    "explanation_tr": "Soruda does kişiden önce gelir ve go -es almaz."
+  },
+  {
+    "id": "ps_a2_15",
+    "type": "gap",
+    "sentence": "Alex ___ Spanish and studies French.",
+    "hint": "(teach)",
+    "answer": "teaches",
+    "explanation": "Teach ends in a \"ch\" sound, so it takes -es here: teaches.",
+    "explanation_tr": "Teach \"ç\" sesiyle biter, bu yüzden burada -es alır: teaches."
+  },
+  {
+    "id": "ps_a2_16",
+    "type": "gap",
+    "sentence": "She ___ her homework after dinner on weekdays.",
+    "hint": "(do)",
+    "answer": "does",
+    "explanation": "With she, do becomes \"does\", also when it is the main verb.",
+    "explanation_tr": "She ile do \"does\" olur; ana fiil olduğunda da böyledir."
+  },
+  {
+    "id": "ps_a2_17",
+    "type": "order",
+    "answer": "Mia often drinks green tea.",
+    "also": ["Often Mia drinks green tea.", "Mia drinks green tea often."],
+    "keep_capital": true,
+    "explanation": "Often usually comes before the main verb. In this sentence it can also come first or last.",
+    "explanation_tr": "Often genellikle ana fiilden önce gelir. Bu cümlede başta ya da sonda da olabilir."
+  },
+  {
+    "id": "ps_a2_18",
+    "type": "order",
+    "answer": "Where does your sister live?",
+    "explanation": "The order is: question word + does + person + verb.",
+    "explanation_tr": "Sıra şöyledir: soru kelimesi + does + kişi + fiil."
+  },
+  {
+    "id": "ps_a2_19",
+    "type": "order",
+    "answer": "Olivia is always on time.",
+    "also": ["Olivia always is on time."],
+    "keep_capital": true,
+    "explanation": "Always usually comes after is. Before is, it adds emphasis.",
+    "explanation_tr": "Always genellikle is'ten sonra gelir. Is'ten önce gelirse vurgu katar."
+  },
+  {
+    "id": "ps_a2_20",
+    "type": "order",
+    "answer": "The train doesn't stop at this station.",
+    "also": ["At this station the train doesn't stop.", "This train doesn't stop at the station.", "At the station this train doesn't stop."],
+    "explanation": "The order is: subject + doesn't + stop. The place can come last or first.",
+    "explanation_tr": "Sıra şöyledir: özne + doesn't + stop. Yer sonda ya da başta olabilir."
+  },
+  {
+    "id": "ps_a2_21",
+    "type": "order",
+    "answer": "What do you do after work?",
+    "also": ["After work what do you do?"],
+    "explanation": "The first do makes the question; the second do is the main verb.",
+    "explanation_tr": "İlk do soruyu kurar, ikinci do ana fiildir."
+  },
+  {
+    "id": "ps_a2_22",
+    "type": "order",
+    "answer": "They don't watch TV in the morning.",
+    "also": ["In the morning they don't watch TV."],
+    "explanation": "With they, use don't + watch. \"In the morning\" can come at the beginning or the end.",
+    "explanation_tr": "They ile don't + watch kullanılır. \"In the morning\" başta ya da sonda olabilir."
+  },
+  {
+    "id": "ps_a2_23",
+    "type": "order",
+    "answer": "How much does this jacket cost?",
+    "explanation": "The order is: how much + does + thing + verb.",
+    "explanation_tr": "Sıra şöyledir: how much + does + özne + fiil."
+  },
+  {
+    "id": "ps_a2_24",
+    "type": "fix",
+    "sentence": "She studys English at night.",
+    "mistake": "studys",
+    "answer": "studies",
+    "explanation": "Study ends in a consonant + y, so the y becomes -ies: studies.",
+    "explanation_tr": "Study sessiz harf + y ile biter, bu yüzden y harfi -ies olur: studies."
+  },
+  {
+    "id": "ps_a2_25",
+    "type": "fix",
+    "sentence": "Does Mia works here?",
+    "mistake": "works",
+    "answer": "work",
+    "explanation": "Does already has the -s, so the main verb has none: Does Mia work?",
+    "explanation_tr": "-s zaten does'tadır, bu yüzden ana fiil -s almaz: Does Mia work?"
+  },
+  {
+    "id": "ps_a2_26",
+    "type": "fix",
+    "sentence": "What time do the museum close?",
+    "mistake": "do",
+    "answer": "does",
+    "explanation": "The museum is singular, so the question needs \"does\". Close has no -s.",
+    "explanation_tr": "The museum tekildir, bu yüzden soruda \"does\" gerekir. Close -s almaz."
+  },
+  {
+    "id": "ps_a2_27",
+    "type": "fix",
+    "sentence": "He doesn't likes spicy food.",
+    "mistake": "likes",
+    "answer": "like",
+    "explanation": "After doesn't, use the base form of the verb: doesn't like.",
+    "explanation_tr": "Doesn't yardımcı fiilinden sonra ana fiil yalın hâlde kullanılır: doesn't like."
+  },
+  {
+    "id": "ps_a2_28",
+    "type": "fix",
+    "sentence": "I go always to the market on Fridays.",
+    "mistake": "go always",
+    "answer": "always go",
+    "explanation": "Always comes before the main verb: always go.",
+    "explanation_tr": "Always ana fiilden önce gelir: always go."
+  },
+  {
+    "id": "ps_a2_29",
+    "type": "fix",
+    "sentence": "Alex fixs bicycles at the weekend.",
+    "mistake": "fixs",
+    "answer": "fixes",
+    "explanation": "Fix ends in -x, so it takes -es here: fixes.",
+    "explanation_tr": "Fix -x ile biter, bu yüzden burada -es alır: fixes."
+  },
+  {
+    "id": "ps_a2_30",
+    "type": "fix",
+    "sentence": "Are you like Turkish food?",
+    "mistake": "Are",
+    "answer": "Do",
+    "explanation": "Like means enjoy here, so ask with do: Do you like ...?",
+    "explanation_tr": "Like burada \"sevmek\" demektir, bu yüzden soru do ile kurulur: Do you like ...?"
+  }
+]

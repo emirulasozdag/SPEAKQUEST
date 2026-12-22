@@ -1,0 +1,156 @@
+from datetime import datetime
+
+from pydantic import BaseModel
+
+from app.content.exercise_bank import ChoiceExercise, Exercise, GapExercise, OrderExercise
+from app.engines.categories import SkillCategory
+from app.engines.exercises import ROUND_SIZE, ExerciseType, shown_options, shown_words
+from app.models.exercise import ExerciseAnswer, RoundStatus
+from app.models.player import EnglishLevel, ExplanationLanguage
+from app.services.exercises import ExerciseOptions, RoundItem, RoundView
+
+
+class ExerciseLevelOut(BaseModel):
+    level: EnglishLevel
+    total: int
+    # Answered at least once; answered right the last time
+    tried: int
+    known: int
+
+
+class ExerciseSkillOut(BaseModel):
+    category: SkillCategory
+    levels: list[ExerciseLevelOut]
+
+
+class ExerciseOptionsOut(BaseModel):
+    """What the player can practise. A skill whose exercises are not written yet is not listed."""
+
+    skills: list[ExerciseSkillOut]
+    suggested_category: SkillCategory
+    suggested_level: EnglishLevel
+    open_round_id: int | None
+    round_size: int = ROUND_SIZE
+
+    @classmethod
+    def of(cls, options: ExerciseOptions) -> "ExerciseOptionsOut":
+        return cls(
+            skills=[
+                ExerciseSkillOut(
+                    category=skill.category,
+                    levels=[
+                        ExerciseLevelOut(level=level.level, total=level.total, tried=level.tried, known=level.known)
+                        for level in skill.levels
+                    ],
+                )
+                for skill in options.skills
+            ],
+            suggested_category=options.suggested_category,
+            suggested_level=options.suggested_level,
+            open_round_id=options.open_round_id,
+        )
+
+
+class StartRoundRequest(BaseModel):
+    # null: the suggested one
+    category: SkillCategory | None = None
+    level: EnglishLevel | None = None
+
+
+class ExerciseAnswerIn(BaseModel):
+    exercise_id: str
+    # The option, the missing words, the words in order or the corrected words. Its length is
+    # checked in the service, so a too long answer gets a message the player can use.
+    answer: str
+
+
+class ExerciseResultOut(BaseModel):
+    """Sent only for an exercise the player has answered: it holds the right answer."""
+
+    correct: bool
+    answer: str
+    right_answer: str
+    # The whole sentence, with the right words in it
+    right_sentence: str
+    explanation: str
+    explanation_language: ExplanationLanguage
+
+
+class ExerciseOut(BaseModel):
+    """One exercise as the page shows it. Only `result` says anything about the right answer."""
+
+    id: str
+    type: ExerciseType
+    # With "___" where words are missing; null when the words have to be put in order
+    sentence: str | None = None
+    # choice
+    options: list[str] = []
+    # gap: what to write, such as "(not / work)"
+    hint: str | None = None
+    # order: the words mixed up, and the mark at the end of the sentence
+    words: list[str] = []
+    end_mark: str | None = None
+    # fix: the wrong words in the sentence
+    mistake: str | None = None
+    result: ExerciseResultOut | None = None
+
+    @classmethod
+    def of(cls, shuffle_key: str, item: RoundItem, language: ExplanationLanguage) -> "ExerciseOut":
+        exercise = item.exercise
+        out = cls(id=exercise.id, type=exercise.type)
+        if isinstance(exercise, OrderExercise):
+            words, out.end_mark = exercise.words
+            out.words = shown_words(shuffle_key, exercise.id, words, [exercise.answer, *exercise.also])
+        else:
+            out.sentence = exercise.sentence
+            if isinstance(exercise, ChoiceExercise):
+                out.options = shown_options(shuffle_key, exercise.id, exercise.options)
+            elif isinstance(exercise, GapExercise):
+                out.hint = exercise.hint
+            else:
+                out.mistake = exercise.mistake
+        if item.answer is not None:
+            out.result = _result(exercise, item.answer, language)
+        return out
+
+
+def _result(exercise: Exercise, answer: ExerciseAnswer, language: ExplanationLanguage) -> ExerciseResultOut:
+    turkish = language == ExplanationLanguage.TR
+    return ExerciseResultOut(
+        correct=answer.correct,
+        answer=answer.answer,
+        right_answer=exercise.answer,
+        right_sentence=exercise.solution,
+        explanation=exercise.explanation_tr if turkish else exercise.explanation,
+        explanation_language=language,
+    )
+
+
+class RoundOut(BaseModel):
+    id: int
+    category: SkillCategory
+    level: EnglishLevel
+    status: RoundStatus
+    total: int
+    answered: int
+    correct: int
+    started_at: datetime
+    # null while it is open, and when it only ended because its last questions were changed
+    finished_at: datetime | None
+    exercises: list[ExerciseOut]
+
+    @classmethod
+    def of(cls, view: RoundView) -> "RoundOut":
+        answers = [item.answer for item in view.items if item.answer is not None]
+        return cls(
+            id=view.round.id,
+            category=view.round.category,
+            level=view.round.level,
+            status=view.status,
+            total=len(view.items),
+            answered=len(answers),
+            correct=sum(answer.correct for answer in answers),
+            started_at=view.round.started_at,
+            finished_at=view.round.finished_at,
+            exercises=[ExerciseOut.of(view.round.shuffle_key, item, view.explanation_language) for item in view.items],
+        )
