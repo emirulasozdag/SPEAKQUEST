@@ -1,0 +1,313 @@
+"""The exercise workshop (#176): opens rounds, checks answers and reads a round back.
+
+Rules (engines/exercises.py):
+- one open round per player; it stays open over a reload or a new login until every exercise is
+  answered or the player ends it;
+- the first answer to an exercise counts: sending it again (a retry after a lost connection) gives
+  the stored result back and changes nothing;
+- the right answer leaves the server only together with the result of the player's own answer;
+- nothing here touches skill scores, XP, badges, trust or the story.
+"""
+
+import random
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from functools import lru_cache
+from typing import Literal
+
+from psycopg.errors import UniqueViolation
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.content.exercise_bank import Exercise, ExerciseBank, load_exercises
+from app.engines.categories import SkillCategory
+from app.engines.exercises import ANSWER_MAX_CHARS, LastAnswer, clean_answer, is_readable, pick_round
+from app.models.exercise import ExerciseAnswer, ExerciseRound, RoundStatus
+from app.models.player import EnglishLevel, ExplanationLanguage, PlayerProfile
+from app.services.learning import get_learning_targets
+from app.services.locks import lock_player
+from app.services.players import get_profile
+
+
+class RoundNotFoundError(Exception):
+    """This player has no round with that id."""
+
+
+class ExerciseRefusedError(Exception):
+    """The round cannot be started or answered. `reason` is stable, `message` is for the player."""
+
+    def __init__(
+        self,
+        reason: Literal[
+            "no_character", "not_open", "another_round", "finished", "not_in_round", "empty", "too_long", "unreadable"
+        ],
+        message: str,
+    ) -> None:
+        super().__init__(message)
+        self.reason = reason
+        self.message = message
+
+
+@lru_cache(maxsize=1)
+def exercise_bank() -> ExerciseBank:
+    """The exercise files, read and validated once per process, when the app starts (main.py)."""
+    return load_exercises()
+
+
+@dataclass(frozen=True)
+class LevelStatus:
+    """How far the player is with one skill at one level."""
+
+    level: EnglishLevel
+    total: int
+    # Exercises answered at least once, and those whose latest answer was right
+    tried: int
+    known: int
+
+
+@dataclass(frozen=True)
+class SkillStatus:
+    category: SkillCategory
+    levels: tuple[LevelStatus, ...]
+
+
+@dataclass(frozen=True)
+class ExerciseOptions:
+    skills: tuple[SkillStatus, ...]
+    suggested_category: SkillCategory
+    suggested_level: EnglishLevel
+    open_round_id: int | None
+
+
+@dataclass(frozen=True)
+class RoundItem:
+    exercise: Exercise
+    # None until the player answers it
+    answer: ExerciseAnswer | None
+
+
+@dataclass(frozen=True)
+class RoundView:
+    round: ExerciseRound
+    items: tuple[RoundItem, ...]
+    explanation_language: ExplanationLanguage
+
+    @property
+    def status(self) -> RoundStatus:
+        """Finished as well when nothing is left to answer: the questions still open were changed or
+        taken out after the round began, so no answer will ever come to end it."""
+        return RoundStatus(self.round.status) if self._has_open_items() else RoundStatus.FINISHED
+
+    def _has_open_items(self) -> bool:
+        return any(item.answer is None for item in self.items)
+
+    def item(self, exercise_id: str) -> RoundItem | None:
+        return next((item for item in self.items if item.exercise.id == exercise_id), None)
+
+
+def get_options(db: Session, user_id: int) -> ExerciseOptions | None:
+    """The open skills with the player's state, and what to practise next; None without a character."""
+    profile = get_profile(db, user_id)
+    if profile is None:
+        return None
+    last = _last_answers(db, user_id)
+    active = _active_round(db, user_id)
+    category, level = _suggestion(db, profile)
+    return ExerciseOptions(
+        skills=tuple(
+            SkillStatus(skill, tuple(_level_status(skill, level, last) for level in EnglishLevel))
+            for skill in exercise_bank().skills
+        ),
+        suggested_category=category,
+        suggested_level=level,
+        open_round_id=active.round.id if active and active.status == RoundStatus.ACTIVE else None,
+    )
+
+
+def start_round(
+    db: Session, user_id: int, category: SkillCategory | None = None, level: EnglishLevel | None = None
+) -> RoundView:
+    """Open a round; without a skill or level, the suggested one."""
+    lock_player(db, user_id)
+    profile = get_profile(db, user_id)
+    if profile is None:
+        raise ExerciseRefusedError("no_character", "Create your character first.")
+    if (active := _active_round(db, user_id)) is not None:
+        if active.status == RoundStatus.ACTIVE:
+            raise _another_round()
+        _finish(active.round)
+        db.flush()
+    suggested_category, suggested_level = _suggestion(db, profile)
+    chosen = (category or suggested_category, level or suggested_level)
+    exercises = exercise_bank().sets.get(chosen)
+    if exercises is None:
+        raise ExerciseRefusedError("not_open", "There are no exercises for this skill yet.")
+
+    picked = pick_round([exercise_bank().keys[exercise.id] for exercise in exercises], _last_answers(db, user_id), random.Random())
+    row = ExerciseRound(
+        user_id=user_id,
+        category=chosen[0].value,
+        level=chosen[1].value,
+        status=RoundStatus.ACTIVE,
+        exercise_ids=picked,
+    )
+    db.add(row)
+    try:
+        db.flush()
+        # Read back before the commit lets a waiting reset go ahead and delete the row
+        view = get_round(db, user_id, row.id)
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        if not _breaks(error, "uq_exercise_rounds_one_active_per_user", "exercise_rounds.user_id"):
+            raise
+        # Another request opened a round at the same moment: the unique index let only one through
+        raise _another_round() from None
+    return view
+
+
+def get_round(db: Session, user_id: int, round_id: int) -> RoundView:
+    """The round with its exercises and answers. An exercise that has since changed or left the
+    content files is left out, so the rest of the round can still be finished."""
+    # One statement: a round read before the last answer of another request and answers read after
+    # it would show an open round without anything left to answer
+    found = db.execute(
+        select(ExerciseRound, ExerciseAnswer)
+        .outerjoin(
+            ExerciseAnswer,
+            (ExerciseAnswer.round_id == ExerciseRound.id) & (ExerciseAnswer.user_id == ExerciseRound.user_id),
+        )
+        .where(ExerciseRound.id == round_id, ExerciseRound.user_id == user_id)
+        .execution_options(populate_existing=True)
+    ).all()
+    if not found:
+        raise RoundNotFoundError
+    row = found[0][0]
+    answers = {answer.exercise_id: answer for _, answer in found if answer is not None}
+    by_key = exercise_bank().by_key
+    profile = get_profile(db, user_id)
+    return RoundView(
+        round=row,
+        items=tuple(RoundItem(by_key[key], answers.get(key)) for key in row.exercise_ids if key in by_key),
+        explanation_language=ExplanationLanguage(profile.explanation_language if profile else ExplanationLanguage.TR),
+    )
+
+
+def answer_exercise(db: Session, user_id: int, round_id: int, exercise_id: str, answer: str) -> RoundView:
+    """Check and store the answer to one exercise; the last one ends the round. An exercise that is
+    already answered keeps its first answer, and the round is returned as it is."""
+    answer = clean_answer(answer)
+    if not answer:
+        raise ExerciseRefusedError("empty", "Write or choose an answer first.")
+    if not is_readable(answer):
+        raise ExerciseRefusedError("unreadable", "Your answer has characters that cannot be used. Type it again.")
+    if len(answer) > ANSWER_MAX_CHARS:
+        raise ExerciseRefusedError("too_long", f"Use {ANSWER_MAX_CHARS} characters or fewer.")
+
+    lock_player(db, user_id)
+    view = get_round(db, user_id, round_id)
+    row = view.round
+    item = view.item(exercise_id)
+    if item is None:
+        raise ExerciseRefusedError("not_in_round", "This exercise is not in this round.")
+    if item.answer is not None:
+        return view
+    if view.status != RoundStatus.ACTIVE:
+        raise ExerciseRefusedError("finished", "This round has ended. Start a new one to practise again.")
+
+    db.add(
+        ExerciseAnswer(
+            user_id=user_id,
+            round_id=row.id,
+            exercise_id=exercise_bank().keys[item.exercise.id],
+            answer=answer,
+            correct=item.exercise.accepts(answer),
+        )
+    )
+    if all(other.answer is not None for other in view.items if other is not item):
+        _finish(row)
+    try:
+        db.flush()
+        # Read back, so the round looks the same here and when it is opened again later
+        view = get_round(db, user_id, round_id)
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        view = get_round(db, user_id, round_id)
+        stored = view.item(exercise_id)
+        same = _breaks(error, "uq_exercise_answers_round_exercise", "exercise_answers.round_id, exercise_answers.exercise_id")
+        if not same or stored is None or stored.answer is None:
+            raise
+        # The same answer arrived twice at the same moment: the first one counted
+    return view
+
+
+def finish_round(db: Session, user_id: int, round_id: int) -> RoundView:
+    """End a round now, with the answers it has. Ending one that has already ended changes nothing."""
+    lock_player(db, user_id)
+    view = get_round(db, user_id, round_id)
+    if view.round.status == RoundStatus.ACTIVE:
+        _finish(view.round)
+        db.flush()
+        view = get_round(db, user_id, round_id)
+    db.commit()
+    return view
+
+
+def _finish(row: ExerciseRound) -> None:
+    row.status = RoundStatus.FINISHED
+    row.finished_at = datetime.now(timezone.utc)
+
+
+def _another_round() -> ExerciseRefusedError:
+    return ExerciseRefusedError("another_round", "You are already in a round. Finish it before you start another one.")
+
+
+def _suggestion(db: Session, profile: PlayerProfile) -> tuple[SkillCategory, EnglishLevel]:
+    """The best learning target that has exercises, at the player's own level."""
+    level = EnglishLevel(profile.english_level)
+    open_skills = exercise_bank().skills
+    targets = get_learning_targets(db, profile.user_id, level)
+    return next(target.category for target in targets if target.category in open_skills), level
+
+
+def _level_status(skill: SkillCategory, level: EnglishLevel, last: dict[str, LastAnswer]) -> LevelStatus:
+    exercises = exercise_bank().sets[skill, level]
+    keys = [exercise_bank().keys[exercise.id] for exercise in exercises]
+    answers = [last[key] for key in keys if key in last]
+    return LevelStatus(level, len(exercises), len(answers), sum(answer.correct for answer in answers))
+
+
+def _last_answers(db: Session, user_id: int) -> dict[str, LastAnswer]:
+    latest = (
+        select(func.max(ExerciseAnswer.id))
+        .where(ExerciseAnswer.user_id == user_id)
+        .group_by(ExerciseAnswer.exercise_id)
+    )
+    rows = db.execute(
+        select(ExerciseAnswer.exercise_id, ExerciseAnswer.id, ExerciseAnswer.correct).where(
+            ExerciseAnswer.id.in_(latest)
+        )
+    )
+    return {exercise_id: LastAnswer(answer_id, correct) for exercise_id, answer_id, correct in rows}
+
+
+def _active_round(db: Session, user_id: int) -> RoundView | None:
+    """The round that is stored as open. Its view can say that it is over all the same."""
+    round_id = db.scalar(
+        select(ExerciseRound.id).where(ExerciseRound.user_id == user_id, ExerciseRound.status == RoundStatus.ACTIVE)
+    )
+    try:
+        return get_round(db, user_id, round_id) if round_id is not None else None
+    except RoundNotFoundError:
+        # A reset deleted it between the two statements
+        return None
+
+
+def _breaks(error: IntegrityError, name: str, sqlite_columns: str) -> bool:
+    """Whether the error is about this unique rule: PostgreSQL gives its name, SQLite its columns."""
+    broken = error.orig
+    if isinstance(broken, UniqueViolation):
+        return broken.diag.constraint_name == name
+    return str(broken) == f"UNIQUE constraint failed: {sqlite_columns}"

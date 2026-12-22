@@ -1,0 +1,271 @@
+[
+  {
+    "id": "ps_b1_01",
+    "type": "choice",
+    "sentence": "Everyone in the building ___ Alex.",
+    "answer": "knows",
+    "distractors": ["know", "knowing", "are knowing"],
+    "explanation": "Everyone means all the people, but its verb is singular: everyone knows.",
+    "explanation_tr": "Everyone herkes demektir ama fiili tekildir: everyone knows."
+  },
+  {
+    "id": "ps_b1_02",
+    "type": "choice",
+    "sentence": "I ___ what you mean, but I don't agree.",
+    "answer": "understand",
+    "distractors": ["am understanding", "understands", "understanding"],
+    "explanation": "Understand is a state, not an action, so it stays in the Present Simple.",
+    "explanation_tr": "Understand bir eylem değil durumdur, bu yüzden Present Simple'da kalır."
+  },
+  {
+    "id": "ps_b1_03",
+    "type": "choice",
+    "sentence": "Who ___ in the flat above yours?",
+    "answer": "lives",
+    "distractors": ["do live", "does lives", "living"],
+    "explanation": "Who is the subject here. Such a question normally has no do or does: who lives.",
+    "explanation_tr": "Burada who öznedir. Böyle bir soruda normalde do ya da does kullanılmaz: who lives."
+  },
+  {
+    "id": "ps_b1_04",
+    "type": "choice",
+    "sentence": "If it ___ tomorrow, the market will stay open.",
+    "answer": "rains",
+    "distractors": ["will rain", "raining", "would rain"],
+    "explanation": "After if, use the Present Simple for a possible future, not will.",
+    "explanation_tr": "If'ten sonra olası bir gelecek için will değil Present Simple kullanılır."
+  },
+  {
+    "id": "ps_b1_05",
+    "type": "choice",
+    "sentence": "According to the timetable, the last train ___ at 23:45 tonight.",
+    "answer": "leaves",
+    "distractors": ["leave", "is leave", "leaving"],
+    "explanation": "Timetables use the Present Simple, also for the future: the train leaves tonight.",
+    "explanation_tr": "Tarifeye bağlı olaylar, gelecekte olsa da Present Simple ile anlatılır: the train leaves tonight."
+  },
+  {
+    "id": "ps_b1_06",
+    "type": "choice",
+    "sentence": "This soup ___ of garlic.",
+    "answer": "tastes",
+    "distractors": ["is tasting", "taste", "are tasting"],
+    "explanation": "Taste describes how the soup is, not an action, so it is not used with -ing here.",
+    "explanation_tr": "Taste burada bir eylemi değil çorbanın nasıl olduğunu anlatır, bu yüzden -ing almaz."
+  },
+  {
+    "id": "ps_b1_07",
+    "type": "choice",
+    "sentence": "Each of the rooms ___ its own key.",
+    "answer": "has",
+    "distractors": ["have", "having", "are having"],
+    "explanation": "The subject is each, one by one, so the verb is singular: has.",
+    "explanation_tr": "Özne each'tir, yani tek tek her biri; bu yüzden fiil tekildir: has."
+  },
+  {
+    "id": "ps_b1_08",
+    "type": "choice",
+    "sentence": "When I ___ home, I'll call you.",
+    "answer": "get",
+    "distractors": ["will get", "gets", "getting"],
+    "explanation": "When starts a time clause about the future here, so use the Present Simple, not will.",
+    "explanation_tr": "When burada geleceği anlatan bir zaman cümlesi başlatır, bu yüzden will değil Present Simple gelir."
+  },
+  {
+    "id": "ps_b1_09",
+    "type": "gap",
+    "sentence": "Nobody ___ the code for the front door.",
+    "hint": "(know)",
+    "answer": "knows",
+    "explanation": "Nobody takes a singular verb: nobody knows.",
+    "explanation_tr": "Nobody tekil fiil alır: nobody knows."
+  },
+  {
+    "id": "ps_b1_10",
+    "type": "gap",
+    "sentence": "This bag ___ to Mia, not to Rosa.",
+    "hint": "(belong)",
+    "answer": "belongs",
+    "explanation": "Belong is a state verb, so use the Present Simple, with -s for it.",
+    "explanation_tr": "Belong bir durum fiilidir, bu yüzden Present Simple kullanılır; it ile -s alır."
+  },
+  {
+    "id": "ps_b1_11",
+    "type": "gap",
+    "sentence": "I'll wait here until ___.",
+    "hint": "(the rain / stop)",
+    "answer": "the rain stops",
+    "also": ["the rain has stopped", "the rain's stopped"],
+    "explanation": "Use the Present Simple for this future event. \"The rain has stopped\" is also possible: it stresses that the rain is over.",
+    "explanation_tr": "Gelecekteki bu olay için Present Simple kullanılır. Yağmurun tamamen bitmiş olmasını vurgulamak için \"the rain has stopped\" da olur."
+  },
+  {
+    "id": "ps_b1_12",
+    "type": "gap",
+    "sentence": "The news ___ good today.",
+    "hint": "(be)",
+    "answer": "is",
+    "explanation": "News ends in -s, but it is singular: the news is.",
+    "explanation_tr": "News -s ile biter ama tekildir: the news is."
+  },
+  {
+    "id": "ps_b1_13",
+    "type": "gap",
+    "sentence": "What ___ at the weekend, as a rule?",
+    "hint": "(Olivia / do)",
+    "answer": "does Olivia do",
+    "explanation": "Does makes the question and do is the main verb: does Olivia do.",
+    "explanation_tr": "Soruyu does kurar, do ise ana fiildir: does Olivia do."
+  },
+  {
+    "id": "ps_b1_14",
+    "type": "gap",
+    "sentence": "She ___ anyone in London yet, so she feels lonely.",
+    "hint": "(not / know)",
+    "answer": "doesn't know",
+    "also": ["does not know"],
+    "explanation": "Know is a state verb. With she, the negative is doesn't + know.",
+    "explanation_tr": "Know bir durum fiilidir. She ile olumsuzu doesn't + know olur."
+  },
+  {
+    "id": "ps_b1_15",
+    "type": "gap",
+    "sentence": "One of my neighbours ___ the violin every evening.",
+    "hint": "(play)",
+    "answer": "plays",
+    "explanation": "The subject is one, not neighbours, so the verb is singular.",
+    "explanation_tr": "Özne neighbours değil one'dır, bu yüzden fiil tekildir."
+  },
+  {
+    "id": "ps_b1_16",
+    "type": "gap",
+    "sentence": "The number 12 bus ___ past the museum every morning.",
+    "hint": "(go)",
+    "answer": "goes",
+    "explanation": "\"The number 12 bus\" is a singular subject. Use goes to describe its regular route.",
+    "explanation_tr": "\"The number 12 bus\" tekil bir öznedir. Otobüsün düzenli güzergâhını anlatmak için goes kullanılır."
+  },
+  {
+    "id": "ps_b1_17",
+    "type": "order",
+    "answer": "I don't know where he works.",
+    "also": ["Where he works I don't know."],
+    "keep_capital": true,
+    "explanation": "After I don't know, the question part has normal word order: where he works.",
+    "explanation_tr": "I don't know'dan sonra soru kısmı düz cümle sırasıyla gelir: where he works."
+  },
+  {
+    "id": "ps_b1_18",
+    "type": "order",
+    "answer": "What does this word mean?",
+    "also": ["What word does this mean?"],
+    "explanation": "\"What does this word mean?\" asks for the meaning of a word. \"What word does this mean?\" asks which word something represents.",
+    "explanation_tr": "\"What does this word mean?\" bir kelimenin anlamını sorar. \"What word does this mean?\" ise bir şeyin hangi kelimeyi temsil ettiğini sorar."
+  },
+  {
+    "id": "ps_b1_19",
+    "type": "order",
+    "answer": "Who makes the coffee here?",
+    "also": ["Who here makes the coffee?"],
+    "explanation": "Who is the subject, so we normally use the verb without do or does. \"Here\" can come at the end or right after who.",
+    "explanation_tr": "Who özne olduğunda genellikle do ya da does kullanılmaz. \"Here\" cümlenin sonunda ya da who'dan hemen sonra gelebilir."
+  },
+  {
+    "id": "ps_b1_20",
+    "type": "order",
+    "answer": "The meeting starts as soon as Olivia arrives.",
+    "also": ["As soon as Olivia arrives the meeting starts.", "Olivia arrives as soon as the meeting starts.", "As soon as the meeting starts Olivia arrives."],
+    "explanation": "After as soon as comes a full sentence in the Present Simple: Olivia arrives.",
+    "explanation_tr": "As soon as'den sonra Present Simple ile tam bir cümle gelir: Olivia arrives."
+  },
+  {
+    "id": "ps_b1_21",
+    "type": "order",
+    "answer": "My boss hardly ever takes a day off.",
+    "also": ["My boss hardly ever takes off a day."],
+    "explanation": "Hardly ever comes before the main verb. \"Takes a day off\" is more usual than \"takes off a day\".",
+    "explanation_tr": "Hardly ever ana fiilden önce gelir. \"Takes a day off\", \"takes off a day\"den daha yaygındır."
+  },
+  {
+    "id": "ps_b1_22",
+    "type": "order",
+    "answer": "Neither Alex nor Mia eats fish.",
+    "also": ["Neither Mia nor Alex eats fish."],
+    "explanation": "The pattern is neither + person + nor + person. The verb is singular here.",
+    "explanation_tr": "Kalıp neither + kişi + nor + kişi şeklindedir. Fiil burada tekildir."
+  },
+  {
+    "id": "ps_b1_23",
+    "type": "order",
+    "answer": "Do you know what time it is?",
+    "also": ["What time is it, do you know?", "You do know what time it is?"],
+    "explanation": "After \"Do you know\", use \"what time it is\". You can also ask \"What time is it, do you know?\" We use \"You do know what time it is?\" to check something we expect to be true.",
+    "explanation_tr": "\"Do you know\" ile başlarsak \"what time it is\" sırasını kullanırız. \"What time is it, do you know?\" diye de sorabiliriz. \"You do know what time it is?\" ile doğru olduğunu düşündüğümüz bir şeyi doğrulatırız."
+  },
+  {
+    "id": "ps_b1_24",
+    "type": "fix",
+    "sentence": "I am agree with you about the rent.",
+    "mistake": "am agree",
+    "answer": "agree",
+    "explanation": "Agree is a verb, so it does not need am: I agree.",
+    "explanation_tr": "Agree bir fiildir, bu yüzden am gerekmez: I agree."
+  },
+  {
+    "id": "ps_b1_25",
+    "type": "gap",
+    "sentence": "If ___ below zero, the water will freeze.",
+    "hint": "(the temperature / fall)",
+    "answer": "the temperature falls",
+    "also": ["the temperature has fallen", "the temperature's fallen"],
+    "explanation": "For a possible future change, use the Present Simple after \"if\". \"The temperature has fallen\" is also possible if the change may already have happened.",
+    "explanation_tr": "Gelecekteki olası bir değişiklik için \"if\" kelimesinden sonra Present Simple kullanırız. Değişiklik çoktan gerçekleşmiş olabilirse \"the temperature has fallen\" da kullanılabilir."
+  },
+  {
+    "id": "ps_b1_26",
+    "type": "fix",
+    "sentence": "Everybody in my team have a laptop.",
+    "mistake": "have",
+    "answer": "has",
+    "also": ["has got"],
+    "explanation": "Everybody takes a singular verb: everybody has.",
+    "explanation_tr": "Everybody tekil fiil alır: everybody has."
+  },
+  {
+    "id": "ps_b1_27",
+    "type": "fix",
+    "sentence": "I'm knowing her very well.",
+    "mistake": "I'm knowing",
+    "answer": "I know",
+    "explanation": "Know is a state verb, so it is not used with -ing.",
+    "explanation_tr": "Know bir durum fiilidir, bu yüzden -ing ile kullanılmaz."
+  },
+  {
+    "id": "ps_b1_28",
+    "type": "fix",
+    "sentence": "What happen next in the story?",
+    "mistake": "happen",
+    "answer": "happens",
+    "also": ["does happen"],
+    "explanation": "What is the subject and takes a singular verb: what happens. \"What does happen\" is only for emphasis.",
+    "explanation_tr": "What burada öznedir ve tekil fiil alır: what happens. \"What does happen\" yalnızca vurgu içindir."
+  },
+  {
+    "id": "ps_b1_29",
+    "type": "fix",
+    "sentence": "The people on the third floor makes a lot of noise.",
+    "mistake": "makes",
+    "answer": "make",
+    "explanation": "The subject is people (they), not floor, so the verb has no -s.",
+    "explanation_tr": "Özne floor değil people'dır (they), bu yüzden fiil -s almaz."
+  },
+  {
+    "id": "ps_b1_30",
+    "type": "fix",
+    "sentence": "Can you tell me where does she live?",
+    "mistake": "does she live",
+    "answer": "she lives",
+    "explanation": "After can you tell me, use normal word order: where she lives.",
+    "explanation_tr": "Can you tell me'den sonra düz cümle sırası kullanılır: where she lives."
+  }
+]

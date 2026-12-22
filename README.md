@@ -443,6 +443,7 @@ tutun.
 Mevcut tablolar: `users`, `player_profiles`, `locations`, `npcs`, `quest_templates`, `quest_progress`,
 `free_chats`, `dialogue_messages`, `message_helps`, `language_errors`, `skill_observations`, `placement_skills`,
 `review_cards`, `story_states`, `npc_relationships`, `story_decisions` ve `player_badges`. Şifreler yalnızca bcrypt hash'i olarak saklanır.
+Alıştırma atölyesi `exercise_rounds` ve `exercise_answers` tablolarını kullanır.
 Bütün tablolar, ilişkileri ve hangi iş paketine ait oldukları [docs/data-model.md](docs/data-model.md)
 içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
 
@@ -597,6 +598,7 @@ kutusunun altında "gerçek kişisel bilgi yazma" uyarısı vardır.
 oyunun size ait sakladığı her şeyi tek bir JSON dosyası olarak indirir: hesap (e-posta ve kayıt tarihi),
 karakter, hikâye durumu, görevler ve her görevin konuşması (istenen basit ya da Türkçe satırlar dahil),
 serbest sohbetler, dil hataları, beceri kayıtları, seviye testi sonucu, kararlar, NPC güveni, tekrar kartları ve rozetler.
+Alıştırma turları ve cevapları da dosyadadır.
 Dosya istek anında üretilir, sunucuda saklanmaz ve hiçbir kaydı değiştirmez. Şifre özeti, token sürümü ve
 başka oyunculara ait hiçbir bilgi dosyada yoktur. Oyuncu başına deneme sınırı vardır; sınır aşılınca `429`
 döner (`EXPORT_RATE_LIMIT`, `.env.example`). Hesap silme penceresi silmeden önce bu kopyayı almayı hatırlatır.
@@ -632,6 +634,7 @@ artık çalışmaz (`401`).
 | Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}`, `GET /dialogue/summary/{quest_id}`, `POST /dialogue/messages/{id}/help` (NPC cümlesinin kolay hâli / Türkçesi), `POST /dialogue/messages/{id}/speech` (NPC cümlesinin sesi) |
 | Chats | `GET /chats`, `GET /chats/options`, `POST /chats`, `GET /chats/{id}`, `POST /chats/{id}/messages`, `POST /chats/{id}/finish` (serbest sohbet) |
 | Learning | `GET /learning/errors`, `GET /learning/skills`, `GET /learning/recommendations`, `GET /learning/timeline`, `GET /learning/review`, `POST /learning/review/{error_id}/answer`, `GET /learning/words`, `GET /learning/rules` |
+| Exercises | `GET /exercises/options`, `POST /exercises/rounds`, `GET /exercises/rounds/{id}`, `POST /exercises/rounds/{id}/answers`, `POST /exercises/rounds/{id}/finish` |
 | Placement | `GET /placement/test`, `POST /placement/result` (seviye testi, [docs/placement-test.md](docs/placement-test.md)) |
 | Story | `GET /story/state`, `GET /story/decisions/{quest_id}`, `POST /story/decision`, `GET /story/ending` |
 | Demo | `GET /demo/accounts`, `POST /demo/login` (yalnızca `DEMO_MODE=true` iken, aksi halde `404`) |

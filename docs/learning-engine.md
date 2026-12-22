@@ -236,6 +236,51 @@ gösterilmez.
 ister. Kart diyalogdaki düzeltmeden, Learning Progress'teki "Practise next"ten ve tekrar kartının
 sonucundan açılır.
 
+## Alıştırma atölyesi (#176)
+
+Oyuncu bir beceriyi, seçtiği seviyede 10 soruluk kısa turlarla çalışır. Kurallar
+`src/api/app/engines/exercises.py` içindedir; saf Python'dur ve yapay zekâ çağırmaz, yani AI kapalıyken de
+çalışır. Soruları ekip yazar: `src/api/app/content/exercises/<beceri>_<seviye>.json`, her dosyada 30 soru.
+Bir beceri, dört seviyesinin dosyası da varsa atölyede açılır. Şu an yalnızca Present Simple açıktır.
+
+| Tür | Oyuncu ne yapar | Doğru sayılan |
+|---|---|---|
+| `choice` | Boşluğa uyan seçeneği seçer | Tek doğru seçenek |
+| `gap` | Boşluğa uyan kelimeleri yazar | Kabul listesi ya da bütün cümle |
+| `order` | Karışık kelimeleri sıraya dizer | Kabul listesindeki dizilişler |
+| `fix` | Cümlenin işaretli kelimelerini düzeltir | Kabul listesi ya da bütün cümle |
+
+**Cevap kontrolü:** büyük-küçük harf, fazla boşluk, kıvrık tırnak ve kelimelerin ucundaki noktalama
+sayılmaz; cevabın çevresindeki tırnaklar da sayılmaz. Bunun dışında cevap, kabul listesindeki metinlerden
+biriyle kelimesi kelimesine aynı olmalıdır. Kısa ve uzun biçimi (`doesn't`, `does not`) kod tahmin etmez,
+sorunun listesi ikisini de yazar. Neden: `'s`'nin `is`, `has` ya da iyelik olduğu ve kısa biçimin orada
+kullanılıp kullanılamayacağı (`where she's.` olmaz) cümleye bağlıdır. Listede unutulan `doesn't`, `I'm` gibi
+biçimleri `tests/test_exercise_bank.py` bulur; `'s` biçimleri orada soru soru yazılıdır ve içerik okumasında
+kontrol edilir. Bütün cümleyi yazan oyuncu, verilen kelimeleri değiştirmeden yazar.
+Doğru cevap ve açıklama sayfaya ancak oyuncu o soruyu cevapladıktan sonra gönderilir.
+Açıklama oyuncunun açıklama dilindedir (#133).
+
+**Turdaki sorular:** önce hiç cevaplanmamış sorular (rastgele), sonra son cevabı yanlış olanlar, en son da
+son cevabı doğru olanlar gelir; son iki grupta en eski cevap önce gelir. Seçilen 10 soru karıştırılır. Böylece
+bir beceri ve seviyenin 30 sorusu, turlar sonuna kadar cevaplanırsa üç turda tekrar etmeden biter; erken
+bitirilen turun cevapsız soruları yeni soru sayılmaya devam eder. Seçenekler ve karışık kelimeler bir tur
+içinde hep aynı sırada durur; karışık kelimeler hiçbir zaman doğru sırada gelmez. Sıra, turun gizli bir
+rastgele değerinden çıkar; sayfanın bildiği kimliklerden hesaplanabilseydi doğru cevabı ele verirdi.
+
+**Öneri:** beceri, soruları olan en öncelikli öğrenme hedefidir; seviye, oyuncunun profildeki
+seviyesidir. Oyuncu ikisini de değiştirebilir.
+
+**Beceri puanına katkısı yok.** Turlar puanı, XP'yi, rozetleri, seriyi ve hikâyeyi değiştirmez. Neden: bir
+seçeneği işaretlemek ya da hazır kelimeleri dizmek, oyuncunun yapıyı kendi cümlesinde kullanabildiğinin
+kanıtı değildir. Puan seviye testinden ve konuşmalardan gelir (tekrar destesiyle aynı kural).
+
+**İçerik kuralları** (`app/content/exercise_bank.py` ve `tests/test_exercise_bank.py`): dosyada tam 30 soru ve
+her türden en az 5 soru, tekil kimlik, hiçbir cümle iki kez geçmez, seçenekler birbirinden ayrı cevaplardır,
+sıralama sorusunun öteki dizilişleri aynı kelimelerden oluşur ve en az bir yanlış diziliş vardır, her doğru
+cevap yazılabilir uzunluktadır, tamamlanacak metin tek cümledir. Dosyalar uygulama açılırken okunur; hata
+varsa uygulama açılmaz. Cümleler seviye testinin ve AI ölçüm setinin
+cümlelerine benzemez; yoksa atölye testin cevaplarını öğretir, ölçüm de yeni cümleleri ölçmez.
+
 ## Saklama
 
 Puanlar **ayrı bir tabloda saklanmaz**, her istekte kayıtlardan hesaplanır
@@ -253,6 +298,8 @@ kendiliğinden yeni formüle uyar.
   yazmaz, puanlar ve sayılar değişmez.
 - `GET /api/learning/review`, `POST /api/learning/review/{error_id}/answer`: tekrar destesi (#121).
 - `GET /api/learning/words`: My words; `GET /api/learning/rules`: kural kartları.
+- `GET /api/exercises/options`, `POST /api/exercises/rounds`, `GET /api/exercises/rounds/{id}`,
+  `POST /api/exercises/rounds/{id}/answers`, `POST /api/exercises/rounds/{id}/finish`: alıştırma atölyesi (#176).
 - `GET /api/learning/timeline`: her becerinin, oyuncunun pratik yaptığı her günün sonundaki puanı
   (en eskiden yeniye, en fazla son 30 gün). `score_timeline()` aynı formülü kullanır, son nokta
   her zaman güncel puana eşittir. Learning Progress ekranındaki grafik bunu çizer.

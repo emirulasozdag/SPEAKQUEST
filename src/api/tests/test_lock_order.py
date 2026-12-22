@@ -66,9 +66,10 @@ def quest(client, headers, db_session):  # noqa: F811
 # --- a reset while the write is running --------------------------------------------------------
 
 
-def race_with_a_reset(db_session, write, held_statement: str) -> dict[str, object]:
+def race_with_a_reset(db_session, write, held_statement: str, second=reset_progress) -> dict[str, object]:
     """Run `write` in its own session and hold it right before its first statement that starts with
-    `held_statement`, until a reset is really waiting for the rows it has locked by then."""
+    `held_statement`, until a reset (or another `second` request) is really waiting for the rows it
+    has locked by then."""
     me = user_id(db_session)
     db_session.commit()
     bind = db_session.get_bind()
@@ -102,7 +103,7 @@ def race_with_a_reset(db_session, write, held_statement: str) -> dict[str, objec
     def game_resets():
         with own_session(bind) as own:
             pids["reset"] = backend_pid(own)
-            return reset_progress(own, me) is not None
+            return second(own, me) is not None
 
     event.listen(bind, "before_cursor_execute", hold)
     try:
