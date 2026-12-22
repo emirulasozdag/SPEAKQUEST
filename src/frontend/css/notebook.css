@@ -2135,3 +2135,62 @@
     display: none;
   }
 }
+
+/* ---------- Practice history (#186) ---------- */
+
+.sq-mistake-sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sq-space-2);
+  margin-top: var(--sq-space-3);
+}
+
+/* Where the level changes, behind the line of the results */
+.sq-chart-level {
+  stroke: var(--sq-ink-soft);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+circle.sq-chart-series.is-picked {
+  fill: var(--sq-series);
+}
+
+.sq-chart-readout {
+  min-height: 1.5em;
+  margin: var(--sq-space-2) 0 var(--sq-space-3);
+}
+
+/* A table that is wider than a phone scrolls in its own box, never the page */
+.sq-table-scroll {
+  overflow-x: auto;
+}
+
+.sq-practice-table {
+  width: auto;
+  min-width: 60%;
+  --bs-table-bg: transparent;
+}
+
+.sq-practice-table th,
+.sq-practice-table td {
+  padding-right: var(--sq-space-3);
+}
+
+.sq-practice-table td {
+  white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+  .sq-practice-table {
+    width: 100%;
+  }
+
+  .sq-practice-table th,
+  .sq-practice-table td {
+    padding-right: var(--sq-space-1);
+  }
+}
+
+.sq-outcome-right { color: var(--sq-fix); }
+.sq-outcome-wrong { color: var(--sq-error); }

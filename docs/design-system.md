@@ -123,6 +123,13 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
     geçer. İstek sürerken bütün içerik `inert` olur, sonra odak yeni ekranın cevap alanına ya da başlığına gider.
   - `.sq-round-steps` turun sorularını ✓, ✗ ya da numarayla gösterir; durum gizli metinle de yazılır.
   - Telefonda tur sürerken tanıtım metinleri gizlenir, soru ekranda kalır.
+- **Alıştırma geçmişi (#186):** grafik düz SVG'dir (`.sq-chart`) ve bir seferde tek beceriyi, o becerinin
+  Progress'teki rengiyle (`.sq-series-n`) çizer. Seviyenin değiştiği turda `.sq-chart-level` kesik çizgisi ve
+  seviyenin adı durur; adlar birbirine değecekse yazılmaz. Farenin ya da parmağın altındaki tur
+  `.sq-chart-readout` satırında yazıyla okunur.
+  - Grafik ekran okuyucudan gizlidir; aynı sayılar altındaki "Show the numbers in a table" tablosundadır ve onu
+    herkes açabilir. Geniş tablo `.sq-table-scroll` içinde kayar, sayfa kaymaz.
+  - Eski turun sorularında durum renkle birlikte yazıyla da söylenir: "Right", "Not right", "Not answered".
 - **Beceri adları:** tek kaynak backend'deki `SKILL_LABELS` (`engines/categories.py`); sayfalar
   `components/skills.js` içindeki `skillLabel()` ile yazar, ikisinin aynı kaldığını bir test denetler.
 - **Dil geri bildirimi:** `.sq-turn-feedback` içindeki `.sq-correction-badge` butonu düzeltmeleri açıp
@@ -193,6 +200,7 @@ Her eylemin tek adı vardır; adlar `js/components/actions.js` içindeki `ACTION
 | Görevi bitirmek | **Complete quest** | diyalog |
 | Bir hatanın geçtiği konuşmayı okumak | **View conversation** | bütün hatalarım |
 | Bir beceriyi alıştırmalarla çalışmak | **Practise with exercises** | ilerleme |
+| Son cevabı yanlış olan soruları çalışmak | **Practise my mistakes** | alıştırma geçmişi |
 | Haritaya gitmek | **Open the city map** | dashboard, günlük, diyalog, ilerleme, profil, hatırlatma notu |
 | Günlüğe gitmek | **Open the quest journal** | dashboard, son |
 | Dashboard'a dönmek | **Back to dashboard** | diyalog, kutlama penceresi, son |
