@@ -423,3 +423,24 @@ def seed_demo_player(db: Session, player: DemoPlayer) -> User:
 
 def seed_demo_players(db: Session) -> list[User]:
     return [seed_demo_player(db, player) for player in DEMO_PLAYERS]
+
+
+def add_missing_demo_players(db: Session) -> list[DemoPlayer]:
+    """Creates only the demo players that are not there yet; the others keep what was played in them.
+
+    Runs at every start in demo mode (docker-compose.yml). Seeding commits quest by quest, so when it
+    fails the half-played account is removed: the next start would take it for a finished one.
+    """
+    emails = [player.email for player in DEMO_PLAYERS]
+    existing = set(db.scalars(select(User.email).where(User.email.in_(emails))))
+    missing = [player for player in DEMO_PLAYERS if player.email not in existing]
+    for player in missing:
+        try:
+            seed_demo_player(db, player)
+        except Exception:
+            db.rollback()
+            unfinished = db.scalar(select(User).where(User.email == player.email))
+            if unfinished is not None:
+                remove_account(db, unfinished)
+            raise
+    return missing

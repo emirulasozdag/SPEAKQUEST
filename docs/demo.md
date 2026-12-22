@@ -33,20 +33,20 @@ hikâyenin üç farklı noktasında duran üç hazır oyuncu var:
 
 Kurulum:
 
-1. `.env` içine `DEMO_MODE=true` yazın ve API'yi yeniden başlatın (`docker compose up -d api`).
-2. Oyuncuları oluşturun:
-
-   ```bash
-   docker compose exec api python -m scripts.seed_demo_players
-   ```
-
-3. Giriş sayfasının altında **Demo players** bölümü çıkar. Bir oyuncuya tıklamak, şifre sormadan o
+1. `.env` içine `DEMO_MODE=true` yazın ve API'yi yeniden başlatın (`docker compose up -d api`). Eksik
+   oyuncular açılışta kendiliğinden kurulur, var olanlara dokunulmaz.
+2. Giriş sayfasının altında **Demo players** bölümü çıkar. Bir oyuncuya tıklamak, şifre sormadan o
    oyuncu olarak oyunu açar.
 
-Komut her çalıştığında üç hesabı sıfırdan kurar, bu yüzden sunumda bir şey ters giderse aynı komutla
-temiz duruma dönülür. Oyuncular gerçek oyun servisleriyle oynatılır (XP, seviye, beceri puanları,
+Sunumdan önce ya da bir şey ters giderse şu komut üç hesabı sıfırdan kurar, denerken oynananlar silinir:
+
+```bash
+docker compose exec api python -m scripts.seed_demo_players
+```
+
+Oyuncular gerçek oyun servisleriyle oynatılır (XP, seviye, beceri puanları,
 güven, rozetler ve son motorlar tarafından hesaplanır). Yalnızca NPC cevapları önceden yazılıdır, yani
-komut AI'a hiç istek atmaz. Oyuncuların şifresi rastgeledir ve hiçbir yerde gösterilmez.
+kurulum AI'a hiç istek atmaz. Oyuncuların şifresi rastgeledir ve hiçbir yerde gösterilmez.
 
 > `DEMO_MODE` yalnızca sunum bilgisayarında açılmalı: açıkken giriş sayfasına gelen herkes bu
 > oyuncularla girebilir. `ENVIRONMENT=production` iken her durumda kapalıdır.
