@@ -36,6 +36,7 @@ users 1──1 player_profiles
   ├──* review_cards       (tekrar destesindeki kartların durumu, anahtarla language_errors'a bağlı)
   ├──* exercise_rounds    (alıştırma turları; sorular app/content/exercises/ içinde, #176)
   │        └──* exercise_answers
+  ├──* reading_answers    (okuma köşesinin cevapları; metinler app/content/reading/ içinde, #188)
   ├──* free_chats         *──1 npcs   (görevsiz serbest sohbet, #139)
   │        └──* dialogue_messages
   ├──* quest_progress     *──1 quest_templates
@@ -532,6 +533,28 @@ sonuç hiçbir zaman yeni cevabın yanında gösterilmez. Yalnızca açıklama d
 - Tur ve cevapları tek sorguyla okunur; aynı anda gelen son cevap yarım bir sonuç göstermez.
 - Satırlar oyun sıfırlanınca ya da hesap silinince silinir (`PROGRESS_MODELS`).
 
+### `reading_answers` · uygulandı (#188)
+
+Okuma köşesinin cevapları ([learning-engine.md](learning-engine.md), "Okuma köşesi"). Metinler ve sorular
+veritabanında değil, `app/content/reading/` içindedir.
+
+| Alan | Tip | Not |
+|---|---|---|
+| id | int PK | |
+| user_id | int FK → users | cascade |
+| text_id | varchar(40) | metnin kimliği (`a2_night_bus`) |
+| question_id | varchar(20) | sorunun anahtarı: sırası ve içeriğinden çıkan kısa bir işaret (`q2.361804ce`) |
+| answer | varchar(300) | oyuncunun seçtiği cevap |
+| correct | boolean | cevap verildiği andaki sonuç |
+| answered_at | timestamptz | |
+
+- `(user_id, text_id, question_id)` unique'tir (`uq_reading_answers_user_question`): **ilk cevap** sayılır, aynı
+  istek yeniden gelirse kayıtlı sonuç döner. Oyuncunun cevaplarını okuyan sorgular da bu index'i kullanır.
+- Metnin durumu ayrıca saklanmaz: hiç cevap yoksa yeni, bir kısmı cevaplandıysa yarım, hepsi cevaplandıysa okunmuştur.
+- Bir soru ya da cevabı değişirse anahtarı da değişir ve soru yeniden açılır. Yalnızca notu değişirse aynı kalır.
+  İşaret doğru cevaptan da hesaplandığı için sunucudan çıkmaz; sayfa ve dışa aktarılan dosya yalnızca `q2` görür.
+- Satırlar oyun sıfırlanınca ya da hesap silinince silinir (`PROGRESS_MODELS`).
+
 ### `player_badges` · uygulandı (#93)
 
 | Alan | Tip | Not |
@@ -558,10 +581,11 @@ silindiği için seri de sıfırlanır; rozetler de `PROGRESS_MODELS` listesinde
 | Learning Engine (`engines/learning.py`) | `skill_observations`, `language_errors`, `placement_skills`, oyuncunun `dialogue_messages` | `language_errors`, `skill_observations` | Hayır |
 | Tekrar destesi (`engines/review.py`, `services/review.py`) | `language_errors`, oyuncunun `dialogue_messages`, `review_cards` | `review_cards` | Hayır. Cevap Python'da, kayıtlı düzeltmeyle karşılaştırılır |
 | Alıştırma atölyesi (`engines/exercises.py`, `services/exercises.py`) | `app/content/exercises/`, `exercise_rounds`, `exercise_answers`; öneri için Learning Engine | `exercise_rounds`, `exercise_answers` | Hayır. Cevap Python'da, soru dosyasındaki kabul listesiyle karşılaştırılır |
+| Okuma köşesi (`engines/reading.py`, `services/reading.py`) | `app/content/reading/`, `reading_answers`, oyuncunun seviyesi | `reading_answers` | Cevaplar hayır: içerik dosyasındaki doğru seçenekle karşılaştırılır. Yalnızca isteğe bağlı "kendi cümlelerinle anlat" adımı AI'ya gider ve saklanmaz |
 | Story Engine (`engines/story.py`) | `story_states`, `npc_relationships`, `story_decisions`, `quest_progress`, `quest_templates` | `story_states`, `npc_relationships`, `story_decisions` | Hayır. AI'nın önerdiği aksiyonu şablonun whitelist'ine göre kabul ya da reddeder |
 | Adaptive Quest Engine (`engines/quest.py`) | Learning ve Story Engine'in sonuçları, `quest_templates` | Hiçbir tablo | Hayır. Sadece öneri ve gerekçe döner |
 | Progression (`engines/progression.py`) | `quest_progress`, `player_profiles` | `player_profiles.xp`, `level`, `quest_progress.xp_awarded` | Hayır |
-| Rozetler (`engines/badges.py`, `services/badges.py`) | `dialogue_messages`, `language_errors`, `quest_progress`, `npc_relationships`, `story_states` | `player_badges` | Hayır. Mesaj ya da görev commit edildikten sonra çalışır; hata verirse asıl işlem bozulmaz |
+| Rozetler (`engines/badges.py`, `services/badges.py`) | `dialogue_messages`, `language_errors`, `quest_progress`, `npc_relationships`, `story_states`, `reading_answers` | `player_badges` | Hayır. Mesaj ya da görev commit edildikten sonra çalışır; hata verirse asıl işlem bozulmaz |
 
 Bir diyalog mesajında akış şöyledir: router mesajı alır → AI servisi analiz eder → Learning Engine
 hata ve fırsatları kaydeder → Story Engine önerilen aksiyonu doğrular → görev hedefleri güncellenir.

@@ -2,7 +2,7 @@
 newly earned badges.
 
 Everything is worked out from data the game already keeps (messages, mistakes, quests, trust,
-the story's ending), so nothing can fall out of sync and resetting the game resets the streak too.
+the story's ending, answers in the reading corner), so nothing can fall out of sync and resetting the game resets the streak too.
 A practice day is a day in the player's time zone (core/days.py) on which they sent at least one
 message to an NPC; logging in alone does not count.
 """
@@ -18,6 +18,7 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.content.reading import reading_bank
 from app.content.schema import Badge, load_badges
 from app.core.days import UTC, local_day, today_in
 from app.engines.badges import (
@@ -29,11 +30,13 @@ from app.engines.badges import (
     streak_of,
     week_of,
 )
+from app.engines.reading import is_understood
 from app.models.badge import PlayerBadge
 from app.models.dialogue import DialogueMessage, MessageRole
 from app.models.learning import LanguageError
 from app.models.player import PlayerProfile
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
+from app.models.reading import ReadingAnswer
 from app.models.story import NpcRelationship, StoryState
 from app.services.locks import lock_player
 
@@ -98,7 +101,26 @@ def player_stats(db: Session, user_id: int, today: date, zone: tzinfo = UTC) -> 
         practice_days=practice_days,
         best_npc_trust=best_trust or 0,
         ending_reached=ending is not None,
+        texts_understood=_texts_understood(db, user_id),
     )
+
+
+def _texts_understood(db: Session, user_id: int) -> int:
+    """Texts of the reading corner with every question answered and most of them right. An answer to
+    a question that has changed since does not count, as on the shelf."""
+    rows = db.execute(
+        select(ReadingAnswer.text_id, ReadingAnswer.question_id, ReadingAnswer.correct).where(
+            ReadingAnswer.user_id == user_id
+        )
+    )
+    correct = {(text_id, question_id): is_right for text_id, question_id, is_right in rows}
+    if not correct:
+        return 0
+    count = 0
+    for text in reading_bank().texts:
+        results = [correct.get((text.id, key)) for key in text.keys.values()]
+        count += None not in results and is_understood(sum(results), len(results))
+    return count
 
 
 def award_new_badges(
@@ -106,7 +128,7 @@ def award_new_badges(
 ) -> tuple[Badge, ...]:
     """Store every badge the player has earned but does not have yet, and return those.
 
-    Called after a message or a completed quest has been committed. A badge is never taken away.
+    Called after a message, a completed quest or a finished text has been committed. A badge is never taken away.
     Two requests that finish together may both find the same new badge: the insert skips a row
     that already exists, so only the request that really stored it reports it.
     """

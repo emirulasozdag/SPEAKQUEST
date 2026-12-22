@@ -1,0 +1,729 @@
+[
+  {
+    "id": "a1_breakfast_menu",
+    "kind": "menu",
+    "title": "Breakfast at the Corner Café",
+    "paragraphs": [
+      "Good morning! Breakfast is from eight to eleven.",
+      "Toast with butter and jam: £3.",
+      "Bacon sandwich: £5.50.",
+      "Croissant: £2.80.",
+      "Tea or coffee: £2.50.",
+      "Hot chocolate with cream: £3.50.",
+      "Children's breakfast: a slice of toast, a banana and a glass of milk for £4.",
+      "Oat milk is free. Just ask Mia!",
+      "Are you in a hurry? You can take your breakfast away.",
+      "Please order and pay at the counter."
+    ],
+    "words": [
+      {
+        "word": "jam",
+        "meaning": "a sweet food made from fruit; you put it on bread",
+        "turkish": "reçel"
+      },
+      {
+        "word": "cream",
+        "meaning": "the thick, fatty part of milk",
+        "turkish": "krema"
+      },
+      {
+        "word": "free",
+        "meaning": "you do not pay for it",
+        "turkish": "ücretsiz"
+      },
+      {
+        "word": "in a hurry",
+        "meaning": "with very little time",
+        "turkish": "acelesi olan"
+      },
+      {
+        "word": "counter",
+        "meaning": "the long table in a café or shop where you pay",
+        "turkish": "tezgâh"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "How much is a croissant?",
+        "answer": "£2.80",
+        "distractors": [
+          "£2.50",
+          "£3",
+          "£5.50"
+        ],
+        "evidence": "Croissant: £2.80."
+      },
+      {
+        "type": "choice",
+        "question": "What is in the children's breakfast?",
+        "answer": "Toast, a banana and milk",
+        "distractors": [
+          "A croissant and hot chocolate",
+          "A bacon sandwich and milk",
+          "Toast, jam and tea"
+        ],
+        "evidence": "Children's breakfast: a slice of toast, a banana and a glass of milk for £4."
+      },
+      {
+        "type": "true_false",
+        "question": "You pay more for oat milk.",
+        "answer": "false",
+        "evidence": "Oat milk is free."
+      },
+      {
+        "type": "true_false",
+        "question": "You can buy breakfast and eat it in another place.",
+        "answer": "true",
+        "evidence": "You can take your breakfast away."
+      },
+      {
+        "type": "true_false",
+        "question": "The bacon sandwich is Mia's favourite breakfast.",
+        "answer": "not_given",
+        "note": "The menu gives the price of the bacon sandwich, but it does not say what Mia likes.",
+        "note_tr": "Menüde bacon sandviçin fiyatı yazıyor ama Mia'nın neyi sevdiği yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Where do you pay? Find the sentence.",
+        "answer": "Please order and pay at the counter.",
+        "distractors": [
+          "Breakfast is from eight to eleven.",
+          "Tea or coffee: £2.50.",
+          "Oat milk is free."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a1_lost_cat",
+    "kind": "notice",
+    "title": "Lost cat!",
+    "paragraphs": [
+      "Our cat is lost. Her name is Pepper.",
+      "Pepper is a small black cat with one white foot and green eyes. She wears a red collar with a little bell.",
+      "We live at 12 Linden Street, next to the post box. Pepper often sleeps in gardens and under cars. She is afraid of dogs, but she likes people.",
+      "Can you see her? Please do not run after her. Give her some fish and call us.",
+      "Thank you! Hannah and Joe"
+    ],
+    "words": [
+      {
+        "word": "lost",
+        "meaning": "you cannot find it",
+        "turkish": "kayıp"
+      },
+      {
+        "word": "collar",
+        "meaning": "a band around the neck of a cat or dog",
+        "turkish": "tasma"
+      },
+      {
+        "word": "bell",
+        "meaning": "a small metal thing that makes a sound",
+        "turkish": "çıngırak, zil"
+      },
+      {
+        "word": "post box",
+        "meaning": "a red box in the street for letters",
+        "turkish": "posta kutusu"
+      },
+      {
+        "word": "afraid",
+        "meaning": "feeling fear",
+        "turkish": "korkan"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "What colour is the cat?",
+        "answer": "Black with one white foot",
+        "distractors": [
+          "White with one black foot",
+          "Black with a white tail",
+          "Grey with green feet"
+        ],
+        "evidence": "Pepper is a small black cat with one white foot and green eyes."
+      },
+      {
+        "type": "choice",
+        "question": "Where do Hannah and Joe live?",
+        "answer": "Next to the post box",
+        "distractors": [
+          "Opposite the park",
+          "Next to the café",
+          "Behind the station"
+        ],
+        "evidence": "We live at 12 Linden Street, next to the post box."
+      },
+      {
+        "type": "true_false",
+        "question": "Pepper likes dogs.",
+        "answer": "false",
+        "evidence": "She is afraid of dogs, but she likes people."
+      },
+      {
+        "type": "true_false",
+        "question": "Pepper is three years old.",
+        "answer": "not_given",
+        "note": "The notice tells you her colours and her habits, but not her age.",
+        "note_tr": "İlanda kedinin renkleri ve alışkanlıkları var ama yaşı yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "What must you not do? Find the sentence.",
+        "answer": "Please do not run after her.",
+        "distractors": [
+          "She wears a red collar with a little bell.",
+          "Pepper often sleeps in gardens and under cars.",
+          "Give her some fish and call us."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a1_letter_to_grandma",
+    "kind": "letter",
+    "title": "A letter to Grandma",
+    "paragraphs": [
+      "Dear Grandma,",
+      "How are you? I am fine. We live in London now! Our flat is small, but my room is nice. It is blue and it has a big window. I can see the river from my bed.",
+      "My new school is near our flat. I walk there with my dad every morning. My teacher is called Mr Shah. He is very funny and I like him.",
+      "On Sundays we go to the park and I ride my bike. Please visit us in the summer.",
+      "Love, Emma"
+    ],
+    "words": [
+      {
+        "word": "river",
+        "meaning": "a long line of water that goes to the sea",
+        "turkish": "nehir"
+      },
+      {
+        "word": "is called",
+        "meaning": "has the name",
+        "turkish": "adı ... olan"
+      },
+      {
+        "word": "funny",
+        "meaning": "making you laugh",
+        "turkish": "komik"
+      },
+      {
+        "word": "ride",
+        "meaning": "to sit on a bike or a horse and move",
+        "turkish": "binmek, sürmek"
+      },
+      {
+        "word": "visit",
+        "meaning": "to go and see a person or a place",
+        "turkish": "ziyaret etmek"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "What can Emma see from her bed?",
+        "answer": "The river",
+        "distractors": [
+          "The park",
+          "Her school",
+          "The street"
+        ],
+        "evidence": "I can see the river from my bed."
+      },
+      {
+        "type": "choice",
+        "question": "How does Emma go to school?",
+        "answer": "She walks with her dad.",
+        "distractors": [
+          "She rides her bike.",
+          "She takes the bus with her mum.",
+          "She walks alone."
+        ],
+        "evidence": "I walk there with my dad every morning."
+      },
+      {
+        "type": "true_false",
+        "question": "Emma has a big flat.",
+        "answer": "false",
+        "evidence": "Our flat is small, but my room is nice."
+      },
+      {
+        "type": "true_false",
+        "question": "Emma likes her teacher.",
+        "answer": "true",
+        "evidence": "He is very funny and I like him."
+      },
+      {
+        "type": "true_false",
+        "question": "Emma has a brother.",
+        "answer": "not_given",
+        "note": "Emma writes about her dad, but she says nothing about a brother.",
+        "note_tr": "Emma babasından söz ediyor ama erkek kardeşi hakkında bir şey yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "What does Emma do at the weekend? Find the sentence.",
+        "answer": "On Sundays we go to the park and I ride my bike.",
+        "distractors": [
+          "We live in London now!",
+          "My new school is near our flat.",
+          "Please visit us in the summer."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a1_bike_for_sale",
+    "kind": "advert",
+    "title": "Bike for sale",
+    "paragraphs": [
+      "I am selling my bike. It is a blue city bike for an adult. It is two years old and it is in good condition.",
+      "The bike has new lights and a basket for your shopping. It does not have a lock.",
+      "The price is £80. You can pay in cash or by bank transfer.",
+      "Do you want to try the bike? I am at home every evening after six. I live near London Bridge station.",
+      "Please send a message to Daniel."
+    ],
+    "words": [
+      {
+        "word": "bank transfer",
+        "meaning": "sending money from your bank to another bank",
+        "turkish": "banka havalesi"
+      },
+      {
+        "word": "in good condition",
+        "meaning": "not broken or old-looking",
+        "turkish": "iyi durumda"
+      },
+      {
+        "word": "basket",
+        "meaning": "a thing on a bike where you put your bags",
+        "turkish": "sepet"
+      },
+      {
+        "word": "lock",
+        "meaning": "you use it so nobody can take your bike",
+        "turkish": "kilit"
+      },
+      {
+        "word": "in cash",
+        "meaning": "with coins and notes",
+        "turkish": "nakit"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "How old is the bike?",
+        "answer": "Two years old",
+        "distractors": [
+          "New",
+          "Six years old",
+          "Eight years old"
+        ],
+        "evidence": "It is two years old and it is in good condition."
+      },
+      {
+        "type": "choice",
+        "question": "What do you have to buy for the bike?",
+        "answer": "A lock",
+        "distractors": [
+          "Lights",
+          "A basket",
+          "A new wheel"
+        ],
+        "evidence": "It does not have a lock."
+      },
+      {
+        "type": "true_false",
+        "question": "The bike is for children.",
+        "answer": "false",
+        "evidence": "It is a blue city bike for an adult."
+      },
+      {
+        "type": "true_false",
+        "question": "Daniel is at home at seven in the evening.",
+        "answer": "true",
+        "evidence": "I am at home every evening after six."
+      },
+      {
+        "type": "true_false",
+        "question": "Daniel wants to buy a car.",
+        "answer": "not_given",
+        "note": "Daniel does not say why he is selling the bike or what he wants to buy.",
+        "note_tr": "Daniel bisikleti neden sattığını ya da ne almak istediğini yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "How can you pay? Find the sentence.",
+        "answer": "You can pay in cash or by bank transfer.",
+        "distractors": [
+          "The price is £80.",
+          "The bike has new lights and a basket for your shopping.",
+          "I live near London Bridge station."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a1_riverside_market",
+    "kind": "leaflet",
+    "title": "Come to the Riverside Market!",
+    "paragraphs": [
+      "The Riverside Market is open every day from eight to two. On Saturdays we close at six.",
+      "You can buy fresh fruit, vegetables, flowers and old books here. Are you hungry? Try our street food. There are hot soups, pies and noodles.",
+      "The market is between the river and the Tube station. There is no car park, so please come by Tube, by bus or on foot.",
+      "Bring your own bag. We do not have plastic bags. Dogs are welcome!"
+    ],
+    "words": [
+      {
+        "word": "fresh",
+        "meaning": "just picked or just made",
+        "turkish": "taze"
+      },
+      {
+        "word": "street food",
+        "meaning": "hot food you buy and eat outside",
+        "turkish": "sokak yemeği"
+      },
+      {
+        "word": "pies",
+        "meaning": "baked food with meat, vegetables or fruit inside",
+        "turkish": "turta, börek"
+      },
+      {
+        "word": "on foot",
+        "meaning": "walking",
+        "turkish": "yürüyerek"
+      },
+      {
+        "word": "welcome",
+        "meaning": "happily accepted; they can come too",
+        "turkish": "hoş karşılanan"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "When does the market close on Saturdays?",
+        "answer": "At six",
+        "distractors": [
+          "At two",
+          "At eight",
+          "At four"
+        ],
+        "evidence": "On Saturdays we close at six."
+      },
+      {
+        "type": "choice",
+        "question": "Why is it better not to come by car?",
+        "answer": "There is no place for cars.",
+        "distractors": [
+          "The streets are closed.",
+          "Parking is expensive.",
+          "The market is far from the road."
+        ],
+        "evidence": "There is no car park, so please come by Tube, by bus or on foot."
+      },
+      {
+        "type": "true_false",
+        "question": "You can come to the market with your dog.",
+        "answer": "true",
+        "evidence": "Dogs are welcome!"
+      },
+      {
+        "type": "true_false",
+        "question": "You get a plastic bag at the market.",
+        "answer": "false",
+        "evidence": "We do not have plastic bags."
+      },
+      {
+        "type": "true_false",
+        "question": "The street food is cheap.",
+        "answer": "not_given",
+        "note": "The leaflet names the food, but it gives no prices.",
+        "note_tr": "Broşürde yemekler yazıyor ama fiyatları yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Where is the market? Find the sentence.",
+        "answer": "The market is between the river and the Tube station.",
+        "distractors": [
+          "You can buy fresh fruit, vegetables, flowers and old books here.",
+          "There are hot soups, pies and noodles.",
+          "On Saturdays we close at six."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a1_conversation_group",
+    "kind": "email",
+    "title": "English conversation group",
+    "paragraphs": [
+      "Hello Yusuf,",
+      "Thank you for your email. Our English conversation group meets every Tuesday at half past six. We meet in the small room on the first floor of the library.",
+      "The group is free and you do not need a book. We drink tea, play word games and talk about our week. There are ten people in the group, from eight countries.",
+      "Your first class is next Tuesday. It starts at half past six, but please come ten minutes early.",
+      "Best wishes, Karen Bell, Linden Street Library"
+    ],
+    "words": [
+      {
+        "word": "conversation",
+        "meaning": "talking with other people",
+        "turkish": "sohbet, konuşma"
+      },
+      {
+        "word": "meets",
+        "meaning": "comes together",
+        "turkish": "buluşur, toplanır"
+      },
+      {
+        "word": "first floor",
+        "meaning": "one floor above the street",
+        "turkish": "birinci kat"
+      },
+      {
+        "word": "library",
+        "meaning": "a place where you can read and borrow books",
+        "turkish": "kütüphane"
+      },
+      {
+        "word": "early",
+        "meaning": "before the time",
+        "turkish": "erken"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "Where does the group meet?",
+        "answer": "In a room in the library",
+        "distractors": [
+          "In a café",
+          "At Karen's flat",
+          "In a school"
+        ],
+        "evidence": "We meet in the small room on the first floor of the library."
+      },
+      {
+        "type": "choice",
+        "question": "What time should Yusuf come next Tuesday?",
+        "answer": "At twenty past six",
+        "distractors": [
+          "At half past six",
+          "At twenty to seven",
+          "At ten past six"
+        ],
+        "evidence": "It starts at half past six, but please come ten minutes early."
+      },
+      {
+        "type": "true_false",
+        "question": "Yusuf has to pay for the group.",
+        "answer": "false",
+        "evidence": "The group is free and you do not need a book."
+      },
+      {
+        "type": "true_false",
+        "question": "All the people in the group come from the same country.",
+        "answer": "false",
+        "evidence": "There are ten people in the group, from eight countries."
+      },
+      {
+        "type": "true_false",
+        "question": "Yusuf speaks three languages.",
+        "answer": "not_given",
+        "note": "Karen writes about the group. She says nothing about Yusuf's languages.",
+        "note_tr": "Karen grubu anlatıyor. Yusuf'un kaç dil bildiğini yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "What do people do in the group? Find the sentence.",
+        "answer": "We drink tea, play word games and talk about our week.",
+        "distractors": [
+          "Thank you for your email.",
+          "Your first class is next Tuesday.",
+          "There are ten people in the group, from eight countries."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a1_new_trees",
+    "kind": "news",
+    "title": "Twenty new trees for our streets",
+    "paragraphs": [
+      "There are twenty new trees in our neighbourhood this week. Eight of them are on Linden Street and twelve are near the river.",
+      "The trees are small now, but they grow fast. In spring they have pink flowers.",
+      "\"The street looks beautiful,\" says Mia from the Corner Café. \"And in summer my customers can sit in the shade.\"",
+      "Young trees need a lot of water. Do you live near a new tree? Please give it some water in the evening."
+    ],
+    "words": [
+      {
+        "word": "neighbourhood",
+        "meaning": "the streets around your home",
+        "turkish": "mahalle"
+      },
+      {
+        "word": "grow",
+        "meaning": "to get bigger",
+        "turkish": "büyümek"
+      },
+      {
+        "word": "customers",
+        "meaning": "people who buy things in a shop or café",
+        "turkish": "müşteriler"
+      },
+      {
+        "word": "shade",
+        "meaning": "a cool place without sun",
+        "turkish": "gölge"
+      },
+      {
+        "word": "Young",
+        "meaning": "not old",
+        "turkish": "genç"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "How many new trees are on Linden Street?",
+        "answer": "Eight",
+        "distractors": [
+          "Twelve",
+          "Twenty",
+          "Ten"
+        ],
+        "evidence": "Eight of them are on Linden Street and twelve are near the river."
+      },
+      {
+        "type": "choice",
+        "question": "What does Mia like about the trees?",
+        "answer": "Her customers can sit out of the sun.",
+        "distractors": [
+          "They make the café warm.",
+          "She can sell the flowers.",
+          "They are good for birds."
+        ],
+        "evidence": "\"And in summer my customers can sit in the shade.\""
+      },
+      {
+        "type": "true_false",
+        "question": "The trees are very big now.",
+        "answer": "false",
+        "evidence": "The trees are small now, but they grow fast."
+      },
+      {
+        "type": "true_false",
+        "question": "The trees are expensive.",
+        "answer": "not_given",
+        "note": "The story does not say how much the trees cost.",
+        "note_tr": "Haberde ağaçların fiyatı yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "How can people help? Find the sentence.",
+        "answer": "Please give it some water in the evening.",
+        "distractors": [
+          "In spring they have pink flowers.",
+          "\"The street looks beautiful,\" says Mia from the Corner Café.",
+          "Eight of them are on Linden Street and twelve are near the river."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a1_swimming_pool",
+    "kind": "notice",
+    "title": "Riverside Pool: please read",
+    "paragraphs": [
+      "Welcome to Riverside Pool!",
+      "Please have a shower before you swim. Do not run, because the floor is wet. Children under eight swim with an adult.",
+      "You cannot eat next to the pool. There is a small café near the front door.",
+      "Put your clothes and your bag in a locker. You need a £1 coin, and you get it back at the end.",
+      "The pool closes at nine. Please leave the water at a quarter to nine."
+    ],
+    "words": [
+      {
+        "word": "shower",
+        "meaning": "you stand under water and wash",
+        "turkish": "duş"
+      },
+      {
+        "word": "wet",
+        "meaning": "with water on it",
+        "turkish": "ıslak"
+      },
+      {
+        "word": "adult",
+        "meaning": "a person who is 18 or older",
+        "turkish": "yetişkin"
+      },
+      {
+        "word": "locker",
+        "meaning": "a small cupboard with a key",
+        "turkish": "kilitli dolap"
+      },
+      {
+        "word": "coin",
+        "meaning": "a piece of metal money",
+        "turkish": "madeni para"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "What do you do before you swim?",
+        "answer": "Have a shower",
+        "distractors": [
+          "Eat something",
+          "Run a little",
+          "Buy a ticket at the café"
+        ],
+        "evidence": "Please have a shower before you swim."
+      },
+      {
+        "type": "choice",
+        "question": "Why do people walk slowly here?",
+        "answer": "The floor is wet.",
+        "distractors": [
+          "The pool is full.",
+          "Children are sleeping.",
+          "The room is dark."
+        ],
+        "evidence": "Do not run, because the floor is wet."
+      },
+      {
+        "type": "true_false",
+        "question": "You get your £1 coin back.",
+        "answer": "true",
+        "evidence": "You need a £1 coin, and you get it back at the end."
+      },
+      {
+        "type": "true_false",
+        "question": "You can swim until nine o'clock.",
+        "answer": "false",
+        "evidence": "Please leave the water at a quarter to nine."
+      },
+      {
+        "type": "true_false",
+        "question": "The water in the pool is warm.",
+        "answer": "not_given",
+        "note": "The notice has rules for the pool, but it says nothing about how warm the water is.",
+        "note_tr": "Duyuruda havuz kuralları var ama suyun sıcaklığı yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Where can you buy food? Find the sentence.",
+        "answer": "There is a small café near the front door.",
+        "distractors": [
+          "You cannot eat next to the pool.",
+          "Put your clothes and your bag in a locker.",
+          "Children under eight swim with an adult."
+        ]
+      }
+    ]
+  }
+]

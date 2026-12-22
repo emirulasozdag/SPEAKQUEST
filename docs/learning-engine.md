@@ -320,6 +320,44 @@ gelir. Sayfa onu cevaptan önce göstermez. Puan olmadığı için saklamanın b
 (A1, A2, B1, B2); rakam ve tire yok; yalnızca motorun bildiği kısa biçimler; aynı duyulan iki cümle yok. Dosya
 uygulama açılırken okunur; hata varsa uygulama açılmaz.
 
+## Okuma köşesi (#188)
+
+Oyuncu seviyesine uygun kısa bir metin okur ve sorularını cevaplar (`/pages/reading.html`). Metinleri ekip yazar:
+`src/api/app/content/reading/<seviye>.json`. Cevap içerik dosyasıyla karşılaştırılır; soruları yapay zekâ değerlendirmez.
+
+| Soru | Ne sorulur | Kanıt |
+|---|---|---|
+| `choice` | Bir doğru, iki ya da üç yanlış seçenek | Cevabı gösteren cümle |
+| `true_false` | Bir ifade doğru mu, yanlış mı, yoksa metinde yok mu | Doğru ve yanlışta bir cümle; "metinde yok"ta metnin ne söylediğini anlatan not (İngilizce ve Türkçe) |
+| `find` | Metnin dört cümlesinden hangisi soruyu cevaplar | Cümlenin kendisi |
+
+Cevap yazdırılmaz, seçtirilir: burada ölçülen okuduğunu anlamaktır, yazım hatası sonucu değiştirmemelidir.
+
+**Öneri:** oyuncunun kendi seviyesindeki yarım kalan ilk metin, yoksa yeni olan ilk metin. Seviyenin bütün metinleri
+okunduysa öneri yoktur; sayfa başka bir seviyeye bakmayı söyler. Öteki seviyelerin metinleri her zaman açıktır.
+
+**Cevap sızmaz:** doğru cevap, kanıt cümlesi ve not yalnızca oyuncu o soruyu cevapladıktan sonra gelir. Çoktan
+seçmelide şıkların sırası hangisinin doğru olduğundan bağımsız hesaplanır ve her açılışta aynıdır; `find`
+sorusunda cümleler metindeki sıradadır. `tests/test_reading_bank.py` hep aynı yeri ya da hep en uzun şıkkı seçmenin
+işe yaramadığını da kontrol eder.
+
+**Kendi cümlelerinle anlat (yapay zekâ):** son sorudan sonra oyuncu isterse metni 5 kelime ile 500 karakter arasında
+anlatır. Yapay zekâ yalnızca görüş bildirir (`services/ai/retelling.py`): yazılan metne uyuyor mu (`yes`, `partly`,
+`no`), kısa bir yorum ve en fazla üç dil düzeltmesi. Cevabı şemayla doğrulanır; oyuncunun yazmadığı bir cümlenin
+"düzeltmesi" ve sayıyı değiştiren "düzeltme" atılır; yanlış bilgi yalnızca yorumda anlatılır. Son sorudan önce açılmaz (`409`), yani yorumu hiçbir cevabı ele vermez. Diyaloglarla aynı istek
+sınırını kullanır, hiçbir şey saklanmaz ve düzeltmeler beceri puanına sayılmaz.
+
+**Rozet:** bütün soruları cevaplanmış ve en az %70'i doğru olan metin "anlaşılmış" sayılır (`is_understood`); beş
+metin **Bookworm** rozetini kazandırır. Sınır, okumadan şık seçmek rozet getirmesin diye vardır.
+
+**Beceri puanına katkısı yok.** XP, seri, güven ve hikâye de değişmez. Beceri puanları oyuncunun görev ve
+sohbetlerde kendi kurduğu cümlelerden gelir; okuma başka bir şeyi ölçer.
+
+**İçerik kuralları** (`app/content/reading.py`): her seviyede en az 8 metin ve en az 4 tür; metin başına en az 5 soru
+ve her soru çeşidinden en az bir tane; kelime sayısı A1'de 60–90, A2'de 100–140, B1'de 160–210, B2'de 220–300;
+kanıt metinde birebir bir cümle; işaretli kelimeler metinde geçer. Dosyalar uygulama açılırken okunur; hata varsa
+uygulama açılmaz. Metinler ilk günden açık olduğu için görevlerde olanları, kararları ve sonları anlatmaz.
+
 ## Saklama
 
 Puanlar **ayrı bir tabloda saklanmaz**, her istekte kayıtlardan hesaplanır
@@ -341,6 +379,8 @@ kendiliğinden yeni formüle uyar.
   `POST /api/exercises/rounds/{id}/answers`, `POST /api/exercises/rounds/{id}/finish`: alıştırma atölyesi (#176).
 - `GET /api/dictation/round?level=&skip=`, `POST /api/dictation/check`,
   `GET /api/dictation/sentences/{id}/speech` (kaydı yoksa `204`): dinleyip yazma (#187).
+- `GET /api/reading/texts`, `GET /api/reading/texts/{id}`, `POST /api/reading/texts/{id}/answers`,
+  `POST /api/reading/texts/{id}/retelling`: okuma köşesi (#188).
 - `GET /api/learning/timeline`: her becerinin, oyuncunun pratik yaptığı her günün sonundaki puanı
   (en eskiden yeniye, en fazla son 30 gün). `score_timeline()` aynı formülü kullanır, son nokta
   her zaman güncel puana eşittir. Learning Progress ekranındaki grafik bunu çizer.

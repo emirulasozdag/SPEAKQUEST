@@ -1,0 +1,748 @@
+[
+  {
+    "id": "a2_flower_care",
+    "kind": "leaflet",
+    "title": "How to look after your flowers",
+    "paragraphs": [
+      "Thank you for buying flowers from Rosa's stall! Here are some easy ways to keep them fresh for longer.",
+      "First, cut a little off the bottom of each stem before you put the flowers in water. Use a clean vase, because an old, dirty one can kill flowers quickly.",
+      "Second, change the water every two days. Don't put the vase next to a radiator or in strong sun. Flowers like a cool room.",
+      "Finally, keep your flowers away from the fruit bowl. Ripe fruit makes them old before their time!",
+      "Roses usually last for about a week. If yours die sooner, come and tell me. I'm at the market every morning, and I'm always happy to help.",
+      "Rosa"
+    ],
+    "words": [
+      {
+        "word": "stem",
+        "meaning": "the long, thin part under a flower",
+        "turkish": "sap"
+      },
+      {
+        "word": "vase",
+        "meaning": "a container for flowers and water",
+        "turkish": "vazo"
+      },
+      {
+        "word": "radiator",
+        "meaning": "a thing on the wall that makes a room warm",
+        "turkish": "kalorifer peteği"
+      },
+      {
+        "word": "Ripe",
+        "meaning": "ready to eat",
+        "turkish": "olgun"
+      },
+      {
+        "word": "last",
+        "meaning": "to stay fresh or good for a time",
+        "turkish": "dayanmak"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "What should you do first?",
+        "answer": "Cut the stems",
+        "distractors": [
+          "Change the water",
+          "Put the flowers in the sun",
+          "Wash the flowers"
+        ],
+        "evidence": "First, cut a little off the bottom of each stem before you put the flowers in water."
+      },
+      {
+        "type": "choice",
+        "question": "How often should you change the water?",
+        "answer": "Every two days",
+        "distractors": [
+          "Every day",
+          "Once a week",
+          "Every five days"
+        ],
+        "evidence": "Second, change the water every two days."
+      },
+      {
+        "type": "true_false",
+        "question": "Flowers stay fresh longer in a warm place.",
+        "answer": "false",
+        "evidence": "Flowers like a cool room."
+      },
+      {
+        "type": "true_false",
+        "question": "Rosa's roses are cheaper on Saturdays.",
+        "answer": "not_given",
+        "note": "Rosa explains how to look after flowers. She does not talk about prices.",
+        "note_tr": "Rosa çiçeklere nasıl bakılacağını anlatıyor. Fiyatlardan söz etmiyor."
+      },
+      {
+        "type": "true_false",
+        "question": "You can talk to Rosa if your flowers die quickly.",
+        "answer": "true",
+        "evidence": "If yours die sooner, come and tell me."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence explains why fruit is bad for flowers?",
+        "answer": "Ripe fruit makes them old before their time!",
+        "distractors": [
+          "Finally, keep your flowers away from the fruit bowl.",
+          "Use a clean vase, because an old, dirty one can kill flowers quickly.",
+          "Roses usually last for about a week."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a2_trip_email",
+    "kind": "email",
+    "title": "Your trip to Cornwall",
+    "paragraphs": [
+      "Dear Mr Hughes,",
+      "Thank you for booking your holiday with Bright Path Travel. Here is some information about your trip to Cornwall.",
+      "Your train leaves London Paddington on 9 May at 10.04 and arrives at about three o'clock. A taxi will meet you outside the station and take you to your hotel. You don't need to pay the driver.",
+      "Your room has a sea view, and breakfast is included. Dinner is not included, but there are several good restaurants near the beach.",
+      "It can be windy in May, so please bring a warm jacket.",
+      "Your tickets are in this email. Please print them or save them on your phone.",
+      "Have a wonderful time! Bright Path Travel"
+    ],
+    "words": [
+      {
+        "word": "booking",
+        "meaning": "arranging to have a room, seat or trip before you go",
+        "turkish": "rezervasyon yapmak"
+      },
+      {
+        "word": "sea view",
+        "meaning": "you can see the sea from the window",
+        "turkish": "deniz manzarası"
+      },
+      {
+        "word": "included",
+        "meaning": "already in the price",
+        "turkish": "fiyata dahil"
+      },
+      {
+        "word": "several",
+        "meaning": "more than two, but not many",
+        "turkish": "birkaç"
+      },
+      {
+        "word": "windy",
+        "meaning": "with a lot of wind",
+        "turkish": "rüzgârlı"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "How will Mr Hughes get from the station to the hotel?",
+        "answer": "By taxi",
+        "distractors": [
+          "By bus",
+          "On foot",
+          "By train"
+        ],
+        "evidence": "A taxi will meet you outside the station and take you to your hotel."
+      },
+      {
+        "type": "choice",
+        "question": "What does Mr Hughes have to pay for himself?",
+        "answer": "His dinner",
+        "distractors": [
+          "The taxi",
+          "His breakfast",
+          "The train ticket"
+        ],
+        "evidence": "Dinner is not included, but there are several good restaurants near the beach."
+      },
+      {
+        "type": "true_false",
+        "question": "Mr Hughes can see the sea from his room.",
+        "answer": "true",
+        "evidence": "Your room has a sea view, and breakfast is included."
+      },
+      {
+        "type": "true_false",
+        "question": "Mr Hughes is travelling with his wife.",
+        "answer": "not_given",
+        "note": "The email is written to Mr Hughes. It does not say if somebody is going with him.",
+        "note_tr": "E-posta Bay Hughes'a yazılmış. Yanında biri olup olmadığı yazmıyor."
+      },
+      {
+        "type": "true_false",
+        "question": "Mr Hughes has to print his tickets.",
+        "answer": "false",
+        "evidence": "Please print them or save them on your phone."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence helps Mr Hughes choose his clothes?",
+        "answer": "It can be windy in May, so please bring a warm jacket.",
+        "distractors": [
+          "Your train leaves London Paddington on 9 May at 10.04 and arrives at about three o'clock.",
+          "You don't need to pay the driver.",
+          "Your tickets are in this email."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a2_letter_from_sam",
+    "kind": "letter",
+    "title": "A letter from Sam",
+    "paragraphs": [
+      "Dear Alex,",
+      "How are you and all your plants? I'm writing to you because I have some good news. I'm coming to London next month!",
+      "I have to go to a meeting on Thursday the 12th, but I'm free on Friday and Saturday. Can I sleep on your sofa for two nights? I'll bring my own sleeping bag, and I promise I won't wake you up early.",
+      "I'd love to see the river again. Do you remember our long walk there two years ago? It rained all day and we ate chips under a bridge. It was cold, but we laughed a lot.",
+      "This time I'd also like to visit your famous market. Is it open on Saturdays?",
+      "Write back soon! Your friend, Sam"
+    ],
+    "words": [
+      {
+        "word": "meeting",
+        "meaning": "when people come together to talk about work",
+        "turkish": "toplantı"
+      },
+      {
+        "word": "sofa",
+        "meaning": "a long, soft seat for two or more people",
+        "turkish": "kanepe"
+      },
+      {
+        "word": "sleeping bag",
+        "meaning": "a warm bag for sleeping, often used in a tent",
+        "turkish": "uyku tulumu"
+      },
+      {
+        "word": "promise",
+        "meaning": "to say that you will certainly do something",
+        "turkish": "söz vermek"
+      },
+      {
+        "word": "laughed",
+        "meaning": "made a happy sound because something was funny",
+        "turkish": "güldü"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "Why is Sam coming to London?",
+        "answer": "For a meeting",
+        "distractors": [
+          "For a birthday party",
+          "To look for a flat",
+          "To see a doctor"
+        ],
+        "evidence": "I have to go to a meeting on Thursday the 12th, but I'm free on Friday and Saturday."
+      },
+      {
+        "type": "choice",
+        "question": "What was the weather like on their walk?",
+        "answer": "It was wet.",
+        "distractors": [
+          "It was hot.",
+          "It was sunny but cold.",
+          "It snowed."
+        ],
+        "evidence": "It rained all day and we ate chips under a bridge."
+      },
+      {
+        "type": "true_false",
+        "question": "Sam wants to stay in a hotel.",
+        "answer": "false",
+        "evidence": "Can I sleep on your sofa for two nights?"
+      },
+      {
+        "type": "true_false",
+        "question": "Sam is coming to London by train.",
+        "answer": "not_given",
+        "note": "Sam writes about when and why, but not about how Sam will travel.",
+        "note_tr": "Sam ne zaman ve neden geleceğini yazıyor ama nasıl geleceğini yazmıyor."
+      },
+      {
+        "type": "true_false",
+        "question": "Sam and Alex were by the river together in the past.",
+        "answer": "true",
+        "evidence": "Do you remember our long walk there two years ago?"
+      },
+      {
+        "type": "find",
+        "question": "In which sentence does Sam ask Alex about opening times?",
+        "answer": "Is it open on Saturdays?",
+        "distractors": [
+          "How are you and all your plants?",
+          "Can I sleep on your sofa for two nights?",
+          "Do you remember our long walk there two years ago?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a2_night_bus",
+    "kind": "news",
+    "title": "New night bus starts on Friday",
+    "paragraphs": [
+      "Good news for people who work late: from this Friday, there will be a night bus on Linden Street.",
+      "The new N52 will run every thirty minutes between midnight and five in the morning. It will stop at London Bridge station, at the hospital and at the end of the Riverside Market.",
+      "At the moment, the last bus leaves at half past eleven. After that, people have to walk or take a taxi.",
+      "\"I finish work at one in the morning, and then I walk for forty minutes to get home,\" says Tariq Aziz, a nurse at the hospital. \"With the new bus I'll be in bed much earlier.\"",
+      "The bus costs the same as a day bus, and you can pay with your bank card."
+    ],
+    "words": [
+      {
+        "word": "late",
+        "meaning": "near the end of the day or night",
+        "turkish": "geç saatte"
+      },
+      {
+        "word": "run",
+        "meaning": "(of a bus or train) to travel at fixed times",
+        "turkish": "sefer yapmak"
+      },
+      {
+        "word": "midnight",
+        "meaning": "twelve o'clock at night",
+        "turkish": "gece yarısı"
+      },
+      {
+        "word": "nurse",
+        "meaning": "a person who looks after ill people",
+        "turkish": "hemşire"
+      },
+      {
+        "word": "costs the same",
+        "meaning": "has the same price",
+        "turkish": "fiyatı aynı"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "How often will the new bus come?",
+        "answer": "Every half an hour",
+        "distractors": [
+          "Every hour",
+          "Every ten minutes",
+          "Every fifty-two minutes"
+        ],
+        "evidence": "The new N52 will run every thirty minutes between midnight and five in the morning."
+      },
+      {
+        "type": "choice",
+        "question": "How does Tariq go home from work now?",
+        "answer": "On foot",
+        "distractors": [
+          "By taxi",
+          "By bus",
+          "By bike"
+        ],
+        "evidence": "\"I finish work at one in the morning, and then I walk for forty minutes to get home,\" says Tariq Aziz, a nurse at the hospital."
+      },
+      {
+        "type": "true_false",
+        "question": "The night bus is more expensive than a day bus.",
+        "answer": "false",
+        "evidence": "The bus costs the same as a day bus, and you can pay with your bank card."
+      },
+      {
+        "type": "true_false",
+        "question": "Now there are no buses at midnight.",
+        "answer": "true",
+        "evidence": "At the moment, the last bus leaves at half past eleven."
+      },
+      {
+        "type": "true_false",
+        "question": "Tariq has worked at the hospital for ten years.",
+        "answer": "not_given",
+        "note": "Tariq says when he finishes work, but not how long he has worked there.",
+        "note_tr": "Tariq işinin kaçta bittiğini söylüyor ama ne kadar zamandır orada çalıştığını söylemiyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence tells you where the bus will stop?",
+        "answer": "It will stop at London Bridge station, at the hospital and at the end of the Riverside Market.",
+        "distractors": [
+          "Good news for people who work late: from this Friday, there will be a night bus on Linden Street.",
+          "After that, people have to walk or take a taxi.",
+          "The bus costs the same as a day bus, and you can pay with your bank card."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a2_lunch_menu",
+    "kind": "menu",
+    "title": "Lunch at the Corner Café",
+    "paragraphs": [
+      "Lunch is served from twelve until three. Our soup changes every day, so please look at the board behind the counter.",
+      "Soup of the day with fresh bread: £6. Every soup is made without meat.",
+      "Cheese and tomato toastie: £6.50. Add ham for £1.",
+      "Baked potato with butter and beans: £7. Baked potatoes take about fifteen minutes.",
+      "Chicken salad: £8.50. The dressing has nuts in it. If you can't eat nuts, tell us and we'll make a different one.",
+      "Lunch deal: any soup or toastie with a small coffee or tea for £8.",
+      "Students get 10% off from Monday to Friday. Please show your card before you pay.",
+      "We bake our cakes here every morning. When they're gone, they're gone!"
+    ],
+    "words": [
+      {
+        "word": "served",
+        "meaning": "given to customers to eat",
+        "turkish": "servis edilir"
+      },
+      {
+        "word": "toastie",
+        "meaning": "a hot sandwich with melted cheese",
+        "turkish": "tost"
+      },
+      {
+        "word": "Baked",
+        "meaning": "cooked in the oven",
+        "turkish": "fırında pişmiş"
+      },
+      {
+        "word": "dressing",
+        "meaning": "a sauce for salad",
+        "turkish": "salata sosu"
+      },
+      {
+        "word": "deal",
+        "meaning": "a good price for two or more things together",
+        "turkish": "kampanya, fırsat"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "Where can you see which soup there is today?",
+        "answer": "On the board",
+        "distractors": [
+          "On this menu",
+          "On the door",
+          "On the website"
+        ],
+        "evidence": "Our soup changes every day, so please look at the board behind the counter."
+      },
+      {
+        "type": "choice",
+        "question": "Which food takes some time?",
+        "answer": "The baked potato",
+        "distractors": [
+          "The soup",
+          "The toastie",
+          "The salad"
+        ],
+        "evidence": "Baked potatoes take about fifteen minutes."
+      },
+      {
+        "type": "true_false",
+        "question": "People who don't eat meat can have the soup.",
+        "answer": "true",
+        "evidence": "Every soup is made without meat."
+      },
+      {
+        "type": "true_false",
+        "question": "The lunch deal is for every kind of food on the menu.",
+        "answer": "false",
+        "evidence": "Lunch deal: any soup or toastie with a small coffee or tea for £8."
+      },
+      {
+        "type": "true_false",
+        "question": "The chocolate cake is the most popular one.",
+        "answer": "not_given",
+        "note": "The menu says that the cakes are baked every morning, but not which cakes there are.",
+        "note_tr": "Menüde keklerin her sabah yapıldığı yazıyor ama hangi kekler olduğu yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence is important for a student who wants to pay less?",
+        "answer": "Please show your card before you pay.",
+        "distractors": [
+          "Our soup changes every day, so please look at the board behind the counter.",
+          "Add ham for £1.",
+          "We bake our cakes here every morning."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a2_dog_walker",
+    "kind": "advert",
+    "title": "Do you need a dog walker?",
+    "paragraphs": [
+      "Are you at work all day? Is your dog at home alone? I can help!",
+      "My name is Priya and I'm a student. I love animals, and I grew up with three big dogs. I have walked dogs in this area since last summer.",
+      "I'm free on weekdays between eleven and three. I never walk more than three dogs together, so your dog will get enough attention. After each walk I'll send you a photo.",
+      "A one-hour walk costs £12. The first walk is free, because I want to meet you and your dog first.",
+      "I don't have a car, so I can only work near Linden Street.",
+      "Please phone me after four o'clock, or leave a message at the Corner Café."
+    ],
+    "words": [
+      {
+        "word": "alone",
+        "meaning": "without other people or animals",
+        "turkish": "yalnız"
+      },
+      {
+        "word": "grew up",
+        "meaning": "was a child and became an adult",
+        "turkish": "büyüdü"
+      },
+      {
+        "word": "weekdays",
+        "meaning": "the days from Monday to Friday",
+        "turkish": "hafta içi günler"
+      },
+      {
+        "word": "attention",
+        "meaning": "time and care that you give someone",
+        "turkish": "ilgi"
+      },
+      {
+        "word": "leave a message",
+        "meaning": "to write or say something for a person who is not there",
+        "turkish": "mesaj bırakmak"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "When can Priya walk your dog?",
+        "answer": "On Wednesday at noon",
+        "distractors": [
+          "On Saturday morning",
+          "On Monday at five",
+          "On Tuesday at nine"
+        ],
+        "evidence": "I'm free on weekdays between eleven and three."
+      },
+      {
+        "type": "choice",
+        "question": "How many dogs does Priya take on one walk?",
+        "answer": "Three or fewer",
+        "distractors": [
+          "Only one",
+          "At least three",
+          "Four or five"
+        ],
+        "evidence": "I never walk more than three dogs together, so your dog will get enough attention."
+      },
+      {
+        "type": "true_false",
+        "question": "You pay £12 for the first walk.",
+        "answer": "false",
+        "evidence": "The first walk is free, because I want to meet you and your dog first."
+      },
+      {
+        "type": "true_false",
+        "question": "Priya is studying to become a vet.",
+        "answer": "not_given",
+        "note": "Priya says that she is a student, but not what she studies.",
+        "note_tr": "Priya öğrenci olduğunu yazıyor ama ne okuduğunu yazmıyor."
+      },
+      {
+        "type": "true_false",
+        "question": "Priya has worked as a dog walker before.",
+        "answer": "true",
+        "evidence": "I have walked dogs in this area since last summer."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence explains why Priya only works in one area?",
+        "answer": "I don't have a car, so I can only work near Linden Street.",
+        "distractors": [
+          "I love animals, and I grew up with three big dogs.",
+          "A one-hour walk costs £12.",
+          "Please phone me after four o'clock, or leave a message at the Corner Café."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a2_launderette_rules",
+    "kind": "notice",
+    "title": "Bubbles Launderette: please read before you wash",
+    "paragraphs": [
+      "Our machines are easy to use, but please read these rules first.",
+      "Check your pockets before you start. Last week we found a phone, two keys and a train ticket!",
+      "Don't put too many clothes in one machine. They won't get clean, and the machine can break.",
+      "A wash takes forty minutes. Please come back on time, because other customers are waiting. If you're more than ten minutes late, we'll put your clothes in a blue basket next to the door.",
+      "The machines only take cards. You can buy washing powder from the shop next door.",
+      "The last wash starts at eight in the evening, and we lock the door at nine.",
+      "Is something not working? Call Maria on the number above the desk."
+    ],
+    "words": [
+      {
+        "word": "rules",
+        "meaning": "what you must or must not do",
+        "turkish": "kurallar"
+      },
+      {
+        "word": "pockets",
+        "meaning": "small bags in your clothes for keys or money",
+        "turkish": "cepler"
+      },
+      {
+        "word": "on time",
+        "meaning": "not late",
+        "turkish": "vaktinde"
+      },
+      {
+        "word": "washing powder",
+        "meaning": "soap for clothes",
+        "turkish": "toz çamaşır deterjanı"
+      },
+      {
+        "word": "lock",
+        "meaning": "to close with a key",
+        "turkish": "kilitlemek"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "What happens if you come back very late?",
+        "answer": "Your clothes go into a basket.",
+        "distractors": [
+          "You have to pay more.",
+          "Your clothes stay in the machine.",
+          "Maria calls you."
+        ],
+        "evidence": "If you're more than ten minutes late, we'll put your clothes in a blue basket next to the door."
+      },
+      {
+        "type": "choice",
+        "question": "How can you pay for a wash?",
+        "answer": "By card",
+        "distractors": [
+          "With coins",
+          "In the shop next door",
+          "With a train ticket"
+        ],
+        "evidence": "The machines only take cards."
+      },
+      {
+        "type": "true_false",
+        "question": "Too many clothes are bad for the machine.",
+        "answer": "true",
+        "evidence": "They won't get clean, and the machine can break."
+      },
+      {
+        "type": "true_false",
+        "question": "You can start a wash at half past eight in the evening.",
+        "answer": "false",
+        "evidence": "The last wash starts at eight in the evening, and we lock the door at nine."
+      },
+      {
+        "type": "true_false",
+        "question": "A wash is cheaper in the morning.",
+        "answer": "not_given",
+        "note": "The notice says how to pay, but it gives no prices.",
+        "note_tr": "Duyuruda nasıl ödeneceği yazıyor ama fiyatlar yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence gives an example of things people forget?",
+        "answer": "Last week we found a phone, two keys and a train ticket!",
+        "distractors": [
+          "Our machines are easy to use, but please read these rules first.",
+          "A wash takes forty minutes.",
+          "You can buy washing powder from the shop next door."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a2_baker_article",
+    "kind": "article",
+    "title": "A morning with a baker",
+    "paragraphs": [
+      "Most of us are asleep at three in the morning, but Tom Fisher is already at work. Tom sells bread at the Riverside Market.",
+      "\"I make about two hundred loaves every night,\" he says. \"The kitchen is warm and quiet, and I listen to the radio.\"",
+      "Tom didn't always want to be a baker. He worked in a bank for six years, but he was bored. Then his aunt taught him to make bread, and he loved it.",
+      "At seven he drives to the market and puts out his bread. By noon he has usually sold everything.",
+      "What is the hardest part of the job? \"Going to bed at six in the evening,\" Tom laughs. \"My friends are going out, and I'm brushing my teeth!\""
+    ],
+    "words": [
+      {
+        "word": "asleep",
+        "meaning": "sleeping",
+        "turkish": "uykuda"
+      },
+      {
+        "word": "loaves",
+        "meaning": "more than one loaf; whole pieces of bread",
+        "turkish": "somunlar"
+      },
+      {
+        "word": "quiet",
+        "meaning": "without noise",
+        "turkish": "sessiz"
+      },
+      {
+        "word": "bored",
+        "meaning": "not interested, with nothing fun to do",
+        "turkish": "sıkılmış"
+      },
+      {
+        "word": "hardest",
+        "meaning": "most difficult",
+        "turkish": "en zor"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "What was Tom's job before?",
+        "answer": "He worked in a bank.",
+        "distractors": [
+          "He worked on the radio.",
+          "He drove a taxi.",
+          "He was a teacher."
+        ],
+        "evidence": "He worked in a bank for six years, but he was bored."
+      },
+      {
+        "type": "choice",
+        "question": "Who taught Tom to make bread?",
+        "answer": "Someone in his family",
+        "distractors": [
+          "A friend from the bank",
+          "Another baker at the market",
+          "A teacher on the radio"
+        ],
+        "evidence": "Then his aunt taught him to make bread, and he loved it."
+      },
+      {
+        "type": "true_false",
+        "question": "Tom usually takes a lot of bread home.",
+        "answer": "false",
+        "evidence": "By noon he has usually sold everything."
+      },
+      {
+        "type": "true_false",
+        "question": "Tom earns more money now than before.",
+        "answer": "not_given",
+        "note": "The article says that he was bored in the bank, but not how much he earned then or earns now.",
+        "note_tr": "Yazıda bankada sıkıldığı yazıyor ama o zaman ya da şimdi ne kazandığı yazmıyor."
+      },
+      {
+        "type": "true_false",
+        "question": "Tom goes to bed before his friends.",
+        "answer": "true",
+        "evidence": "\"My friends are going out, and I'm brushing my teeth!\""
+      },
+      {
+        "type": "find",
+        "question": "Which sentence describes the place where Tom works at night?",
+        "answer": "\"The kitchen is warm and quiet, and I listen to the radio.\"",
+        "distractors": [
+          "Tom sells bread at the Riverside Market.",
+          "\"I make about two hundred loaves every night,\" he says.",
+          "At seven he drives to the market and puts out his bread."
+        ]
+      }
+    ]
+  }
+]

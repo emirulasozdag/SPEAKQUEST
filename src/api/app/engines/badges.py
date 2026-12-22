@@ -24,6 +24,8 @@ class CriterionType(StrEnum):
     NPC_TRUST = "npc_trust"
     # 1 once the story has reached an ending, else 0
     ENDING_REACHED = "ending_reached"
+    # Texts of the reading corner (#188) with every question answered and most of them right
+    TEXTS_UNDERSTOOD = "texts_understood"
 
 
 @dataclass(frozen=True)
@@ -71,6 +73,7 @@ class PlayerStats:
     practice_days: frozenset[date] = frozenset()
     best_npc_trust: int = 0
     ending_reached: bool = False
+    texts_understood: int = 0
 
     def value(self, criterion: CriterionType) -> int:
         match criterion:
@@ -86,6 +89,8 @@ class PlayerStats:
                 return self.best_npc_trust
             case CriterionType.ENDING_REACHED:
                 return int(self.ending_reached)
+            case CriterionType.TEXTS_UNDERSTOOD:
+                return self.texts_understood
         raise ValueError(f"unknown criterion {criterion!r}")
 
 

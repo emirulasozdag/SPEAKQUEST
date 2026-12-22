@@ -14,7 +14,7 @@ kullanmayı gerektiren yeni bir görev açılır.
 > **Proje durumu:** MVP uçtan uca oynanabilir: kayıt ve giriş, karakter, şehir haritası ve 4 mekân,
 > AI destekli NPC diyaloğu ve hata analizi, Learning Engine, Story Engine, Adaptive Quest Engine,
 > 10 görev ve 4 hikâye sonu. MVP'den sonra dört İngilizce seviyesi, seviye testi, tekrar destesi, NPC'lerle
-> serbest sohbet, dinleme modu, rozetler ve haftalık hedef eklendi. Teslim sürümü `v1.0.0`'dır (#23).
+> serbest sohbet, dinleme modu, dinleyip yazma, okuma köşesi, rozetler ve haftalık hedef eklendi. Teslim sürümü `v1.0.0`'dır (#23).
 
 ---
 
@@ -35,6 +35,7 @@ kullanmayı gerektiren yeni bir görev açılır.
 - [Serbest sohbet](#serbest-sohbet)
 - [Tekrar destesi, My words ve kural kartları](#tekrar-destesi-my-words-ve-kural-kartları)
 - [Listen and write](#listen-and-write)
+- [Reading corner](#reading-corner)
 - [Rozetler ve günlük seri](#rozetler-ve-günlük-seri)
 - [Verilerimi nasıl silerim?](#verilerimi-nasıl-silerim)
 - [API Özeti](#api-özeti)
@@ -444,7 +445,7 @@ tutun.
 Mevcut tablolar: `users`, `player_profiles`, `locations`, `npcs`, `quest_templates`, `quest_progress`,
 `free_chats`, `dialogue_messages`, `message_helps`, `language_errors`, `skill_observations`, `placement_skills`,
 `review_cards`, `story_states`, `npc_relationships`, `story_decisions` ve `player_badges`. Şifreler yalnızca bcrypt hash'i olarak saklanır.
-Alıştırma atölyesi `exercise_rounds` ve `exercise_answers` tablolarını kullanır.
+Alıştırma atölyesi `exercise_rounds` ve `exercise_answers`, okuma köşesi `reading_answers` tablosunu kullanır.
 Bütün tablolar, ilişkileri ve hangi iş paketine ait oldukları [docs/data-model.md](docs/data-model.md)
 içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
 
@@ -576,10 +577,36 @@ Cümleyi tarayıcının sesi okur; `app/content/speech/` içinde kaydı olan cü
 bu cümlelerin kaydı yoktur; `python -m scripts.record_openings` görev açılışlarından sonra bunları da kaydeder.
 Kurallar: [learning-engine.md](docs/learning-engine.md), "Dinleyip yazma".
 
+## Reading corner
+
+Oyuncu oyunun Londra'sından kısa metinler okur ve soruları cevaplar (#188). Dashboard'daki **Practise reading**
+düğmesi ve Learning Progress'teki bağlantı `/pages/reading.html` adresini açar.
+
+- 32 özgün metin vardır, her seviyede (A1–B2) 8 tane: menü, mektup, e-posta, haber, ilan, duyuru, broşür ve yazı
+  (`app/content/reading/`). Uzunluk seviyeyle artar: A1'de 60–90, B2'de 220–300 kelime.
+- Sayfa oyuncunun seviyesinden bir metin önerir; yarım kalan metin yeni metinden önce gelir. Her seviyenin metinleri
+  açıktır ve okunanlar işaretlidir.
+- Her metnin en az 5 sorusu vardır: çoktan seçmeli, doğru / yanlış / metinde yok ve cevabı veren cümleyi bulma.
+  İlk cevap sayılır. Cevaptan sonra onu kanıtlayan cümle metinde işaretlenir.
+- Altı noktalı kelimelere basınca İngilizce tanımı ve Türkçesi açılır.
+- Cevaplar saklanır, bu yüzden metin başka bir cihazda da kaldığı yerden devam eder. Oyunu sıfırlamak ve hesabı
+  silmek cevapları da siler.
+- Son sorudan sonra oyuncu isterse metni kendi cümleleriyle anlatır (**Ask the AI teacher**). Yapay zekâ
+  yazılanın metne uyup uymadığını söyler ve en fazla üç dil hatasını düzeltir. Yazılan da cevabı da saklanmaz;
+  yapay zekâ kapalıysa sayfanın geri kalanı aynen çalışır.
+- Beş metni bitirip her birinde soruların en az %70'ini doğru cevaplayan oyuncu **Bookworm** rozetini kazanır.
+- XP, beceri puanı, seri, güven ve hikâye değişmez. Soruların cevapları yapay zekâsız kontrol edilir.
+
+![Reading corner: solda metin ve işaretli cümle, sağda sorunun sonucu](docs/screenshots/reading-corner/result.png)
+
+![Reading corner: oyuncu metni kendi cümleleriyle anlatır, yapay zekâ iki hatayı düzeltir](docs/screenshots/reading-corner/retelling.png)
+
+Kurallar: [learning-engine.md](docs/learning-engine.md), "Okuma köşesi".
+
 ## Rozetler ve günlük seri
 
 Dashboard'daki **Your streak** paneli oyuncunun kaç gündür art arda İngilizce pratik yaptığını, **Badges**
-paneli de dokuz rozeti gösterir. Bir gün, oyuncunun bir NPC'ye en az bir mesaj yazdığı, **oyuncunun kendi saat dilimindeki** takvim
+paneli de on rozeti gösterir. Bir gün, oyuncunun bir NPC'ye en az bir mesaj yazdığı, **oyuncunun kendi saat dilimindeki** takvim
 günüdür; yalnızca giriş yapmak seriyi artırmaz. Bugün henüz yazılmadıysa seri oyuncunun gece yarısına kadar
 korunur.
 
@@ -596,8 +623,8 @@ mesaj, hatasız ve anlaşılan mesaj, tamamlanan görev, en uzun seri, bir NPC'n
 (`app/engines/badges.py`). Kazanılan rozet `player_badges` tablosuna bir kez yazılır; aynı anda gelen iki
 istek bile onu iki kez yazamaz. Rozet XP vermez, seviyeler yalnızca görevlerden gelir.
 
-Yeni rozet kazanılınca mesajın ya da görevin cevabı onu `badges_earned` alanında döner ve diyalog
-ekranında bir bildirim çıkar. `GET /api/player/badges` her rozeti, kazanılma zamanını ve ilerlemeyi
+Yeni rozet kazanılınca mesajın, görevin ya da okuma sorusunun cevabı onu `badges_earned` alanında döner ve
+ekranda bir bildirim çıkar. `GET /api/player/badges` her rozeti, kazanılma zamanını ve ilerlemeyi
 (ör. 2 / 10) döner. Oyunu sıfırlamak ya da hesabı silmek rozetleri de siler.
 
 **Haftalık hedef (isteğe bağlı):** oyuncu profilinde haftada 2, 3 ya da 5 gün pratik yapmayı seçebilir;
@@ -621,7 +648,7 @@ kutusunun altında "gerçek kişisel bilgi yazma" uyarısı vardır.
 oyunun size ait sakladığı her şeyi tek bir JSON dosyası olarak indirir: hesap (e-posta ve kayıt tarihi),
 karakter, hikâye durumu, görevler ve her görevin konuşması (istenen basit ya da Türkçe satırlar dahil),
 serbest sohbetler, dil hataları, beceri kayıtları, seviye testi sonucu, kararlar, NPC güveni, tekrar kartları ve rozetler.
-Alıştırma turları ve cevapları da dosyadadır.
+Alıştırma turları ve cevapları ile okuma köşesinin cevapları da dosyadadır.
 Dosya istek anında üretilir, sunucuda saklanmaz ve hiçbir kaydı değiştirmez. Şifre özeti, token sürümü ve
 başka oyunculara ait hiçbir bilgi dosyada yoktur. Oyuncu başına deneme sınırı vardır; sınır aşılınca `429`
 döner (`EXPORT_RATE_LIMIT`, `.env.example`). Hesap silme penceresi silmeden önce bu kopyayı almayı hatırlatır.
@@ -659,6 +686,7 @@ artık çalışmaz (`401`).
 | Learning | `GET /learning/errors`, `GET /learning/skills`, `GET /learning/recommendations`, `GET /learning/timeline`, `GET /learning/review`, `POST /learning/review/{error_id}/answer`, `GET /learning/words`, `GET /learning/rules` |
 | Exercises | `GET /exercises/options`, `POST /exercises/rounds`, `GET /exercises/rounds/{id}`, `POST /exercises/rounds/{id}/answers`, `POST /exercises/rounds/{id}/finish` |
 | Dictation | `GET /dictation/round`, `POST /dictation/check`, `GET /dictation/sentences/{id}/speech` (Listen and write) |
+| Reading | `GET /reading/texts`, `GET /reading/texts/{id}`, `POST /reading/texts/{id}/answers`, `POST /reading/texts/{id}/retelling` (Reading corner) |
 | Placement | `GET /placement/test`, `POST /placement/result` (seviye testi, [docs/placement-test.md](docs/placement-test.md)) |
 | Story | `GET /story/state`, `GET /story/decisions/{quest_id}`, `POST /story/decision`, `GET /story/ending` |
 | Demo | `GET /demo/accounts`, `POST /demo/login` (yalnızca `DEMO_MODE=true` iken, aksi halde `404`) |

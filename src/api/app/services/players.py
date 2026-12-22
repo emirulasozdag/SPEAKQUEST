@@ -15,6 +15,7 @@ from app.models.free_chat import FreeChat
 from app.models.learning import LanguageError, PlacementSkill, ReviewCard, SkillObservation
 from app.models.player import DEFAULT_EXPLANATION_LANGUAGE, PlayerProfile
 from app.models.quest_progress import QuestProgress, QuestProgressStatus
+from app.models.reading import ReadingAnswer
 from app.models.story import NpcRelationship, StoryDecision, StoryState
 from app.engines.learning import SkillScore
 from app.schemas.player import ProfileUpdateRequest
@@ -36,6 +37,7 @@ PROGRESS_MODELS = (
     # Answers point at their round, so they go first (#176)
     ExerciseAnswer,
     ExerciseRound,
+    ReadingAnswer,
     LanguageError,
     SkillObservation,
     PlacementSkill,
