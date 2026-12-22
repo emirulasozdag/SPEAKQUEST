@@ -14,7 +14,7 @@ kullanmayı gerektiren yeni bir görev açılır.
 > **Proje durumu:** MVP uçtan uca oynanabilir: kayıt ve giriş, karakter, şehir haritası ve 4 mekân,
 > AI destekli NPC diyaloğu ve hata analizi, Learning Engine, Story Engine, Adaptive Quest Engine,
 > 10 görev ve 4 hikâye sonu. MVP'den sonra dört İngilizce seviyesi, seviye testi, tekrar destesi, NPC'lerle
-> serbest sohbet, rozetler ve haftalık hedef eklendi. Kalan iş `v1.0.0` sürümüdür (#23).
+> serbest sohbet, dinleme modu, rozetler ve haftalık hedef eklendi. Teslim sürümü `v1.0.0`'dır (#23).
 
 ---
 
@@ -800,8 +800,8 @@ Proje GitHub Flow ile geliştirilir:
 - [x] **Aşama 5 – AI entegrasyonu:** AI servis katmanı, NPC diyalogları, hata analizi, JSON doğrulama
 - [x] **Aşama 6 – Learning Engine:** hata kategorileri, beceri puanları, gelişim verileri
 - [x] **Aşama 7 – Adaptive Story Engine:** kararlar, NPC ilişkileri, kişiye göre görev seçimi, farklı sonlar
-- [ ] **Aşama 8 – Test ve tamamlama:** unit ve API testleri, demo senaryoları, dokümantasyon
-  (testler, demo ve temiz kurulum kontrolü hazır; `v1.0.0` sürümü #23'te)
+- [x] **Aşama 8 – Test ve tamamlama:** unit, API ve tarayıcı testleri, demo senaryosu, temiz kurulum
+  kontrolü, dokümantasyon ve `v1.0.0` sürümü
 
 **Sonraki sürümler için fikirler:** telaffuz geri bildirimi, yeni şehirler ve karakterler, premium hikâye
 paketleri, gelişmiş öğrenme analizi, eğitim kurumlarına özel kullanım.
@@ -812,7 +812,7 @@ paketleri, gelişmiş öğrenme analizi, eğitim kurumlarına özel kullanım.
 |---|---|---|
 | Emir Ulaş Özdağ | [@emirulasozdag](https://github.com/emirulasozdag) | Hesap ve güvenlik, Adaptive Quest Engine ve hikâye kararları, Riverside Market ve Londra teması, seviye testi, sesli giriş, tekrar destesi, serbest sohbet |
 | Nisanur İlhan | [@ilhannisanur](https://github.com/ilhannisanur) | AI istemcisi, cevap doğrulama ve AI değerlendirmesi, içerik ve görev API'leri, Learning Engine, diyalog ekranı, loglama ve hata formatı |
-| Ceyda Yıldız | [@ceydayildizz](https://github.com/ceydayildizz) | Oyuncu profili, hikâye ve görev içeriği, Story Engine, diyalog akışı, defter tasarımı, demo, İngilizce seviyeleri, tarayıcı testleri ve kod denetimi |
+| Ceyda Yıldız | [@ceydayildizz](https://github.com/ceydayildizz) | Oyuncu profili, hikâye ve görev içeriği, Story Engine, diyalog akışı, defter tasarımı, demo, İngilizce seviyeleri, dinleme modu ve karakter sesleri, haftalık hedef, tarayıcı testleri ve kod denetimi |
 
 Kalıcı roller yoktur; tablo her üyenin ağırlıklı çalıştığı alanları gösterir.
 
