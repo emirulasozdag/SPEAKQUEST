@@ -3,6 +3,8 @@
 
 import { skillLabel } from "./skills.js";
 
+export const CHAT_PAGE = "/pages/chat.html";
+
 // "3 of 8 messages"
 export function messagesText(sent, max) {
   return `${sent} of ${max} ${max === 1 ? "message" : "messages"}`;
@@ -43,13 +45,13 @@ export function mistakesText(summary, npcName) {
 }
 
 // "Chat with Alex · 21 Dec" for the list of past chats
-export function pastChatTitle(chat, locale = undefined) {
+export function pastChatTitle(chat, locale = "en-GB") {
   const day = new Date(chat.started_at).toLocaleDateString(locale, { day: "numeric", month: "short" });
   return `Chat with ${chat.npc_name} · ${day}`;
 }
 
 export function chatUrl(chatId) {
-  return `/pages/chat.html?chat=${encodeURIComponent(chatId)}`;
+  return `${CHAT_PAGE}?chat=${encodeURIComponent(chatId)}`;
 }
 
 // The ?chat= id of the page's address, or null

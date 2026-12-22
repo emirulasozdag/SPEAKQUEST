@@ -47,8 +47,9 @@ test("no mistakes is praise only when the NPC understood every message", () => {
   );
 });
 
+// In English whatever language the browser is set to, like every date in the game
 test("a past chat is titled with the NPC and the day", () => {
-  assert.equal(pastChatTitle({ npc_name: "Alex", started_at: "2026-12-21T10:00:00Z" }, "en-GB"), "Chat with Alex · 21 Dec");
+  assert.equal(pastChatTitle({ npc_name: "Alex", started_at: "2026-12-21T10:00:00Z" }), "Chat with Alex · 21 Dec");
 });
 
 test("the chat id goes in and out of the address", () => {

@@ -6,6 +6,7 @@ import { clearDrafts } from "./components/draft.js";
 import { renderFooter } from "./components/footer.js";
 import { renderNavbar } from "./components/navbar.js";
 import { DASHBOARD_PAGE } from "./components/navigation.js";
+import { reloadOnReturn } from "./components/page-return.js";
 import { apiStatus } from "./components/status.js";
 import { showToast } from "./components/toast.js";
 import { clearSession, getSession, hasValidSession } from "./state.js";
@@ -88,6 +89,7 @@ async function showApiStatus() {
   });
 }
 
+reloadOnReturn(() => (hasValidSession() ? getSession().userId : null));
 if (guardPage()) {
   markMain();
   renderComponents();

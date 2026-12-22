@@ -83,7 +83,7 @@ kopyalamaz, API cevabında bir araya getirilir.
 | Alan | Tip | Not |
 |---|---|---|
 | id | int PK | |
-| slug | varchar(40) | unique (`cafe`, `apartment`, `office`) |
+| slug | varchar(40) | unique (`apartment`, `cafe`, `office`, `market`) |
 | name | varchar(80) | |
 | description | text | |
 | sort_order | int | haritadaki sıra |
@@ -355,7 +355,7 @@ mesajı (`communication_success` ile) ve NPC cevabı saklanır, hatalar ve fırs
 `feedback`, `story_action` (`suggested`, `accepted`) ve saklanan iki mesajı içerir. Dil modeli
 yapılandırılmamışsa, hata verirse ya da geçersiz cevap dönerse yine `200` döner ama
 `status: "ai_unavailable"` ve yedek NPC cümlesiyle; hiçbir şey saklanmaz, oyuncu mesajı tekrar
-gönderebilir. Görev hedeflerinin işaretlenmesi #31'dedir.
+gönderebilir. Görev hedefleri aynı transaction'da işaretlenir (#31).
 
 ### `placement_skills` · uygulandı (#120)
 

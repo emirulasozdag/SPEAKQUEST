@@ -226,6 +226,22 @@ def test_a_failed_line_is_empty_and_may_be_tried_again(client, headers, reply):
     assert client.post(url(reply), headers=headers).status_code == 200
 
 
+def test_no_connection_is_held_while_the_ai_speaks(client, headers, reply, db_session):
+    class WatchingClient(FakeSpeechClient):
+        def speak(self, text, voice):
+            in_transaction.append(db_session.in_transaction())
+            return super().speak(text, voice)
+
+    in_transaction = []
+    app.dependency_overrides[get_speech_client] = WatchingClient
+    path = url(reply)
+    # As in the running app, where the request loads the player itself
+    db_session.expire_all()
+
+    assert client.post(path, headers=headers).status_code == 200
+    assert in_transaction == [False]
+
+
 def test_only_npc_lines_of_the_players_own_conversations(client, headers, opening, db_session):
     voice = use_voice()
     own = DialogueMessage(quest_progress_id=opening.quest_progress_id, role=MessageRole.PLAYER, text="Hello")

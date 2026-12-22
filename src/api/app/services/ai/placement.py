@@ -87,20 +87,25 @@ def parse_assessment(raw: str) -> WritingAssessment | AnalysisFailure:
         return AnalysisFailure(reason="invalid_schema", detail="; ".join(problems[:5]))
 
 
-def assess_writing(client: AiClient | None, task: str, text: str, max_chars: int) -> WritingAssessment | None:
-    """Ask the AI once, and once more if the reply does not fit the schema. Never raises."""
+def assess_writing(
+    client: AiClient | None, task: str, text: str, max_chars: int, deadline: float | None = None
+) -> WritingAssessment | None:
+    """Ask the AI once, and once more if the reply does not fit the schema. Never raises.
+
+    `deadline` (a time.monotonic() value) covers both questions together, with their retries.
+    """
     if client is None:
         logger.warning("ai writing check skipped reason=not_configured")
         return None
     system, user = build_writing_prompt(task, text, max_chars)
     try:
-        outcome = parse_assessment(client.complete(system, user))
+        outcome = parse_assessment(client.complete(system, user, deadline=deadline))
         if isinstance(outcome, AnalysisFailure):
             repair = (
                 f"{user}\n\nYour previous reply could not be used ({outcome.reason}: {outcome.detail[:300]}). "
                 "Reply again with ONE valid JSON object in the required format and nothing else."
             )
-            outcome = parse_assessment(client.complete(system, repair))
+            outcome = parse_assessment(client.complete(system, repair, deadline=deadline))
     except AiError as exc:
         logger.warning("ai writing check failed reason=%s", exc.reason)
         return None

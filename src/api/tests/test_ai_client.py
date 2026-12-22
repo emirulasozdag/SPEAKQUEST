@@ -2,11 +2,20 @@
 
 import json
 import logging
+import socket
+import threading
 
 import pytest
 
 from app.core.config import Settings
-from app.services.ai.client import DEFAULT_GEMINI_MODEL, MIN_ATTEMPT_SECONDS, AiError, GeminiClient, build_client
+from app.services.ai.client import (
+    DEFAULT_GEMINI_MODEL,
+    MIN_ATTEMPT_SECONDS,
+    AiError,
+    GeminiClient,
+    build_client,
+    urllib_transport,
+)
 from tests.ai_fakes import FakeClock, FakeTransport, SlowTransport, gemini_error, gemini_ok
 
 KEY = "AIza-TEST-KEY-must-not-leak"
@@ -82,6 +91,70 @@ def test_two_timeouts_in_a_row_give_up_after_two_calls():
     assert caught.value.reason == "timeout"
     assert len(transport.calls) == 2
 
+
+
+# --- the real HTTP layer, against a server on this computer that behaves badly --------------------
+
+
+@pytest.fixture
+def bad_server():
+    """Starts a server that answers every request with the given bytes and hangs up."""
+    listeners = []
+
+    def start(answer: bytes | None) -> str:
+        listener = socket.create_server(("127.0.0.1", 0))
+        listeners.append(listener)
+
+        def serve():
+            while True:
+                try:
+                    connection, _ = listener.accept()
+                except OSError:
+                    return
+                with connection:
+                    connection.recv(65536)
+                    if answer is None:
+                        released.wait(5)
+                    else:
+                        connection.sendall(answer)
+
+        threading.Thread(target=serve, daemon=True).start()
+        return f"http://127.0.0.1:{listener.getsockname()[1]}/"
+
+    released = threading.Event()
+    yield start
+    released.set()
+    for listener in listeners:
+        listener.close()
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        b"",
+        b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\nhalf an ans",
+        b"HTTP/1.1 503 Busy\r\nContent-Length: 100\r\n\r\nhalf an err",
+        b"this is not HTTP\r\n\r\n",
+    ],
+    ids=["hangs-up", "breaks-off", "breaks-off-in-an-error", "nonsense"],
+)
+def test_a_connection_that_breaks_is_a_network_error(bad_server, answer):
+    with pytest.raises(AiError) as caught:
+        urllib_transport(bad_server(answer), {}, b"{}", 5)
+
+    assert caught.value.reason == "network"
+    assert caught.value.retryable
+
+
+def test_a_server_that_stays_silent_is_a_timeout(bad_server):
+    with pytest.raises(TimeoutError):
+        urllib_transport(bad_server(None), {}, b"{}", 0.2)
+
+
+def test_an_error_page_is_returned_with_its_status(bad_server):
+    page = b"HTTP/1.1 429 Slow down\r\nContent-Length: 2\r\n\r\n{}"
+
+    assert urllib_transport(bad_server(page), {}, b"{}", 5) == (429, b"{}")
 
 
 # --- the deadline: one player message never waits longer than its budget ----------------------

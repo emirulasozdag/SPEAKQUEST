@@ -3,7 +3,7 @@
 import re
 
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, Route, expect
 
 from app.engines.free_chat import MAX_CHAT_MESSAGES
 from tests.ai_fakes import reply_json
@@ -87,6 +87,49 @@ def test_the_last_message_brings_the_goodbye_and_the_summary(knows_alex: Page, c
     expect(page.locator("#chat-status")).to_have_text("This chat has ended.")
     expect(page.get_by_role("heading", name="How the chat went")).to_be_focused()
     expect(page.locator("#chat-form")).to_be_hidden()
+    assert console.errors == []
+
+
+def test_the_page_says_that_alex_is_writing(knows_alex: Page, console, use_ai):
+    page = knows_alex
+    page.goto("/pages/chat.html")
+    page.get_by_role("button", name="Start a chat with Alex").click()
+    reply = page.get_by_label("Your reply")
+    use_ai(CHAT_REPLY, CHAT_REPLY)
+    reply.fill("Last year I work in a restaurant.")
+    reply.press("Enter")
+    rewrite = page.get_by_role("button", name="Write it correctly")
+    expect(rewrite).to_be_enabled()
+
+    held: list[Route] = []
+    page.route("**/api/chats/*/messages", lambda route: held.append(route))
+    reply.fill("It was fun.")
+    reply.press("Enter")
+
+    expect(page.locator("#pending-turn").get_by_text("Alex is writing…")).to_be_visible()
+    expect(page.locator("#typing-status")).to_have_text("Alex is writing…")
+    expect(page.locator("#chat-send")).to_have_text("Sending…")
+    # It would write into the reply box, which is cleared when the answer arrives
+    expect(rewrite).to_be_disabled()
+    held[0].continue_()
+    expect(page.locator("#chat-send")).to_have_text("Send")
+    expect(page.locator("#pending-turn")).to_be_hidden()
+    expect(page.locator("#typing-status")).to_have_text("")
+    expect(rewrite.first).to_be_enabled()
+    assert console.errors == []
+
+
+def test_a_mistake_made_in_a_chat_leads_to_the_chats(knows_alex: Page, console, game_api, use_ai):
+    page = knows_alex
+    chat = game_api.call("POST", "/chats", json={"npc_slug": "alex"}).json()
+    use_ai(CHAT_REPLY)
+    game_api.call("POST", f"/chats/{chat['id']}/messages", json={"message": "Last year I work in a restaurant."})
+    page.goto("/pages/errors.html")
+
+    page.get_by_role("link", name="View conversation").click()
+
+    expect(page).to_have_url(re.compile(r"/pages/chat\.html"))
+    expect(page.get_by_role("heading", name="Chat with Alex")).to_be_visible()
     assert console.errors == []
 
 

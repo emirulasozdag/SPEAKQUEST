@@ -7,8 +7,9 @@ The browser of the tests has no English voice and no microphone, so the page get
 import re
 
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, Route, expect
 
+from app.engines.free_chat import MAX_CHAT_MESSAGES
 from tests.ai_fakes import reply_json
 from tests.browser.game import FIRST_MESSAGE, FIRST_REPLY, SECOND_MESSAGE, SECOND_REPLY, all_goals_reply, log_in
 
@@ -148,6 +149,7 @@ def test_the_text_appears_by_itself_when_the_browser_cannot_say_the_line(with_sp
     page.get_by_role("switch", name="Listening mode").check()
     say(page, FIRST_MESSAGE)
     expect(page.get_by_text(FIRST_LINE)).to_be_hidden()
+    expect_spoken(page, [FIRST_LINE])
 
     page.evaluate("window.lastUtterance.onerror({ error: 'synthesis-failed' })")
 
@@ -306,6 +308,88 @@ def test_without_speech_support_there_are_no_buttons_and_the_text_is_there(page:
     assert console.errors == []
 
 
+def open_new_chat(page: Page, game_api, use_ai, settings: str, script: str = "") -> dict:
+    """A chat with Alex on the page, with the voice settings the player chose in a quest."""
+    # Only once: what the page itself saves later must stay after a reload
+    page.add_init_script(
+        FAKE_VOICE.replace("VOICES", BRITISH)
+        + script
+        + f"if (!localStorage.getItem('speakquest.voice')) localStorage.setItem('speakquest.voice', JSON.stringify({settings}));"
+    )
+    use_ai(all_goals_reply("meet_your_neighbor"))
+    game_api.register_with_character()
+    game_api.finish("meet_your_neighbor", ("help_alex_move", "help"))
+    chat = game_api.call("POST", "/chats", json={"npc_slug": "alex"}).json()
+    log_in(page, "player@example.com")
+    expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
+    page.goto("/pages/chat.html")
+    expect(page.get_by_role("heading", name="Chat with Alex")).to_be_visible()
+    return chat
+
+
+def test_reading_aloud_can_be_turned_off_in_the_chat(page: Page, game_api, console, use_ai):
+    open_new_chat(page, game_api, use_ai, "{ listening: true, autoRead: true }")
+    first, second = "That sounds fun!", "Tell me more."
+    use_ai(reply_json(npc_reply=first, detected_errors=[]), reply_json(npc_reply=second, detected_errors=[]))
+    say(page, "I played football.")
+    expect_spoken(page, [first])
+    expect(page.get_by_text(first)).to_be_hidden()
+    expect(page.get_by_text("Listening mode is on")).to_be_visible()
+
+    page.get_by_role("button", name="Turn off").click()
+
+    expect(page.get_by_text(first)).to_be_visible()
+    expect(page.get_by_role("button", name="Turn off")).to_have_count(0)
+    expect(page.get_by_label("Your reply")).to_be_focused()
+    say(page, "We won the game.")
+    expect(page.get_by_text(second)).to_be_visible()
+    assert page.evaluate("window.spoken") == [first]
+    page.reload()
+    expect(page.get_by_role("heading", name="Chat with Alex")).to_be_visible()
+    expect(page.locator("#chat-voice")).to_be_hidden()
+    assert console.errors == []
+
+
+def test_the_goodbye_of_a_chat_is_heard_like_every_line(page: Page, game_api, console, use_ai):
+    chat = open_new_chat(page, game_api, use_ai, "{ listening: true }")
+    use_ai(*[reply_json(npc_reply="And then?")] * (MAX_CHAT_MESSAGES - 1))
+    for number in range(MAX_CHAT_MESSAGES - 1):
+        game_api.call("POST", f"/chats/{chat['id']}/messages", json={"message": f"Hello {number}."})
+    page.reload()
+    goodbye = "It was lovely to chat with you."
+    use_ai(reply_json(npc_reply=goodbye, detected_errors=[]))
+
+    say(page, "I have to go now.")
+
+    expect(page.get_by_role("heading", name="How the chat went")).to_be_focused()
+    expect_spoken(page, [goodbye])
+    expect(page.get_by_text(goodbye)).to_be_hidden()
+    expect(page.get_by_role("button", name="Stop reading Alex's line")).to_be_visible()
+    # An ended chat cannot be written on again
+    expect(page.get_by_role("button", name="Write it correctly")).to_have_count(0)
+    page.evaluate("window.lastUtterance.onend()")
+    page.get_by_role("button", name="Show text of Alex's line").click()
+    expect(page.get_by_text(goodbye)).to_be_visible()
+    assert console.errors == []
+
+
+def test_opening_another_chat_stops_the_line_being_read(page: Page, game_api, console, use_ai):
+    first = open_new_chat(page, game_api, use_ai, "{ autoRead: true }")
+    game_api.call("POST", f"/chats/{first['id']}/finish")
+    game_api.call("POST", "/chats", json={"npc_slug": "alex"})
+    page.goto("/pages/chat.html")
+    use_ai(reply_json(npc_reply="That sounds fun!"))
+    say(page, "I played football.")
+    expect_spoken(page, ["That sounds fun!"])
+    before = page.evaluate("window.stopped ?? 0")
+
+    page.locator("#past-chats a").last.click()
+
+    expect(page.get_by_text("You did not send a message in this chat.")).to_be_visible()
+    assert page.evaluate("window.stopped") > before
+    assert console.errors == []
+
+
 def test_the_free_chat_has_the_same_tools(page: Page, game_api, console, use_ai):
     page.add_init_script(
         FAKE_VOICE.replace("VOICES", BRITISH)
@@ -350,7 +434,7 @@ URL.createObjectURL = (blob) => { const url = createUrl(blob); window.blobs.set(
 window.Audio = class {
   async play() {
     const sound = window.blobs.get(this.src);
-    if (sound.size < 1000) return; // the silence that unlocks the element
+    if (sound.size < 1000) { window.unlocks = (window.unlocks ?? 0) + 1; return; } // the silence that unlocks the element
     window.played.push(sound.type);
     window.lastAudio = this;
   }
@@ -404,6 +488,46 @@ def test_a_new_line_without_a_recording_is_read_by_the_browser(with_character_vo
     expect_spoken(page, [FIRST_LINE])
     expect(page.get_by_text(FIRST_LINE)).to_be_hidden()
     assert page.evaluate("window.played") == []
+    assert console.errors == []
+
+
+@pytest.mark.parametrize("send", ["enter", "button", "try-again"])
+def test_sending_lets_the_reply_be_heard(with_character_voices: Page, console, send):
+    """Browsers allow sound only from the click or key itself, not when the reply arrives later (#138)."""
+    page = with_character_voices
+    page.get_by_role("switch", name="Read replies aloud").check()
+    held: list[Route] = []
+    page.route("**/api/dialogue/message", lambda route: held.append(route))
+    reply = page.get_by_label("Your reply")
+    reply.fill(FIRST_MESSAGE)
+    if send == "try-again":
+        # The first try was made while reading aloud was still off
+        page.get_by_role("switch", name="Read replies aloud").uncheck()
+        reply.press("Enter")
+        expect(page.locator("#pending-turn")).to_be_visible()
+        held[0].fulfill(json={"status": "ai_unavailable", "ai_problem": "temporary"})
+        page.get_by_role("switch", name="Read replies aloud").check()
+        assert page.evaluate("window.unlocks ?? 0") == 0
+        page.get_by_role("button", name="Try again").click()
+    elif send == "enter":
+        reply.press("Enter")
+    else:
+        page.get_by_role("button", name="Send").click()
+
+    expect(page.locator("#pending-turn")).to_be_visible()
+    assert page.evaluate("window.unlocks") == 1
+    assert console.errors == []
+
+
+def test_enter_in_the_chat_lets_the_reply_be_heard(page: Page, game_api, console, use_ai):
+    open_new_chat(page, game_api, use_ai, "{ autoRead: true }", FAKE_AUDIO)
+    page.route("**/api/chats/*/messages", lambda route: None)
+    page.get_by_label("Your reply").fill("I played football.")
+
+    page.get_by_label("Your reply").press("Enter")
+
+    expect(page.locator("#pending-turn")).to_be_visible()
+    assert page.evaluate("window.unlocks") == 1
     assert console.errors == []
 
 

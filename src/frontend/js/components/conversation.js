@@ -13,6 +13,50 @@ import { listenButton } from "./voice.js";
 
 let feedbackCount = 0;
 
+// A reply slower than this is still normal (the AI has up to 30 seconds), so the page says so
+const SLOW_REPLY_MS = 8000;
+
+/**
+ * The player's line and "Alex is writing…" while the answer is on its way. Only a preview: it is
+ * removed whatever the answer is, so nothing the server has not confirmed stays in the conversation.
+ * box: where the lines go; status: a visually hidden status line for screen readers.
+ */
+export function pendingTurn({ box, status, npcName, portrait }) {
+  let slowTimer;
+  return {
+    show(playerLine) {
+      const name = npcName() ?? "Character";
+      const row = document.createElement("div");
+      row.className = "sq-bubble-row";
+      // Screen readers hear it once, from the status line
+      row.setAttribute("aria-hidden", "true");
+      const bubble = document.createElement("div");
+      bubble.className = "sq-bubble sq-bubble-npc sq-typing";
+      const words = document.createElement("span");
+      words.textContent = `${name} is writing…`;
+      const dots = document.createElement("span");
+      dots.className = "sq-typing-dots";
+      dots.append(...[1, 2, 3].map(() => document.createElement("span")));
+      bubble.append(words, dots);
+      row.append(portrait(), bubble);
+
+      box.replaceChildren(playerLine, row);
+      box.hidden = false;
+      status.textContent = `${name} is writing…`;
+      slowTimer = window.setTimeout(() => {
+        words.textContent = `Still thinking… ${name} sometimes needs a little longer.`;
+      }, SLOW_REPLY_MS);
+      box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    },
+    clear() {
+      window.clearTimeout(slowTimer);
+      box.hidden = true;
+      box.replaceChildren();
+      status.textContent = "";
+    },
+  };
+}
+
 // Fetches a line's audio once and keeps it for the next time. A line that has no audio now may have
 // it later, when the AI's quota is free again, so that answer is not kept.
 function onceLoaded(fetchAudio) {

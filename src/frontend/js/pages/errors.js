@@ -9,6 +9,7 @@ import { formatDate } from "../components/dates.js";
 import { explanationNote } from "../components/explanation.js";
 import { showAlert } from "../components/form.js";
 import { emptyNote } from "../components/page-state.js";
+import { CHAT_PAGE } from "../components/chat.js";
 import { dialogueUrl } from "../components/quests.js";
 import { SKILLS, skillLabel } from "../components/skills.js";
 
@@ -52,7 +53,8 @@ function errorItem(error) {
   time.dateTime = error.created_at;
   time.textContent = formatDate(error.created_at);
   const link = document.createElement("a");
-  link.href = dialogueUrl(error.quest_id);
+  // A mistake made in a free chat belongs to no quest: the player's chats are on the chat page
+  link.href = error.quest_id ? dialogueUrl(error.quest_id) : CHAT_PAGE;
   link.textContent = ACTION.viewConversation;
   const hidden = document.createElement("span");
   hidden.className = "visually-hidden";

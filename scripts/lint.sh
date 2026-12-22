@@ -2,7 +2,7 @@
 # The CI code checks in one command (#136), run from anywhere in the repo:
 #   ruff (backend), ESLint (frontend) and pip-audit (known vulnerabilities, only a warning).
 # Needs the backend's dev requirements (`pip install -r src/api/requirements-dev.txt`, in the active
-# Python environment) and Node 20+ (`npm ci` once in the repo root for ESLint).
+# Python environment) and Node 22.13+ (`npm ci` once in the repo root for ESLint).
 set -eu
 cd "$(dirname "$0")/.."
 

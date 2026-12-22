@@ -218,8 +218,11 @@ def speak_line(
     Only a line that needs a new AI call counts towards the rate limit (429). Nothing is stored in
     the database, and nothing in the game changes.
     """
+    # Read now: after line_to_speak the user would be loaded again, and that connection would stay
+    # open while the AI speaks
+    user_id = current_user.id
     try:
-        text, npc = speech_service.line_to_speak(db, current_user.id, message_id)
+        text, npc = speech_service.line_to_speak(db, user_id, message_id)
     except help_service.HelpNotFoundError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=LINE_NOT_FOUND) from None
     except help_service.HelpRefusedError:
@@ -227,7 +230,7 @@ def speak_line(
     speech = speech_service.ready_speech(text, npc)
     if speech is None and client is not None:
         settings = get_settings()
-        key = str(current_user.id)
+        key = str(user_id)
         window = settings.dialogue_rate_window_seconds
         raise_if_limited(speech_limiter, key, settings.dialogue_rate_limit, window, detail=TOO_MANY_MESSAGES)
         speech_limiter.hit(key, window)

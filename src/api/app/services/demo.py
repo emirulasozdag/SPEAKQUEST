@@ -295,12 +295,12 @@ BURAK = DemoPlayer(
             (
                 Turn(
                     "How much is the rent for the bigger flat?",
-                    "Twelve hundred pounds a month, bills not included.",
+                    "Thirteen hundred and fifty pounds a month, and the bills are extra.",
                     correctly_used=(QF,),
                 ),
                 Turn(
                     "Does it have a washing machine? I need a quiet room because I work from home.",
-                    "Yes, and the back bedroom is very quiet. It faces the garden.",
+                    "There's a shared one in the basement. And the back room is very quiet. It faces the garden.",
                     correctly_used=(QF, PS),
                 ),
             ),

@@ -49,8 +49,6 @@ def test_every_protected_endpoint_needs_a_token(client, method, path):
 
     response = client.request(method, url, json={})
 
-    if response.status_code == 501:
-        pytest.skip("still a placeholder; covered once it is implemented")
     assert response.status_code == 401
 
 
