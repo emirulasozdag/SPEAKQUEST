@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 
+from app.content.reading import reading_bank
 from app.content.schema import CONTENT_DIR, load_badges, load_content
 from app.content.seed import seed_content
 from app.core.days import local_day
@@ -77,6 +78,7 @@ def test_a_streak_badge_counts_the_longest_run_so_it_is_never_taken_back():
         (CriterionType.NPC_TRUST, PlayerStats(best_npc_trust=35), 35),
         (CriterionType.ENDING_REACHED, PlayerStats(ending_reached=True), 1),
         (CriterionType.ENDING_REACHED, PlayerStats(), 0),
+        (CriterionType.TEXTS_UNDERSTOOD, PlayerStats(texts_understood=3), 3),
     ],
 )
 def test_every_criterion_reads_its_own_number(criterion, stats, value):
@@ -89,7 +91,7 @@ def test_every_criterion_reads_its_own_number(criterion, stats, value):
 def test_the_catalog_loads_and_uses_every_criterion():
     badges = load_badges()
 
-    assert len(badges) == 9
+    assert len(badges) == 10
     assert {badge.criterion.type for badge in badges} == set(CriterionType)
     assert badges[0].slug == "first_words"  # the first badge a new player can earn
 
@@ -106,6 +108,9 @@ def test_every_badge_can_be_earned_in_this_story():
         if badge.criterion.type == CriterionType.NPC_TRUST:
             # The endings already need this much trust, so it is reachable (test_content_files)
             assert threshold <= trust_needed_by_endings, badge.slug
+        if badge.criterion.type == CriterionType.TEXTS_UNDERSTOOD:
+            # Enough texts at every level, so nobody has to read above their own
+            assert threshold <= min(len(texts) for texts in reading_bank().levels.values()), badge.slug
 
 
 @pytest.mark.parametrize(
@@ -266,7 +271,7 @@ def test_a_new_player_sees_every_badge_locked_with_its_progress(client, player):
 
     assert body["streak"] == {"current": 0, "longest": 0, "practised_today": False}
     assert body["earned_count"] == 0
-    assert len(body["badges"]) == 9
+    assert len(body["badges"]) == 10
     first = body["badges"][0]
     assert first == {
         "slug": "first_words",

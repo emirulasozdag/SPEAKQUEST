@@ -256,6 +256,29 @@ export function getSentenceSpeech(sentenceId) {
   return fetchSpeech(`/dictation/sentences/${sentenceId}/speech`, "GET");
 }
 
+// The reading corner (#188): every text with how far the player is, and the suggested one
+export function getReadingShelf() {
+  return authRequest("/reading/texts");
+}
+
+// A text with its questions; the right answer only of those already answered
+export function getReadingText(textId) {
+  return authRequest(`/reading/texts/${encodeURIComponent(textId)}`);
+}
+
+// The first answer to a question counts; the answer is the text again, with the result in it
+export function answerReadingQuestion(textId, questionId, answer) {
+  return authRequest(`/reading/texts/${encodeURIComponent(textId)}/answers`, {
+    method: "POST",
+    body: { question_id: questionId, answer },
+  });
+}
+
+// What the AI thinks of a finished text in the player's own words; nothing is stored
+export function sendRetelling(textId, text) {
+  return authRequest(`/reading/texts/${encodeURIComponent(textId)}/retelling`, { method: "POST", body: { text } });
+}
+
 // The player's chapter, flags and trust with every NPC; 404 until the character is created
 export function getStoryState() {
   return authRequest("/story/state");

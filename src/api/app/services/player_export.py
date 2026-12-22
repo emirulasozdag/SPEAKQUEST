@@ -18,12 +18,14 @@ from sqlalchemy.orm import Session
 from app.models.badge import PlayerBadge
 from app.models.content import Location, Npc, QuestTemplate
 from app.content.exercise_bank import public_id
+from app.content.reading import public_question_id, reading_bank
 from app.models.dialogue import DialogueMessage, MessageHelp
 from app.models.exercise import ExerciseAnswer, ExerciseRound
 from app.models.free_chat import FreeChat
 from app.models.learning import LanguageError, PlacementSkill, ReviewCard, SkillObservation
 from app.models.player import PlayerProfile
 from app.models.quest_progress import QuestProgress
+from app.models.reading import ReadingAnswer
 from app.models.story import NpcRelationship, StoryDecision, StoryState
 from app.models.user import User
 
@@ -53,6 +55,7 @@ LIST_SECTIONS: dict[type, str] = {
     ReviewCard: "review_cards",
     ExerciseRound: "exercise_rounds",
     ExerciseAnswer: "exercise_answers",
+    ReadingAnswer: "reading_answers",
     PlayerBadge: "badges",
 }
 
@@ -85,6 +88,10 @@ def export_player_data(db: Session, user: User) -> dict[str, Any]:
         row["exercise_ids"] = [public_id(key) for key in row["exercise_ids"]]
     for row in data["exercise_answers"]:
         row["exercise_id"] = public_id(row["exercise_id"])
+    for row in data["reading_answers"]:
+        row["question_id"] = public_question_id(row["question_id"])
+        text = reading_bank().by_id.get(row["text_id"])
+        row["text_title"] = text.title if text else None
     _add_names(db, data)
     _add_conversations(db, uid, data["quests"], data["chats"])
     return data

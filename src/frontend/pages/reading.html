@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Short texts from the London of the game, with questions at your level.">
+  <title>Reading corner – SpeakQuest</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Kalam:wght@400;700&amp;family=Young+Serif&amp;display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/notebook.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
+  <script type="module" src="/js/app.js"></script>
+  <script type="module" src="/js/pages/reading.js"></script>
+</head>
+<body data-auth="required">
+  <header data-component="navbar" data-variant="game"></header>
+
+  <main class="container py-5">
+    <div id="reading-alert" role="alert" hidden></div>
+    <p id="reading-loading" class="sq-loading" role="status">Loading the reading corner…</p>
+    <p id="reading-missing" hidden><a class="btn btn-primary" href="/pages/reading.html">Go to the reading corner</a></p>
+
+    <!-- The reading corner (#188): every text, by level -->
+    <div id="reading-shelf" class="sq-book" hidden>
+      <div class="sq-book-page sq-book-left">
+        <section aria-labelledby="reading-shelf-title">
+          <h1 id="reading-shelf-title" class="sq-chapter-title">Reading corner</h1>
+          <p class="text-secondary mb-0">Menus, letters, news and notices from the streets around Linden House. Read one, then answer a few questions about it.</p>
+        </section>
+
+        <section class="sq-page-section" aria-labelledby="reading-suggested-title">
+          <h2 id="reading-suggested-title" class="sq-page-heading"></h2>
+          <p id="reading-suggested-name" class="fw-bold mb-1"></p>
+          <p id="reading-suggested-about" class="small text-secondary mb-2"></p>
+          <a id="reading-suggested-link" class="btn btn-primary" href="/pages/reading.html" hidden>Read this text</a>
+        </section>
+
+        <section class="sq-page-section" aria-labelledby="reading-how-title">
+          <h2 id="reading-how-title" class="sq-page-heading">How it works</h2>
+          <ul class="small mb-0">
+            <li>Words with a dotted line are hard words: press one to see what it means, in English and in Turkish.</li>
+            <li>Your first answer counts. After it you see the sentence in the text that proves the right one.</li>
+            <li>You can stop at any time and go on later.</li>
+            <li>After the questions you can tell the text in your own words, and an AI teacher reads it.</li>
+            <li>This is just for practice. It does not change your XP, your skill scores or your story, but reading five texts well earns you a badge.</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="sq-book-page sq-book-right" aria-labelledby="reading-list-title">
+        <h2 id="reading-list-title" class="sq-page-heading">All texts</h2>
+        <label for="reading-level" class="form-label">Level</label>
+        <select id="reading-level" class="form-select sq-filter mb-2"></select>
+        <p id="reading-level-count" class="small text-secondary" role="status"></p>
+        <ul id="reading-list" class="list-unstyled mb-0"></ul>
+      </section>
+    </div>
+
+    <!-- One text on the left page, its questions on the right one; on a phone the text comes first -->
+    <div id="reading-book" class="sq-book sq-reading" hidden>
+      <article class="sq-book-page sq-book-left" aria-labelledby="reading-title">
+        <div>
+          <p class="mb-2"><a data-reading-back href="/pages/reading.html">← All texts</a></p>
+          <h1 id="reading-title" class="sq-chapter-title"></h1>
+          <p id="reading-about" class="small text-secondary"></p>
+          <div id="reading-body" class="sq-reading-body"></div>
+          <div id="reading-word-live" class="visually-hidden" role="status"></div>
+        </div>
+      </article>
+
+      <div class="sq-book-page sq-book-right">
+        <div class="sq-reading-questions">
+          <section id="reading-card" class="sq-review-card" aria-labelledby="reading-question" hidden>
+            <p id="reading-step" class="small text-secondary mb-2"></p>
+            <h2 id="reading-question" class="sq-page-heading" tabindex="-1"></h2>
+
+            <form id="reading-form" novalidate>
+              <fieldset aria-labelledby="reading-question reading-instruction">
+                <p id="reading-instruction" class="small text-secondary mb-2"></p>
+                <div id="reading-options"></div>
+              </fieldset>
+              <p id="reading-option-error" class="invalid-feedback d-block mb-2" role="alert" hidden>Choose an answer first.</p>
+              <button id="reading-check" type="submit" class="btn btn-primary">Check</button>
+            </form>
+
+            <div id="reading-result" class="sq-review-result" tabindex="-1" hidden></div>
+            <button id="reading-next" type="button" class="btn btn-primary mt-3" hidden>Next question</button>
+          </section>
+
+          <section id="reading-done" aria-labelledby="reading-done-title" hidden>
+            <h2 id="reading-done-title" class="sq-page-heading" tabindex="-1">Text finished</h2>
+            <p id="reading-done-text"></p>
+            <a data-reading-back class="btn btn-primary mb-4" href="/pages/reading.html">Choose another text</a>
+
+            <!-- The only part of the page the AI is asked about -->
+            <section class="sq-retelling mb-4" aria-labelledby="reading-retell-title">
+              <h3 id="reading-retell-title" class="h6">Tell it in your own words <span class="text-secondary fw-normal">(optional)</span></h3>
+              <form id="reading-retell-form" novalidate>
+                <label for="reading-retell-text" class="form-label">What is the text about? Write one to three sentences.</label>
+                <textarea id="reading-retell-text" class="form-control" rows="3" maxlength="500" aria-describedby="reading-retell-note reading-retell-error"></textarea>
+                <p id="reading-retell-error" class="invalid-feedback d-block mb-1" role="alert" hidden></p>
+                <p id="reading-retell-note" class="small text-secondary mt-1 mb-2">An AI teacher reads it and answers. It is not saved. Do not write real personal information.</p>
+                <button id="reading-retell-send" type="submit" class="btn btn-outline-primary">Ask the AI teacher</button>
+              </form>
+              <p id="reading-retell-status" class="small text-secondary mt-2 mb-0" role="status"></p>
+              <div id="reading-retell-result" class="sq-review-result mt-3" tabindex="-1" hidden></div>
+            </section>
+
+            <h3 class="h6">Your answers</h3>
+            <ol id="reading-answers" class="list-unstyled mb-0"></ol>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer data-component="footer"></footer>
+</body>
+</html>

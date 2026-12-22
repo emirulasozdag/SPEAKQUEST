@@ -98,6 +98,12 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
   (`.sq-book-talk`). Sonuçta kaçan kelime `.sq-heard-word` kutusu içinde, yanlış ya da fazla yazılan kelime üstü
   çizilidir; yani durum yalnızca renkle anlatılmaz. Ekran okuyucu her kelimenin durumunu yazıyla okur ("missing:
   the"). Kontrolden sonra odak sonuca, **Next sentence**'tan sonra cevap kutusuna geçer.
+- **Okuma köşesi (#188):** solda metin, sağda soru (`.sq-reading`); geniş ekranda soru uzun metnin yanında görünür
+  kalır, telefonda metnin altına iner. Zor kelime noktalı çizgili bir düğmedir (`.sq-gloss`); tanımı paragrafın
+  altında açılır (`.sq-gloss-note`), aynı anda bir tane, Escape kapatır. Kanıt cümlesi `<mark class="sq-evidence">`
+  ile işaretlenir ve sonuçta yazıyla da durur, yani yalnızca renkle anlatılmaz. Kontrolden sonra odak sonuca, **Next
+  question**'dan sonra soruya, **Show it in the text**'ten sonra işaretli cümleye geçer. **Ask the AI
+  teacher**'ın sonucu da soru sonucuyla aynı kutudadır (`.sq-review-result`) ve odağı alır.
 - **Ses düğmeleri (#138):** cümle okunurken **Listen** düğmesi **Stop** olur (`listenButton()`). Karakterin sesi
   sunucudan gelirken düğmede "Loading…" yazar, basınca vazgeçilir (`components/character-voice.js`). **Speak**
   açıkken cevap kutusu `.is-dictated` çerçevesini alır ve sözler konuşurken kutuya yazılır; altındaki

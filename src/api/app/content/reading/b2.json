@@ -1,0 +1,824 @@
+[
+  {
+    "id": "b2_queue_rules",
+    "kind": "article",
+    "title": "The unwritten rules of the queue",
+    "paragraphs": [
+      "Newcomers to Britain are often told that the British love queuing. This is not quite true. Hardly anybody enjoys standing in the rain behind eleven strangers. What people here do love is fairness, and a queue is simply fairness you can see.",
+      "The basic rule needs no explanation: whoever arrives first is served first. It is the smaller rules that catch visitors out. Take the bus stop. There may be no line at all, just a group of people staring at their phones. Look more closely, however, and you will notice that everyone knows exactly who was there before them. Walk straight past them onto the bus and nobody will shout. You will merely hear a quiet \"tut\", which is far worse.",
+      "Then there is the question of saving a place. Popping back for a forgotten pint of milk is acceptable, provided you ask the person behind you first. Keeping a space for five friends is not.",
+      "Perhaps the strangest situation is the pub, where customers stand along the bar rather than in a line. It looks like chaos, yet the bar staff generally remember whose turn it is. If they get it wrong, the polite thing to do is point to the other person and say, \"I think they were next.\"",
+      "Do this once and you will understand the whole system. You lose thirty seconds, but you gain the silent approval of the entire room. In Britain, that is worth considerably more than a drink."
+    ],
+    "words": [
+      {
+        "word": "Newcomers",
+        "meaning": "people who have recently arrived in a place",
+        "turkish": "yeni gelenler"
+      },
+      {
+        "word": "catch visitors out",
+        "meaning": "to make visitors make a mistake",
+        "turkish": "ziyaretçileri gafil avlamak"
+      },
+      {
+        "word": "merely",
+        "meaning": "only, and nothing more",
+        "turkish": "yalnızca"
+      },
+      {
+        "word": "Popping back",
+        "meaning": "going back quickly for a short time",
+        "turkish": "bir koşu geri dönmek"
+      },
+      {
+        "word": "provided",
+        "meaning": "only if",
+        "turkish": "şartıyla"
+      },
+      {
+        "word": "chaos",
+        "meaning": "a situation with no order at all",
+        "turkish": "karmaşa"
+      },
+      {
+        "word": "approval",
+        "meaning": "the feeling that someone has done the right thing",
+        "turkish": "onay, takdir"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "According to the writer, why do British people queue?",
+        "answer": "They care about treating everyone fairly.",
+        "distractors": [
+          "They enjoy talking to strangers.",
+          "They have plenty of free time.",
+          "They are afraid that somebody will shout at them."
+        ],
+        "evidence": "What people here do love is fairness, and a queue is simply fairness you can see."
+      },
+      {
+        "type": "choice",
+        "question": "What does the writer suggest about people at a bus stop?",
+        "answer": "They know the order even without a line.",
+        "distractors": [
+          "They are too busy with their phones to notice others.",
+          "They always stand in a straight line.",
+          "They let visitors get on first."
+        ],
+        "evidence": "Look more closely, however, and you will notice that everyone knows exactly who was there before them."
+      },
+      {
+        "type": "true_false",
+        "question": "If you push in at a bus stop, people will probably shout at you.",
+        "answer": "false",
+        "evidence": "Walk straight past them onto the bus and nobody will shout."
+      },
+      {
+        "type": "true_false",
+        "question": "You may leave a queue for a moment if you ask first.",
+        "answer": "true",
+        "evidence": "Popping back for a forgotten pint of milk is acceptable, provided you ask the person behind you first."
+      },
+      {
+        "type": "true_false",
+        "question": "Queues in Britain are longer than they used to be.",
+        "answer": "not_given",
+        "note": "The writer describes how queues work today and does not compare them with the past.",
+        "note_tr": "Yazar bugünkü kuyrukların nasıl işlediğini anlatıyor, geçmişle karşılaştırmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence describes what you gain by letting someone else go first?",
+        "answer": "You lose thirty seconds, but you gain the silent approval of the entire room.",
+        "distractors": [
+          "It looks like chaos, yet the bar staff generally remember whose turn it is.",
+          "Keeping a space for five friends is not.",
+          "Look more closely, however, and you will notice that everyone knows exactly who was there before them."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b2_bookshop_saved",
+    "kind": "news",
+    "title": "Customers club together to save bookshop",
+    "paragraphs": [
+      "A second-hand bookshop that was due to close at the end of the month will stay open after its customers raised more than £40,000 in under three weeks.",
+      "Harbour Books has stood in Tanner Lane since 1978, but its future looked bleak when the landlord announced that he intended to sell the building. The shop's owner, Desmond Clarke, had neither the savings to buy it nor the heart to move.",
+      "\"I'd already started giving the shelves away,\" he admitted. \"Then a regular customer asked me what it would take to keep us going. I named a sum I thought was impossible.\"",
+      "That customer, retired accountant Farida Rahman, set to work. She proposed that local people should buy shares in the shop at £50 each, with nobody allowed to own more than twenty. Within days, more than five hundred people had signed up, some of them from as far away as Canada.",
+      "The money covers the deposit, and a bank has agreed to lend the rest. From next year, the shop will belong to its shareholders, who will meet twice a year to vote on important decisions. Mr Clarke will stay on as manager.",
+      "Not everything will remain as it was. The basement, which has been used for storage, is to become a reading room, and there are plans for evening classes. One thing, however, is not up for discussion. \"The cat stays,\" said Ms Rahman firmly. \"It was the first question everybody asked.\""
+    ],
+    "words": [
+      {
+        "word": "bleak",
+        "meaning": "without much hope",
+        "turkish": "umutsuz, karanlık"
+      },
+      {
+        "word": "landlord",
+        "meaning": "the owner of a building that other people rent",
+        "turkish": "mülk sahibi"
+      },
+      {
+        "word": "savings",
+        "meaning": "money you have kept over time",
+        "turkish": "birikim"
+      },
+      {
+        "word": "shares",
+        "meaning": "equal parts of a business that people can buy",
+        "turkish": "hisseler"
+      },
+      {
+        "word": "deposit",
+        "meaning": "the first part of a large payment",
+        "turkish": "peşinat"
+      },
+      {
+        "word": "basement",
+        "meaning": "the part of a building below the ground",
+        "turkish": "bodrum"
+      },
+      {
+        "word": "firmly",
+        "meaning": "in a way that shows you will not change your mind",
+        "turkish": "kesin bir dille"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "Why was the shop going to close?",
+        "answer": "The building was going to be sold.",
+        "distractors": [
+          "It had too few customers.",
+          "The owner wanted to retire and travel.",
+          "The rent had doubled."
+        ],
+        "evidence": "Harbour Books has stood in Tanner Lane since 1978, but its future looked bleak when the landlord announced that he intended to sell the building."
+      },
+      {
+        "type": "choice",
+        "question": "What was special about Farida Rahman's plan?",
+        "answer": "It stopped one person from having too much control.",
+        "distractors": [
+          "It allowed only people from the neighbourhood to take part.",
+          "It made her the new owner of the shop.",
+          "It paid the whole price of the building."
+        ],
+        "evidence": "She proposed that local people should buy shares in the shop at £50 each, with nobody allowed to own more than twenty."
+      },
+      {
+        "type": "true_false",
+        "question": "Mr Clarke believed from the beginning that the money could be found.",
+        "answer": "false",
+        "evidence": "I named a sum I thought was impossible.\""
+      },
+      {
+        "type": "true_false",
+        "question": "Part of the building will be used in a new way.",
+        "answer": "true",
+        "evidence": "The basement, which has been used for storage, is to become a reading room, and there are plans for evening classes."
+      },
+      {
+        "type": "true_false",
+        "question": "Mr Clarke's children want to work in the shop.",
+        "answer": "not_given",
+        "note": "The story mentions Mr Clarke's job in the future, but nothing about his family.",
+        "note_tr": "Haberde Bay Clarke'ın ilerideki görevi yazıyor ama ailesinden söz edilmiyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence shows that Mr Clarke had almost given up?",
+        "answer": "\"I'd already started giving the shelves away,\" he admitted.",
+        "distractors": [
+          "The money covers the deposit, and a bank has agreed to lend the rest.",
+          "Not everything will remain as it was.",
+          "\"It was the first question everybody asked.\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b2_letter_to_editor",
+    "kind": "letter",
+    "title": "Letter to the editor: sharing the river path",
+    "paragraphs": [
+      "Dear Editor,",
+      "I read with interest your recent article calling for bicycles to be banned from the river path. As someone who uses it both on foot and on two wheels, I believe a ban would be a mistake.",
+      "Let me say at once that I understand the anger. Last month a cyclist missed my elderly father by a few centimetres and did not even look back. Behaviour like that is inexcusable. Nevertheless, it is the behaviour of a small minority, and we do not usually punish everyone for what a few people do.",
+      "It is also worth asking where the cyclists would go. The only alternative is Dock Road, which is used by hundreds of lorries a day and has no cycle lane. Three people were seriously injured there last year. Anyone who calls for a ban should be prepared to explain why those risks are acceptable.",
+      "There is a better answer. When I lived in Utrecht, a similar path near my flat was divided by nothing more than a line of darker stone. People on foot kept to one side, bicycles to the other. It cost very little, and complaints practically disappeared.",
+      "I would therefore urge the council to try a painted line for six months before it does anything more drastic. If it fails, I will happily admit that I was wrong. If it succeeds, we will have kept a path that belongs to all of us.",
+      "Yours sincerely, Martin Osei"
+    ],
+    "words": [
+      {
+        "word": "banned",
+        "meaning": "officially not allowed",
+        "turkish": "yasaklanmak"
+      },
+      {
+        "word": "inexcusable",
+        "meaning": "too bad to be forgiven",
+        "turkish": "affedilemez"
+      },
+      {
+        "word": "Nevertheless",
+        "meaning": "in spite of that",
+        "turkish": "yine de"
+      },
+      {
+        "word": "minority",
+        "meaning": "less than half of a group",
+        "turkish": "azınlık"
+      },
+      {
+        "word": "lorries",
+        "meaning": "large vehicles for carrying goods",
+        "turkish": "kamyonlar"
+      },
+      {
+        "word": "urge",
+        "meaning": "to strongly advise",
+        "turkish": "ısrarla tavsiye etmek"
+      },
+      {
+        "word": "drastic",
+        "meaning": "having a very strong effect",
+        "turkish": "sert, köklü"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "Why does the writer mention his father?",
+        "answer": "To show that he understands the other side",
+        "distractors": [
+          "To prove that cyclists are always careful",
+          "To explain why he has stopped cycling to work",
+          "To ask the cyclist to apologise"
+        ],
+        "evidence": "Last month a cyclist missed my elderly father by a few centimetres and did not even look back."
+      },
+      {
+        "type": "choice",
+        "question": "What is the writer's main argument about Dock Road?",
+        "answer": "It would be dangerous for cyclists.",
+        "distractors": [
+          "It is longer than the river path.",
+          "It should be closed to lorries at night.",
+          "It needs better lighting."
+        ],
+        "evidence": "The only alternative is Dock Road, which is used by hundreds of lorries a day and has no cycle lane."
+      },
+      {
+        "type": "true_false",
+        "question": "The writer rides a bicycle himself.",
+        "answer": "true",
+        "evidence": "As someone who uses it both on foot and on two wheels, I believe a ban would be a mistake."
+      },
+      {
+        "type": "true_false",
+        "question": "In Utrecht, a wall separated people on foot from bicycles.",
+        "answer": "false",
+        "evidence": "When I lived in Utrecht, a similar path near my flat was divided by nothing more than a line of darker stone."
+      },
+      {
+        "type": "true_false",
+        "question": "The council has already discussed the painted line.",
+        "answer": "not_given",
+        "note": "The writer asks the council to try a line. He does not say if it has talked about the idea.",
+        "note_tr": "Yazar belediyeden bir çizgi denemesini istiyor. Belediyenin bunu görüşüp görüşmediği yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "In which sentence does the writer make his suggestion to the council?",
+        "answer": "I would therefore urge the council to try a painted line for six months before it does anything more drastic.",
+        "distractors": [
+          "Let me say at once that I understand the anger.",
+          "Anyone who calls for a ban should be prepared to explain why those risks are acceptable.",
+          "It cost very little, and complaints practically disappeared."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b2_refund_email",
+    "kind": "email",
+    "title": "Your cancelled flight: what happens next",
+    "paragraphs": [
+      "Dear Ms Novak,",
+      "I am very sorry that your flight to Porto on 21 June was cancelled at such short notice. I know from your phone call how stressful the evening at the airport must have been, particularly with two small children.",
+      "I have now spoken to the airline, and I can confirm the following. As you decided not to travel, you are entitled to a full refund of your tickets. This comes to £412 and should reach your account within ten working days. You do not need to do anything.",
+      "The hotel is a little more complicated. Your booking was at a reduced rate, which normally means that it cannot be refunded. However, I explained the circumstances to the manager, and she has offered to let you use your three nights at any time before the end of March. Would that suit you? If not, I will gladly keep trying, although I cannot promise a better result.",
+      "You also asked about the taxi you took home. The airline refuses to cover this unless it receives the original receipt. A photo is not enough, so please post the receipt to our office rather than emailing it.",
+      "Finally, I noticed that you added travel insurance to your booking. It may be worth checking whether it covers the meals you had to buy at the airport.",
+      "If anything is unclear, please ring me directly. I would rather answer ten questions than leave you worrying about one.",
+      "Kind regards, Simon Hale, Customer Care, Bright Path Travel"
+    ],
+    "words": [
+      {
+        "word": "at such short notice",
+        "meaning": "with so little warning",
+        "turkish": "bu kadar kısa süre kala"
+      },
+      {
+        "word": "entitled to",
+        "meaning": "having the right to",
+        "turkish": "hakkına sahip"
+      },
+      {
+        "word": "reduced rate",
+        "meaning": "a lower price than usual",
+        "turkish": "indirimli fiyat"
+      },
+      {
+        "word": "circumstances",
+        "meaning": "the facts of a situation",
+        "turkish": "koşullar, durum"
+      },
+      {
+        "word": "receipt",
+        "meaning": "a piece of paper that shows what you paid",
+        "turkish": "fiş, makbuz"
+      },
+      {
+        "word": "insurance",
+        "meaning": "an agreement that pays you if something goes wrong",
+        "turkish": "sigorta"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "What has the hotel agreed to do?",
+        "answer": "Let Ms Novak stay at another time",
+        "distractors": [
+          "Give all the money back within ten days",
+          "Offer her a cheaper room",
+          "Pay for her taxi"
+        ],
+        "evidence": "However, I explained the circumstances to the manager, and she has offered to let you use your three nights at any time before the end of March."
+      },
+      {
+        "type": "choice",
+        "question": "What does Ms Novak have to do to get the taxi money?",
+        "answer": "Send the paper receipt by post",
+        "distractors": [
+          "Email a photo of the receipt",
+          "Ring the taxi company",
+          "Call the airline herself"
+        ],
+        "evidence": "A photo is not enough, so please post the receipt to our office rather than emailing it."
+      },
+      {
+        "type": "true_false",
+        "question": "Ms Novak must fill in a form to get the ticket money.",
+        "answer": "false",
+        "evidence": "You do not need to do anything."
+      },
+      {
+        "type": "true_false",
+        "question": "Hotel bookings at a lower price usually cannot be refunded.",
+        "answer": "true",
+        "evidence": "Your booking was at a reduced rate, which normally means that it cannot be refunded."
+      },
+      {
+        "type": "true_false",
+        "question": "Ms Novak's flight was cancelled because of bad weather.",
+        "answer": "not_given",
+        "note": "The email says that the flight was cancelled at the last moment, but it gives no reason.",
+        "note_tr": "E-postada uçuşun son anda iptal edildiği yazıyor ama nedeni yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence shows that Simon is not sure he can do more about the hotel?",
+        "answer": "If not, I will gladly keep trying, although I cannot promise a better result.",
+        "distractors": [
+          "I have now spoken to the airline, and I can confirm the following.",
+          "A photo is not enough, so please post the receipt to our office rather than emailing it.",
+          "I would rather answer ten questions than leave you worrying about one."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b2_renting_leaflet",
+    "kind": "leaflet",
+    "title": "Renting your first home: know before you sign",
+    "paragraphs": [
+      "Finding a place you like is exciting, and landlords know it. Before you sign anything, take a deep breath and work through this short list.",
+      "Read the whole agreement, however dull it may be. If something was promised to you in conversation, such as a new mattress or a freshly painted wall, ask for it in writing. Spoken promises have a habit of being forgotten.",
+      "You will normally be asked for a deposit. In England the landlord must place it in an official protection scheme within thirty days and tell you which one. If this does not happen, you may be able to claim compensation, so make a note of the date.",
+      "On the day you move in, photograph every room, including the inside of the oven. It may seem excessive, but most arguments at the end of a tenancy are about marks that were there from the start. Send the pictures to the landlord the same day so that nobody can question when they were taken.",
+      "Once you are living there, the home is yours to enjoy in peace. Except in an emergency, landlords should give you at least twenty-four hours' notice before they visit. Report repairs as soon as you notice them: a small leak that is ignored can become an expensive one, and you could be held partly responsible.",
+      "Lastly, trust your instincts. If you are told that you have to pay today or lose the flat, walk away. Genuine landlords rarely mind if you sleep on it."
+    ],
+    "words": [
+      {
+        "word": "dull",
+        "meaning": "boring",
+        "turkish": "sıkıcı"
+      },
+      {
+        "word": "claim compensation",
+        "meaning": "to ask for money because someone broke a rule",
+        "turkish": "tazminat talep etmek"
+      },
+      {
+        "word": "excessive",
+        "meaning": "more than is necessary",
+        "turkish": "aşırı"
+      },
+      {
+        "word": "tenancy",
+        "meaning": "the time when you rent a home",
+        "turkish": "kiracılık süresi"
+      },
+      {
+        "word": "leak",
+        "meaning": "a place where water escapes",
+        "turkish": "sızıntı"
+      },
+      {
+        "word": "instincts",
+        "meaning": "feelings that tell you what is right without thinking",
+        "turkish": "içgüdüler"
+      },
+      {
+        "word": "sleep on it",
+        "meaning": "to wait until the next day before you decide",
+        "turkish": "kararı ertesi güne bırakmak"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "Why should tenants take photos on the first day?",
+        "answer": "To prove what the home looked like when they arrived",
+        "distractors": [
+          "To show the rooms to their friends",
+          "To help the landlord find new tenants for the flat later",
+          "To check that the oven works"
+        ],
+        "evidence": "It may seem excessive, but most arguments at the end of a tenancy are about marks that were there from the start."
+      },
+      {
+        "type": "choice",
+        "question": "What does the leaflet say about repairs?",
+        "answer": "Waiting too long could cost you money.",
+        "distractors": [
+          "Tenants must always do them themselves.",
+          "Landlords have thirty days to do them.",
+          "Small problems can be ignored."
+        ],
+        "evidence": "Report repairs as soon as you notice them: a small leak that is ignored can become an expensive one, and you could be held partly responsible."
+      },
+      {
+        "type": "true_false",
+        "question": "A promise that is not in writing may not be kept.",
+        "answer": "true",
+        "evidence": "Spoken promises have a habit of being forgotten."
+      },
+      {
+        "type": "true_false",
+        "question": "A landlord can usually visit without telling the tenant first.",
+        "answer": "false",
+        "evidence": "Except in an emergency, landlords should give you at least twenty-four hours' notice before they visit."
+      },
+      {
+        "type": "true_false",
+        "question": "Most landlords ask for a deposit of five weeks' rent.",
+        "answer": "not_given",
+        "note": "The leaflet says that a deposit is normal, but not how much it is.",
+        "note_tr": "Broşürde depozito istenmesinin normal olduğu yazıyor ama tutarı yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence warns you about people who try to hurry you?",
+        "answer": "If you are told that you have to pay today or lose the flat, walk away.",
+        "distractors": [
+          "Read the whole agreement, however dull it may be.",
+          "It may seem excessive, but most arguments at the end of a tenancy are about marks that were there from the start.",
+          "You will normally be asked for a deposit."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b2_tour_guides_wanted",
+    "kind": "advert",
+    "title": "Walking tour guides wanted: can you tell a story?",
+    "paragraphs": [
+      "Anyone can memorise dates. We are looking for people who can make a group of tired strangers forget that their feet hurt.",
+      "South Bank Stories runs small walking tours for visitors who have already seen the famous sights and want to know what lies behind them. Our guides write their own routes, so no two tours are alike. One of us talks about nothing but bridges; another has built an entire evening around the history of the sandwich.",
+      "You do not need a qualification in history, nor do you have to be a Londoner. In fact, some of our most popular guides moved here as adults, and they notice things that locals have long stopped seeing. What we do insist on is curiosity, a clear voice and the ability to stay cheerful when it pours.",
+      "New guides are trained for four weeks, during which they are paid the full hourly rate. You will follow experienced colleagues, test your material on our staff and receive honest feedback. Be warned that it can be very honest indeed.",
+      "The work is part-time and mostly at weekends, which makes it ideal for students, actors and parents. Between November and February there are far fewer tours, so please do not rely on this as your only income.",
+      "To apply, do not send us a CV. Instead, record a two-minute story about any street you know well and email it to us by 30 April. We listen to every single one, and we reply to everybody, even when the answer is no."
+    ],
+    "words": [
+      {
+        "word": "memorise",
+        "meaning": "to learn something so that you remember it exactly",
+        "turkish": "ezberlemek"
+      },
+      {
+        "word": "alike",
+        "meaning": "very similar",
+        "turkish": "birbirine benzer"
+      },
+      {
+        "word": "qualification",
+        "meaning": "an official result that shows what you have studied",
+        "turkish": "diploma, yeterlilik"
+      },
+      {
+        "word": "insist on",
+        "meaning": "to say that something is absolutely necessary",
+        "turkish": "şart koşmak"
+      },
+      {
+        "word": "curiosity",
+        "meaning": "a strong wish to know or learn",
+        "turkish": "merak"
+      },
+      {
+        "word": "rely on",
+        "meaning": "to need something and trust that it will be there",
+        "turkish": "güvenmek, bel bağlamak"
+      },
+      {
+        "word": "income",
+        "meaning": "the money you earn",
+        "turkish": "gelir"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "What advantage do guides from other places have?",
+        "answer": "They see things that local people miss.",
+        "distractors": [
+          "They can usually speak several languages.",
+          "They know more dates.",
+          "They work for less money."
+        ],
+        "evidence": "In fact, some of our most popular guides moved here as adults, and they notice things that locals have long stopped seeing."
+      },
+      {
+        "type": "choice",
+        "question": "How do you apply for the job?",
+        "answer": "By sending a recorded story",
+        "distractors": [
+          "By sending a CV",
+          "By joining a tour",
+          "By writing about a famous sight"
+        ],
+        "evidence": "Instead, record a two-minute story about any street you know well and email it to us by 30 April."
+      },
+      {
+        "type": "true_false",
+        "question": "Guides earn nothing while they are being trained.",
+        "answer": "false",
+        "evidence": "New guides are trained for four weeks, during which they are paid the full hourly rate."
+      },
+      {
+        "type": "true_false",
+        "question": "There is less work in winter.",
+        "answer": "true",
+        "evidence": "Between November and February there are far fewer tours, so please do not rely on this as your only income."
+      },
+      {
+        "type": "true_false",
+        "question": "Each tour lasts about two hours.",
+        "answer": "not_given",
+        "note": "The advert says a lot about the guides, but not how long a tour takes.",
+        "note_tr": "İlanda rehberler anlatılıyor ama bir turun ne kadar sürdüğü yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence suggests that new guides may hear harsh criticism?",
+        "answer": "Be warned that it can be very honest indeed.",
+        "distractors": [
+          "Anyone can memorise dates.",
+          "We listen to every single one, and we reply to everybody, even when the answer is no.",
+          "You do not need a qualification in history, nor do you have to be a Londoner."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b2_night_driver",
+    "kind": "article",
+    "title": "The city after midnight",
+    "paragraphs": [
+      "Denise Campbell has driven a night bus for sixteen years, and she can tell what time it is by looking at her passengers.",
+      "\"Until about one, it's people who've been out enjoying themselves,\" she says. \"They sing, they lose their shoes, they tell me I'm their best friend. Then there's a gap. And from three o'clock you get the people who keep London running.\"",
+      "She means the cleaners, bakers, porters and nurses who travel while the rest of the city sleeps. Many of them have taken the same bus for years, and a quiet kind of community has grown up on the upper deck. When one regular retired last spring, the others brought a cake and shared it somewhere between Peckham and Waterloo.",
+      "The job has its difficulties. Denise's friends have given up inviting her to dinner, and in winter she can go for days without seeing much daylight. She has been shouted at more often than she cares to remember. Still, she has turned down a day shift on two occasions. \"In the daytime you're just part of the traffic. At night, people actually say thank you.\"",
+      "What would she change if she could? She thinks for a moment. \"I'd like the people in charge to ride with me once, at four in the morning. They talk about night workers as if it were a choice. For most of my passengers, it's simply the job they could get.\"",
+      "Then she checks her mirror, closes the doors and pulls away, exactly on time."
+    ],
+    "words": [
+      {
+        "word": "gap",
+        "meaning": "a period when nothing happens",
+        "turkish": "boşluk, ara"
+      },
+      {
+        "word": "porters",
+        "meaning": "people whose job is to move things or patients, for example in a hospital",
+        "turkish": "hamallar, hasta taşıma görevlileri"
+      },
+      {
+        "word": "upper deck",
+        "meaning": "the top floor of a bus",
+        "turkish": "otobüsün üst katı"
+      },
+      {
+        "word": "turned down",
+        "meaning": "refused an offer",
+        "turkish": "geri çevirdi"
+      },
+      {
+        "word": "shift",
+        "meaning": "a fixed period of work",
+        "turkish": "vardiya"
+      },
+      {
+        "word": "occasions",
+        "meaning": "times when something happens",
+        "turkish": "kez, sefer"
+      },
+      {
+        "word": "pulls away",
+        "meaning": "starts to drive off",
+        "turkish": "hareket eder"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "How do the passengers change during the night?",
+        "answer": "People who were having fun are followed by workers.",
+        "distractors": [
+          "Workers are followed by tourists.",
+          "The bus gets much noisier and fuller after three o'clock.",
+          "Regular passengers get off at one."
+        ],
+        "evidence": "And from three o'clock you get the people who keep London running.\""
+      },
+      {
+        "type": "choice",
+        "question": "Why does Denise prefer working at night?",
+        "answer": "Her passengers are more grateful.",
+        "distractors": [
+          "There is less traffic.",
+          "She earns more money.",
+          "She can have dinner with friends."
+        ],
+        "evidence": "At night, people actually say thank you.\""
+      },
+      {
+        "type": "true_false",
+        "question": "Denise could have worked during the day.",
+        "answer": "true",
+        "evidence": "Still, she has turned down a day shift on two occasions."
+      },
+      {
+        "type": "true_false",
+        "question": "Denise believes that most night workers chose to work at night.",
+        "answer": "false",
+        "evidence": "For most of my passengers, it's simply the job they could get.\""
+      },
+      {
+        "type": "true_false",
+        "question": "Denise wants to retire in a few years.",
+        "answer": "not_given",
+        "note": "One of her passengers retired, but Denise says nothing about her own plans.",
+        "note_tr": "Yolculardan biri emekli olmuş ama Denise kendi planlarından söz etmiyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence gives an example of the community on the bus?",
+        "answer": "When one regular retired last spring, the others brought a cake and shared it somewhere between Peckham and Waterloo.",
+        "distractors": [
+          "She has been shouted at more often than she cares to remember.",
+          "Then there's a gap.",
+          "\"I'd like the people in charge to ride with me once, at four in the morning."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b2_library_hours",
+    "kind": "notice",
+    "title": "Linden Street Library: have your say",
+    "paragraphs": [
+      "The council has to reduce what it spends on libraries by eight per cent next year. We do not want to close Linden Street Library, nor do we wish to lose any staff. This means that the way we run the library will have to change, and we would like to hear from you before a decision is made.",
+      "Option A: the library would close all day on Mondays and Tuesdays, but would keep its present hours during the rest of the week, including Saturday.",
+      "Option B: the library would open every day except Sunday, but not until noon. Groups that currently meet in the morning, such as Baby Rhyme Time, would be offered a place in the afternoon.",
+      "Option C: the library would keep all its present hours, but on two evenings a week there would be no staff. Members over eighteen could let themselves in with their card and borrow books using a self-service machine. Security cameras would be in use, and the children's area would be locked.",
+      "None of these options is perfect, and we are not pretending otherwise. If you have a better idea, there is a space for it on the form.",
+      "You can complete the form at the desk or on our website until 15 February. There will also be a public meeting in the reading room on 2 February at 7 p.m., where councillors will answer questions. Places are limited, so please book.",
+      "The results will be published in March, and any changes will take effect from 1 June."
+    ],
+    "words": [
+      {
+        "word": "council",
+        "meaning": "the group of people chosen to run a town or area",
+        "turkish": "belediye, belediye meclisi"
+      },
+      {
+        "word": "reduce",
+        "meaning": "to make smaller",
+        "turkish": "azaltmak"
+      },
+      {
+        "word": "currently",
+        "meaning": "now, at this time",
+        "turkish": "şu anda"
+      },
+      {
+        "word": "borrow",
+        "meaning": "to take something and give it back later",
+        "turkish": "ödünç almak"
+      },
+      {
+        "word": "limited",
+        "meaning": "not more than a certain number",
+        "turkish": "sınırlı"
+      },
+      {
+        "word": "published",
+        "meaning": "made public so that everybody can read it",
+        "turkish": "yayımlanmak"
+      },
+      {
+        "word": "take effect",
+        "meaning": "to start to be used",
+        "turkish": "yürürlüğe girmek"
+      }
+    ],
+    "questions": [
+      {
+        "type": "choice",
+        "question": "Why does the library have to make changes?",
+        "answer": "The council has less money for libraries.",
+        "distractors": [
+          "Fewer people are using the library.",
+          "The building needs expensive repairs next year.",
+          "The staff have asked for shorter days."
+        ],
+        "evidence": "The council has to reduce what it spends on libraries by eight per cent next year."
+      },
+      {
+        "type": "choice",
+        "question": "Who would be most affected by Option B?",
+        "answer": "People who use the library in the morning",
+        "distractors": [
+          "People who come on Saturday afternoon",
+          "Members who come in the evening",
+          "Members who use the self-service machine"
+        ],
+        "evidence": "Option B: the library would open every day except Sunday, but not until noon."
+      },
+      {
+        "type": "true_false",
+        "question": "With Option C, a sixteen-year-old could use the library when there are no staff.",
+        "answer": "false",
+        "evidence": "Members over eighteen could let themselves in with their card and borrow books using a self-service machine."
+      },
+      {
+        "type": "true_false",
+        "question": "People can suggest a different solution.",
+        "answer": "true",
+        "evidence": "If you have a better idea, there is a space for it on the form."
+      },
+      {
+        "type": "true_false",
+        "question": "Most members prefer Option C.",
+        "answer": "not_given",
+        "note": "The notice asks people for their opinion. It does not say what they have answered so far.",
+        "note_tr": "Duyuru insanların fikrini soruyor. Şimdiye kadar ne cevap verdikleri yazmıyor."
+      },
+      {
+        "type": "find",
+        "question": "Which sentence tells you when the changes would begin?",
+        "answer": "The results will be published in March, and any changes will take effect from 1 June.",
+        "distractors": [
+          "You can complete the form at the desk or on our website until 15 February.",
+          "There will also be a public meeting in the reading room on 2 February at 7 p.m., where councillors will answer questions.",
+          "Places are limited, so please book."
+        ]
+      }
+    ]
+  }
+]
