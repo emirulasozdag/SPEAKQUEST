@@ -1,6 +1,6 @@
 # AI hata analizi: değerlendirme sonuçları
 
-**Issue:** #20, #126 · **Model:** `gemini-3.1-flash-lite` (ücretsiz katman) · **Tarih:** 22 Aralık 2026 ·
+**Issue:** #20, #126, #172 · **Model:** `gemini-3.1-flash-lite` (ücretsiz katman) · **Tarih:** 22 Aralık 2026 ·
 **Yöntem ve etiketleme kuralları:** [README.md](README.md)
 
 > **Etiket durumu:** cümleleri ve etiketleri bir ekip üyesi hazırladı, ikinci bir üye inceledi
@@ -69,9 +69,27 @@ Hata bulma ölçütleri üç sürümde de aynı.
 **Edatlarda precision %85 eşiğinin altında** (ana set 79%, kontrol seti 83%): model, edat olmayan
 cümlelere de edat puanı veriyor. Ara sürümde aynı edat kuralıyla %89 ve %100 ölçülmüştü; iki sürüm
 arasında yalnızca kelime kuralı değişti, yani farkın en az bir kısmı modelin turdan tura değişmesi
-olabilir. Prompt bir daha değiştirilmedi; ayrı bir iş olarak ele alınmalı.
+olabilir. Prompt bir daha değiştirilmedi; sorun kodda çözüldü (#172, aşağıda).
 
-**Kalan hatalar** (oyundaki prompt, iki set de; tam liste):
+### Edat puanı: kod kontrolü (#172)
+
+Mesajda edat olabilecek hiçbir kelime yoksa oyun edat puanını artık yazmıyor (`engines/prepositions.py`). Kayıtlı
+cevaplar (`current-v3`, `holdout-current-v3`) yeni kuralla yeniden puanlandı; yeni AI isteği yok, modelin cevapları
+aynı (`rescore` komutu, [README.md](README.md)).
+
+| Edatlar | Precision önce → sonra | Recall önce → sonra | Fazladan puan |
+|---|---|---|---|
+| Ana set | 79% → **100%** | 83% → 83% | 8 → 0 |
+| Kontrol seti | 83% → 83% | 50% → 50% | 1 → 1 |
+
+- Haklı hiçbir puan kaybolmadı; öteki dört kategori ve hata bulma ölçütleri değişmedi.
+- Kural bu ana setteki hatalara bakılarak yazıldı, bu yüzden %100 yeni cümleler için bir tahmin değildir.
+- Kontrol setinde kalan tek hata mastardaki *to* (*to decide*, *to do*). Kelime listesi bunu ayıramaz; orada eşik
+  (%85) hâlâ geçilmiyor.
+- Recall'a etkisi yoktur: kural puan ekleyemez, modelin atladığı edatlar atlanmış kalır.
+
+**Modelin hataları** (oyundaki prompt, iki set de; tam liste). "edat yok" yazan satırlar ve *Why Mia left the bag
+there?* artık puan kazandırmıyor (#172):
 
 | Cümle | Yanlış |
 |---|---|

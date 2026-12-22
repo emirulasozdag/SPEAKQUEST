@@ -27,6 +27,7 @@ from app.engines.learning import (
     skill_observations,
 )
 from app.engines.objectives import apply_objectives
+from app.engines.prepositions import has_preposition
 from app.engines.story import StoryActionOutcome, StoryProgress, story_reaction
 from app.engines.trust import trust_level
 from app.models.content import Npc, QuestTemplate
@@ -174,17 +175,23 @@ def summarize(messages: list[DialogueMessage], errors: list[LanguageError]) -> C
     )
 
 
-def learnable_analysis(analysis: DialogueAnalysis) -> DialogueAnalysis:
-    """What of the AI's analysis is evidence about the player's English (#125).
+def learnable_analysis(analysis: DialogueAnalysis, message: str) -> DialogueAnalysis:
+    """What of the AI's analysis of this message is evidence about the player's English (#125).
 
     A message the NPC did not understand has no known meaning, so any "correction" of it is the
     model's guess at what the player wanted to say. Neither its mistakes nor its correct uses
     are kept: they are not shown, stored or counted in any skill. The feedback stays: it tells the
     player why the message was not understood (#120).
+
+    A message without any preposition is no evidence of using them well, whatever the AI says (#172).
+    A mistake stays: the preposition can be what is missing ("I listen music").
     """
-    if analysis.communication_success:
-        return analysis
-    return analysis.model_copy(update={"detected_errors": [], "correctly_used": []})
+    if not analysis.communication_success:
+        return analysis.model_copy(update={"detected_errors": [], "correctly_used": []})
+    if SkillCategory.PREPOSITIONS in analysis.correctly_used and not has_preposition(message):
+        used = [category for category in analysis.correctly_used if category != SkillCategory.PREPOSITIONS]
+        return analysis.model_copy(update={"correctly_used": used})
+    return analysis
 
 
 def _mistakes(
@@ -252,7 +259,7 @@ def send_message(
             status="ai_unavailable", quest_id=quest.id, npc_reply=result.npc_reply, ai_reason=result.reason
         )
 
-    analysis = learnable_analysis(result.analysis)
+    analysis = learnable_analysis(result.analysis, text)
     lock_player(db, user_id)
     progress = _lock_active_progress(db, progress_id)
     if progress is None:

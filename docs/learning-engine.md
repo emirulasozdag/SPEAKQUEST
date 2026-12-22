@@ -18,6 +18,13 @@ Her oyuncu mesajı, dokunduğu her kategori için bir **fırsat** üretir (`skil
 Neyin doğru kullanım sayıldığı prompt'ta her kategori için yazılıdır (`CORRECT_USE_GUIDE`).
 `vocabulary_usage` geniştir: kelime hatası olmayan, anlaşılan her mesaj bu beceriye fırsat verir.
 
+**Edatsız mesaj edat puanı almaz** (#172). Yapay zekâ bazen içinde hiç edat olmayan bir cümleye de "edat doğru
+kullanıldı" der (*I arrive two days ago*). Mesajda edat olabilecek hiçbir kelime yoksa kod bu puanı yazmaz
+(`engines/prepositions.py`). Kural yalnızca puanı geri çevirir, hiç puan vermez; eksik edat (*listen music*) hata
+olarak kalır. Emin olunamayan yerde yapay zekânın cevabı geçerlidir: mastardaki *to* (*to eat*) ve *wake up*'taki
+*up* edattan ayırt edilmez. *a lot of* ve fiil olan *like* edat sayılmaz. #172 öncesinde yazılmış kayıtlar olduğu
+gibi kalır.
+
 Aynı mesajda aynı kategoride hem hata hem doğru kullanım varsa sonuç `incorrect` olur. Bir mesaj
 bir kategori için tek fırsattır.
 

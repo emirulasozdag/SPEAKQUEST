@@ -194,6 +194,16 @@ def test_a_message_is_answered_and_corrected_like_in_a_quest(client, headers, me
     assert body["player_message"]["id"] in recent_message_ids(db_session, user_id(db_session))
 
 
+def test_a_chat_message_without_a_preposition_earns_no_credit_for_them(client, headers, met_alex, db_session):  # noqa: F811
+    chat = start(client, headers).json()
+    use_ai(reply_json(detected_errors=[], correctly_used=["prepositions", "past_simple"]))
+
+    turn = say(client, headers, chat["id"], "I arrived two days ago.").json()
+
+    assert turn["correctly_used"] == ["past_simple"]
+    assert count(db_session, SkillObservation, SkillObservation.category == "prepositions") == 0
+
+
 def game_state(client, headers, db_session, me):  # noqa: F811
     """Everything a chat must leave alone: XP, trust, flags, chapter, ending, decisions, quests and
     their goals, badges and the streak."""

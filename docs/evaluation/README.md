@@ -125,7 +125,8 @@ Doğru kullanım metrikleri, `correctly_used` etiketlerine göre kategori başı
   haksız yükseliyor demektir.
 
 Puanlanan, modelin ham cevabı değil, **oyunun puana çevireceği** kısmıdır (`credited`): hata da bulunan
-kategori ve anlaşılmayan mesaj düşer (uygulamanın `well_used` kuralı). Ham cevap da `correctly_used`
+kategori, edatsız cümledeki edat puanı (#172) ve anlaşılmayan mesaj düşer (uygulamanın `learnable_analysis` ve
+`well_used` kuralları). Ham cevap da `correctly_used`
 olarak kaydedilir. `unclear` cümleler burada sayılır: böyle bir cümleye verilen puan haksızdır. Bu
 metriklerden önceki ölçüm dosyaları karşılaştırmada "–" görünür.
 
@@ -200,6 +201,13 @@ docker compose exec -T api python scripts/evaluate_analysis.py analyse --label h
 
 ```bash
 cd src/api && python scripts/evaluate_analysis.py compare ../../docs/evaluation/runs/before.json ../../docs/evaluation/runs/after.json
+```
+
+Puan kuralı kodda değiştiyse kayıtlı bir ölçüm yeni istek göndermeden bugünkü kuralla yeniden puanlanır. Modelin
+cevapları aynı kalır, yalnızca `credited` ve sayılar yeniden hesaplanır:
+
+```bash
+cd src/api && python scripts/evaluate_analysis.py rescore ../../docs/evaluation/runs/current-v3.json --dataset ../../docs/evaluation/sentences.json > /dev/null
 ```
 
 İki ölçüm arasında cümle seti değiştiyse oranlar doğrudan karşılaştırılamaz. `--dataset` (şimdiki set) ve
