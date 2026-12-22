@@ -119,6 +119,10 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
   - Kelime sıralamada iki sıra düğme vardır: `.sq-word-line` (cümle) ve `.sq-word-bank` (kelimeler). Kullanılan
     kelimenin sıradaki yeri boş kalır, öteki kelimeler sırasını korur. Odak sıradaki boş kelimeye, hepsi bitince
     **Check**'e geçer; her adım `role="status"` ile okunur.
+  - Eşleştirmede (#185) `.sq-match-lines` satırları, `.sq-word-bank` kalan eşleri taşır. Basılan eş, mavi
+    çerçeveli satıra (`aria-current`) gider ve sıradaki boş satır işaretlenir; bir satıra basmak onu işaretler,
+    eşi varsa geri verir. Sürükleme yoktur. Telefonda eşin yeri satırın altına iner. Sonuçta `.sq-pairs` her
+    çifti ✓ ya da ✗ ile, ekran okuyucuya "Right" ya da "Not right" diyerek gösterir.
   - Cevabın sonucu ve kelimelerin yeri, sayfada hep duran gizli `#practice-news` alanından okunur; odak da sonuca
     geçer. İstek sürerken bütün içerik `inert` olur, sonra odak yeni ekranın cevap alanına ya da başlığına gider.
   - `.sq-round-steps` turun sorularını ✓, ✗ ya da numarayla gösterir; durum gizli metinle de yazılır.

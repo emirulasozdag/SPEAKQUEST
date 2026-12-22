@@ -7,6 +7,7 @@ one of them stops the tests and the start, never a player's round.
 
 import hashlib
 import json
+import re
 from collections import Counter
 from collections.abc import Callable, Mapping
 from functools import cached_property
@@ -22,7 +23,10 @@ from app.engines.categories import SkillCategory
 from app.engines.exercises import (
     ANSWER_MAX_CHARS,
     GAP,
+    PAIR_MARK,
     ExerciseType,
+    MatchKind,
+    chosen_partners,
     fill_gap,
     has_wrong_order,
     is_readable,
@@ -36,10 +40,14 @@ from app.engines.review import find_mistake
 from app.models.player import EnglishLevel
 
 EXERCISES_DIR = CONTENT_DIR / "exercises"
-# Every skill has this many exercises at every level: three rounds without a repeat
-EXERCISES_PER_LEVEL = 30
+# Every skill has this many exercises at every level: more than three rounds without a repeat
+EXERCISES_PER_LEVEL = 35
 # Every type appears at least this often in a file, so no round is all of one kind for long
 MIN_PER_TYPE = 5
+# A matching exercise has this many pairs
+MIN_PAIRS, MAX_PAIRS = 4, 5
+# What a pair is written with: a keyboard's characters, letters with accents ("café"), quotes and dashes
+_PLAIN_TEXT = re.compile("[ -~£€À-ÖØ-öø-ÿ‘’“”–—…]+")
 # What an ending can stand for; used to find options that say the same, never to check an answer
 _ENDINGS = {
     "n't": (" not",),
@@ -294,8 +302,58 @@ class FixExercise(_ExerciseBase):
         return same_words(answer, [self.answer, *self.also, *self.sentences])
 
 
+class MatchPair(_ContentModel):
+    item: Words
+    partner: Words
+
+
+class MatchExercise(_ExerciseBase):
+    """Find the partner of every item (#185). The items are shown in the order of the file, the
+    partners mixed up. It is one exercise: right when every pair is right."""
+
+    type: Literal[ExerciseType.MATCH]
+    kind: MatchKind
+    pairs: list[MatchPair] = Field(min_length=MIN_PAIRS, max_length=MAX_PAIRS)
+
+    @model_validator(mode="after")
+    def check_pairs(self) -> "MatchExercise":
+        for column in (self.items, self.partners):
+            self._check_accepted(column)
+            # A copied text can hold characters that cannot be seen: two partners would look the same
+            if not all(_PLAIN_TEXT.fullmatch(text) for text in column):
+                raise ValueError(f"exercise {self.id!r}: a pair has a character that is not plain English text")
+            if any(PAIR_MARK.strip() in text for text in column):
+                raise ValueError(f"exercise {self.id!r}: a pair cannot have {PAIR_MARK.strip()!r} in it")
+        self._check_accepted([self.answer])
+        return self
+
+    @property
+    def items(self) -> list[str]:
+        return [pair.item for pair in self.pairs]
+
+    @property
+    def partners(self) -> list[str]:
+        return [pair.partner for pair in self.pairs]
+
+    @property
+    def answer(self) -> str:
+        """The partners in the order of the items, as the page sends them."""
+        return PAIR_MARK.join(self.partners)
+
+    @property
+    def solution(self) -> str:
+        return self.answer
+
+    @property
+    def sentences(self) -> list[str]:
+        return [f"{pair.item} {pair.partner}" for pair in self.pairs]
+
+    def accepts(self, answer: str) -> bool:
+        return chosen_partners(answer, self.partners) == self.partners
+
+
 Exercise = Annotated[
-    ChoiceExercise | GapExercise | OrderExercise | FixExercise,
+    ChoiceExercise | GapExercise | OrderExercise | FixExercise | MatchExercise,
     Field(discriminator="type"),
 ]
 _EXERCISE_LIST = TypeAdapter(list[Exercise])

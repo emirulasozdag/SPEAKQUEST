@@ -1,7 +1,7 @@
 // What the Practice page (#177) and its history (#186) both draw: the sentence of a question and
 // the correction of an answer.
 
-import { sentenceParts } from "./practice.js";
+import { pairsText, sentenceParts } from "./practice.js";
 
 export function textElement(tag, text, className = "") {
   const element = document.createElement(tag);
@@ -23,8 +23,30 @@ export function sentenceNodes(exercise) {
   return nodes;
 }
 
-/** "is → are": a wrong answer and the right one. */
-export function correction({ answer, right_answer: right }) {
+/** The pairs of a matching question after it was answered (#185): which are right, and what goes with the others. */
+export function pairList(result) {
+  const list = document.createElement("ul");
+  list.className = "sq-pairs list-unstyled mb-1";
+  for (const { item, partner, chosen, correct } of result.pairs) {
+    const row = document.createElement("li");
+    const mark = textElement("span", correct ? "✓" : "✗", correct ? "sq-outcome-right" : "sq-outcome-wrong");
+    mark.setAttribute("aria-hidden", "true");
+    row.append(mark, textElement("span", correct ? "Right: " : "Not right: ", "visually-hidden"), ` ${item} · `);
+    if (correct) row.append(partner);
+    else row.append(textElement("span", chosen ?? "no answer", "sq-wrong"), " → ", textElement("span", partner, "sq-right"));
+    list.append(row);
+  }
+  return list;
+}
+
+/** What was wrong with an answer and what is right: "is → are", or the pairs. */
+export function correction(result) {
+  const { answer, right_answer: right } = result;
+  if (result.pairs?.length) {
+    const box = document.createElement("div");
+    box.append(textElement("p", pairsText(result), "mb-1"), pairList(result));
+    return box;
+  }
   const change = textElement("p", "", "mb-1");
   change.append(textElement("span", answer, "sq-wrong"), " → ", textElement("span", right, "sq-right"));
   return change;

@@ -265,5 +265,75 @@
     "answer": "of doing",
     "explanation": "Capable is followed by of + -ing. Able is followed by to + verb.",
     "explanation_tr": "Capable'dan sonra of + -ing, able'dan sonra ise to + fiil gelir."
+  },
+  {
+    "id": "pr_b2_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The strike resulted", "partner": "in long delays." },
+      { "item": "Her illness stems", "partner": "from stress." },
+      { "item": "He was accused", "partner": "of lying." },
+      { "item": "The kitchen complies", "partner": "with the safety rules." },
+      { "item": "They objected", "partner": "to the noise." }
+    ],
+    "explanation": "Result in points to the effect, and stem from points to the cause. In object to, to is a preposition: object to paying.",
+    "explanation_tr": "Result in sonucu, stem from nedeni gösterir. Object to'daki to edattır, ardından fiil gelirse -ing alır: object to paying."
+  },
+  {
+    "id": "pr_b2_32",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "on behalf of", "partner": "as somebody's representative" },
+      { "item": "in spite of", "partner": "without being stopped by" },
+      { "item": "with regard to", "partner": "about" },
+      { "item": "by means of", "partner": "using" },
+      { "item": "in favour of", "partner": "supporting" }
+    ],
+    "explanation": "With regard to and by means of are formal. In conversation, about and with are more usual.",
+    "explanation_tr": "With regard to ve by means of resmîdir. Konuşurken about ve with daha olağandır. On behalf of \"adına\" demektir."
+  },
+  {
+    "id": "pr_b2_33",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "She's capable", "partner": "of much more." },
+      { "item": "He's prone", "partner": "to headaches." },
+      { "item": "The area is rich", "partner": "in wildlife." },
+      { "item": "The city is renowned", "partner": "for its theatres." },
+      { "item": "We're faced", "partner": "with a difficult choice." }
+    ],
+    "explanation": "Learn the pair: capable of, prone to, rich in, renowned for, faced with.",
+    "explanation_tr": "Edatıyla birlikte öğren: capable of, prone to, rich in, renowned for, faced with."
+  },
+  {
+    "id": "pr_b2_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "These prices are", "partner": "beyond our means." },
+      { "item": "Her name was", "partner": "on the tip of my tongue." },
+      { "item": "The escaped prisoner is still", "partner": "at large." },
+      { "item": "The new rules come", "partner": "into force in May." },
+      { "item": "The bridge is", "partner": "under construction." }
+    ],
+    "explanation": "If something is beyond our means, we cannot afford it. A prisoner at large has not been caught yet. A law or rule that comes into force starts to apply.",
+    "explanation_tr": "Beyond our means bütçemizi aşan, at large hâlâ yakalanmamış demektir. Bir yasa ya da kural uygulanmaya başlayınca come into force denir."
+  },
+  {
+    "id": "pr_b2_35",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "at risk", "partner": "in danger" },
+      { "item": "in progress", "partner": "happening now and not finished yet" },
+      { "item": "in private", "partner": "without other people listening" },
+      { "item": "out of reach", "partner": "too far away to touch" },
+      { "item": "in vain", "partner": "without success" }
+    ],
+    "explanation": "A child can be at risk, building work can be in progress, and you can speak to somebody in private. If you look for something in vain, you don't find it.",
+    "explanation_tr": "At risk tehlikede, in progress sürmekte, in private baş başa, out of reach erişilemeyecek yerde, in vain boşuna demektir."
   }
 ]

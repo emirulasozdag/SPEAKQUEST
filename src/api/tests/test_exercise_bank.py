@@ -1,9 +1,11 @@
 """The exercise files (#176): every exercise can be answered, and wrong content is refused."""
 
+import hashlib
 import json
 import re
 import shutil
 from difflib import SequenceMatcher
+from itertools import combinations
 
 import pytest
 from pydantic import ValidationError
@@ -14,6 +16,7 @@ from app.content.exercise_bank import (
     ChoiceExercise,
     FixExercise,
     GapExercise,
+    MatchExercise,
     OrderExercise,
     _long_forms,
     file_name,
@@ -22,7 +25,7 @@ from app.content.exercise_bank import (
 )
 from app.content.schema import load_placement
 from app.engines.categories import SkillCategory
-from app.engines.exercises import GAP, shown_words, words_of
+from app.engines.exercises import GAP, PAIR_MARK, MatchKind, shown_words, words_of
 from app.models.player import EnglishLevel
 from tests.repo_files import repo_file
 
@@ -31,7 +34,7 @@ EXERCISES = list(BANK.by_key.values())
 TEXTS = {"explanation": "It is one thing, so use is.", "explanation_tr": "Tek bir şeydir, bu yüzden is kullanılır."}
 # Signs of Turkish: its own letters, or a word that is no English word
 TURKISH_LETTERS = set("çğışöüÇĞİŞÖÜ")
-TURKISH_WORDS = {"ile", "olur", "gelir", "demektir", "tekildir", "sonra", "ise", "da"}
+TURKISH_WORDS = {"ile", "olur", "gelir", "demektir", "tekildir", "sonra", "ise", "da", "bu"}
 FIRST_FILE = file_name(SkillCategory.PRESENT_SIMPLE, EnglishLevel.A1)
 
 
@@ -58,6 +61,12 @@ def test_every_exercise_accepts_its_answers_and_refuses_the_wrong_ones(exercise)
         assert exercise.accepts(exercise.solution)
     elif isinstance(exercise, GapExercise):
         assert exercise.accepts(exercise.solution)
+    elif isinstance(exercise, MatchExercise):
+        # Two partners the other way round are already a wrong answer, wherever they are
+        for first, second in combinations(range(len(exercise.pairs)), 2):
+            swapped = list(exercise.partners)
+            swapped[first], swapped[second] = swapped[second], swapped[first]
+            assert not exercise.accepts(PAIR_MARK.join(swapped))
     else:
         words, end = exercise.words
         assert end in ("?", ".", "!")
@@ -193,6 +202,43 @@ def test_the_ids_name_the_file():
         assert [exercise.id for exercise in exercises] == expected
 
 
+# The questions there were before the matching ones (#185): their keys, put together. Rounds and
+# answers of the players are stored with these keys, so this only changes when a question does
+FIRST_600 = "97356e4cce7b879d"
+
+
+def test_the_matching_exercises_leave_the_stored_answers_alone():
+    keys = [exercise.key for exercise in EXERCISES if not isinstance(exercise, MatchExercise)]
+    assert len(keys) == 600
+    assert hashlib.sha256("\n".join(sorted(keys)).encode()).hexdigest()[:16] == FIRST_600
+
+
+def test_every_skill_and_level_has_five_matching_exercises_at_the_end():
+    for exercises in BANK.sets.values():
+        assert [isinstance(exercise, MatchExercise) for exercise in exercises] == [False] * 30 + [True] * 5
+
+
+def test_the_words_of_a_kind_of_pair_are_written_alike():
+    """A reply that ends with a full stop next to one without it would stand out."""
+    for exercise in EXERCISES:
+        if not isinstance(exercise, MatchExercise):
+            continue
+        if exercise.kind == MatchKind.HALVES:
+            # The first half is no sentence yet; the second one ends it
+            assert all(text[-1] in ".?!" for text in exercise.partners), exercise.id
+            assert not any(text[-1] in ".?!" for text in exercise.items), exercise.id
+        elif exercise.kind == MatchKind.REPLY:
+            assert all(text[-1] in ".?!" for text in (*exercise.items, *exercise.partners)), exercise.id
+        else:
+            assert len({text[-1] in ".?!" for text in exercise.partners}) == 1, exercise.id
+
+
+def test_the_pairs_of_one_exercise_do_not_come_back_in_another():
+    """Somebody who has read the result of one would only have to remember it."""
+    pairs = [" ".join(words_of(text)) for exercise in EXERCISES if isinstance(exercise, MatchExercise) for text in exercise.sentences]
+    assert len(set(pairs)) == len(pairs) > 400
+
+
 def too_close(sentence: str, others: list[str]) -> list[str]:
     return [other for other in others if SequenceMatcher(None, long_form(sentence), long_form(other)).ratio() > 0.85]
 
@@ -237,8 +283,55 @@ def fix(**changes):
     return FixExercise(**(values | TEXTS | changes))
 
 
+PAIRS = [("near", "not far"), ("under", "below"), ("behind", "at the back of"), ("on", "touching the top of")]
+
+
+# Zero width space, soft hyphen, grapheme joiner, variation selector, Hangul filler, blank Braille
+UNSEEN = "\u200b\u00ad\u034f\ufe0f\u3164\u2800"
+
+
+def match(pairs=PAIRS, **changes):
+    values = {"id": "x", "type": "match", "kind": "meaning", "pairs": [{"item": a, "partner": b} for a, b in pairs]}
+    return MatchExercise(**(values | TEXTS | changes))
+
+
+def test_a_pair_can_have_accents_and_typed_quotes():
+    pairs = [("café", "it’s a place for a coffee – and a cake"), ("£5", "five pounds…"), *PAIRS[:2]]
+    assert match(pairs).partners[0] == pairs[0][1]
+
+
 def test_the_examples_themselves_are_right():
-    assert choice() and gap() and order() and fix()
+    assert choice() and gap() and order() and fix() and match()
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"pairs": PAIRS[:3]}, "at least 4"),
+        ({"pairs": [*PAIRS, ("in", "inside"), ("up", "to the top")]}, "at most 5"),
+        ({"pairs": [*PAIRS, ("in", " ")]}, "at least 1 character"),
+        ({"pairs": [*PAIRS, ("...", "inside")]}, "empty"),
+        ({"pairs": [*PAIRS, ("in", "?!")]}, "empty"),
+        ({"pairs": [*PAIRS, ("in", "Not far.")]}, "duplicate"),
+        ({"pairs": [*PAIRS, ("Near", "inside")]}, "duplicate"),
+        ({"pairs": [*PAIRS, ("in", "inside / within")]}, "cannot have"),
+        ({"pairs": [("near", "n" * 60), ("under", "u" * 60), ("behind", "b" * 60), ("on", "o" * 60)]}, "too long"),
+        ({"kind": "colour"}, "kind"),
+        # Copied from a page: it looks the same as "not far", or like nothing at all
+        *(({"pairs": [*PAIRS, ("in", f"not far{mark}")]}, "not plain") for mark in UNSEEN),
+        *(({"pairs": [*PAIRS, (f"ne{mark}ar", "inside")]}, "not plain") for mark in UNSEEN),
+        *(({"pairs": [*PAIRS, ("in", mark)]}, "not plain|empty") for mark in UNSEEN),
+    ],
+)
+def test_a_wrong_matching_exercise_is_refused(changes, message):
+    with pytest.raises(ValidationError, match=message):
+        match(**changes)
+
+
+def test_a_changed_pair_is_a_new_exercise():
+    changed = match([("near", "close to"), *PAIRS[1:]])
+    assert len({match().key, changed.key, match(PAIRS[::-1]).key, match(kind="reply").key}) == 4
+    assert match(explanation="Near and under say where something is.").key == match().key
 
 
 @pytest.mark.parametrize(
@@ -391,7 +484,7 @@ def test_a_skill_needs_a_file_for_every_level(folder):
 
 def test_a_file_needs_exactly_its_number_of_exercises(folder):
     rewrite(folder, lambda exercises: exercises.pop())
-    with pytest.raises(ValueError, match="has 29 exercises"):
+    with pytest.raises(ValueError, match="has 34 exercises"):
         load_exercises(folder)
 
 

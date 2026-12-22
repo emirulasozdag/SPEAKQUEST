@@ -12,12 +12,17 @@ import {
   isOptions,
   isRound,
   levelText,
+  matchAnswer,
+  matchedFrom,
+  matchedText,
   missingText,
   mistakesOf,
   nextExercise,
   nextFreeWord,
+  nextOpenLine,
   oldRoundDrafts,
   orderAnswer,
+  pairsText,
   placesFrom,
   practiceUrl,
   resultNews,
@@ -171,6 +176,67 @@ test("an answer that is not there yet is not sent", () => {
   assert.equal(missingText(order, [0, 1, 2]), null);
 });
 
+// ---------- Matching (#185) ----------
+
+const MATCH = {
+  type: "match",
+  kind: "meaning",
+  sentence: null,
+  items: ["near", "under", "behind", "on"],
+  partners: ["below", "touching the top of", "not far", "at the back of"],
+};
+const MATCHED = {
+  ...wrong,
+  pairs: [
+    { item: "near", partner: "not far", chosen: "not far", correct: true },
+    { item: "under", partner: "below", chosen: null, correct: false },
+    { item: "behind", partner: "at the back of", chosen: "at the back of", correct: true },
+    { item: "on", partner: "touching the top of", chosen: "touching the top of", correct: true },
+  ],
+};
+
+test("a matching question says what its pairs are", () => {
+  const texts = ["meaning", "reply", "halves"].map((kind) => instruction({ ...MATCH, kind }));
+  assert.match(texts[0], /with its meaning/);
+  assert.match(texts[1], /right reply/);
+  assert.match(texts[2], /two halves/);
+});
+
+test("the answer has the partners in the order of the lines", () => {
+  assert.equal(matchAnswer(MATCH.partners, [2, 0, 3, 1]), "not far / below / at the back of / touching the top of");
+});
+
+test("the next line is the next one without a partner, then the first one", () => {
+  assert.equal(nextOpenLine([null, null, null]), 0);
+  assert.equal(nextOpenLine([null, 2, null], 1), 2);
+  assert.equal(nextOpenLine([null, 2, 0], 1), 0);
+  assert.equal(nextOpenLine([1, 2, 0], 1), null);
+});
+
+test("a matching question is sent when every line has a partner", () => {
+  assert.equal(missingText(MATCH, [null, null]), "Match every line: 2 are left.");
+  assert.equal(missingText(MATCH, [0, null]), "Match every line: 1 is left.");
+  // 0 is a partner, too
+  assert.equal(missingText(MATCH, [1, 0]), null);
+});
+
+test("the pairs in a draft come back only when they fit the question", () => {
+  for (const matched of [[null, 0, 3, null], [2, 0, 3, 1], [null, null, null, 0]]) {
+    assert.deepEqual(matchedFrom(matchedText(matched), 4), matched);
+  }
+  // Nothing chosen is nothing to keep
+  assert.equal(matchedText([null, null]), "");
+  for (const text of ["", "0 1", "0 0 1 2", "4 - - -", "0 1 2 3 -", "a - - -", "0  1 2", "-1 - - -", "0 1 2 3.5"]) {
+    assert.deepEqual(matchedFrom(text, 4), [null, null, null, null], text);
+  }
+});
+
+test("a wrong match says how many pairs are right", () => {
+  assert.equal(pairsText(MATCHED), "3 of 4 pairs are right.");
+  assert.equal(resultNews(MATCHED), "Not quite. 3 of 4 pairs are right.");
+  assert.deepEqual(sentenceNotes({ ...MATCH, result: MATCHED }), []);
+});
+
 // ---------- Words in order ----------
 
 test("a word that is there twice is used twice", () => {
@@ -257,6 +323,8 @@ test("a round is taken as the server sends it", () => {
     { ...exercises[1], type: "order", sentence: null, words: ["Mia", "is"], result: { ...right, player_sentence: sentence } },
     { ...exercises[1], type: "order", sentence: null, words: ["Mia", "is"], result: wrong },
     { ...exercises[1], type: "fix", sentence, mistake: "is", mark_start: 4, mark_end: 6 },
+    { ...exercises[1], ...MATCH },
+    { ...exercises[1], ...MATCH, result: MATCHED },
   ];
   assert.ok(isRound(open()));
   assert.ok(isRound(open(), 7));
@@ -279,7 +347,15 @@ test("half an answer of the server is not taken for a round", () => {
     "an open round without questions": { ...round, exercises: [] },
     "an open round with every answer": { ...roundOf(right, right), status: "active" },
     "an empty exercise": { ...round, exercises: [null, round.exercises[1]] },
-    "an unknown kind": first({ type: "match" }),
+    "an unknown kind": first({ type: "crossword" }),
+    "pairs of an unknown kind": first({ ...MATCH, kind: "toString" }),
+    "a line without a partner": first({ ...MATCH, partners: MATCH.partners.slice(1), result: null }),
+    "three pairs": first({ ...MATCH, items: MATCH.items.slice(1), partners: MATCH.partners.slice(1), result: null }),
+    "six pairs": first({ ...MATCH, items: [...MATCH.items, "to", "up"], partners: [...MATCH.partners, "x", "y"], result: null }),
+    "a match with one pair only": first({ ...MATCH, result: { ...MATCHED, pairs: MATCHED.pairs.slice(0, 1) } }),
+    "the pairs in another order": first({ ...MATCH, result: { ...MATCHED, pairs: MATCHED.pairs.toReversed() } }),
+    "a match without its pairs": first({ ...MATCH, result: right }),
+    "a pair without its partner": first({ ...MATCH, result: { ...MATCHED, pairs: [{ item: "near", chosen: null, correct: false }, ...MATCHED.pairs.slice(1)] } }),
     "a choice without options": first({ options: [] }),
     "an order without words": first({ type: "order" }),
     "a mistake without its place": first({ type: "fix", mistake: "is" }),

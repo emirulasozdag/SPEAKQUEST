@@ -264,5 +264,75 @@
     "answer": "frustrating",
     "explanation": "The delay is frustrating, and the people who have to wait are frustrated.",
     "explanation_tr": "Can sıkan gecikmenin kendisi frustrating, beklemekten canı sıkılan yolcular ise frustrated olur."
+  },
+  {
+    "id": "vu_b1_31",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "salary", "partner": "the fixed amount you are regularly paid for a job" },
+      { "item": "deadline", "partner": "the latest time to finish something" },
+      { "item": "colleague", "partner": "somebody you work with" },
+      { "item": "overtime", "partner": "extra hours at work" },
+      { "item": "CV", "partner": "a list of your education, skills and past jobs" }
+    ],
+    "explanation": "A CV tells an employer about your education, skills and past jobs. You meet a deadline when you finish in time, and work overtime when you work longer than your normal hours.",
+    "explanation_tr": "CV'de eğitimin, becerilerin ve iş deneyimin yer alır. Meet a deadline bir işi vaktinde bitirmek, work overtime fazla mesai yapmak demektir. Colleague iş arkadaşıdır."
+  },
+  {
+    "id": "vu_b1_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "She made", "partner": "a terrible mistake." },
+      { "item": "They reached", "partner": "an agreement at last." },
+      { "item": "He caught", "partner": "a bad cold last winter." },
+      { "item": "We paid", "partner": "attention to every word." },
+      { "item": "I kept", "partner": "my promise." }
+    ],
+    "explanation": "Learn the verb with its noun: make a mistake, reach an agreement, catch a cold, pay attention, keep a promise.",
+    "explanation_tr": "Fiili ismiyle birlikte öğren: make a mistake, reach an agreement, catch a cold, pay attention, keep a promise."
+  },
+  {
+    "id": "vu_b1_33",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "reliable", "partner": "able to be trusted" },
+      { "item": "generous", "partner": "happy to give and share" },
+      { "item": "stubborn", "partner": "not willing to change your mind" },
+      { "item": "sensible", "partner": "able to make good decisions" },
+      { "item": "sensitive", "partner": "easily upset by what people say" }
+    ],
+    "explanation": "Sensible and sensitive look alike: a sensible person makes good decisions, and a sensitive person is easily hurt by what others say.",
+    "explanation_tr": "Sensible ile sensitive benzer görünür: sensible sağduyulu, sensitive ise burada başkalarının sözünden kolay incinen demektir."
+  },
+  {
+    "id": "vu_b1_34",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "I've got a terrible cold.", "partner": "Get well soon!" },
+      { "item": "I passed my driving test!", "partner": "Congratulations!" },
+      { "item": "My exam starts in an hour.", "partner": "Good luck!" },
+      { "item": "I'm off to Spain tomorrow!", "partner": "Have a great trip!" },
+      { "item": "My grandmother died last week.", "partner": "I'm so sorry for your loss." }
+    ],
+    "explanation": "Say congratulations after a success and good luck before a test. Get well soon is for somebody who is ill.",
+    "explanation_tr": "Başarıdan sonra congratulations, sınavdan önce good luck, hastaya get well soon denir. Son söz başsağlığı içindir."
+  },
+  {
+    "id": "vu_b1_35",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "borrow", "partner": "take something and promise to give it back" },
+      { "item": "lend", "partner": "let somebody have something for a time" },
+      { "item": "earn", "partner": "get money for your work" },
+      { "item": "owe", "partner": "still have to pay somebody" },
+      { "item": "save", "partner": "keep money for later" }
+    ],
+    "explanation": "If I lend you £10, you borrow £10 from me, and you owe me £10 until you pay it back. You can also borrow a book or a bike.",
+    "explanation_tr": "Lend ödünç vermek, borrow ödünç almak, owe borcu olmak demektir. Sana 10 sterlin ödünç verirsem, geri ödeyene kadar bana 10 sterlin borçlu olursun. Kitap ya da bisiklet de ödünç alınabilir."
   }
 ]

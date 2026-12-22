@@ -11,7 +11,9 @@ import re
 import pytest
 from playwright.sync_api import Locator, Page, Route, expect
 
-from app.content.exercise_bank import load_exercises
+from app.content.exercise_bank import ExerciseBank, MatchExercise, MatchPair, load_exercises
+from app.engines.exercises import PAIR_MARK
+from app.services import exercises as exercise_service
 from tests.browser.conftest import Console
 from tests.browser.game import FIRST_MESSAGE, FIRST_REPLY, PASSWORD, GameApi, log_in
 from tests.browser.test_page_return import FROM_MEMORY, is_old, mark
@@ -19,8 +21,9 @@ from tests.browser.test_player_pages import EMAIL, logged_in
 
 pytestmark = pytest.mark.browser
 
-BY_ID = {exercise.id: exercise for exercise in load_exercises().by_key.values()}
-KINDS = ("choice", "gap", "order", "fix")
+BANK = load_exercises()
+BY_ID = {exercise.id: exercise for exercise in BANK.by_key.values()}
+KINDS = ("choice", "gap", "order", "fix", "match")
 PHONE = {"width": 360, "height": 740}
 ANSWERS = "**/api/exercises/rounds/*/answers"
 FINISH = "**/api/exercises/rounds/*/finish"
@@ -34,7 +37,7 @@ def open_round(game_api, level: str = "A2") -> dict:
 
 
 def round_with(game_api, *kinds: str) -> dict:
-    """A round with every one of these kinds. The server picks ten of thirty, so it can need a few."""
+    """A round with every one of these kinds. The server picks ten of them, so it can need a few."""
     for _ in range(30):
         data = open_round(game_api)
         if set(kinds) <= {exercise["type"] for exercise in data["exercises"]}:
@@ -57,6 +60,22 @@ def leave_only(game_api, data: dict, kind: str) -> dict:
     return left
 
 
+def round_of(game_api, monkeypatch, exercises: list) -> dict:
+    """A round of exactly these exercises."""
+    keys = [exercise.key for exercise in exercises]
+    with monkeypatch.context() as patch:
+        patch.setattr(exercise_service, "pick_round", lambda *args: keys)
+        return open_round(game_api)
+
+
+def matches(level: str = "A2") -> list[MatchExercise]:
+    return [exercise for exercise in BANK.sets["present_simple", level] if isinstance(exercise, MatchExercise)]
+
+
+def no_wider_than_the_screen(page: Page) -> bool:
+    return page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+
+
 def open_practice(page: Page) -> None:
     logged_in(page)
     page.goto("/pages/practice.html")
@@ -77,6 +96,9 @@ def answer_anything(page: Page, exercise: dict) -> None:
     elif exercise["type"] == "order":
         for place in range(len(exercise["words"])):
             page.locator(f"#order-words button[data-place='{place}']").click()
+    elif exercise["type"] == "match":
+        for place in range(len(exercise["partners"])):
+            page.locator(f"#match-partners button[data-place='{place}']").click()
     else:
         page.locator("#answer-text").fill("something")
     page.get_by_role("button", name="Check").click()
@@ -151,7 +173,7 @@ def test_the_menu_opens_the_page_with_the_suggestion_chosen(page: Page, console,
     expect(page.get_by_role("radio", name=re.compile(r"^B1 Your level"))).to_be_checked()
     expect(skills.locator("input:enabled")).to_have_count(5)
 
-    page.get_by_role("radio", name=re.compile("^A1 30 questions, all new$")).check()
+    page.get_by_role("radio", name=re.compile("^A1 35 questions, all new$")).check()
     page.get_by_role("button", name="Start the round").click()
 
     expect(page.get_by_role("heading", name="Question 1 of 10")).to_be_visible()
@@ -228,7 +250,7 @@ def test_without_a_character_the_page_leads_to_the_character_form(page: Page, co
     assert console.errors == []
 
 
-# --- the four kinds of question, with the keyboard alone ----------------------------------------
+# --- the kinds of question, with the keyboard alone ----------------------------------------
 
 
 @pytest.mark.parametrize("kind", KINDS)
@@ -259,6 +281,22 @@ def test_each_kind_of_question_is_answered_with_the_keyboard(page: Page, console
             expect(page.locator("#order-sentence button")).to_have_count(number)
         # Every word is used: the keyboard is already on Check
         expect(page.get_by_role("button", name="Check")).to_be_focused()
+    elif kind == "match":
+        places = [exercise["partners"].index(partner) for partner in right.partners]
+        lines = page.locator("#match-lines button")
+        partner = page.locator("#match-partners button")
+        # A partner on the wrong line is taken back, and the line waits for another one
+        tab_to(page, partner.nth(places[1]))
+        page.keyboard.press("Space")
+        tab_to(page, lines.first)
+        page.keyboard.press("Enter")
+        expect(lines.first).to_have_text("Choose below")
+        expect(partner.nth(places[1])).to_be_focused()
+        for number, place in enumerate(places):
+            tab_to(page, partner.nth(place))
+            page.keyboard.press("Enter")
+            expect(lines.nth(number)).to_have_text(right.partners[number])
+        expect(page.get_by_role("button", name="Check")).to_be_focused()
     else:
         name = "Your answer" if kind == "gap" else f"Write “{right.mistake}” correctly"
         tab_to(page, page.get_by_label(name))
@@ -270,8 +308,12 @@ def test_each_kind_of_question_is_answered_with_the_keyboard(page: Page, console
     # A screen reader hears it, and goes on from there
     expect(page.get_by_role("status").filter(has_text=re.compile("^Right!$"))).to_have_count(1)
     expect(result).to_be_focused()
-    note = "Your sentence" if kind == "order" else "The whole sentence"
-    expect(result.get_by_text(f"{note}: {right.solution}")).to_be_visible()
+    if kind == "match":
+        pairs = [f"✓Right: {pair.item} · {pair.partner}" for pair in right.pairs]
+        expect(result.locator(".sq-pairs li")).to_have_text(pairs)
+    else:
+        note = "Your sentence" if kind == "order" else "The whole sentence"
+        expect(result.get_by_text(f"{note}: {right.solution}")).to_be_visible()
     expect(result.get_by_text(right.explanation_tr)).to_be_visible()
     expect(result.get_by_role("button", name="See the rule: Present Simple")).to_be_visible()
     tab_to(page, page.get_by_role("button", name="See the result"))
@@ -310,6 +352,60 @@ def test_words_are_put_in_and_taken_out_by_touch(browser, live_server, game_api)
     context.close()
 
 
+def test_pairs_are_made_and_changed_by_touch(browser, live_server, game_api):
+    game_api.register_with_character()
+    exercise = leave_only(game_api, round_with(game_api, "match"), "match")
+    right = BY_ID[exercise["id"]]
+    places = [exercise["partners"].index(partner) for partner in right.partners]
+    context = browser.new_context(base_url=live_server, viewport=PHONE, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    console = Console()
+    console.watch(page)
+    open_practice(page)
+    lines, partners = page.locator("#match-lines button"), page.locator("#match-partners button")
+    news, count = page.locator("#practice-news"), len(places)
+
+    # The first line is marked; a tap on another one marks that
+    expect(lines.first).to_have_attribute("aria-current", "true")
+    lines.nth(1).tap()
+    expect(news).to_have_text(f"Choose the partner of: {right.items[1]}")
+    expect(lines.nth(1)).to_have_attribute("aria-current", "true")
+    expect(page.locator("#match-lines [aria-current]")).to_have_count(1)
+    partners.nth(places[1]).tap()
+    expect(news).to_have_text(f"{right.items[1]} – {right.partners[1]}. Next: {right.items[2]}")
+    expect(partners.nth(places[1])).to_be_disabled()
+    page.get_by_role("button", name="Check").tap()
+    expect_error(page, f"Match every line: {count - 1} are left.")
+
+    # After a reload the pair is still there
+    page.reload()
+    expect(lines.nth(1)).to_have_text(right.partners[1])
+    expect(lines.nth(1)).to_have_accessible_name(f"{right.items[1]} – {right.partners[1]}. Take it out")
+    # The first and the third change places
+    lines.first.tap()
+    partners.nth(places[2]).tap()
+    for number in range(3, count):
+        lines.nth(number).tap()
+        partners.nth(places[number]).tap()
+    lines.nth(2).tap()
+    partners.nth(places[0]).tap()
+    expect(news).to_have_text(f"{right.items[2]} – {right.partners[0]}. Every line has a partner.")
+    page.get_by_role("button", name="Check").tap()
+
+    result = page.locator("#answer-result")
+    expect(result.get_by_text("✗ Not quite.")).to_be_visible()
+    expect(result.get_by_text(f"{count - 2} of {count} pairs are right.")).to_be_visible()
+    expect(news).to_have_text(f"Not quite. {count - 2} of {count} pairs are right.")
+    rows = result.locator(".sq-pairs li")
+    expect(rows.nth(0)).to_have_text(f"✗Not right: {right.items[0]} · {right.partners[2]} → {right.partners[0]}")
+    expect(rows.nth(1)).to_have_text(f"✓Right: {right.items[1]} · {right.partners[1]}")
+    page.get_by_role("button", name="See the result").tap()
+    expect(page.locator("#summary-mistakes .sq-pairs li")).to_have_count(count)
+    assert kept_answers(page) == []
+    assert console.errors == []
+    context.close()
+
+
 @pytest.mark.parametrize("kind", KINDS)
 def test_a_phone_shows_the_whole_question_without_scrolling_sideways(page: Page, console, game_api, kind):
     page.set_viewport_size(PHONE)
@@ -340,6 +436,42 @@ def test_a_long_answer_without_spaces_stays_on_a_phone(page: Page, console, game
     page.get_by_role("button", name="See the result").click()
     expect(page.locator("#summary-mistakes .sq-wrong")).to_have_text("a" * 200)
     assert page.evaluate(fits)
+    assert console.errors == []
+
+
+def test_long_pairs_without_spaces_stay_on_a_phone(page: Page, console, game_api, monkeypatch):
+    """The longest texts a file can have, in every place that shows them."""
+    first, *_ = matches()
+    long = [
+        MatchPair(item=f"{line}".ljust(60, "w"), partner=f"{line}".ljust(size, "m"))
+        for line, size in enumerate((60, 60, 40, 28), start=1)
+    ]
+    changed = first.model_copy(update={"pairs": long})
+    bank = ExerciseBank({key: (changed,) if first in exercises else exercises for key, exercises in BANK.sets.items()})
+    monkeypatch.setattr(exercise_service, "exercise_bank", lambda: bank)
+    page.set_viewport_size(PHONE)
+    game_api.register_with_character()
+    data = open_round(game_api)
+    open_practice(page)
+    partners, lines = page.locator("#match-partners button"), page.locator("#match-lines button")
+
+    expect(partners).to_have_count(4)
+    assert no_wider_than_the_screen(page)
+    # The first two are changed over, so the result has a wrong, a right and a chosen text
+    [exercise] = data["exercises"]
+    for line in (1, 0, 2, 3):
+        page.locator(f"#match-partners button[data-place='{exercise['partners'].index(long[line].partner)}']").click()
+    expect(lines).to_have_text([long[line].partner for line in (1, 0, 2, 3)])
+    assert no_wider_than_the_screen(page)
+    page.get_by_role("button", name="Check").click()
+    expect(page.locator("#answer-result .sq-pairs li")).to_have_count(4)
+    assert no_wider_than_the_screen(page)
+    page.get_by_role("button", name="See the result").click()
+    expect(page.locator("#summary-mistakes .sq-pairs li")).to_have_count(4)
+    assert no_wider_than_the_screen(page)
+    page.get_by_role("link", name="See every question of this round").click()
+    expect(page.locator("#round-questions .sq-pairs li")).to_have_count(4)
+    assert no_wider_than_the_screen(page)
     assert console.errors == []
 
 
@@ -384,7 +516,7 @@ def test_a_wrong_answer_shows_the_right_one_and_comes_back_in_the_summary(page: 
     page.reload()
     expect(page.get_by_text("9 of 10 right")).to_be_visible()
     page.get_by_role("button", name="Choose another skill or level").click()
-    expect(page.get_by_role("radio", name=re.compile(r"^A2 Your level ?10 of 30 tried · 9 right last time$"))).to_be_checked()
+    expect(page.get_by_role("radio", name=re.compile(r"^A2 Your level ?10 of 35 tried · 9 right last time$"))).to_be_checked()
     assert console.errors == []
 
 
@@ -527,6 +659,84 @@ def test_an_answer_the_server_has_but_could_not_say_so_is_sent_again(page: Page,
     expect(page.get_by_text("You had already answered this question")).to_be_hidden()
     assert kept_answers(page) == []
     assert [error for error in console.errors if not error.startswith("Server error 502")] == []
+
+
+def first_pair_only(saved) -> str:
+    data = saved.json()
+    for exercise in data["exercises"]:
+        exercise["result"]["pairs"] = exercise["result"]["pairs"][:1]
+    return json.dumps(data)
+
+
+# The connection breaks before the server has the answer, after it, or in the middle of the reply
+PAIRS_LOST = {
+    "before": lambda route: route.abort(),
+    "after": lambda route: route.fetch() and route.abort(),
+    "half": lambda route: route.fulfill(content_type="application/json", body=first_pair_only(route.fetch())),
+}
+
+
+@pytest.mark.parametrize("lost", PAIRS_LOST)
+def test_pairs_are_sent_again_after_a_broken_connection(page: Page, console, game_api, monkeypatch, lost):
+    game_api.register_with_character()
+    first, right = matches()[:2]
+    shown, exercise = round_of(game_api, monkeypatch, [first, right])["exercises"]
+    open_practice(page)
+    answer_anything(page, shown)
+    page.get_by_role("button", name="Next question").press("Enter")
+    lines, check = page.locator("#match-lines button"), page.get_by_role("button", name="Check")
+    # From here on only keys. They start on the partners, and the group says whose partner it is
+    group = page.get_by_role("group", name=f"Choose the partner of: {right.items[0]}")
+    expect(group.get_by_role("button").first).to_be_focused()
+    for partner in right.partners:
+        tab_to(page, page.locator(f"#match-partners button[data-place='{exercise['partners'].index(partner)}']"))
+        page.keyboard.press("Enter")
+    expect(page.get_by_role("group", name="Partners to use")).to_be_visible()
+    expect(check).to_be_focused()
+    page.route(ANSWERS, PAIRS_LOST[lost])
+    page.keyboard.press("Enter")
+
+    expect_error(page, NOT_SURE)
+    expect(lines).to_have_text(right.partners)
+    expect(check).to_be_focused()
+    page.unroute(ANSWERS)
+    assert len(kept_answers(page)) == 1
+    if lost == "before":
+        # The pairs are there after opening the page again, which starts at its top like every page
+        page.reload()
+        expect(lines).to_have_text(right.partners)
+        expect(page.locator("main :focus")).to_have_count(0)
+        tab_to(page, check)
+    page.keyboard.press("Enter")
+
+    result = page.locator("#answer-result")
+    expect(result.get_by_text("✓ Right!")).to_be_visible()
+    expect(result.locator(".sq-pairs li")).to_have_count(len(right.pairs))
+    expect(page.get_by_text("You had already answered this question")).to_be_hidden()
+    assert kept_answers(page) == []
+    assert console.errors == []
+
+
+def test_pairs_answered_differently_in_another_tab_are_the_ones_that_count(page: Page, console, game_api, monkeypatch):
+    game_api.register_with_character()
+    right = matches()[0]
+    data = round_of(game_api, monkeypatch, [right])
+    [exercise] = data["exercises"]
+    open_practice(page)
+    for partner in right.partners:
+        page.locator(f"#match-partners button[data-place='{exercise['partners'].index(partner)}']").click()
+    one, two, *others = right.partners
+    body = {"exercise_id": right.id, "answer": PAIR_MARK.join([two, one, *others])}
+    game_api.call("POST", f"/exercises/rounds/{data['id']}/answers", json=body)
+
+    page.get_by_role("button", name="Check").click()
+
+    result = page.locator("#answer-result")
+    expect(result.get_by_text("You had already answered this question. The first answer counts.")).to_be_visible()
+    expect(result.get_by_text(f"{len(others)} of {len(right.pairs)} pairs are right.")).to_be_visible()
+    expect(result.locator(".sq-pairs li").first).to_have_text(f"✗Not right: {right.items[0]} · {two} → {one}")
+    assert kept_answers(page) == []
+    assert console.errors == []
 
 
 def test_an_answer_that_only_the_server_knows_about_leaves_nothing_behind(page: Page, console, game_api):

@@ -261,5 +261,75 @@
     "also": ["in", "within easy"],
     "explanation": "Within walking distance of a place means near enough to walk to it. In walking distance is also used.",
     "explanation_tr": "Within walking distance of, yürüyerek gidilecek kadar yakın demektir. In walking distance of da kullanılır."
+  },
+  {
+    "id": "vu_b2_31",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "realistic", "partner": "sensible and possible to achieve" },
+      { "item": "temporary", "partner": "lasting only for a limited time" },
+      { "item": "efficient", "partner": "working well without wasting time or energy" },
+      { "item": "accurate", "partner": "correct in every detail" },
+      { "item": "demanding", "partner": "needing a lot of effort or skill" }
+    ],
+    "explanation": "A plan can be realistic, a job temporary and a machine efficient. Accurate information has no mistakes in it, and a demanding job takes a lot of effort.",
+    "explanation_tr": "Realistic gerçekçi, temporary geçici, efficient verimli, accurate doğru ve hatasız, demanding ise çok çaba isteyen demektir."
+  },
+  {
+    "id": "vu_b2_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The police launched", "partner": "an investigation." },
+      { "item": "The storm caused", "partner": "widespread damage." },
+      { "item": "The mayor delivered", "partner": "a moving speech." },
+      { "item": "The plan gained", "partner": "public support." },
+      { "item": "The findings cast", "partner": "doubt on the theory." }
+    ],
+    "explanation": "These verbs and nouns belong together: launch an investigation, cause damage, deliver a speech, gain support, cast doubt on.",
+    "explanation_tr": "Bu fiiller ve isimler birlikte kullanılır: launch an investigation, cause damage, deliver a speech, gain support, cast doubt on."
+  },
+  {
+    "id": "vu_b2_33",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "once in a blue moon", "partner": "very rarely" },
+      { "item": "under the weather", "partner": "slightly ill" },
+      { "item": "a piece of cake", "partner": "something very easy to do" },
+      { "item": "on the same page", "partner": "in agreement" },
+      { "item": "over the moon", "partner": "extremely happy" }
+    ],
+    "explanation": "Once in a blue moon says how often something happens, and over the moon how happy somebody is. All five are for conversation, not for a formal text.",
+    "explanation_tr": "Once in a blue moon \"çok seyrek\", over the moon \"çok mutlu\", a piece of cake \"çok kolay bir iş\" demektir. Beşi de konuşma dilindendir."
+  },
+  {
+    "id": "vu_b2_34",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "advise", "partner": "tell somebody what you think they should do" },
+      { "item": "advice", "partner": "an opinion about what somebody should do" },
+      { "item": "affect", "partner": "have an influence on" },
+      { "item": "effect", "partner": "a result of something" },
+      { "item": "assure", "partner": "tell somebody firmly that something is true" }
+    ],
+    "explanation": "Advise is a verb and advice an uncountable noun. Affect is normally a verb and effect a noun. If you assure people of something, you say firmly that it is true.",
+    "explanation_tr": "Advise tavsiye etmek, advice sayılamayan bir isim olarak tavsiye demektir. Affect genellikle fiil, effect isimdir. Assure bir şeyin doğru olduğunu güvenle söylemektir."
+  },
+  {
+    "id": "vu_b2_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "I was bitterly", "partner": "disappointed with the result." },
+      { "item": "She's highly", "partner": "qualified for the job." },
+      { "item": "He was seriously", "partner": "injured in the crash." },
+      { "item": "They were happily", "partner": "married for fifty years." },
+      { "item": "The two cases are closely", "partner": "related." }
+    ],
+    "explanation": "Some adverbs go with certain adjectives: bitterly disappointed, highly qualified, seriously injured, closely related.",
+    "explanation_tr": "Bazı zarflar belirli sıfatlarla kullanılır: bitterly disappointed, highly qualified, seriously injured, closely related."
   }
 ]

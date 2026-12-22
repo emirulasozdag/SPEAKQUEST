@@ -267,5 +267,75 @@
     "also": ["did agree"],
     "explanation": "Agree itself is the verb here, so \"was\" is not needed: I agreed. With extra stress you can say I did agree.",
     "explanation_tr": "Burada fiil agree'nin kendisidir, bu yüzden \"was\" gerekmez: I agreed. Özel vurguyla I did agree de denir."
+  },
+  {
+    "id": "pa_b1_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "By the time we got to the theatre,", "partner": "we had missed the first act." },
+      { "item": "While he was shaving,", "partner": "he cut his chin." },
+      { "item": "As soon as the two runners finished,", "partner": "they shook hands." },
+      { "item": "Before she sent the email,", "partner": "she checked it for mistakes." },
+      { "item": "After I retired from teaching,", "partner": "I wrote a book about my pupils." }
+    ],
+    "explanation": "The first words show when it happened. We had missed is the past perfect: the first act was over before we got to the theatre.",
+    "explanation_tr": "İlk sözler olayın ne zaman olduğunu gösterir. We had missed, past perfect'tir: biz tiyatroya varmadan ilk perde bitmişti."
+  },
+  {
+    "id": "pa_b1_32",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "What made you change your mind?", "partner": "A talk with my sister." },
+      { "item": "Who did you share a room with?", "partner": "Two students from Spain." },
+      { "item": "How did the interview go?", "partner": "Better than I expected." },
+      { "item": "Whose idea was it?", "partner": "Mine, actually." },
+      { "item": "How long ago did you meet?", "partner": "Nearly ten years ago." }
+    ],
+    "explanation": "What is the subject of \"What made you …?\", so there is no did. In \"Who did you share with?\" who is not the subject, so did is there.",
+    "explanation_tr": "\"What made you …?\" sorusunda what öznedir, did gerekmez. \"Who did you share with?\" sorusunda who özne değildir, bu yüzden did vardır."
+  },
+  {
+    "id": "pa_b1_33",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "gave up", "partner": "stopped doing something" },
+      { "item": "found out", "partner": "learned a fact" },
+      { "item": "put off", "partner": "moved something to a later date" },
+      { "item": "ran out of", "partner": "had none left" },
+      { "item": "turned down", "partner": "said no to an offer" }
+    ],
+    "explanation": "In the past only the verb changes: give up, gave up; run out of, ran out of. Put off stays the same.",
+    "explanation_tr": "Geçmiş zamanda yalnızca fiil değişir: give up, gave up; run out of, ran out of. Put off ise aynı kalır."
+  },
+  {
+    "id": "pa_b1_34",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "What did she apologise for?", "partner": "She forgot my name." },
+      { "item": "What did he offer to do?", "partner": "He offered to give us a lift." },
+      { "item": "What did they warn you about?", "partner": "They told us not to swim there." },
+      { "item": "What did you admit doing?", "partner": "I admitted breaking the window." },
+      { "item": "Why did you congratulate her?", "partner": "She won a prize for her photos." }
+    ],
+    "explanation": "In questions with did the main verb is in its base form: did he offer, did you admit. Affirmative answers use the past form: he offered, I admitted.",
+    "explanation_tr": "Did ile kurulan sorularda asıl fiil yalın hâldedir: did he offer, did you admit. Olumlu cevapta ise geçmiş biçimi kullanılır: he offered, I admitted."
+  },
+  {
+    "id": "pa_b1_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The road was closed,", "partner": "so we had to turn back." },
+      { "item": "Ben had a toothache,", "partner": "so he made an appointment at the dentist's." },
+      { "item": "Nobody laughed,", "partner": "so she told no more jokes." },
+      { "item": "My soup was cold,", "partner": "so I sent it back." },
+      { "item": "They missed the last bus,", "partner": "so they walked home in the rain." }
+    ],
+    "explanation": "So gives the result. Had to says that something was necessary in the past: the road was closed, so we could not go on.",
+    "explanation_tr": "So sonucu söyler. Had to, geçmişte bir şeyin zorunlu olduğunu anlatır: yol kapalıydı, geri dönmek zorundaydık."
   }
 ]

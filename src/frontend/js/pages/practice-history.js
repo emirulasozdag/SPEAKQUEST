@@ -15,7 +15,7 @@ import { formatDate } from "../components/dates.js";
 import { explanationNote } from "../components/explanation.js";
 import { showAlert } from "../components/form.js";
 import { emptyNote } from "../components/page-state.js";
-import { PRACTICE_PAGE, isOptions, isRound, roundIdFrom, sentenceNotes } from "../components/practice.js";
+import { PRACTICE_PAGE, instruction, isOptions, isRound, roundIdFrom, sentenceNotes } from "../components/practice.js";
 import {
   HISTORY_PAGE_SIZE,
   chartShape,
@@ -36,7 +36,7 @@ import {
   roundTitle,
   seriesNumber,
 } from "../components/practice-history.js";
-import { correction, sentenceNodes, textElement } from "../components/practice-view.js";
+import { correction, pairList, sentenceNodes, textElement } from "../components/practice-view.js";
 import { SKILLS, skillLabel } from "../components/skills.js";
 
 const CHARACTER_PAGE = "/pages/character.html";
@@ -364,14 +364,24 @@ function questionItem(exercise, index) {
   const heading = textElement("h2", `Question ${index + 1} · `, "h6 fw-bold");
   heading.append(textElement("span", outcomeText(exercise), result ? (result.correct ? "sq-outcome-right" : "sq-outcome-wrong") : ""));
   const question = textElement("p", "", "sq-practice-sentence mb-1");
-  if (exercise.type === "order") question.append(textElement("span", "Words: ", "sq-gap-hint"), exercise.words.join(" / "));
+  if (exercise.type === "match") question.append(instruction(exercise));
+  else if (exercise.type === "order") question.append(textElement("span", "Words: ", "sq-gap-hint"), exercise.words.join(" / "));
   else question.append(...sentenceNodes(exercise));
   item.append(heading, question);
   // The options say what the player could have chosen, also where they chose nothing
   if (exercise.type === "choice") item.append(textElement("p", `Options: ${exercise.options.join(" / ")}`, "small text-secondary mb-1"));
-  if (!result) return item;
+  if (!result) {
+    if (exercise.type === "match") {
+      item.append(
+        textElement("p", `Lines: ${exercise.items.join(" / ")}`, "mb-1"),
+        textElement("p", `Partners: ${exercise.partners.join(" / ")}`, "small text-secondary mb-1"),
+      );
+    }
+    return item;
+  }
   if (result.correct) {
-    if (exercise.type !== "order") item.append(textElement("p", `Your answer: ${result.answer}`, "mb-1"));
+    if (exercise.type === "match") item.append(pairList(result));
+    else if (exercise.type !== "order") item.append(textElement("p", `Your answer: ${result.answer}`, "mb-1"));
   } else {
     item.append(correction(result));
   }

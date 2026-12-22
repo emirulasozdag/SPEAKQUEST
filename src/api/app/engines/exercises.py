@@ -28,6 +28,8 @@ ROUND_SIZE = 10
 ANSWER_MAX_CHARS = 200
 # Where the missing words of a sentence go
 GAP = "___"
+# Between the partners in the answer to a matching exercise, which are in the order of the items
+PAIR_MARK = " / "
 # How often the words of an ordering exercise are mixed again when they land in a right order
 _SHUFFLE_TRIES = 20
 
@@ -41,6 +43,19 @@ class ExerciseType(StrEnum):
     ORDER = "order"
     # Write the marked words correctly
     FIX = "fix"
+    # Find the partner of every item (#185)
+    MATCH = "match"
+
+
+class MatchKind(StrEnum):
+    """What the pairs of a matching exercise are."""
+
+    # A word and what it means
+    MEANING = "meaning"
+    # A question and its answer
+    REPLY = "reply"
+    # The two halves of a sentence
+    HALVES = "halves"
 
 
 # Punctuation around a word does not change the answer
@@ -106,6 +121,17 @@ def shown_options(shuffle_key: str, exercise_id: str, options: Sequence[str]) ->
     shown = list(options)
     _shuffler(shuffle_key, exercise_id).shuffle(shown)
     return shown
+
+
+def chosen_partners(answer: str, partners: Sequence[str]) -> list[str | None]:
+    """The partner the answer gives to each item of a matching exercise; None where it gives none of
+    them. The page sends every partner once, but a request can hold anything."""
+    by_words = {tuple(words_of(partner)): partner for partner in partners}
+    parts = [tuple(words_of(part)) for part in answer.split(PAIR_MARK.strip())]
+    # Not lined up with the items when there are too few or too many
+    if len(parts) != len(partners):
+        return [None] * len(partners)
+    return [by_words.get(part) for part in parts]
 
 
 def sentence_words(sentence: str, keep_capital: bool = False) -> tuple[list[str], str]:

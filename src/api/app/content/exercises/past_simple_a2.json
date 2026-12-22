@@ -264,5 +264,75 @@
     "answer": "visited",
     "explanation": "Last summer is a finished time, so use the Past Simple without have.",
     "explanation_tr": "Last summer bitmiş bir zamandır, bu yüzden have olmadan Past Simple kullanılır."
+  },
+  {
+    "id": "pa_a2_31",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "How did you break your arm?", "partner": "I fell off my bike." },
+      { "item": "Why did you move to London?", "partner": "To find a better job." },
+      { "item": "How long did you stay?", "partner": "For three nights." },
+      { "item": "Who told you the news?", "partner": "Olivia did." },
+      { "item": "Which film did you see?", "partner": "The one about the robbery." }
+    ],
+    "explanation": "In \"Who told you?\" the word who is the subject, so the question has no did. The short answer has it: Olivia did.",
+    "explanation_tr": "\"Who told you?\" sorusunda who öznedir, bu yüzden soruda did yoktur. Kısa cevapta ise vardır: Olivia did."
+  },
+  {
+    "id": "pa_a2_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "When the glass fell,", "partner": "it broke." },
+      { "item": "When the lights went out,", "partner": "we lit some candles." },
+      { "item": "When he saw the price,", "partner": "he put the shirt back." },
+      { "item": "When she heard the joke,", "partner": "she laughed out loud." },
+      { "item": "When I got lost,", "partner": "I asked a police officer for help." }
+    ],
+    "explanation": "One thing happened and then the other, so both verbs are in the past simple: fell, broke; got, asked.",
+    "explanation_tr": "Önce bir şey, ardından öteki oldu; bu yüzden iki fiil de geçmiş zamandadır: fell, broke; got, asked."
+  },
+  {
+    "id": "pa_a2_33",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "My grandfather used to smoke,", "partner": "but he stopped last year." },
+      { "item": "There used to be a cinema here,", "partner": "but now it's a gym." },
+      { "item": "We used to have a car,", "partner": "but we sold it." },
+      { "item": "I used to be afraid of dogs,", "partner": "but now I have two." },
+      { "item": "She used to live in Paris,", "partner": "but she moved back home." }
+    ],
+    "explanation": "Used to is for past habits and for things that are not true any more. We used to have a car means that we had a car before, but we don't have one now.",
+    "explanation_tr": "Used to geçmişteki alışkanlıkları ve artık geçerli olmayan durumları anlatır. We used to have a car, eskiden bir arabamız vardı ama şimdi yok demektir."
+  },
+  {
+    "id": "pa_a2_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The teacher taught us", "partner": "some French words." },
+      { "item": "She spent", "partner": "forty pounds on shoes." },
+      { "item": "He caught", "partner": "a cold on holiday." },
+      { "item": "They built", "partner": "a house by the river." },
+      { "item": "I lent", "partner": "Mia my umbrella." }
+    ],
+    "explanation": "The past forms end in -t: teach, taught; spend, spent; catch, caught; build, built; lend, lent.",
+    "explanation_tr": "Bu geçmiş biçimler -t ile biter: teach, taught; spend, spent; catch, caught; build, built; lend, lent."
+  },
+  {
+    "id": "pa_a2_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "I didn't buy the shoes", "partner": "because they were too small." },
+      { "item": "She didn't answer the phone", "partner": "because she was in a meeting." },
+      { "item": "We didn't swim", "partner": "because the water was cold." },
+      { "item": "He didn't pass the test", "partner": "because he didn't study." },
+      { "item": "They didn't hear us", "partner": "because the music was loud." }
+    ],
+    "explanation": "Because gives the reason. After didn't, use the verb without an ending: didn't buy, didn't hear.",
+    "explanation_tr": "Because nedeni söyler. Didn't'ten sonra fiilin yalın hâli gelir: didn't buy, didn't hear."
   }
 ]

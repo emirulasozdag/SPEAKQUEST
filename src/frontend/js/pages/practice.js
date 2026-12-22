@@ -24,10 +24,14 @@ import {
   isOptions,
   isRound,
   levelText,
+  matchAnswer,
+  matchedFrom,
+  matchedText,
   missingText,
   mistakesOf,
   nextExercise,
   nextFreeWord,
+  nextOpenLine,
   oldRoundDrafts,
   orderAnswer,
   placesFrom,
@@ -42,7 +46,7 @@ import {
   usedUpDrafts,
 } from "../components/practice.js";
 import { historyUrl } from "../components/practice-history.js";
-import { correction, sentenceNodes, textElement } from "../components/practice-view.js";
+import { correction, pairList, sentenceNodes, textElement } from "../components/practice-view.js";
 import { ruleButton } from "../components/rule-card.js";
 import { skillLabel } from "../components/skills.js";
 import { getSession } from "../state.js";
@@ -68,7 +72,8 @@ const result = byId("answer-result");
 const playerId = getSession().userId;
 
 // `placed`: the words of an ordering question the player has put in their sentence
-const state = { options: null, round: null, exercise: null, placed: [], chosen: null, busy: false, focus: null };
+// `matched`: the partner each line of a matching question has; `line`: the line that gets the next one
+const state = { options: null, round: null, exercise: null, placed: [], matched: [], line: null, chosen: null, busy: false, focus: null };
 
 // ---------- One thing at a time ----------
 
@@ -259,7 +264,7 @@ function showRoundPanel() {
 
 function showSentence(exercise) {
   const line = byId("card-sentence");
-  line.hidden = exercise.type === "order";
+  line.hidden = exercise.type === "order" || exercise.type === "match";
   if (line.hidden) {
     line.replaceChildren();
     return;
@@ -379,6 +384,91 @@ function takeOut(place) {
   wordButton("order-words", place).focus();
 }
 
+// The lines with a place for the partner of each, and under them the partners still to use. A
+// partner goes to the marked line; a click on a line marks it, and gives back the partner it has.
+function matchFields(exercise, draft) {
+  state.matched = matchedFrom(draft, exercise.items.length);
+  state.line = nextOpenLine(state.matched);
+  const box = document.createDocumentFragment();
+  const lines = document.createElement("ol");
+  lines.id = "match-lines";
+  lines.className = "sq-match-lines list-unstyled";
+  lines.setAttribute("aria-label", "Your pairs");
+  const partners = document.createElement("div");
+  partners.id = "match-partners";
+  partners.className = "sq-word-bank";
+  partners.setAttribute("role", "group");
+  partners.setAttribute("aria-describedby", "answer-error");
+  // As in orderFields
+  const places = Object.assign(document.createElement("input"), { id: "match-places", type: "text", hidden: true });
+  box.append(lines, partners, places);
+  return box;
+}
+
+function drawMatch() {
+  const { exercise, matched } = state;
+  byId("match-places").value = matchedText(matched);
+  byId("match-lines").replaceChildren(
+    ...exercise.items.map((item, line) => {
+      const row = document.createElement("li");
+      const partner = exercise.partners[matched[line]];
+      const now = line === state.line;
+      const button = textElement("button", partner ?? (now ? "Choose below" : "Choose"), "sq-word");
+      button.type = "button";
+      button.dataset.line = String(line);
+      button.classList.toggle("is-empty", !partner);
+      button.setAttribute("aria-label", partner ? `${item} – ${partner}. Take it out` : `${item} – no partner yet. Choose one`);
+      if (now) button.setAttribute("aria-current", "true");
+      button.addEventListener("click", () => chooseLine(line));
+      row.append(textElement("span", item, "sq-match-item"), button);
+      return row;
+    }),
+  );
+  // Read out when the keyboard comes in: whose partner is chosen here
+  const now = state.line === null ? "Partners to use" : `Choose the partner of: ${exercise.items[state.line]}`;
+  byId("match-partners").setAttribute("aria-label", now);
+  byId("match-partners").replaceChildren(
+    ...exercise.partners.map((partner, place) => {
+      const button = textElement("button", partner, "sq-word");
+      button.type = "button";
+      button.dataset.place = String(place);
+      button.disabled = matched.includes(place);
+      button.addEventListener("click", () => matchWith(place));
+      return button;
+    }),
+  );
+}
+
+function setMatch(line, place) {
+  state.matched = state.matched.map((other, at) => (at === line ? place : other));
+  keepDraft(matchedText(state.matched));
+}
+
+function matchWith(place) {
+  const { exercise, line } = state;
+  setMatch(line, place);
+  state.line = nextOpenLine(state.matched, line);
+  drawMatch();
+  const pair = `${exercise.items[line]} – ${exercise.partners[place]}.`;
+  if (state.line === null) {
+    tell(`${pair} Every line has a partner.`);
+    checkButton.focus();
+    return;
+  }
+  tell(`${pair} Next: ${exercise.items[state.line]}`);
+  wordButton("match-partners", nextFreeWord(exercise.partners, state.matched, place)).focus();
+}
+
+function chooseLine(line) {
+  const { exercise, matched } = state;
+  const given = matched[line];
+  if (given !== null) setMatch(line, null);
+  state.line = line;
+  drawMatch();
+  tell(`Choose the partner of: ${exercise.items[line]}`);
+  wordButton("match-partners", given ?? nextFreeWord(exercise.partners, state.matched, -1)).focus();
+}
+
 function showQuestion(exercise) {
   const { round } = state;
   state.exercise = exercise;
@@ -386,9 +476,10 @@ function showQuestion(exercise) {
   byId("card-instruction").textContent = instruction(exercise);
   showSentence(exercise);
   const draft = loadDraft(playerId, draftName(round.id, exercise.id))?.text ?? "";
-  const build = { choice: choiceFields, order: orderFields }[exercise.type] ?? textFields;
+  const build = { choice: choiceFields, order: orderFields, match: matchFields }[exercise.type] ?? textFields;
   fields.replaceChildren(build(exercise, draft));
   if (exercise.type === "order") drawOrder();
+  if (exercise.type === "match") drawMatch();
   hideError();
   form.hidden = false;
   result.hidden = true;
@@ -401,7 +492,14 @@ function showQuestion(exercise) {
 
 /** Where the keyboard goes to answer the question. */
 function answerControl() {
-  const places = ["input:checked", "input:not([hidden])", "#order-words button:not(:disabled)", "#order-sentence button"];
+  // Every word or line is used: the next thing is to send them, and Enter must not take one out
+  if (["order", "match"].includes(state.exercise.type) && !missingText(state.exercise, readAnswer())) return checkButton;
+  const places = [
+    "input:checked",
+    "input:not([hidden])",
+    ":is(#order-words, #match-partners) button:not(:disabled)",
+    ":is(#order-sentence, #match-lines) button",
+  ];
   return places.map((place) => fields.querySelector(place)).find(Boolean);
 }
 
@@ -423,6 +521,7 @@ function showError(message) {
 
 function readAnswer() {
   if (state.exercise.type === "order") return state.placed;
+  if (state.exercise.type === "match") return state.matched;
   if (state.exercise.type === "choice") return fields.querySelector("input:checked")?.value ?? "";
   return fields.querySelector("#answer-text").value.trim();
 }
@@ -434,10 +533,14 @@ function showResult(exercise, sent) {
   verdict.id = "result-verdict";
   const lines = [verdict];
   if (answer.answer !== sent) {
-    lines.push(textElement("p", `You had already answered this question: “${answer.answer}”. The first answer counts.`, "small mb-1"));
+    // The pairs of the first answer are listed below
+    const first = exercise.type === "match" ? "" : `: “${answer.answer}”`;
+    lines.push(textElement("p", `You had already answered this question${first}. The first answer counts.`, "small mb-1"));
   }
   if (!answer.correct) {
     lines.push(correction(answer));
+  } else if (exercise.type === "match") {
+    lines.push(pairList(answer));
   }
   lines.push(...sentenceNotes(exercise).map((note) => textElement("p", note, "mb-1")));
   lines.push(
@@ -456,7 +559,8 @@ async function checkAnswer() {
     showError(missing);
     return;
   }
-  const text = exercise.type === "order" ? orderAnswer(exercise.words, given) : given;
+  const text =
+    { order: () => orderAnswer(exercise.words, given), match: () => matchAnswer(exercise.partners, given) }[exercise.type]?.() ?? given;
   hideError();
   let after;
   try {
@@ -510,7 +614,7 @@ function mistakeItem(exercise) {
   item.className = "sq-skill-row";
   const { right_sentence: sentence, explanation, explanation_language: language } = exercise.result;
   item.append(correction(exercise.result));
-  if (exercise.type !== "order") item.append(textElement("p", sentence, "mb-1"));
+  if (exercise.type !== "order" && exercise.type !== "match") item.append(textElement("p", sentence, "mb-1"));
   item.append(explanationNote(explanation, "small d-block text-secondary", language));
   return item;
 }

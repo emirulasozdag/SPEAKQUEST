@@ -265,5 +265,75 @@
     "answer": "to",
     "explanation": "Next to means right at the side of something. Next goes with to, not with of.",
     "explanation_tr": "Next to \"hemen yanında\" demektir. Burada next, of ile değil to ile kullanılır."
+  },
+  {
+    "id": "pr_a2_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "I'm interested", "partner": "in history." },
+      { "item": "He's afraid", "partner": "of spiders." },
+      { "item": "She's good", "partner": "at chess." },
+      { "item": "You're different", "partner": "from your brother." },
+      { "item": "London is famous", "partner": "for its red buses." }
+    ],
+    "explanation": "Learn the adjective with its preposition: interested in, afraid of, good at, different from, famous for.",
+    "explanation_tr": "Sıfatı edatıyla birlikte öğren: interested in, afraid of, good at, different from, famous for."
+  },
+  {
+    "id": "pr_a2_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The train went", "partner": "through a tunnel under the river." },
+      { "item": "He climbed", "partner": "up a ladder to the roof." },
+      { "item": "She dived", "partner": "into the pool." },
+      { "item": "The plane flew", "partner": "over the clouds." },
+      { "item": "The rider fell", "partner": "off his horse." }
+    ],
+    "explanation": "Through means in at one end and out at the other, into means to the inside, over means above, and off means away from the top of something.",
+    "explanation_tr": "Through içinden geçip çıkmayı, into içine girmeyi, over üstünden geçmeyi, off ise üstünden ayrılmayı anlatır."
+  },
+  {
+    "id": "pr_a2_33",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "I paid", "partner": "for the tickets." },
+      { "item": "She borrowed a pen", "partner": "from the teacher." },
+      { "item": "He spoke", "partner": "to the manager." },
+      { "item": "They laughed", "partner": "at his hat." },
+      { "item": "We agreed", "partner": "with your plan." }
+    ],
+    "explanation": "You pay for the things you buy, borrow something from a person, speak to a person, laugh at something and agree with a plan.",
+    "explanation_tr": "Pay for bir şeyin parasını ödemek, borrow from birinden ödünç almak, speak to biriyle konuşmak, laugh at bir şeye gülmek, agree with bir fikre katılmak demektir."
+  },
+  {
+    "id": "pr_a2_34",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Which day is your flight?", "partner": "On Friday, at noon." },
+      { "item": "What hours is the café open?", "partner": "From eight until six." },
+      { "item": "What year did you start work here?", "partner": "In 2019." },
+      { "item": "How did you pay?", "partner": "By card." },
+      { "item": "How did you get here so fast?", "partner": "On my bike." }
+    ],
+    "explanation": "Use on with days, in with years and from … until with opening hours. You can pay by card or in cash.",
+    "explanation_tr": "Günlerle on, yıllarla in, açılış saatleriyle from … until kullanılır. Kartla ödemek by card, nakit ödemek in cash ile söylenir."
+  },
+  {
+    "id": "pr_a2_35",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "on time", "partner": "at the planned time" },
+      { "item": "by accident", "partner": "without meaning to" },
+      { "item": "at once", "partner": "now, without waiting" },
+      { "item": "in a hurry", "partner": "with very little time" },
+      { "item": "out of order", "partner": "not working" }
+    ],
+    "explanation": "These are fixed phrases, so learn the preposition with them: by accident, on time, out of order.",
+    "explanation_tr": "Bunlar kalıptır, edatıyla birlikte öğrenilir: by accident \"kazara\", on time \"vaktinde\", out of order \"bozuk\" demektir."
   }
 ]

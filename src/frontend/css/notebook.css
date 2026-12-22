@@ -2087,6 +2087,58 @@
   color: var(--sq-pen);
 }
 
+/* Matching (#185): every line with the place of its partner; on a phone the place goes under the line */
+.sq-match-lines {
+  display: grid;
+  gap: var(--sq-space-2);
+  margin-bottom: var(--sq-space-3);
+}
+
+.sq-match-lines li {
+  display: grid;
+  gap: var(--sq-space-1) var(--sq-space-3);
+  align-items: center;
+  padding-bottom: var(--sq-space-2);
+  border-bottom: 1px solid var(--sq-rule);
+}
+
+@media (min-width: 576px) {
+  .sq-match-lines li {
+    grid-template-columns: 2fr 3fr;
+  }
+}
+
+.sq-match-item {
+  font-size: var(--sq-text-lg);
+}
+
+/* A long text takes another line instead of making the page wider than a phone */
+.sq-match-lines li > *,
+.sq-word-bank .sq-word,
+.sq-pairs li {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.sq-match-lines .sq-word {
+  width: 100%;
+  color: var(--sq-pen);
+  text-align: left;
+}
+
+.sq-match-lines .sq-word.is-empty {
+  color: var(--sq-ink-soft);
+  background: none;
+  border-style: dashed;
+}
+
+/* The line that gets the next partner */
+.sq-match-lines .sq-word[aria-current] {
+  color: var(--sq-pen);
+  border: 2px solid var(--sq-pen);
+}
+
 /* The empty place of a word that is in the sentence */
 .sq-word:disabled {
   color: transparent;

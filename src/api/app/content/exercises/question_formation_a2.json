@@ -261,5 +261,75 @@
     "answer": "does your new flat look",
     "explanation": "\"Your new flat\" is singular and look is the main verb, so use does. After does, look has no -s.",
     "explanation_tr": "\"Your new flat\" tekildir ve ana fiil look'tur, bu yüzden does kullanılır. Bu durumda look sonuna -s almaz."
+  },
+  {
+    "id": "qf_a2_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "How long", "partner": "does the flight take?" },
+      { "item": "How far", "partner": "away is the airport?" },
+      { "item": "How often", "partner": "do you see your cousins?" },
+      { "item": "How much", "partner": "sugar do you want?" },
+      { "item": "How tall", "partner": "is your brother?" }
+    ],
+    "explanation": "Here how long asks about time, how far about distance, how often about how regularly something happens, and how tall about height. Sugar is uncountable, so say how much.",
+    "explanation_tr": "Burada how long süreyi, how far uzaklığı, how often sıklığı, how tall boyu sorar. Sugar sayılamaz, bu yüzden how much kullanılır."
+  },
+  {
+    "id": "qf_a2_32",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Who called Mia?", "partner": "Alex called her." },
+      { "item": "Who did Mia call?", "partner": "She called Alex." },
+      { "item": "What did Mia say?", "partner": "That she was busy." },
+      { "item": "Where did Mia call from?", "partner": "From the airport." },
+      { "item": "When did Mia call?", "partner": "Around lunchtime." }
+    ],
+    "explanation": "In \"Who called Mia?\" who is the person who called, so there is no did. In \"Who did Mia call?\" Mia is the one who called.",
+    "explanation_tr": "\"Who called Mia?\" sorusunda arayan kişi sorulur, bu yüzden did yoktur. \"Who did Mia call?\" sorusunda ise arayan Mia'dır."
+  },
+  {
+    "id": "qf_a2_33",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Would you like some tea?", "partner": "Yes, with milk, please." },
+      { "item": "Shall we go to the park?", "partner": "Good idea. Let's go." },
+      { "item": "Can you carry this for me?", "partner": "Of course. It looks heavy." },
+      { "item": "Could I use your phone?", "partner": "Sure, but the battery is low." },
+      { "item": "What would you like to eat?", "partner": "I'll have the soup." }
+    ],
+    "explanation": "Here \"Would you like …?\" offers something, \"Shall we …?\" suggests something, \"Can you …?\" asks for help and \"Could I …?\" asks if you may do something.",
+    "explanation_tr": "Burada \"Would you like …?\" ile bir şey ikram edilir, \"Shall we …?\" ile öneride bulunulur, \"Can you …?\" ile yardım, \"Could I …?\" ile izin istenir."
+  },
+  {
+    "id": "qf_a2_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Have you", "partner": "ever been to Wales?" },
+      { "item": "Are you", "partner": "going out tonight?" },
+      { "item": "Did you", "partner": "sleep well last night?" },
+      { "item": "Does the bus", "partner": "stop near the library?" },
+      { "item": "Is there", "partner": "anything on TV?" }
+    ],
+    "explanation": "The first word decides the form: have you been, are you going, did you sleep, does it stop.",
+    "explanation_tr": "Fiilin biçimini ilk kelime belirler: have you been, are you going, did you sleep, does it stop."
+  },
+  {
+    "id": "qf_a2_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Who are you waiting", "partner": "for?" },
+      { "item": "What are you afraid", "partner": "of?" },
+      { "item": "Who is she talking", "partner": "to?" },
+      { "item": "What is he good", "partner": "at?" },
+      { "item": "Where do you come", "partner": "from?" }
+    ],
+    "explanation": "The small word stays at the end of the question: wait for, afraid of, talk to, good at, come from.",
+    "explanation_tr": "Edat sorunun sonunda kalır: wait for, afraid of, talk to, good at, come from."
   }
 ]

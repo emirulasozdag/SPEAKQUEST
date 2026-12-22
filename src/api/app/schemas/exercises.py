@@ -3,10 +3,18 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel
 
-from app.content.exercise_bank import ChoiceExercise, Exercise, GapExercise, OrderExercise
+from app.content.exercise_bank import ChoiceExercise, Exercise, GapExercise, MatchExercise, OrderExercise
 from app.core.days import UTC
 from app.engines.categories import SkillCategory
-from app.engines.exercises import ROUND_SIZE, ExerciseType, same_words, shown_options, shown_words
+from app.engines.exercises import (
+    ROUND_SIZE,
+    ExerciseType,
+    MatchKind,
+    chosen_partners,
+    same_words,
+    shown_options,
+    shown_words,
+)
 from app.engines.review import find_mistake, utf16_span
 from app.models.exercise import ExerciseAnswer, RoundStatus
 from app.models.player import EnglishLevel, ExplanationLanguage
@@ -67,9 +75,18 @@ class StartRoundRequest(BaseModel):
 
 class ExerciseAnswerIn(BaseModel):
     exercise_id: str
-    # The option, the missing words, the words in order or the corrected words. Its length is
-    # checked in the service, so a too long answer gets a message the player can use.
+    # The option, the missing words, the words in order, the corrected words, or the partners of the
+    # items in their order with " / " between them. Its length is checked in the service, so a too
+    # long answer gets a message the player can use.
     answer: str
+
+
+class PairResultOut(BaseModel):
+    item: str
+    # The right one, and the one the player chose
+    partner: str
+    chosen: str | None
+    correct: bool
 
 
 class ExerciseResultOut(BaseModel):
@@ -83,6 +100,8 @@ class ExerciseResultOut(BaseModel):
     # order, answered right: the player's own order as a sentence. An exercise can have several, each
     # with its own commas, which the words the player sent do not have
     player_sentence: str | None = None
+    # match: every pair, in the order of the items
+    pairs: list[PairResultOut] = []
     explanation: str
     explanation_language: ExplanationLanguage
 
@@ -107,6 +126,10 @@ class ExerciseOut(BaseModel):
     mistake: str | None = None
     mark_start: int | None = None
     mark_end: int | None = None
+    # match: what the pairs are, the items, and their partners mixed up
+    kind: MatchKind | None = None
+    items: list[str] = []
+    partners: list[str] = []
     result: ExerciseResultOut | None = None
 
     @classmethod
@@ -116,6 +139,10 @@ class ExerciseOut(BaseModel):
         if isinstance(exercise, OrderExercise):
             words, out.end_mark = exercise.words
             out.words = shown_words(shuffle_key, exercise.id, words, [exercise.answer, *exercise.also])
+        elif isinstance(exercise, MatchExercise):
+            out.kind, out.items = exercise.kind, exercise.items
+            # Any order, also the right one: "never the right one" would be a hint
+            out.partners = shown_options(shuffle_key, exercise.id, exercise.partners)
         else:
             out.sentence = exercise.sentence
             if isinstance(exercise, ChoiceExercise):
@@ -141,9 +168,18 @@ def _result(exercise: Exercise, answer: ExerciseAnswer, language: ExplanationLan
         right_answer=exercise.answer,
         right_sentence=exercise.solution,
         player_sentence=next((sentence for sentence in ordered if same_words(answer.answer, [sentence])), None),
+        pairs=_pairs(exercise, answer.answer) if isinstance(exercise, MatchExercise) else [],
         explanation=exercise.explanation_tr if turkish else exercise.explanation,
         explanation_language=language,
     )
+
+
+def _pairs(exercise: MatchExercise, answer: str) -> list[PairResultOut]:
+    chosen = chosen_partners(answer, exercise.partners)
+    return [
+        PairResultOut(item=pair.item, partner=pair.partner, chosen=own, correct=own == pair.partner)
+        for pair, own in zip(exercise.pairs, chosen, strict=True)
+    ]
 
 
 class PlayedOut(BaseModel):

@@ -263,5 +263,74 @@
     "answer": "had",
     "explanation": "Would belongs in the result part. The if part takes the past form had.",
     "explanation_tr": "Would sonuç bölümünde durur. If bölümü geçmiş biçim alır: had olur."
+  },
+  {
+    "id": "pa_b2_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The moment I opened the door,", "partner": "the alarm went off." },
+      { "item": "It wasn't until the meeting", "partner": "that I understood the problem." },
+      { "item": "He had hardly left", "partner": "when it started to rain." },
+      { "item": "They didn't so much argue", "partner": "as shout at each other." },
+      { "item": "She never felt prouder", "partner": "than when her son graduated." }
+    ],
+    "explanation": "The moment I opened the door means as soon as I opened it. He had hardly left when it started to rain means that the rain began just after he left.",
+    "explanation_tr": "The moment I opened the door \"kapıyı açar açmaz\" demektir. He had hardly left when it started to rain, o çıktıktan hemen sonra yağmur başladı demektir."
+  },
+  {
+    "id": "pa_b2_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "If I knew the answer,", "partner": "I'd tell you." },
+      { "item": "Suppose you won a lot of money,", "partner": "what would you spend it on?" },
+      { "item": "She talks to me as if", "partner": "I were a child." },
+      { "item": "It's high time", "partner": "the council fixed that road." }
+    ],
+    "explanation": "These past forms are about now or the future. They show something that is only imagined or, after it's high time, something that should already be done.",
+    "explanation_tr": "Bu geçmiş biçimler şimdiyle ya da gelecekle ilgilidir. Yalnızca varsayılan bir şeyi, it's high time'dan sonra ise çoktan yapılmış olması gereken bir işi gösterir."
+  },
+  {
+    "id": "pa_b2_33",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "overslept", "partner": "slept longer than planned" },
+      { "item": "misunderstood", "partner": "got the wrong idea" },
+      { "item": "overcame", "partner": "dealt with a problem successfully" },
+      { "item": "overheard", "partner": "heard what somebody said without meaning to" },
+      { "item": "overtook", "partner": "passed somebody going the same way" }
+    ],
+    "explanation": "These verbs change like the verb inside them: sleep, slept, so oversleep, overslept; take, took, so overtake, overtook; come, came, so overcome, overcame.",
+    "explanation_tr": "Bu fiiller, içlerindeki kısa fiil gibi değişir. Sleep fiilinin geçmişi slept, oversleep fiilininki overslept olur. Take fiilinin geçmişi took, overtake fiilininki overtook olur."
+  },
+  {
+    "id": "pa_b2_34",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "What became of the old factory?", "partner": "It was turned into flats." },
+      { "item": "How come you never said anything?", "partner": "I didn't want to worry you." },
+      { "item": "Who was it that complained?", "partner": "The couple in room six." },
+      { "item": "What took you so long?", "partner": "The motorway was closed." },
+      { "item": "What was this tool used for?", "partner": "Cutting glass, apparently." }
+    ],
+    "explanation": "What became of asks what happened to something later. What took you so long asks why something took so much time: here, the motorway was closed.",
+    "explanation_tr": "What became of bir şeye sonradan ne olduğunu sorar. What took you so long ise bir işin neden bu kadar uzun sürdüğünü sorar: burada otoyol kapalıydı."
+  },
+  {
+    "id": "pa_b2_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The company grew so fast", "partner": "that it ran out of desks." },
+      { "item": "He spoke too quietly", "partner": "for anyone to hear." },
+      { "item": "The box wasn't strong enough", "partner": "to hold the books." },
+      { "item": "Much as I liked the flat,", "partner": "I couldn't afford it." },
+      { "item": "The more he explained,", "partner": "the less I understood." }
+    ],
+    "explanation": "Look for the partner words: so … that, too … for somebody to, enough to, the more … the less. Much as means although.",
+    "explanation_tr": "Birlikte kullanılan sözlere bak: so … that, too … for somebody to, enough to, the more … the less. Much as \"her ne kadar\" demektir."
   }
 ]

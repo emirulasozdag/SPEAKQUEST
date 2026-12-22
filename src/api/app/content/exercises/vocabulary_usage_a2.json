@@ -263,5 +263,75 @@
     "also": ["spent", "enjoyed", "went on", "took"],
     "explanation": "With holiday, say have, spend, enjoy or take. You can also go on a holiday. Pass is not used like this.",
     "explanation_tr": "Holiday ile have, spend, enjoy ya da take kullanılır; go on a holiday de denir. Pass burada kullanılmaz."
+  },
+  {
+    "id": "vu_a2_31",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "passport", "partner": "it shows who you are when you go abroad" },
+      { "item": "luggage", "partner": "the bags you travel with" },
+      { "item": "platform", "partner": "the place where you wait for a train" },
+      { "item": "gate", "partner": "the place in an airport where you get on a plane" },
+      { "item": "return ticket", "partner": "a ticket to a place and back" }
+    ],
+    "explanation": "At a station you wait on a platform, and at an airport you go to a gate. Luggage has no plural: say two pieces of luggage.",
+    "explanation_tr": "Platform istasyondaki peron, gate havaalanındaki biniş kapısıdır. Luggage çoğul yapılmaz. Return ticket gidiş dönüş biletidir."
+  },
+  {
+    "id": "vu_a2_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Can you do", "partner": "me a favour?" },
+      { "item": "I need to make", "partner": "a phone call." },
+      { "item": "We had", "partner": "a great time at the beach." },
+      { "item": "I took", "partner": "my dog for a walk." },
+      { "item": "He told", "partner": "us a funny story." }
+    ],
+    "explanation": "These words go together: do somebody a favour, make a phone call, have a great time, take a dog for a walk, tell somebody a story.",
+    "explanation_tr": "Bu kelimeler birlikte kullanılır: do somebody a favour, make a phone call, have a great time, take a dog for a walk, tell somebody a story."
+  },
+  {
+    "id": "vu_a2_33",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "bored", "partner": "not interested in what you are doing" },
+      { "item": "proud", "partner": "pleased with what you have done" },
+      { "item": "nervous", "partner": "worried before something important" },
+      { "item": "lonely", "partner": "sad because you are alone" },
+      { "item": "surprised", "partner": "how you feel when something unexpected happens" }
+    ],
+    "explanation": "You can be nervous before an exam, proud of a good result and surprised by news that you did not expect.",
+    "explanation_tr": "Sınavdan önce gergin (nervous) olabilir, iyi bir sonuçla gurur duyabilir (proud), beklemediğin bir habere şaşırabilirsin (surprised). Bored canı sıkılan, lonely yalnızlık çeken demektir."
+  },
+  {
+    "id": "vu_a2_34",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "butcher's", "partner": "a shop that sells meat" },
+      { "item": "chemist's", "partner": "a shop that sells medicine" },
+      { "item": "newsagent's", "partner": "a shop that sells papers and magazines" },
+      { "item": "greengrocer's", "partner": "a shop that sells fruit and vegetables" },
+      { "item": "florist's", "partner": "a shop that sells flowers" }
+    ],
+    "explanation": "A butcher's is a butcher's shop: after the possessive 's we can leave out the word shop. In Britain, people buy medicine at a chemist's.",
+    "explanation_tr": "A butcher's kasap dükkânı demektir: iyelik bildiren 's ekinden sonra shop söylenmeyebilir. İngiltere'de eczaneye a chemist's de denir."
+  },
+  {
+    "id": "vu_a2_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Please fill in", "partner": "this form." },
+      { "item": "Take off", "partner": "your wet shoes at the door." },
+      { "item": "Pick up", "partner": "that coin from the floor." },
+      { "item": "Try on", "partner": "this jacket before you buy it." },
+      { "item": "Look after", "partner": "my cat while I'm away." }
+    ],
+    "explanation": "The small word changes the meaning: take off clothes that you are wearing, try on clothes to see if they fit, look after a pet.",
+    "explanation_tr": "Fiilin yanındaki küçük kelime anlamı değiştirir: take off çıkarmak, try on denemek, look after bakmak demektir."
   }
 ]

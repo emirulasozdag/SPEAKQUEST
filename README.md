@@ -202,6 +202,7 @@ ama küçük hatalı cümlelerin hiçbiri yanlışlıkla "anlaşılmadı" sayıl
   **haftalık hedef** (#141), **dinleme modu** ve düzeltilen cümleyi sesli söyleme (#138)
 - MVP'den sonra eklenen: **alıştırma atölyesi** (Practice sayfası), bir beceride 10 soruluk kısa turlar (#176, #177)
 - MVP'den sonra eklenen: **alıştırma geçmişi**, biten turlar, gelişim grafiği ve yanlışlardan tur açma (#186)
+- MVP'den sonra eklenen: atölyeye **eşleştirme sorusu** ve 100 yeni soru (#185)
 - Yapay zekâ destekli yazılı diyalog ve İngilizce hata analizi
 - Learning Engine ve Story Engine
 - Kullanıcıya göre görev seçimi
@@ -611,9 +612,9 @@ Kurallar: [learning-engine.md](docs/learning-engine.md), "Okuma köşesi".
 Menüdeki **Practice** ya da Progress'teki **Practise with exercises** bağlantısı `/pages/practice.html` sayfasını açar.
 
 - **Seçim:** beceri ve seviye. Önerilen beceri ve oyuncunun kendi seviyesi işaretli gelir; her seviyenin
-  yanında kaç sorunun denendiği yazar. Beş becerinin her seviyesinde 30, toplam 600 soru vardır.
-- **Tur:** 10 soru, dört tür: seçenek, boşluk, kelime sıralama ve hata düzeltme. Hepsi dokunarak ya da yalnız
-  klavyeyle çözülür; kelimeler sürüklenmez, basılınca cümleye geçer.
+  yanında kaç sorunun denendiği yazar. Beş becerinin her seviyesinde 35, toplam 700 soru vardır.
+- **Tur:** 10 soru, beş tür: seçenek, boşluk, kelime sıralama, hata düzeltme ve eşleştirme. Hepsi dokunarak
+  ya da yalnız klavyeyle çözülür; kelimeler ve eşler sürüklenmez, basılınca yerine geçer.
 - **Sonuç:** cevaptan sonra doğrusu, açıklaması ve kural kartı; tur bitince puan ve yanlışlar.
 - **Kaybolmayanlar:** yarım kalan tur sayfa yeniden açılınca kaldığı sorudan sürer. Gönderilmemiş cevap
   bağlantı kopsa da sayfa yenilense de yerinde durur (yalnızca o tarayıcıda saklanır).
