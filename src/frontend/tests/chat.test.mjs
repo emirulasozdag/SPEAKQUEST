@@ -3,11 +3,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  blockedStep,
+  placeholderText,
   chatIdFrom,
   chatStatusText,
   chatUrl,
   messagesText,
   mistakesText,
+  partnerText,
   pastChatTitle,
   startBlockedText,
 } from "../js/components/chat.js";
@@ -29,6 +32,15 @@ test("a chat cannot start without a partner or during a quest", () => {
   assert.match(startBlockedText({ partners: [], quest_active: false }), /Finish a quest first/);
   assert.match(startBlockedText({ partners: [{}], quest_active: true }), /current quest/);
   assert.equal(startBlockedText({ partners: [{}], quest_active: false }), null);
+});
+
+test("a blocked chat page shows the way on and asks for nothing impossible", () => {
+  const playing = { partners: [{}], quest_active: true };
+  assert.deepEqual(blockedStep(playing), { label: "Continue quest", href: "/pages/dialogue.html" });
+  assert.deepEqual(blockedStep({ partners: [], quest_active: false }), { label: "Open the city map", href: "/pages/map.html" });
+  assert.equal(placeholderText(playing, []), "Your conversation will appear here.");
+  assert.equal(placeholderText(playing, [{}]), "Open one of your chats to read it again.");
+  assert.match(placeholderText({ partners: [{}], quest_active: false }, []), /^Choose someone/);
 });
 
 test("no mistakes is praise only when the NPC understood every message", () => {
@@ -57,4 +69,15 @@ test("the chat id goes in and out of the address", () => {
   assert.equal(chatIdFrom("?chat=12"), 12);
   assert.equal(chatIdFrom("?chat=12abc"), null);
   assert.equal(chatIdFrom(""), null);
+});
+
+test("the place is not written twice when the role already names it", () => {
+  assert.equal(
+    partnerText({ role: "Your neighbour in flat 3B", location_name: "Linden House" }),
+    "Your neighbour in flat 3B, Linden House",
+  );
+  assert.equal(
+    partnerText({ role: "Hiring manager at Bright Path Travel", location_name: "Bright Path Travel" }),
+    "Hiring manager at Bright Path Travel",
+  );
 });

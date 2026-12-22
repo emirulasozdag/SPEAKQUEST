@@ -248,7 +248,7 @@ kendiliğinden yeni formüle uyar.
 - `GET /api/learning/recommendations`: öğrenme hedefi, gerekçesi ve tam sıralama.
 - `GET /api/learning/errors`: oyuncunun hataları, en yeniden eskiye, görev adıyla. `category`
   (beceri), `limit` (en çok 100) ve `offset` ile süzülür ve sayfalanır; `total` süzgece uyan tüm hatadır.
-  Her oyuncu yalnızca kendi hatalarını görür. Learning Progress'teki _See all_ bağlantısı açtığı
+  Her oyuncu yalnızca kendi hatalarını görür. Learning Progress'teki _See all mistakes_ bağlantısı açtığı
   `/pages/errors.html?category=...` sayfası (#134) bunu 20'şerli sayfalarla okur; sayfa hiçbir şey
   yazmaz, puanlar ve sayılar değişmez.
 - `GET /api/learning/review`, `POST /api/learning/review/{error_id}/answer`: tekrar destesi (#121).

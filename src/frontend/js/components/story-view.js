@@ -18,3 +18,13 @@ export function reactionParts(storyAction) {
   const gained = storyAction.trust_change > 0 ? `+${storyAction.trust_change} trust` : "";
   return { text: storyAction.reaction, trust: gained };
 }
+
+// The choices already made in one quest, written like the ending page's list
+export function chosenOnly(questTitle, decisions) {
+  return decisions
+    .filter((decision) => decision.chosen)
+    .map((decision) => ({
+      quest_title: questTitle,
+      choice: decision.options.find((option) => option.id === decision.chosen)?.label ?? decision.chosen,
+    }));
+}

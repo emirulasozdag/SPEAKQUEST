@@ -29,14 +29,18 @@ import {
 } from "../components/quests.js";
 import { emptyNote } from "../components/page-state.js";
 import { ACTION } from "../components/actions.js";
+import { CHAT_PAGE } from "../components/chat.js";
 import { showReminder } from "../components/reminder.js";
 import { cardsTodayText, doneText } from "../components/review.js";
-import { showRelationships } from "../components/relationships.js";
+import { peopleMet, showRelationships } from "../components/relationships.js";
 import { CHARACTER_PAGE } from "../session.js";
 
 const loading = document.querySelector("#dashboard-loading");
 const content = document.querySelector("#dashboard-content");
 const alertBox = document.querySelector("#dashboard-alert");
+
+// The last quests are enough here: the journal lists all of them
+const COMPLETED_SHOWN = 5;
 
 // A brand-new player (nothing started yet) gets a short welcome above the dashboard (#119)
 function showWelcome(profile, isNew) {
@@ -71,10 +75,11 @@ function showProfile(profile) {
 
 // With no active quest: the Adaptive Quest Engine's suggestion, or the ending once the story is over
 function showNextStep(body, recommended, places, ending) {
+  // "Active quest" would be wrong for a player without one (#184)
+  document.querySelector("#active-quest-title").textContent = ending && !recommended ? "Your story" : "Next quest";
   if (recommended) {
     const place = places.get(recommended.location_slug);
     body.innerHTML = `
-      <p class="small text-secondary mb-1">Suggested next quest</p>
       <p class="sq-chapter-number mb-1"></p>
       <h3></h3>
       <div class="sq-recommended mb-3">
@@ -84,7 +89,7 @@ function showNextStep(body, recommended, places, ending) {
       <div class="d-flex flex-wrap gap-2">
         <button type="button" class="btn btn-primary" id="start-recommended">${ACTION.startQuest}</button>
         <a class="btn btn-outline-primary" href="${MAP_PAGE}">${ACTION.openMap}</a>
-        <a class="btn btn-link" href="${JOURNAL_PAGE}">${ACTION.openJournal}</a>
+        <a class="btn btn-link px-0" href="${JOURNAL_PAGE}">${ACTION.openJournal}</a>
       </div>`;
     body.querySelector("#start-recommended").addEventListener("click", (event) => onStartRecommended(event.currentTarget, recommended));
     body.querySelector(".sq-chapter-number").textContent = chapterName(recommended);
@@ -96,7 +101,11 @@ function showNextStep(body, recommended, places, ending) {
       <p class="small text-secondary mb-1">Your story has ended</p>
       <h3></h3>
       <p class="ending-summary"></p>
-      <a class="btn btn-primary" href="${ENDING_PAGE}">${ACTION.seeEnding}</a>`;
+      <p>Your English can still grow: chat with your friends in the city, or practise your own mistakes in the review below.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="${ENDING_PAGE}">${ACTION.seeEnding}</a>
+        <a class="btn btn-outline-primary" href="${CHAT_PAGE}">${ACTION.chatWithPeople}</a>
+      </div>`;
     body.querySelector("h3").textContent = ending.title;
     body.querySelector(".ending-summary").textContent = ending.summary;
   } else {
@@ -165,7 +174,10 @@ function showCompleted(quests, places) {
     list.replaceChildren(emptyNote("No quests completed yet. Your first one is waiting in the city.", "li"));
     return;
   }
-  for (const quest of completed) {
+  const all = document.querySelector("#completed-all");
+  all.hidden = completed.length <= COMPLETED_SHOWN;
+  all.textContent = `See all ${completed.length} in the quest journal`;
+  for (const quest of completed.slice(0, COMPLETED_SHOWN)) {
     const item = document.createElement("li");
     item.className = "sq-skill-row d-flex justify-content-between gap-3";
     const name = document.createElement("span");
@@ -212,11 +224,11 @@ async function loadReview() {
 }
 
 // The people panel loads on its own: when it fails, the rest of the dashboard still works
-async function loadPeople() {
+async function loadPeople(quests) {
   const list = document.querySelector("#people-list");
   try {
     const story = await getStoryState();
-    showRelationships(list, story.npcs);
+    showRelationships(list, story.npcs, peopleMet(quests));
   } catch (error) {
     list.replaceChildren(emptyNote("The people you know could not be loaded. Refresh the page to try again.", "li"));
     // The note says what happened; only a lost login or a bug needs the usual handling
@@ -246,7 +258,7 @@ async function loadDashboard() {
     showBadges(document.querySelector("#badge-list"), badges.badges);
     document.querySelector("#badge-count").textContent = `${badges.earned_count} of ${badges.badges.length} badges earned`;
     content.hidden = false;
-    await Promise.all([loadReminder(activeQuest), loadReview(), loadPeople()]);
+    await Promise.all([loadReminder(activeQuest), loadReview(), loadPeople(quests)]);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       // No character yet: creating one is the first step of the game

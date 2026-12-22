@@ -1,9 +1,15 @@
 // Free chat wording (#139). Pure functions, so they are tested without a browser
 // (tests/chat.test.mjs).
 
+import { ACTION } from "./actions.js";
 import { skillLabel } from "./skills.js";
 
 export const CHAT_PAGE = "/pages/chat.html";
+
+/** Who someone is and where: the place is left out when the role already names it (#184). */
+export function partnerText({ role, location_name: place }) {
+  return role.includes(place) ? role : `${role}, ${place}`;
+}
 
 // "3 of 8 messages"
 export function messagesText(sent, max) {
@@ -27,6 +33,19 @@ export function startBlockedText(options) {
     return "Finish your current quest before starting a chat.";
   }
   return null;
+}
+
+// Where the player goes when no chat can start: back to the open quest, or to the map for one (#184)
+export function blockedStep(options) {
+  return options.quest_active
+    ? { label: ACTION.continueQuest, href: "/pages/dialogue.html" }
+    : { label: ACTION.openMap, href: "/pages/map.html" };
+}
+
+// The empty right page never asks for something the player cannot do now
+export function placeholderText(options, chats) {
+  if (!startBlockedText(options)) return "Choose someone to start a chat, or open one of your chats to read it again.";
+  return chats.length ? "Open one of your chats to read it again." : "Your conversation will appear here.";
 }
 
 // The summary's line about mistakes. Mistakes are only counted in messages the NPC understood, so

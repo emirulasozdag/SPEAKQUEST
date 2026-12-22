@@ -36,8 +36,8 @@ function seeAllLink(category) {
   link.textContent = "See all";
   const hidden = document.createElement("span");
   hidden.className = "visually-hidden";
-  hidden.textContent = ` ${skillLabel(category)} mistakes`;
-  link.append(hidden);
+  hidden.textContent = ` ${skillLabel(category)}`;
+  link.append(hidden, " mistakes");
   return link;
 }
 

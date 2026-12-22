@@ -365,7 +365,7 @@ def test_the_dashboard_shows_the_streak_and_the_badges():
     script = (FRONTEND / "js" / "pages" / "dashboard.js").read_text(encoding="utf-8")
     component = (FRONTEND / "js" / "components" / "badges.js").read_text(encoding="utf-8")
 
-    assert 'aria-labelledby="badges-title"' in html and ">Streak and badges</h2>" in html
+    assert 'aria-labelledby="badges-title"' in html and ">Badges</h2>" in html
     assert 'id="badge-list"' in html and 'id="streak"' in html
     assert "getBadges()" in script and "showBadges(" in script
     # Badge text comes from the API, so it is written with textContent, never as HTML

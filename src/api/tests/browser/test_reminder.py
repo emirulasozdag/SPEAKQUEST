@@ -30,7 +30,7 @@ def open_dashboard(page: Page) -> None:
     log_in(page, EMAIL)
     expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
     # The reminder is filled in after the progress request; wait for the page to settle on it
-    expect(page.get_by_role("heading", name="Streak and badges")).to_be_visible()
+    expect(page.get_by_role("heading", name="Your streak")).to_be_visible()
     page.wait_for_load_state("networkidle")
 
 
@@ -82,7 +82,7 @@ def test_a_player_away_for_days_sees_the_reminder_and_can_close_it(page: Page, c
 
     # Closed for today: it stays closed when the dashboard is opened again
     page.reload()
-    expect(page.get_by_role("heading", name="Streak and badges")).to_be_visible()
+    expect(page.get_by_role("heading", name="Your streak")).to_be_visible()
     page.wait_for_load_state("networkidle")
     expect(reminder(page)).to_be_hidden()
     assert console.errors == []

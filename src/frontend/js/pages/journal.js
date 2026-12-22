@@ -2,7 +2,7 @@
 // ("Chapter 2 · Settling In"), with its status, reward, why a locked quest is still locked and why
 // the Adaptive Quest Engine suggests the next one. Everything shown comes from the API.
 
-import { getLocations, getMyWords, getQuests, getStoryEnding, handleApiError } from "../api.js";
+import { ApiError, getDecisions, getLocations, getMyWords, getQuests, getStoryEnding, handleApiError } from "../api.js";
 import { ACTION } from "../components/actions.js";
 import { formatDate } from "../components/dates.js";
 import { showAlert } from "../components/form.js";
@@ -17,6 +17,7 @@ import {
   groupByChapter,
 } from "../components/quests.js";
 import { skillLabel } from "../components/skills.js";
+import { chosenOnly } from "../components/story-view.js";
 import { wordCard } from "../components/word-card.js";
 
 const loading = document.querySelector("#journal-loading");
@@ -152,6 +153,39 @@ function showNext(quests, ending) {
   }
 }
 
+// Left page: what the player chose in the story so far, in the order it was played. The ending
+// already lists the choices; before it, every finished quest is asked for its own. A bonus: when it
+// cannot be loaded, the journal works without it
+async function loadChoices(quests, ending) {
+  try {
+    const finished = quests
+      .filter((quest) => quest.status === "completed")
+      .sort((a, b) => (a.completed_at ?? "").localeCompare(b.completed_at ?? ""));
+    const choices = ending
+      ? ending.decisions
+      : (await Promise.all(finished.map(async (quest) => chosenOnly(quest.title, await getDecisions(quest.id))))).flat();
+    if (!choices.length) return;
+    document.querySelector("#journal-choices-list").replaceChildren(
+      ...choices.map((choice) => {
+        const item = document.createElement("li");
+        item.className = "sq-decision";
+        const quest = document.createElement("p");
+        quest.className = "small text-secondary mb-0";
+        quest.textContent = choice.quest_title;
+        const text = document.createElement("p");
+        text.className = "fw-bold mb-0";
+        text.textContent = choice.choice;
+        item.append(quest, text);
+        return item;
+      }),
+    );
+    document.querySelector("#journal-choices").hidden = false;
+  } catch (error) {
+    // Only a lost login or a bug needs the usual handling
+    if (!(error instanceof ApiError) || error.status === 401) handleApiError(error);
+  }
+}
+
 // ---------- My words (#121): the London notes of the quests played so far ----------
 
 const tabs = [...document.querySelectorAll("#journal-tabs [role=tab]")];
@@ -243,6 +277,7 @@ async function loadJournal() {
     showNext(quests, ending);
     content.hidden = false;
     setUpTabs();
+    await loadChoices(quests, ending);
   } catch (error) {
     showAlert(alertBox, "Your quests could not be loaded. Refresh the page to try again.");
     handleApiError(error);

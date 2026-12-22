@@ -4,7 +4,7 @@
 export const ACTION = Object.freeze({
   // An available quest: start it (dashboard, map)
   startQuest: "Start quest",
-  // The active quest: back to its conversation (dashboard, journal, map, reminder)
+  // The active quest: back to its conversation (dashboard, journal, map, chat, reminder)
   continueQuest: "Continue quest",
   // A mistake in the list of all mistakes: read the conversation it was made in (errors)
   viewConversation: "View conversation",
@@ -16,4 +16,6 @@ export const ACTION = Object.freeze({
   openJournal: "Open the quest journal",
   backToDashboard: "Back to dashboard",
   seeEnding: "See how your story ended",
+  // Free chat, once there is no quest left to play (dashboard, ending)
+  chatWithPeople: "Chat with the people you met",
 });

@@ -51,8 +51,8 @@ def test_register_log_in_create_a_character_and_see_the_dashboard(page: Page, co
     expect(page.get_by_text("Level 1 · A2")).to_be_visible()
     expect(page.get_by_text("0 / 50 XP to level 2")).to_be_visible()
     # No active quest yet: the Adaptive Quest Engine suggests the first one
-    active = page.locator("section", has=page.get_by_role("heading", name="Active quest"))
-    expect(active.get_by_text("Suggested next quest")).to_be_visible()
+    active = page.locator("section", has=page.get_by_role("heading", name="Next quest"))
+    expect(page.get_by_role("heading", name="Active quest")).to_have_count(0)
     expect(active.get_by_role("heading", name="Meet Your Neighbour · Linden House")).to_be_visible()
     # The chapter by its name in the story (#122)
     expect(active.get_by_text("Chapter 1 · A New Address")).to_be_visible()
@@ -169,6 +169,9 @@ def test_talk_to_the_npc_make_a_choice_and_complete_the_quest(page: Page, consol
     expect(summary.get_by_text("Most common mistake: Present Simple (1 in total).")).to_be_visible()
     expect(summary.get_by_text("my name are Deniz")).to_be_visible()
     expect(reply).to_be_disabled()
+    # Nothing can be sent any more, so the buttons for it are gone (#184)
+    expect(page.get_by_role("button", name="Send")).to_have_count(0)
+    expect(page.locator("#message-form").get_by_role("link", name="Open the city map")).to_be_visible()
     assert console.errors == []
 
 

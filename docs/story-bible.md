@@ -277,7 +277,7 @@ bir özetin yalnızca başını tutar (en fazla 800 karakter):
 4. Tamamlanan görevler.
 
 Dashboard'daki "People you know" paneli dört NPC'yi aynı düzeyle gösterir (Just met / Getting to
-know you / Friend ve güven puanı). Düzey `GET /api/story/state` cevabındaki `level` alanından gelir;
+know you / Friend ve güven puanı); hiç görevi başlamamış NPC'de yalnızca "Not met yet" yazar. Düzey `GET /api/story/state` cevabındaki `level` alanından gelir;
 böylece NPC'nin söyledikleriyle oyuncunun gördüğü aynıdır.
 
 ### Serbest sohbet (#139)

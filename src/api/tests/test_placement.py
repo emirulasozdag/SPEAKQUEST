@@ -350,6 +350,8 @@ def test_the_character_and_profile_forms_link_to_the_test():
 
 def test_the_test_page_is_accessible_and_writes_api_text_safely():
     html = (FRONTEND / "pages" / "placement.html").read_text(encoding="utf-8")
+    # The page promises the number of questions the player really gets (#184)
+    assert len(TEST.questions) == 16 and "Sixteen short questions" in html
     script = (FRONTEND / "js" / "pages" / "placement.js").read_text(encoding="utf-8")
 
     assert '<body data-auth="required">' in html

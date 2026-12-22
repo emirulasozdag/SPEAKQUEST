@@ -1,6 +1,7 @@
 // Badges, the daily streak (#93) and the weekly goal (#141). The API decides what is earned and
 // counts the days; this file only draws them.
 
+import { formatDate } from "./dates.js";
 import { showToast } from "./toast.js";
 
 // A toast for each badge a message or a finished quest has just earned
@@ -138,7 +139,7 @@ export function showBadges(list, badges) {
     const state = document.createElement("p");
     state.className = "small text-secondary mb-0";
     state.textContent = badge.earned
-      ? `Earned ${new Date(badge.earned_at).toLocaleDateString("en-GB")}`
+      ? `Earned ${formatDate(badge.earned_at)}`
       : `Not earned yet: ${badge.progress} of ${badge.target}`;
     body.append(title, detail, state);
     item.append(icon, body);

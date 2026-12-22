@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { decisionPanelVisible, reactionParts } from "../js/components/story-view.js";
+import { chosenOnly, decisionPanelVisible, reactionParts } from "../js/components/story-view.js";
 
 const QUEST = { decisions: 1, chosen: 0, goalsMet: 0, finished: false };
 
@@ -41,4 +41,16 @@ test("a refused action, plain continue or no action shows nothing", () => {
   assert.equal(reactionParts({ suggested: "ending_good", accepted: false, reaction: null, trust_change: 0 }), null);
   assert.equal(reactionParts({ suggested: "continue", accepted: true, reaction: null, trust_change: 0 }), null);
   assert.equal(reactionParts(null), null);
+});
+
+test("the journal lists only the choices already made, by their text", () => {
+  const options = [{ id: "help", label: "Help Alex." }, { id: "leave", label: "Walk past." }];
+  const decisions = [{ id: "a", options, chosen: "help" }, { id: "b", options, chosen: null }];
+  assert.deepEqual(chosenOnly("Meet Your Neighbour", decisions), [{ quest_title: "Meet Your Neighbour", choice: "Help Alex." }]);
+  assert.deepEqual(chosenOnly("Meet Your Neighbour", []), []);
+});
+
+test("a choice whose text is no longer in the game still shows", () => {
+  const decisions = [{ id: "a", options: [], chosen: "help" }];
+  assert.deepEqual(chosenOnly("Old quest", decisions), [{ quest_title: "Old quest", choice: "help" }]);
 });

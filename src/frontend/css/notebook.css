@@ -83,6 +83,48 @@
   }
 }
 
+/* The dialogue has three parts: goals, conversation, words and voice. On two pages the first and the
+   last share the left one; on a phone they simply follow each other (#184) */
+@media (min-width: 992px) {
+  .sq-book-talk {
+    grid-template-rows: auto 1fr;
+  }
+
+  .sq-book-talk > .sq-book-right {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .sq-book-talk > .sq-book-left {
+    padding-bottom: 0;
+  }
+
+  .sq-book-talk > .sq-book-extras {
+    padding-top: var(--sq-space-4);
+    padding-bottom: var(--sq-space-5);
+  }
+}
+
+.sq-book-extras > .sq-page-section:first-child {
+  padding-top: var(--sq-space-4);
+  border-top: 1px solid var(--sq-page-edge);
+}
+
+@media (max-width: 991.98px) {
+  .sq-book-talk > .sq-book-right {
+    border-bottom: 1px dashed var(--sq-page-edge);
+  }
+
+  .sq-book-talk > .sq-book-extras {
+    border-bottom: 0;
+  }
+
+  .sq-book-extras > .sq-page-section:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
 .sq-page-heading {
   font-family: var(--sq-font-book);
   font-size: 1.15rem;
@@ -91,7 +133,13 @@
   margin-bottom: var(--sq-space-2);
 }
 
+/* The left page spaces its sections with a gap; here the line needs the same air above it (#184) */
+.sq-book-right > .sq-page-section:not([hidden]) ~ .sq-page-section {
+  margin-top: var(--sq-space-4);
+}
+
 .sq-page-section + .sq-page-section,
+.sq-bookmark-page + .sq-page-section,
 .sq-chapter + .sq-page-section {
   padding-top: var(--sq-space-4);
   border-top: 1px solid var(--sq-page-edge);
@@ -625,8 +673,9 @@
   display: none;
 }
 
+/* Right under the last line, however long the left page is (#184) */
 .sq-writing {
-  margin-top: auto;
+  scroll-margin-bottom: var(--sq-space-3);
   padding-top: var(--sq-space-3);
   border-top: 1px solid var(--sq-page-edge);
 }
@@ -1348,6 +1397,16 @@
   font-size: 1.25rem;
 }
 
+/* The chapters are long: on two pages the contents follow the player down the left one */
+@media (min-width: 992px) {
+  .sq-journal-contents {
+    position: sticky;
+    top: 0;
+    padding-bottom: var(--sq-space-4);
+    background: var(--sq-page);
+  }
+}
+
 .sq-journal-chapter + .sq-journal-chapter {
   margin-top: var(--sq-space-5);
 }
@@ -1649,6 +1708,19 @@
 
 .sq-words-quest + .sq-words-quest {
   margin-top: var(--sq-space-5);
+}
+
+/* Two quests next to each other where there is room, instead of an empty right half (#184) */
+@media (min-width: 992px) {
+  #words-list:has(> .sq-words-quest + .sq-words-quest) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sq-space-5);
+  }
+
+  .sq-words-quest + .sq-words-quest {
+    margin-top: 0;
+  }
 }
 
 /* "3 cards today" on the dashboard and the review page */

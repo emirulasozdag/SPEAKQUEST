@@ -456,11 +456,12 @@ içinde anlatılır. Yeni bir tablo ekleyen PR bu dokümanı da günceller.
 4. **City Map** üzerinden bir mekâna tıklayın.
 5. **Dialogue** ekranında NPC ile İngilizce yazışın. Görev hedefi ve ilerleme göstergesi ekranda yer
    alır; hata yaptığınızda düzeltme ve kısa açıklama gösterilir.
-6. **Quest Journal** ekranında aktif, tamamlanan ve kilitli görevleri ve ödüllerini inceleyin. Önerilen
+6. **Quest Journal** ekranında aktif, tamamlanan ve kilitli görevleri, ödüllerini ve hikâyede verdiğiniz
+   kararları inceleyin. Önerilen
    görev _"Why this quest was suggested for you"_ açıklamasıyla, kilitli görevler de neyi beklediğiyle
    birlikte gösterilir.
 7. **Learning Progress** ekranında hata kategorilerinizi, sık yaptığınız hataları ve zaman içindeki
-   gelişiminizi takip edin. Her becerideki _See all_ bağlantısı, `/pages/errors.html` adresindeki
+   gelişiminizi takip edin. Her becerideki _See all mistakes_ bağlantısı, `/pages/errors.html` adresindeki
    **Bütün hatalarım** listesini o beceriye süzülmüş olarak açar: yanlış ve doğru hali, açıklama, görev adı
    ve tarihiyle, en yeni üstte. Beceri adreste (`?category=...`) durur, _Load more_ sonraki 20 hatayı
    getirir, _View conversation_ hatanın geçtiği görevin konuşmasına (serbest sohbetteki hatada sohbet
@@ -534,8 +535,9 @@ düğmeler görünmez.
 
 ## Serbest sohbet
 
-Bir görev bitince oyuncu o görevin NPC'siyle yeniden konuşabilir: haritada NPC'nin yanındaki **Chat** düğmesi ya
-da hikâye sonu sayfasındaki bağlantı `/pages/chat.html` adresini açar. Konu en zayıf beceriden önerilir, oyuncu
+Bir görev bitince oyuncu o görevin NPC'siyle yeniden konuşabilir: üst menüdeki **Chat**, haritada NPC'nin
+yanındaki **Chat** düğmesi ya da hikâye bitince dashboard'daki ve son sayfasındaki bağlantı
+`/pages/chat.html` adresini açar. Konu en zayıf beceriden önerilir, oyuncu
 değiştirebilir. Sohbet sekiz oyuncu mesajından sonra NPC'nin vedasıyla biter. Hatalar görevlerdeki gibi düzeltilir
 ve beceri puanına sayılır; XP, güven, kararlar, rozetler, seri ve hikâye sonu değişmez. Aktif bir görev varken
 sohbet açılamaz. Kurallar: [docs/story-bible.md](docs/story-bible.md#serbest-sohbet-139).
@@ -554,8 +556,8 @@ sohbet açılamaz. Kurallar: [docs/story-bible.md](docs/story-bible.md#serbest-s
 
 ## Rozetler ve günlük seri
 
-Dashboard'daki **Streak and badges** paneli oyuncunun kaç gündür art arda İngilizce pratik yaptığını ve
-dokuz rozeti gösterir. Bir gün, oyuncunun bir NPC'ye en az bir mesaj yazdığı, **oyuncunun kendi saat dilimindeki** takvim
+Dashboard'daki **Your streak** paneli oyuncunun kaç gündür art arda İngilizce pratik yaptığını, **Badges**
+paneli de dokuz rozeti gösterir. Bir gün, oyuncunun bir NPC'ye en az bir mesaj yazdığı, **oyuncunun kendi saat dilimindeki** takvim
 günüdür; yalnızca giriş yapmak seriyi artırmaz. Bugün henüz yazılmadıysa seri oyuncunun gece yarısına kadar
 korunur.
 
@@ -577,7 +579,7 @@ ekranında bir bildirim çıkar. `GET /api/player/badges` her rozeti, kazanılma
 (ör. 2 / 10) döner. Oyunu sıfırlamak ya da hesabı silmek rozetleri de siler.
 
 **Haftalık hedef (isteğe bağlı):** oyuncu profilinde haftada 2, 3 ya da 5 gün pratik yapmayı seçebilir;
-varsayılan "No goal"dur. Hedef seçilince aynı panelde haftanın yedi günü ve hedefe kalan gün görünür. Hafta
+varsayılan "No goal"dur. Hedef seçilince **Your streak** panelinde haftanın yedi günü ve hedefe kalan gün görünür. Hafta
 oyuncunun saat dilimiyle Pazartesi başlar ve bir gün serideki kuralla sayılır (serbest sohbet sayılmaz). Hedef
 tamamlanınca küçük bir kutlama çıkar; tamamlanmazsa metin oyuncuyu suçlamaz. Yalnızca hedef saklanır
 (`player_profiles.weekly_goal`), günler her istekte mesajlardan hesaplanır (`week_of`,
@@ -736,7 +738,7 @@ oyuncunun verisini okuyup değiştiremediğini doğrular.
 Chromium) dener: kayıt → giriş → karakter → dashboard, harita → görev başlatma → diyalog (mesaj,
 düzeltme rozeti, karar, görevi tamamlama ve özet), Quest Journal sekmeleri ve Learning Progress.
 Sonradan eklenen sayfalar da kapsanır: seviye testi, rozetler ve seri, yazdırılabilir rapor, hikâye
-sonu, serbest sohbet, haftalık hedef, dinleme modu (sahte ses ve mikrofonla), tarayıcının Geri tuşuyla ya da başka sekmeden sonra sayfaya dönüş, gizlilik sayfası ve profildeki şifre değiştirme, ilerlemeyi sıfırlama ve hesap silme.
+sonu, serbest sohbet, haftalık hedef, üç demo oyuncusuyla sayfa düzeni, dinleme modu (sahte ses ve mikrofonla), tarayıcının Geri tuşuyla ya da başka sekmeden sonra sayfaya dönüş, gizlilik sayfası ve profildeki şifre değiştirme, ilerlemeyi sıfırlama ve hesap silme.
 Testler sunucuyu kendisi başlatır; her test boş bir test veritabanı ve sahte AI istemcisi kullanır,
 gerçek AI çağrılmaz. Her test sayfada JavaScript ya da konsol hatası olmadığını da kontrol eder.
 Normal `pytest` bu testleri atlar, tarayıcı gerekmez. Çalıştırmak için `src/api` klasöründe:

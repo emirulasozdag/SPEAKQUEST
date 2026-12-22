@@ -37,7 +37,7 @@
     <p id="dashboard-loading" class="sq-loading" role="status">Loading your adventure…</p>
 
     <div id="dashboard-content" class="sq-book" hidden>
-      <!-- Left page: the player, and where the story is now -->
+      <!-- Left page: the player, where the story is now, and what to do today -->
       <div class="sq-book-page sq-book-left">
         <section class="sq-owner" aria-labelledby="player-name">
           <img id="player-avatar" class="sq-avatar sq-owner-photo" src="/assets/avatars/avatar-1.svg" alt="">
@@ -57,14 +57,6 @@
             <div id="active-quest-body"></div>
           </div>
         </section>
-      </div>
-
-      <!-- Right page: the chapters already written, and the stamps collected on the way -->
-      <div class="sq-book-page sq-book-right">
-        <section class="sq-page-section" aria-labelledby="completed-title">
-          <h2 id="completed-title" class="sq-page-heading">Completed quests</h2>
-          <ul id="completed-list" class="sq-contents list-unstyled mb-0"></ul>
-        </section>
 
         <!-- Today's review cards from the player's own mistakes (#121) -->
         <section id="review-panel" class="sq-page-section" aria-labelledby="review-panel-title" hidden>
@@ -74,17 +66,30 @@
           <a id="review-panel-link" class="btn btn-sm btn-outline-primary" href="/pages/review.html">Start today's review</a>
         </section>
 
+        <section class="sq-page-section sq-passport" aria-labelledby="streak-title">
+          <h2 id="streak-title" class="sq-page-heading">Your streak</h2>
+          <div id="streak"></div>
+          <!-- This week against the goal from the profile (#141); hidden without a goal -->
+          <div id="weekly-goal" class="sq-week mt-3" hidden></div>
+        </section>
+      </div>
+
+      <!-- Right page: the chapters already written, and the stamps collected on the way -->
+      <div class="sq-book-page sq-book-right">
+        <section class="sq-page-section" aria-labelledby="completed-title">
+          <h2 id="completed-title" class="sq-page-heading">Completed quests</h2>
+          <ul id="completed-list" class="sq-contents list-unstyled mb-0"></ul>
+          <a id="completed-all" class="d-inline-block small mt-2" href="/pages/journal.html" hidden></a>
+        </section>
+
         <section class="sq-page-section" aria-labelledby="people-title">
           <h2 id="people-title" class="sq-page-heading">People you know</h2>
           <ul id="people-list" class="sq-people list-unstyled mb-0"></ul>
         </section>
 
-        <section class="sq-page-section sq-passport" aria-labelledby="badges-title">
-          <h2 id="badges-title" class="sq-page-heading">Streak and badges</h2>
-          <div id="streak"></div>
-          <!-- This week against the goal from the profile (#141); hidden without a goal -->
-          <div id="weekly-goal" class="sq-week mt-3" hidden></div>
-          <p id="badge-count" class="small text-secondary mt-2 mb-3"></p>
+        <section class="sq-page-section" aria-labelledby="badges-title">
+          <h2 id="badges-title" class="sq-page-heading">Badges</h2>
+          <p id="badge-count" class="small text-secondary mb-3"></p>
           <ul id="badge-list" class="sq-stamps list-unstyled mb-0"></ul>
         </section>
       </div>

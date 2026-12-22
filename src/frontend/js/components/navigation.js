@@ -31,7 +31,6 @@ export function loginUrl(here, { expired = false } = {}) {
 // Pages that belong under a menu item without being its own page
 const SECTIONS = {
   "/pages/dialogue.html": "/pages/map.html",
-  "/pages/chat.html": "/pages/map.html",
   "/pages/report.html": "/pages/progress.html",
   "/pages/errors.html": "/pages/progress.html",
   "/pages/review.html": "/pages/progress.html",
