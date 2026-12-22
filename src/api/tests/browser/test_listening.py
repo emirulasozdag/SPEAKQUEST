@@ -67,6 +67,11 @@ def with_speech(page: Page, game_api) -> Page:
     return page
 
 
+def expect_spoken(page: Page, lines: list[str]) -> None:
+    """The browser's voice starts only after the server said it has no recording of the line."""
+    page.wait_for_function("lines => JSON.stringify(window.spoken) === JSON.stringify(lines)", arg=lines)
+
+
 def say(page: Page, message: str) -> None:
     reply = page.get_by_label("Your reply")
     reply.fill(message)
@@ -100,11 +105,11 @@ def test_a_new_line_is_heard_first_and_read_with_show_text(with_speech: Page, co
     expect(show).to_be_visible()
     expect(page.get_by_text("Listen first: what did Alex say?")).to_be_visible()
     expect(page.get_by_text(FIRST_LINE)).to_be_hidden()
-    assert page.evaluate("window.spoken") == [FIRST_LINE]
+    expect_spoken(page, [FIRST_LINE])
     # It can be stopped while it is read, and heard again as often as the player likes
     page.get_by_role("button", name="Stop reading Alex's line").click()
     page.get_by_role("button", name="Listen to Alex's line").last.click()
-    assert page.evaluate("window.spoken") == [FIRST_LINE, FIRST_LINE]
+    expect_spoken(page, [FIRST_LINE, FIRST_LINE])
     expect(page.get_by_text(FIRST_LINE)).to_be_hidden()
 
     # One key press on the button is enough, and the focus goes to the line
@@ -174,7 +179,7 @@ def test_the_player_hears_the_correct_sentence_and_says_it(with_speech: Page, co
     # Before speaking, the player knows where the words go
     expect(note.get_by_text("Just practice: SpeakQuest does not record your voice, and your words are not sent as a reply or saved.")).to_be_visible()
     note.get_by_role("button", name="Listen to the correct sentence").click()
-    assert page.evaluate("window.spoken") == [CORRECT]
+    expect_spoken(page, [CORRECT])
     page.evaluate("window.lastUtterance.onend()")
     expect(note.get_by_role("button", name="Listen to the correct sentence")).to_have_text("Listen")
 
@@ -247,7 +252,7 @@ def test_the_voice_section_offers_no_robot_voices(page: Page, game_api, console)
     open_conversation(page, game_api, FAKE_VOICE.replace("VOICES", voices))
 
     expect(page.locator("#voice-select")).to_have_text("Daniel (en-GB)")
-    page.get_by_role("button", name="Test the voice").click()
+    page.get_by_role("button", name="Test the browser voice").click()
 
     assert page.evaluate("[window.lastUtterance.voice.name, window.lastUtterance.rate]") == ["Daniel", 0.9]
     assert console.errors == []
@@ -323,7 +328,7 @@ def test_the_free_chat_has_the_same_tools(page: Page, game_api, console, use_ai)
 
     expect(page.get_by_role("button", name="Show text of Alex's line")).to_be_visible()
     expect(page.get_by_text(line)).to_be_hidden()
-    assert page.evaluate("window.spoken") == [line]
+    expect_spoken(page, [line])
     # The correction above already shows the whole sentence, so it is not written twice
     expect(page.locator(".sq-say-sentence")).to_have_count(0)
     page.get_by_role("button", name="Say it", exact=True).click()
@@ -331,4 +336,86 @@ def test_the_free_chat_has_the_same_tools(page: Page, game_api, console, use_ai)
     expect(page.locator(".sq-say-result")).to_contain_text("Every word was heard. Well done!")
     page.get_by_role("button", name="Show text of Alex's line").click()
     expect(page.get_by_text(line)).to_be_visible()
+    assert console.errors == []
+
+
+# --- the characters' own voices -------------------------------------------------------------------
+
+# Chromium of the tests has no sound device and no AAC, so the page gets a stand-in for <audio>
+FAKE_AUDIO = """
+window.played = [];
+window.blobs = new Map();
+const createUrl = URL.createObjectURL.bind(URL);
+URL.createObjectURL = (blob) => { const url = createUrl(blob); window.blobs.set(url, blob); return url; };
+window.Audio = class {
+  async play() {
+    const sound = window.blobs.get(this.src);
+    if (sound.size < 1000) return; // the silence that unlocks the element
+    window.played.push(sound.type);
+    window.lastAudio = this;
+  }
+  pause() {}
+};
+"""
+
+
+@pytest.fixture
+def with_character_voices(page: Page, game_api) -> Page:
+    open_conversation(page, game_api, FAKE_VOICE.replace("VOICES", BRITISH) + FAKE_AUDIO)
+    return page
+
+
+def test_the_opening_line_is_heard_in_alexs_own_voice(with_character_voices: Page, console):
+    page = with_character_voices
+    page.get_by_role("button", name="Listen to Alex's line").click()
+
+    stop = page.get_by_role("button", name="Stop reading Alex's line")
+    expect(stop).to_be_visible()
+    assert page.evaluate("window.played") == ["audio/mp4"]
+    assert page.evaluate("window.spoken") == []
+    page.evaluate("window.lastAudio.onended()")
+    expect(stop).to_have_count(0)
+    assert console.errors == []
+
+
+def test_character_voices_can_be_turned_off(with_character_voices: Page, console):
+    page = with_character_voices
+    switch = page.get_by_role("switch", name="Character voices")
+    expect(switch).to_be_checked()
+    switch.uncheck()
+
+    page.get_by_role("button", name="Listen to Alex's line").click()
+
+    expect(page.get_by_role("button", name="Stop reading Alex's line")).to_be_visible()
+    assert page.evaluate("window.played") == []
+    assert len(page.evaluate("window.spoken")) == 1
+    page.reload()
+    expect(page.get_by_role("switch", name="Character voices")).not_to_be_checked()
+    assert console.errors == []
+
+
+def test_a_new_line_without_a_recording_is_read_by_the_browser(with_character_voices: Page, console, use_ai):
+    page = with_character_voices
+    use_ai(FIRST_REPLY)
+    page.get_by_role("switch", name="Listening mode").check()
+
+    say(page, FIRST_MESSAGE)
+
+    expect_spoken(page, [FIRST_LINE])
+    expect(page.get_by_text(FIRST_LINE)).to_be_hidden()
+    assert page.evaluate("window.played") == []
+    assert console.errors == []
+
+
+def test_the_page_may_play_audio_from_memory(with_speech: Page, console):
+    """The real <audio> element: the security policy lets a sound made on the page be played."""
+    outcome = with_speech.evaluate("""async () => {
+      const { silentWav } = await import("/js/components/character-voice.js");
+      const audio = new Audio(URL.createObjectURL(silentWav()));
+      return new Promise((resolve) => {
+        audio.onloadedmetadata = () => resolve("loaded");
+        audio.onerror = () => resolve(audio.error.message);
+      });
+    }""")
+    assert outcome == "loaded"
     assert console.errors == []

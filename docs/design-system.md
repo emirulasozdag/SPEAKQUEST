@@ -94,7 +94,8 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
 - **Dinleme modu (#138):** yeni NPC cümlesinin yazısı (`.sq-npc-line`) gizli gelir, yerinde `.sq-listen-first`
   notu durur. **Show text** düğmesi **Listen** ile **Help** arasındadır; basılınca yazı açılır, düğme kalkar ve
   odak cümleye geçer (`components/conversation.js`).
-- **Ses düğmeleri (#138):** cümle okunurken **Listen** düğmesi **Stop** olur (`listenButton()`). **Speak**
+- **Ses düğmeleri (#138):** cümle okunurken **Listen** düğmesi **Stop** olur (`listenButton()`). Karakterin sesi
+  sunucudan gelirken düğmede "Loading…" yazar, basınca vazgeçilir (`components/character-voice.js`). **Speak**
   açıkken cevap kutusu `.is-dictated` çerçevesini alır ve sözler konuşurken kutuya yazılır; altındaki
   `.sq-voice-status` satırı sözlerin nerede olduğunu ve henüz gönderilmediğini söyler.
 - **Doğru cümleyi söyleme (#138):** `.sq-margin-note` içindeki `.sq-say-it`, **Listen** ve **Say it**

@@ -500,11 +500,19 @@ konuşma tanımayı desteklemiyorsa düğme görünmez; mikrofon izni reddedilir
 mesaj çıkar. Ses kaydı SpeakQuest sunucusuna hiç gönderilmez ve saklanmaz (bazı tarayıcılar, ör. Chrome,
 konuşmayı kendi çevrimiçi servisinde metne çevirir; gizlilik sayfasında yazar).
 
-NPC cevapları `speechSynthesis` ile sesli okunabilir: her satırda **Listen** düğmesi vardır; yan paneldeki
-**Voice** bölümünden "Read replies aloud" (varsayılan kapalı), İngilizce ses ve hız seçilir. Bu ayarlar
+NPC cevapları sesli dinlenebilir: her satırda **Listen** düğmesi vardır; yan paneldeki **Voice** bölümünden
+"Read replies aloud" (varsayılan kapalı), karakter sesleri, tarayıcı sesi ve hız seçilir. Bu ayarlar
 yalnızca tarayıcıda (`localStorage`) tutulur. Kod `src/frontend/js/components/voice.js` içindedir.
 
-Sesler tarayıcıdan ve işletim sisteminden gelir. Oyun en anlaşılır olanı kendisi seçer: cihazdaki kaliteli
+**Karakter sesleri:** `AI_PROVIDER=gemini` iken her karakter kendi doğal İngiliz sesiyle konuşur
+(`services/ai/speech.py`). Görevlerin açılış cümleleri önceden kaydedilmiştir (`app/content/speech/`), anahtar
+olmadan da çalar. Sonraki cümleler dinlenince Gemini'de üretilir, birkaç saniye sürer ve sunucu kapanana kadar
+bellekte tutulur; veritabanına yazılmaz. Ücretsiz planda her modelin dakikada 3, günde 10 yeni cümle hakkı vardır;
+birinci model dolunca ikincisine geçilir (günde toplam 20). O da dolunca, anahtar yokken ya da hata olunca cümleyi tarayıcının sesi okur. `AI_VOICES=false` yeni cümle üretimini
+kapatır, `AI_VOICE_MODEL` modeli değiştirir. Bir açılış cümlesi ya da ses değişince kayıtlar
+`python -m scripts.record_openings` ile yenilenir (`src/api` içinde); eksik kaydı bir test yakalar.
+
+Tarayıcı sesleri işletim sisteminden gelir. Oyun en anlaşılır olanı kendisi seçer: cihazdaki kaliteli
 kayıtlar (Enhanced, Premium), sonra normal sesler; aralarında İngiliz sesleri öndedir. macOS ve iOS'un robot gibi
 konuşan eski sesleri (Rocko, Eddy, Fred…) ve ses efektleri, başka ses varken listeye alınmaz. "online" yazan sesler
 (ör. Chrome'daki Google sesleri) daha doğaldır, ama okunan metni tarayıcının üreticisine gönderir; bu yüzden
@@ -617,7 +625,7 @@ artık çalışmaz (`401`).
 | Player | `GET /player/profile`, `PUT /player/profile`, `GET /player/progress`, `GET /player/badges`, `GET /player/export`, `POST /player/reset` |
 | Locations | `GET /locations`, `GET /locations/{id}` |
 | Quests | `GET /quests`, `GET /quests/active`, `POST /quests/{id}/start`, `POST /quests/{id}/complete` (görevler `culture_notes` alanıyla döner) |
-| Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}`, `GET /dialogue/summary/{quest_id}`, `POST /dialogue/messages/{id}/help` (NPC cümlesinin kolay hâli / Türkçesi) |
+| Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}`, `GET /dialogue/summary/{quest_id}`, `POST /dialogue/messages/{id}/help` (NPC cümlesinin kolay hâli / Türkçesi), `POST /dialogue/messages/{id}/speech` (NPC cümlesinin sesi) |
 | Chats | `GET /chats`, `GET /chats/options`, `POST /chats`, `GET /chats/{id}`, `POST /chats/{id}/messages`, `POST /chats/{id}/finish` (serbest sohbet) |
 | Learning | `GET /learning/errors`, `GET /learning/skills`, `GET /learning/recommendations`, `GET /learning/timeline`, `GET /learning/review`, `POST /learning/review/{error_id}/answer`, `GET /learning/words`, `GET /learning/rules` |
 | Placement | `GET /placement/test`, `POST /placement/result` (seviye testi, [docs/placement-test.md](docs/placement-test.md)) |

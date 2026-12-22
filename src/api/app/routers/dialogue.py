@@ -1,6 +1,6 @@
 from datetime import tzinfo
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -23,13 +23,17 @@ from app.schemas.dialogue import (
 )
 from app.services import dialogue as dialogue_service
 from app.services import dialogue_help as help_service
+from app.services import speech as speech_service
 from app.services.ai.client import AiClient, get_ai_client
+from app.services.ai.speech import SpeechClient, get_speech_client
 from app.services.ai.status import is_setup_problem
 
 router = APIRouter(prefix="/dialogue", tags=["dialogue"])
 
 # Messages per player, so one player cannot use up the shared AI quota (settings.dialogue_rate_*)
 message_limiter = RateLimiter()
+# New lines spoken by the AI, counted apart: listening must not use up the player's messages
+speech_limiter = RateLimiter()
 TOO_MANY_MESSAGES = "You are sending messages very fast. Please wait a moment and try again."
 LINE_NOT_FOUND = "This line is not part of your conversations."
 ONLY_NPC_LINES = "Help is only for what the characters say."
@@ -192,3 +196,42 @@ def help_with_line(
         problem = "setup" if is_setup_problem(result.ai_reason) else "temporary"
         return LineHelpOut(status=result.status, ai_problem=problem, message_id=message_id, kind=result.kind)
     return LineHelpOut(status="ok", message_id=message_id, kind=result.kind, text=result.text)
+
+
+@router.post(
+    "/messages/{message_id}/speech",
+    response_class=Response,
+    responses={
+        200: {"content": {"audio/mp4": {}, "audio/wav": {}}},
+        204: {"description": "No AI voice for this line now; the browser's own voice reads it."},
+    },
+)
+def speak_line(
+    message_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    client: SpeechClient | None = Depends(get_speech_client),
+) -> Response:
+    """An NPC line of the player's conversation as audio, in the character's voice.
+
+    404 and 422 as for the help. 204 when there is no AI voice: not set up, over its quota or down.
+    Only a line that needs a new AI call counts towards the rate limit (429). Nothing is stored in
+    the database, and nothing in the game changes.
+    """
+    try:
+        text, npc = speech_service.line_to_speak(db, current_user.id, message_id)
+    except help_service.HelpNotFoundError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=LINE_NOT_FOUND) from None
+    except help_service.HelpRefusedError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=ONLY_NPC_LINES) from None
+    speech = speech_service.ready_speech(text, npc)
+    if speech is None and client is not None:
+        settings = get_settings()
+        key = str(current_user.id)
+        window = settings.dialogue_rate_window_seconds
+        raise_if_limited(speech_limiter, key, settings.dialogue_rate_limit, window, detail=TOO_MANY_MESSAGES)
+        speech_limiter.hit(key, window)
+        speech = speech_service.new_speech(text, npc, client)
+    if speech is None:
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    return Response(speech.audio, media_type=speech.media_type)

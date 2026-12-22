@@ -78,6 +78,7 @@ test("valid stored settings are kept", () => {
   assert.deepEqual(parseSettings('{"autoRead":true,"listening":true,"voiceURI":"v1","rate":1.2}'), {
     autoRead: true,
     listening: true,
+    characters: true,
     voiceURI: "v1",
     rate: 1.2,
   });
@@ -87,6 +88,7 @@ test("settings saved before listening mode existed are kept, with it off", () =>
   assert.deepEqual(parseSettings('{"autoRead":true,"voiceURI":"v1","rate":1.2}'), {
     autoRead: true,
     listening: false,
+    characters: true,
     voiceURI: "v1",
     rate: 1.2,
   });
@@ -246,6 +248,7 @@ test("settings changes are clamped and remembered in this browser", () => {
   assert.deepEqual(JSON.parse(storage.data[SETTINGS_KEY]), {
     autoRead: true,
     listening: false,
+    characters: true,
     voiceURI: null,
     rate: MAX_RATE,
   });
@@ -309,6 +312,125 @@ test("a Listen button becomes Stop while its line is read", () => {
   scope.spoken.at(-1).onend();
   assert.deepEqual(labels(), ["Listen", "Listen"]);
   assert.deepEqual(scope.spoken.map((item) => item.text), ["First line", "Second line", "First line"]);
+});
+
+// ---------- the characters' own voices ----------
+
+// A browser with an <audio> element; allowed: whether it may play sound now
+function characterScope({ allowed = true, settings = {} } = {}) {
+  const scope = fakeSpeechScope(fakeStorage({ [SETTINGS_KEY]: JSON.stringify(settings) }));
+  scope.played = [];
+  scope.allowed = allowed;
+  let addresses = 0;
+  scope.URL = {
+    createObjectURL: (blob) => {
+      scope.lastBlob = blob;
+      return `blob:${(addresses += 1)}`;
+    },
+    revokeObjectURL: () => {},
+  };
+  scope.Audio = class {
+    constructor() {
+      scope.audio = this;
+    }
+    async play() {
+      if (!scope.allowed) throw new Error("NotAllowedError");
+      // The silence that unlocks the element is not something the player hears
+      if (scope.lastBlob instanceof Blob) return;
+      scope.played.push({ recording: scope.lastBlob, rate: this.playbackRate });
+    }
+    pause() {
+      this.paused = true;
+    }
+  };
+  return scope;
+}
+
+const RECORDING = { name: "Alex's line" };
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+test("a character's own voice is played instead of the browser's, and the button follows it", async () => {
+  const scope = characterScope();
+  const speaker = createSpeaker(scope);
+  const button = fakeElement();
+  listenButton(button, speaker, "Hi!", "Alex's line", async () => RECORDING);
+
+  button.click();
+  assert.equal(button.textContent, "Loading…");
+  await settle();
+  assert.equal(button.textContent, "Stop");
+  // At the default speed the recording is played as it is
+  assert.deepEqual(scope.played, [{ recording: RECORDING, rate: 1 }]);
+  scope.audio.onended();
+  assert.equal(button.textContent, "Listen");
+  assert.deepEqual(scope.spoken, []);
+});
+
+test("without a recording, or when it cannot be played, the browser reads the line", async () => {
+  const cases = [
+    [characterScope(), async () => null],
+    [characterScope(), async () => Promise.reject(new Error("offline"))],
+    [characterScope({ allowed: false }), async () => RECORDING],
+  ];
+  for (const [scope, load] of cases) {
+    const button = fakeElement();
+    listenButton(button, createSpeaker(scope), "Hi!", "Alex's line", load);
+    button.click();
+    await settle();
+    assert.deepEqual(scope.spoken.map((item) => item.text), ["Hi!"]);
+    assert.equal(button.textContent, "Stop");
+    scope.spoken[0].onend();
+    assert.equal(button.textContent, "Listen");
+  }
+});
+
+test("a line stopped while its voice is loading is never heard", async () => {
+  const scope = characterScope();
+  const button = fakeElement();
+  listenButton(button, createSpeaker(scope), "Hi!", "Alex's line", async () => RECORDING);
+  button.click();
+  button.click();
+  assert.equal(button.textContent, "Listen");
+  await settle();
+  assert.deepEqual([scope.played, scope.spoken], [[], []]);
+  assert.equal(button.textContent, "Listen");
+});
+
+test("of two lines asked for quickly only the last one is heard", async () => {
+  const scope = characterScope();
+  const speaker = createSpeaker(scope);
+  const [first, second] = [fakeElement(), fakeElement()];
+  let arrive;
+  listenButton(first, speaker, "One", "Alex's line", () => new Promise((resolve) => (arrive = resolve)));
+  listenButton(second, speaker, "Two", "Alex's line", async () => RECORDING);
+  first.click();
+  second.click();
+  await settle();
+  arrive({ name: "late" });
+  await settle();
+  assert.deepEqual(scope.played.map((item) => item.recording), [RECORDING]);
+  assert.deepEqual([first.textContent, second.textContent], ["Listen", "Stop"]);
+});
+
+test("with character voices off nothing is fetched", () => {
+  const scope = characterScope({ settings: { characters: false } });
+  createSpeaker(scope).speak("Hi!", { load: () => assert.fail("fetched") });
+  assert.deepEqual(scope.spoken.map((item) => item.text), ["Hi!"]);
+});
+
+test("the speed changes a recording too", async () => {
+  const scope = characterScope({ settings: { rate: 0.72 } });
+  createSpeaker(scope).speak("Hi!", { load: async () => RECORDING });
+  await settle();
+  assert.equal(scope.played[0].rate.toFixed(2), "0.80");
+});
+
+test("sending a message prepares the sound only when the reply will be read aloud", () => {
+  for (const [settings, prepared] of [[{}, false], [{ autoRead: true }, true], [{ listening: true }, true], [{ listening: true, characters: false }, false]]) {
+    const scope = characterScope({ settings });
+    createSpeaker(scope).unlock();
+    assert.equal(scope.audio !== undefined, prepared, JSON.stringify(settings));
+  }
 });
 
 test("without speech synthesis nothing is spoken and nothing breaks", () => {

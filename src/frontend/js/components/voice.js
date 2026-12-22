@@ -5,12 +5,22 @@
 //   speech service turns it into text (see the privacy page).
 // - Read-aloud speaks NPC lines with speechSynthesis. It is off by default; each line also has
 //   its own "Listen" button. In listening mode (#138) a new line is heard before it can be read.
+// - The characters' own AI voices come from the server as audio (js/components/character-voice.js).
+//   Without one, for whatever reason, the browser's voice reads the line.
 // Everything that touches the browser is created on demand, so the pure helpers below can be
 // tested in Node (src/frontend/tests/voice.test.mjs).
 
+import { createAudioPlayer } from "./character-voice.js";
+
 export const SETTINGS_KEY = "speakquest.voice";
 // A little slower than normal: the players are learners. The Voice section changes it.
-export const DEFAULT_SETTINGS = Object.freeze({ autoRead: false, listening: false, voiceURI: null, rate: 0.9 });
+export const DEFAULT_SETTINGS = Object.freeze({
+  autoRead: false,
+  listening: false,
+  characters: true,
+  voiceURI: null,
+  rate: 0.9,
+});
 export const MIN_RATE = 0.7;
 export const MAX_RATE = 1.3;
 // The game is set in London, so the microphone expects British English; a browser that does not
@@ -126,6 +136,7 @@ export function parseSettings(raw) {
     return {
       autoRead: value.autoRead === true,
       listening: value.listening === true,
+      characters: value.characters !== false,
       voiceURI: typeof value.voiceURI === "string" ? value.voiceURI : null,
       rate: clampRate(value.rate ?? DEFAULT_SETTINGS.rate),
     };
@@ -177,6 +188,7 @@ export function createSpeaker(scope = globalThis) {
   // The line being read now. It also keeps the utterances alive: Chrome forgets the end of one that
   // nothing refers to.
   let playing = null;
+  const audio = createAudioPlayer(scope);
 
   function voices() {
     return supported ? scope.speechSynthesis.getVoices() : [];
@@ -188,6 +200,44 @@ export function createSpeaker(scope = globalThis) {
     line.ended = true;
     if (playing === line) playing = null;
     line.onEnd?.();
+  }
+
+  function silence() {
+    if (playing) finish(playing);
+    audio.stop();
+    if (supported) scope.speechSynthesis.cancel();
+  }
+
+  function readWithBrowser(line, text, onFail) {
+    const voice = pickVoice(voices(), settings.voiceURI);
+    line.utterances = speechParts(text, voice).map((part) => {
+      const utterance = new scope.SpeechSynthesisUtterance(part);
+      if (voice) utterance.voice = voice;
+      utterance.lang = voice?.lang ?? "en-GB";
+      utterance.rate = settings.rate;
+      utterance.onerror = (event) => {
+        if (line.ended) return;
+        const stopped = event.error === "canceled" || event.error === "interrupted";
+        finish(line);
+        if (stopped) return;
+        // The sentences still waiting would fail the same way
+        scope.speechSynthesis.cancel();
+        onFail?.();
+      };
+      return utterance;
+    });
+    line.utterances.at(-1).onend = () => finish(line);
+    line.utterances.forEach((utterance) => scope.speechSynthesis.speak(utterance));
+  }
+
+  async function readAsCharacter(line, load) {
+    const recording = await load().catch(() => null);
+    if (line.ended || !recording) return false;
+    // The recordings are already a little slow: the default speed plays them as they are
+    const started = await audio.play(recording, settings.rate / DEFAULT_SETTINGS.rate, {
+      onEnd: () => finish(line),
+    });
+    return started;
   }
 
   return {
@@ -204,62 +254,72 @@ export function createSpeaker(scope = globalThis) {
     /** Whether a line can be heard: without an English voice its text must stay visible (#138). */
     canBeHeard: () => pickVoice(voices(), settings.voiceURI) !== null,
     /**
-     * onEnd runs once when the line is over for any reason; onFail only when the browser could not
-     * say it. Being replaced or stopped is no failure.
+     * load() fetches the line in the character's own voice (a Blob, or null without one); while it is
+     * on its way onWait runs, and onStart once something is heard. onEnd runs once when the line is
+     * over for any reason; onFail only when the browser could not say it. Being replaced or stopped
+     * is no failure.
      */
-    speak(text, { onFail, onEnd } = {}) {
+    speak(text, { load, onWait, onStart, onFail, onEnd } = {}) {
       if (!supported || !text) return false;
-      const voice = pickVoice(voices(), settings.voiceURI);
-      // The microphone would hear the browser's own voice; what was said until now still counts
+      // The microphone would hear the line being read; what was said until now still counts
       current?.stop();
       // A new line replaces the one still being read
-      if (playing) finish(playing);
-      scope.speechSynthesis.cancel();
-
+      silence();
       const line = { ended: false, onEnd };
-      line.utterances = speechParts(text, voice).map((part) => {
-        const utterance = new scope.SpeechSynthesisUtterance(part);
-        if (voice) utterance.voice = voice;
-        utterance.lang = voice?.lang ?? "en-GB";
-        utterance.rate = settings.rate;
-        utterance.onerror = (event) => {
-          if (line.ended) return;
-          const stopped = event.error === "canceled" || event.error === "interrupted";
-          finish(line);
-          if (stopped) return;
-          // The sentences still waiting would fail the same way
-          scope.speechSynthesis.cancel();
-          onFail?.();
-        };
-        return utterance;
-      });
-      line.utterances.at(-1).onend = () => finish(line);
       playing = line;
-      line.utterances.forEach((utterance) => scope.speechSynthesis.speak(utterance));
+      if (!load || !settings.characters) {
+        onStart?.();
+        readWithBrowser(line, text, onFail);
+        return true;
+      }
+      onWait?.();
+      audio.unlock();
+      readAsCharacter(line, load).then((started) => {
+        if (line.ended) return;
+        onStart?.();
+        if (!started) readWithBrowser(line, text, onFail);
+      });
       return true;
     },
-    stop() {
-      if (playing) finish(playing);
-      if (supported) scope.speechSynthesis.cancel();
+    /** Lets a reply that arrives later be heard: browsers play sound only after a click or a key. */
+    unlock() {
+      if (settings.characters && (settings.autoRead || settings.listening)) audio.unlock();
     },
+    stop: silence,
   };
 }
 
 /**
  * Makes a button read a line aloud, and stop it while it is being read. The button says which of the
- * two it does. Returns play(onFail), to start the line without a click.
+ * two it does. load() fetches the line in the character's own voice, if it has one. Returns
+ * play(onFail), to start the line without a click.
  */
-export function listenButton(button, voice, text, name) {
+export function listenButton(button, voice, text, name, load) {
   let reading = false;
-  function show(isReading) {
-    reading = isReading;
-    button.textContent = isReading ? "Stop" : "Listen";
-    button.setAttribute("aria-label", isReading ? `Stop reading ${name}` : `Listen to ${name}`);
+  function show(label, spokenLabel) {
+    button.textContent = label;
+    button.setAttribute("aria-label", spokenLabel);
+  }
+  function rest() {
+    reading = false;
+    show("Listen", `Listen to ${name}`);
   }
   function play(onFail) {
-    if (voice.speak(text, { onFail, onEnd: () => show(false) })) show(true);
+    voice.speak(text, {
+      load,
+      onFail,
+      onEnd: rest,
+      onWait() {
+        reading = true;
+        show("Loading…", `Loading… ${name}. Press to cancel`);
+      },
+      onStart() {
+        reading = true;
+        show("Stop", `Stop reading ${name}`);
+      },
+    });
   }
-  show(false);
+  rest();
   button.addEventListener("click", () => (reading ? voice.stop() : play()));
   return play;
 }
