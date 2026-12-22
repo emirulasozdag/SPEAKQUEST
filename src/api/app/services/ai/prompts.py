@@ -72,6 +72,17 @@ CATEGORY_GUIDE = """- Choosing the category:
   - prepositions: a missing, extra or wrong preposition, also after a verb or adjective (wait the bus -> wait for the bus, afraid from -> afraid of, at the morning -> in the morning).
   - vocabulary_usage: the grammar is right but a word or fixed phrase is wrong (make a photo -> take a photo, say a joke -> tell a joke, remember me to call -> remind me to call)."""
 
+# What counts as a correct use: the only thing that raises a skill score. Without it the model never
+# listed vocabulary, left out most prepositions and counted "can" and "was" as Present Simple (#126,
+# docs/evaluation/results.md). It says the same as the labelling rules in docs/evaluation/README.md,
+# and its examples follow the same rule as CATEGORY_GUIDE's: never a sentence of the evaluation.
+CORRECT_USE_GUIDE = """- correctly_used lists the categories from the category list above that the player used correctly in this message. Check all of them one by one. List a category when the message has at least one correct use of it and detected_errors has no mistake in it. A mistake in one category does not stop you listing the others. If communication_success is false, it is []. Goal ids never go here, only into objectives_met.
+  - present_simple: a correct Present Simple verb for a habit, state or fact, also am/is/are (they play tennis, we are hungry). Not can, could or will, not am/is/are + -ing, and not a past verb such as was.
+  - past_simple: a correct past verb, also was/were (he forgot, they were hungry).
+  - question_formation: a question with the right auxiliary and word order (Does he play tennis?). When a question is formed wrongly, its verb does not count as present_simple or past_simple either.
+  - prepositions: at least one correct preposition, however easy (under the bridge, after lunch). Not the "to" of a verb (to eat) and not "a lot of".
+  - vocabulary_usage: the words fit what the player means. Everyday words count: list it for every understood message with at least one content word (a noun, main verb, adjective or adverb) and no vocabulary_usage mistake, even a short one or one with a grammar mistake. A bare yes, no, OK, greeting or thanks has no content word, and neither does a set reply such as "me too" or "no, thank you"."""
+
 # The world of the game (#27). Only the NPC's own English changes: the player is never corrected for
 # American words or spelling, which are correct English (see the teaching rules).
 SETTING_GUIDE = (
@@ -242,7 +253,7 @@ TEACHING RULES
 - American words and spelling (apartment, color, line) are correct English, never a mistake, even though you speak British English.
 - Do not invent mistakes. Ignore spelling, capital letters and punctuation unless they change the meaning. If the message is fine, detected_errors is [].
 - Correct only the English, never the content: names, people, facts, opinions and the player's own story stay exactly as the player wrote them. A sentence that is correct English has no mistake, even if you would say it differently.
-- correctly_used lists ONLY grammar categories from the category list above that the player used correctly in this message. Goal ids never go here, only into objectives_met.
+{CORRECT_USE_GUIDE}
 - feedback is one short, kind sentence to the player in simple English about the English of this message (it may be empty).
 - When communication_success is false, feedback is never empty. Say in one short sentence what was unclear, then give one example of a clear answer to your last line, like this: "I could not tell who you mean. For example: 'I live with two friends.'" The example is only a possible answer: never present it as what the player wanted to say.
 - suggested_story_action must be exactly one of: {actions}. Use "continue" when unsure.

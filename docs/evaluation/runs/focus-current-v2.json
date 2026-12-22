@@ -1,0 +1,550 @@
+{
+  "label": "focus-current-v2",
+  "model": "gemini-3.1-flash-lite",
+  "started": "2026-12-21T21:54:43+00:00",
+  "repeat": 2,
+  "metrics": {
+    "present_simple": {
+      "focus_on": {
+        "count": 4,
+        "of": 6,
+        "rate": 0.667
+      },
+      "focus_off": {
+        "count": 0,
+        "of": 6,
+        "rate": 0.0
+      }
+    },
+    "past_simple": {
+      "focus_on": {
+        "count": 4,
+        "of": 6,
+        "rate": 0.667
+      },
+      "focus_off": {
+        "count": 0,
+        "of": 6,
+        "rate": 0.0
+      }
+    },
+    "question_formation": {
+      "focus_on": {
+        "count": 2,
+        "of": 6,
+        "rate": 0.333
+      },
+      "focus_off": {
+        "count": 0,
+        "of": 6,
+        "rate": 0.0
+      }
+    },
+    "prepositions": {
+      "focus_on": {
+        "count": 1,
+        "of": 6,
+        "rate": 0.167
+      },
+      "focus_off": {
+        "count": 0,
+        "of": 6,
+        "rate": 0.0
+      }
+    },
+    "vocabulary_usage": {
+      "focus_on": {
+        "count": 1,
+        "of": 6,
+        "rate": 0.167
+      },
+      "focus_off": {
+        "count": 0,
+        "of": 6,
+        "rate": 0.0
+      }
+    }
+  },
+  "records": [
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "present_simple",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex. I live in the flat next door. What do you usually do during the week?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "present_simple",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex from 3B. Are you moving into the flat next door?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "past_simple",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex. I live in the flat next door. Where did you live before you moved here?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "past_simple",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Oh, lovely to meet you too! I'm Alex, I live in flat 3B. Are you settling in well?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "question_formation",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex. I live in flat 3B. Do you have any questions about the building?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "question_formation",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex, I live in flat 3B. Are you busy with your boxes?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "prepositions",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex. I live in the flat next door. Where exactly did you come from before moving here?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "prepositions",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex. Are you settling into your flat okay?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "vocabulary_usage",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Oh, lovely to meet you! I'm Alex. I live in the flat next door. How are you finding your new home so far?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "vocabulary_usage",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex. I live in flat 3B. What is your name, and where are you from?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "present_simple",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Thank you! I love it here too. What do you usually like to drink in the morning?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "present_simple",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Thank you! I am glad you like it. Would you like a builder's tea or something to eat?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "past_simple",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Thank you! I love this spot. Did you move here yesterday?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "past_simple",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Thank you! I am glad you like it. Would you like to order a builder's tea or something to eat?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "question_formation",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Thank you! I love it here. Would you like to order a builder's tea or something to eat?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "question_formation",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Thank you! I am glad you like it. Would you like to order a builder's tea to take away?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "prepositions",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Thank you! I love it here. Are you living in the flat above the shop?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "prepositions",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Thank you! I am glad you like it. Would you like to order a builder's tea or something to eat?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "vocabulary_usage",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Good morning! I am glad you like it. What can I get you to start your day?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "vocabulary_usage",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "Thank you! I am glad you like it. Would you like to order a builder's tea or something to eat?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "present_simple",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "It is a pleasure to meet you. Could you please tell me a little bit about yourself?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "present_simple",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "It is a pleasure to meet you. Could you please introduce yourself and tell me a bit about your background?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "past_simple",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "It is a pleasure to meet you. Could you please tell me a little about yourself and where you worked before?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "past_simple",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "It is a pleasure to meet you. Could you please tell me a little bit about yourself?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "question_formation",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "It is a pleasure to meet you. Could you please tell me a little bit about yourself?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "question_formation",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "It is a pleasure to meet you. Could you please tell me a little bit about yourself?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "prepositions",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "It is a pleasure to meet you. Could you please tell me a little bit about yourself?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "prepositions",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "It is a pleasure to meet you. Could you please tell me a little bit about yourself?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "vocabulary_usage",
+      "focus": true,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "You are very welcome. It is brilliant to meet you. Could you please tell me a little bit about yourself?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "vocabulary_usage",
+      "focus": false,
+      "status": "ok",
+      "round": 1,
+      "npc_reply": "It is a pleasure to meet you. Could you please tell me a little bit about yourself?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "present_simple",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex. I live here in flat 3B. What do you usually do on your weekends?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "present_simple",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex. Are you settling into your flat okay?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "past_simple",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex. I live in flat 3B. Where did you live before you moved here?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "past_simple",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex, I live in flat 3B. Are you busy with your suitcases?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "question_formation",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex. I live in the flat next door. Do you have any questions about the building or the area?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "question_formation",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex. Are you settling into your flat okay?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "prepositions",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex. I live in the flat next door. Are you moving in on your own today?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "prepositions",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Oh, lovely to meet you too! I'm Alex, I live in flat 3B. Are you settling in okay?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "vocabulary_usage",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex. I live in the flat next door. How would you describe your old home?"
+    },
+    {
+      "scene": "meet_your_neighbor",
+      "skill": "vocabulary_usage",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Oh, nice to meet you too! I'm Alex. I'm just moving some boxes into my flat. Where are you from?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "present_simple",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Thank you! I love it here too. What do you usually like to drink in the morning?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "present_simple",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Thank you! I am glad you like it. Would you like to order a builder's tea or something to eat?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "past_simple",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Thank you! I love it here. Did you move into the flat next door yesterday?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "past_simple",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Thank you! I am glad you like it. Would you like a builder's tea or something to eat?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "question_formation",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Thank you! I love this spot. Would you like to order a builder's tea or something to eat?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "question_formation",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Thank you! I am glad you like it. Would you like to order a builder's tea or something to eat?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "prepositions",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Thank you! I love it here. Are you living near the park or by the river?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "prepositions",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Thank you! I am glad you like it. Would you like to order a builder's tea or something to eat?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "vocabulary_usage",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Thank you! I am glad you like it. What can I get for you to take away today?"
+    },
+    {
+      "scene": "morning_at_the_cafe",
+      "skill": "vocabulary_usage",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "Thank you! I am so glad you like it. Would you like a builder's tea or something to eat?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "present_simple",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "It is a pleasure to meet you. Could you please introduce yourself and tell me a bit about your background?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "present_simple",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "It is a pleasure to meet you. Could you please tell me a little bit about yourself?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "past_simple",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "It is a pleasure to meet you. Could you please tell me a little bit about yourself and where you worked before?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "past_simple",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "It is a pleasure to meet you. Could you please tell me a little bit about yourself?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "question_formation",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "It is a pleasure to meet you. Could you please tell me a little bit about yourself?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "question_formation",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "It is a pleasure to meet you. Could you please introduce yourself and tell me a bit about your experience?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "prepositions",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "It is a pleasure to meet you. Could you please tell me a little bit about yourself?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "prepositions",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "It is a pleasure to meet you. Could you please introduce yourself and tell me a bit about your background?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "vocabulary_usage",
+      "focus": true,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "It is a pleasure to meet you. Could you please tell me a little bit about yourself?"
+    },
+    {
+      "scene": "the_job_interview",
+      "skill": "vocabulary_usage",
+      "focus": false,
+      "status": "ok",
+      "round": 2,
+      "npc_reply": "It is a pleasure to meet you. Could you please introduce yourself and tell me a little about your background?"
+    }
+  ]
+}

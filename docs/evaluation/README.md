@@ -9,14 +9,16 @@ iletişim başarısını ne kadar doğru değerlendirdiğini ve hangi becerileri
 |---|---|
 | [sentences.json](sentences.json) | Etiketli 53 A2–B1 cümle (ana set) |
 | [holdout.json](holdout.json) | Prompt değişikliğinden sonra yazılmış 12 cümlelik kontrol seti |
-| `runs/*.json` | Her ölçümün ham sonucu: her cümle için modelin cevabı ve tüm metrikler |
+| `runs/*.json` | Her ölçümün ham sonucu: her cümle için modelin cevabı ve tüm metrikler. `before`/`after`/`focus`: Kasım (#20); Aralık (#126): `current` değişiklikten önce, `current-v2` ara sürüm, `current-v3` oyundaki prompt |
 | [results.md](results.md) | Sonuçlar, önce/sonra karşılaştırması ve yorum |
 | `src/api/scripts/evaluate_analysis.py` | Ölçüm betiği |
 
 ## Cümle seti
 
 Her cümle, beş MVP görevinden birinde bir NPC cümlesine verilen cevaptır (`scene`, `npc_line`).
-Böylece model, oyundaki gerçek bağlamla değerlendirilir.
+Böylece model, oyundaki gerçek bağlamla değerlendirilir. Hikâye özeti, oyunun yeni tanışılan bir oyuncu
+için yazdığı özettir (görevin bölümü ve "has only just met the player"); oyuncunun kararları ve bitirdiği
+görevler eklenmez.
 
 | Tür (`kind`) | Sayı | Ne ölçer |
 |---|---|---|
@@ -75,6 +77,10 @@ Bir öğretmen gibi etiketleyin: oyuncuya gösterilmeye değer her gerçek dil h
   - `vocabulary_usage`: içerik kelimesi olan, anlaşılır ve kelime hatası olmayan her cümle. Yalnızca
     "dikkat çeken" kalıpları saymak kişiden kişiye değişeceği için kural bilerek geniştir. Bu yüzden
     bu kategorinin precision'ı diğerlerinden yüksek çıkmaya yatkındır.
+
+  Aynı tanımlar oyunun prompt'unda da yazılıdır (`CORRECT_USE_GUIDE`,
+  `src/api/app/services/ai/prompts.py`); birini değiştirirken diğerini de değiştirin.
+
 - **`american`**: Amerikan İngilizcesi kullanan hatasız cümlede `true`, diğerlerinde yazılmaz. Prompt
   bunların hata olmadığını söyler ve örnek olarak *apartment, color, line* kelimelerini verir; bu yüzden
   cümleler başka kelimeler de kullanır (*elevator, vacation, subway, sidewalk, favorite*).
@@ -141,13 +147,16 @@ Amerikan İngilizcesi, 5 anlaşılmaz cümle) tek bir cevap oranı 4–10 puan o
 ## Kişiselleştirme ölçümü
 
 `focus` komutu, NPC'nin oyuncuya hedef yapıyı kullandıracak bir soru sorup sormadığını ölçer
-(`runs/focus-v1.json`: ilk odak metni, `runs/focus.json`: son hâli). Üç
+(`runs/focus-v1.json`: ilk odak metni, `runs/focus.json`: Kasım'daki son hâli,
+`runs/focus-current-v2.json`: #126'daki ara sürüm). Üç
 sahnede, beş becerinin her biri için NPC cevabı iki kez alınır: **odak açık** ve **odak kapalı**
 (kontrol). Cevabın bir soru içermesi ve o yapıya dair bir işaret taşıması (ör. Past Simple için
 *did you*, *what happened*, *yesterday*) sayılır. Bu bir sezgisel kontroldür; bütün cevaplar
-`runs/focus.json` içinde okunmak üzere saklanır.
+ölçüm dosyasında okunmak üzere saklanır.
 
 ## Nasıl çalıştırılır
+
+Aşağıdaki komutlarda `yeni` yerine her ölçüme ayrı bir ad verin; aynı ad eski ham sonucu ezer.
 
 Betik, uygulamanın kendi prompt'unu, doğrulamasını ve tek tekrar denemesini kullanır; yani
 ölçülen şey oyunda olanın aynısıdır. Gerçek AI sağlayıcısını çağırır. API anahtarı yalnızca
@@ -160,17 +169,17 @@ ana set, kontrol seti (2'şer tur) ve odak ölçümü, tekrar denemeler hariç, 
 istektir.
 
 ```bash
-docker compose exec -T api python scripts/evaluate_analysis.py analyse --label after --repeat 2 < docs/evaluation/sentences.json > docs/evaluation/runs/after.json
+docker compose exec -T api python scripts/evaluate_analysis.py analyse --label yeni --repeat 2 < docs/evaluation/sentences.json > docs/evaluation/runs/yeni.json
 ```
 
 ```bash
-docker compose exec -T api python scripts/evaluate_analysis.py focus --label focus --repeat 2 > docs/evaluation/runs/focus.json
+docker compose exec -T api python scripts/evaluate_analysis.py focus --label focus-yeni --repeat 2 > docs/evaluation/runs/focus-yeni.json
 ```
 
 Kontrol seti için en az cümle sayısı düşürülür:
 
 ```bash
-docker compose exec -T api python scripts/evaluate_analysis.py analyse --label holdout-after --repeat 2 --min-sentences 10 < docs/evaluation/holdout.json > docs/evaluation/runs/holdout-after.json
+docker compose exec -T api python scripts/evaluate_analysis.py analyse --label holdout-yeni --repeat 2 --min-sentences 10 < docs/evaluation/holdout.json > docs/evaluation/runs/holdout-yeni.json
 ```
 
 Başka bir prompt sürümü `--prompt-file` ile ölçülür (ör. kontrol setinde `main`'deki eski prompt).
@@ -192,6 +201,21 @@ docker compose exec -T api python scripts/evaluate_analysis.py analyse --label h
 ```bash
 cd src/api && python scripts/evaluate_analysis.py compare ../../docs/evaluation/runs/before.json ../../docs/evaluation/runs/after.json
 ```
+
+İki ölçüm arasında cümle seti değiştiyse oranlar doğrudan karşılaştırılamaz. `--dataset` (şimdiki set) ve
+`--before-dataset` (ilk ölçümün seti) birlikte verilirse iki ölçüm yalnızca iki sette de aynı olan
+(tür, sahne, seviye, NPC cümlesi, oyuncu cümlesi, hata etiketleri, anlaşılma) ve iki ölçümde de bulunan
+cümlelerle yeniden puanlanır; dışarıda kalanlar raporun başında yazılır.
+
+```bash
+git show e2821b2:docs/evaluation/sentences.json > old_sentences.json
+```
+
+```bash
+cd src/api && python scripts/evaluate_analysis.py compare ../../docs/evaluation/runs/after.json ../../docs/evaluation/runs/current-v3.json --before-dataset ../../old_sentences.json --dataset ../../docs/evaluation/sentences.json
+```
+
+`old_sentences.json` geçici bir dosyadır, commit'lenmez.
 
 Veri setinin kuralları ve puanlama fonksiyonları `src/api/tests/test_evaluation.py` ile CI'da test
 edilir; gerçek ölçüm CI'da çalışmaz.

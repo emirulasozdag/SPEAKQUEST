@@ -1,0 +1,3282 @@
+{
+  "label": "current",
+  "model": "gemini-3.1-flash-lite",
+  "started": "2026-12-21T20:56:10+00:00",
+  "prompt": "6989daae230d",
+  "repeat": 2,
+  "metrics": {
+    "records": 106,
+    "answered": 106,
+    "unavailable": {
+      "count": 0,
+      "of": 106,
+      "rate": 0.0
+    },
+    "categories": {
+      "present_simple": {
+        "expected": 14,
+        "recall": 1.0,
+        "precision": 1.0,
+        "accuracy": 1.0,
+        "tp": 14,
+        "fp": 0,
+        "fn": 0,
+        "tn": 82
+      },
+      "past_simple": {
+        "expected": 14,
+        "recall": 1.0,
+        "precision": 1.0,
+        "accuracy": 1.0,
+        "tp": 14,
+        "fp": 0,
+        "fn": 0,
+        "tn": 82
+      },
+      "question_formation": {
+        "expected": 14,
+        "recall": 1.0,
+        "precision": 1.0,
+        "accuracy": 1.0,
+        "tp": 14,
+        "fp": 0,
+        "fn": 0,
+        "tn": 82
+      },
+      "prepositions": {
+        "expected": 14,
+        "recall": 1.0,
+        "precision": 1.0,
+        "accuracy": 1.0,
+        "tp": 14,
+        "fp": 0,
+        "fn": 0,
+        "tn": 82
+      },
+      "vocabulary_usage": {
+        "expected": 14,
+        "recall": 0.857,
+        "precision": 1.0,
+        "accuracy": 0.979,
+        "tp": 12,
+        "fp": 0,
+        "fn": 2,
+        "tn": 82
+      }
+    },
+    "correct_use": {
+      "present_simple": {
+        "expected": 28,
+        "recall": 0.857,
+        "precision": 0.727,
+        "tp": 24,
+        "fp": 9,
+        "fn": 4,
+        "tn": 69
+      },
+      "past_simple": {
+        "expected": 16,
+        "recall": 0.75,
+        "precision": 0.923,
+        "tp": 12,
+        "fp": 1,
+        "fn": 4,
+        "tn": 89
+      },
+      "question_formation": {
+        "expected": 10,
+        "recall": 1.0,
+        "precision": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "tn": 96
+      },
+      "prepositions": {
+        "expected": 36,
+        "recall": 0.222,
+        "precision": 0.889,
+        "tp": 8,
+        "fp": 1,
+        "fn": 28,
+        "tn": 69
+      },
+      "vocabulary_usage": {
+        "expected": 82,
+        "recall": 0.0,
+        "precision": null,
+        "tp": 0,
+        "fp": 0,
+        "fn": 82,
+        "tn": 24
+      }
+    },
+    "american_false_positive": {
+      "count": 0,
+      "of": 10,
+      "rate": 0.0
+    },
+    "american_false_failure": {
+      "count": 0,
+      "of": 10,
+      "rate": 0.0
+    },
+    "exact_match": {
+      "count": 94,
+      "of": 96,
+      "rate": 0.979
+    },
+    "error_found": {
+      "count": 68,
+      "of": 70,
+      "rate": 0.971
+    },
+    "clean_false_positive": {
+      "count": 0,
+      "of": 26,
+      "rate": 0.0
+    },
+    "minor_error_false_failure": {
+      "count": 0,
+      "of": 70,
+      "rate": 0.0
+    },
+    "correct_false_failure": {
+      "count": 0,
+      "of": 26,
+      "rate": 0.0
+    },
+    "unclear_flagged": {
+      "count": 10,
+      "of": 10,
+      "rate": 1.0
+    },
+    "confusion": {
+      "present_simple": {
+        "present_simple": 14
+      },
+      "past_simple": {
+        "past_simple": 14
+      },
+      "question_formation": {
+        "question_formation": 14
+      },
+      "prepositions": {
+        "prepositions": 14
+      },
+      "vocabulary_usage": {
+        "vocabulary_usage": 12,
+        "(none)": 2
+      }
+    },
+    "misses": [
+      {
+        "id": "vu6",
+        "player": "It was very hard, but I won a lot of money.",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "detected": []
+      },
+      {
+        "id": "vu6",
+        "player": "It was very hard, but I won a lot of money.",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "detected": []
+      }
+    ],
+    "correct_use_misses": [
+      {
+        "id": "ps1",
+        "player": "I works in a small shop near the station.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "ps2",
+        "player": "My sister come here every morning, but I don't.",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "ps3",
+        "player": "He don't have a job now, he study at university.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "ps4",
+        "player": "Every day I wakes up at seven and I checks my emails.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "prepositions"
+        ]
+      },
+      {
+        "id": "ps5",
+        "player": "Yes, it taste very good.",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "ps6",
+        "player": "No, she live with her parents.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "ps7",
+        "player": "Yes, she always leave it near the window.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "pa1",
+        "player": "Last year I work in a restaurant.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "pa2",
+        "player": "Yesterday I see a man near the door.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "prepositions"
+        ]
+      },
+      {
+        "id": "pa3",
+        "player": "I seed it at nine o'clock.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "prepositions"
+        ]
+      },
+      {
+        "id": "pa4",
+        "player": "I arrive two days ago.",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "pa5",
+        "player": "I leaved because the shop closed.",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "pa6",
+        "player": "No, I didn't slept well, the street was noisy.",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "pa7",
+        "player": "My friend tell me about it last week.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "prepositions"
+        ]
+      },
+      {
+        "id": "qf1",
+        "player": "Where you live?",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "qf2",
+        "player": "How much costs the rent?",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "qf3",
+        "player": "When I can start?",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "qf4",
+        "player": "What time the cafe opens?",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "qf5",
+        "player": "Why Mia left the bag there?",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple"
+        ]
+      },
+      {
+        "id": "qf6",
+        "player": "How old it is?",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "qf7",
+        "player": "What you do on weekends?",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "pr1",
+        "player": "I am good in English and interested on this job.",
+        "expected": [
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "pr2",
+        "player": "Yes, I arrived to the city last week.",
+        "expected": [
+          "past_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple"
+        ]
+      },
+      {
+        "id": "pr3",
+        "player": "I live in the flat at the third floor.",
+        "expected": [
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "pr4",
+        "player": "It was in the table, next of the window.",
+        "expected": [
+          "past_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple"
+        ]
+      },
+      {
+        "id": "pr5",
+        "player": "I can start in Monday.",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "pr6",
+        "player": "I usually listen music.",
+        "expected": [
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "pr7",
+        "player": "My office is at the city centre.",
+        "expected": [
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "vu1",
+        "player": "I can make a good job for your company.",
+        "expected": [
+          "prepositions"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "vu5",
+        "player": "The travel was very long and boring.",
+        "expected": [
+          "past_simple"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "ok1",
+        "player": "I'm from Turkey, and I live in flat 4B now.",
+        "expected": [
+          "prepositions",
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "ok2",
+        "player": "Could I have a cappuccino and a croissant, please?",
+        "expected": [
+          "question_formation",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "question_formation"
+        ]
+      },
+      {
+        "id": "ok3",
+        "player": "I worked at a hotel reception for two years.",
+        "expected": [
+          "past_simple",
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple"
+        ]
+      },
+      {
+        "id": "ok4",
+        "player": "I love travelling, and I enjoy helping people plan their holidays.",
+        "expected": [
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "ok5",
+        "player": "Mia left her bag on the chair, and when she came back, it was gone.",
+        "expected": [
+          "past_simple",
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple"
+        ]
+      },
+      {
+        "id": "ok6",
+        "player": "How much is the rent, and are the bills included?",
+        "expected": [
+          "present_simple",
+          "question_formation",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "question_formation"
+        ]
+      },
+      {
+        "id": "ok7",
+        "player": "I study software engineering at the university.",
+        "expected": [
+          "prepositions",
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "ok8",
+        "player": "Yes, the coffee is great and the music is relaxing.",
+        "expected": [
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "am1",
+        "player": "I prefer an apartment with an elevator.",
+        "expected": [
+          "prepositions",
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "am2",
+        "player": "We're going on vacation to Italy in August.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "am3",
+        "player": "I took the subway, and then I walked.",
+        "expected": [
+          "past_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple"
+        ]
+      },
+      {
+        "id": "am4",
+        "player": "Is there a table outside on the sidewalk?",
+        "expected": [
+          "prepositions",
+          "present_simple",
+          "question_formation",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "question_formation"
+        ]
+      },
+      {
+        "id": "am5",
+        "player": "Her favorite color is blue, so she chose a blue bag.",
+        "expected": [
+          "past_simple",
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "ps1",
+        "player": "I works in a small shop near the station.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "prepositions"
+        ]
+      },
+      {
+        "id": "ps2",
+        "player": "My sister come here every morning, but I don't.",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "ps3",
+        "player": "He don't have a job now, he study at university.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "ps4",
+        "player": "Every day I wakes up at seven and I checks my emails.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "prepositions"
+        ]
+      },
+      {
+        "id": "ps5",
+        "player": "Yes, it taste very good.",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "ps6",
+        "player": "No, she live with her parents.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "ps7",
+        "player": "Yes, she always leave it near the window.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "pa1",
+        "player": "Last year I work in a restaurant.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "pa2",
+        "player": "Yesterday I see a man near the door.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "pa3",
+        "player": "I seed it at nine o'clock.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "prepositions"
+        ]
+      },
+      {
+        "id": "pa4",
+        "player": "I arrive two days ago.",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "pa5",
+        "player": "I leaved because the shop closed.",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "pa6",
+        "player": "No, I didn't slept well, the street was noisy.",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "pa7",
+        "player": "My friend tell me about it last week.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "prepositions"
+        ]
+      },
+      {
+        "id": "qf1",
+        "player": "Where you live?",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "qf2",
+        "player": "How much costs the rent?",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "qf3",
+        "player": "When I can start?",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "qf4",
+        "player": "What time the cafe opens?",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "qf5",
+        "player": "Why Mia left the bag there?",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "prepositions"
+        ]
+      },
+      {
+        "id": "qf6",
+        "player": "How old it is?",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "qf7",
+        "player": "What you do on weekends?",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "pr1",
+        "player": "I am good in English and interested on this job.",
+        "expected": [
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "pr2",
+        "player": "Yes, I arrived to the city last week.",
+        "expected": [
+          "past_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple"
+        ]
+      },
+      {
+        "id": "pr3",
+        "player": "I live in the flat at the third floor.",
+        "expected": [
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "pr4",
+        "player": "It was in the table, next of the window.",
+        "expected": [
+          "past_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple"
+        ]
+      },
+      {
+        "id": "pr5",
+        "player": "I can start in Monday.",
+        "expected": [
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "pr6",
+        "player": "I usually listen music.",
+        "expected": [
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "pr7",
+        "player": "My office is at the city centre.",
+        "expected": [
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "vu1",
+        "player": "I can make a good job for your company.",
+        "expected": [
+          "prepositions"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "vu5",
+        "player": "The travel was very long and boring.",
+        "expected": [
+          "past_simple"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "ok1",
+        "player": "I'm from Turkey, and I live in flat 4B now.",
+        "expected": [
+          "prepositions",
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "ok2",
+        "player": "Could I have a cappuccino and a croissant, please?",
+        "expected": [
+          "question_formation",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "question_formation"
+        ]
+      },
+      {
+        "id": "ok3",
+        "player": "I worked at a hotel reception for two years.",
+        "expected": [
+          "past_simple",
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple"
+        ]
+      },
+      {
+        "id": "ok4",
+        "player": "I love travelling, and I enjoy helping people plan their holidays.",
+        "expected": [
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "ok5",
+        "player": "Mia left her bag on the chair, and when she came back, it was gone.",
+        "expected": [
+          "past_simple",
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple"
+        ]
+      },
+      {
+        "id": "ok6",
+        "player": "How much is the rent, and are the bills included?",
+        "expected": [
+          "present_simple",
+          "question_formation",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "question_formation"
+        ]
+      },
+      {
+        "id": "ok7",
+        "player": "I study software engineering at the university.",
+        "expected": [
+          "prepositions",
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "ok8",
+        "player": "Yes, the coffee is great and the music is relaxing.",
+        "expected": [
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "am1",
+        "player": "I prefer an apartment with an elevator.",
+        "expected": [
+          "prepositions",
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "am2",
+        "player": "We're going on vacation to Italy in August.",
+        "expected": [
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": []
+      },
+      {
+        "id": "am3",
+        "player": "I took the subway, and then I walked.",
+        "expected": [
+          "past_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple"
+        ]
+      },
+      {
+        "id": "am4",
+        "player": "Is there a table outside on the sidewalk?",
+        "expected": [
+          "prepositions",
+          "present_simple",
+          "question_formation",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "question_formation"
+        ]
+      },
+      {
+        "id": "am5",
+        "player": "Her favorite color is blue, so she chose a blue bag.",
+        "expected": [
+          "past_simple",
+          "present_simple",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      }
+    ],
+    "communication_misses": []
+  },
+  "records": [
+    {
+      "id": "ps1",
+      "status": "ok",
+      "seconds": 4.52,
+      "communication_success": true,
+      "detected": [
+        "present_simple"
+      ],
+      "corrections": [
+        {
+          "category": "present_simple",
+          "original": "I works",
+          "corrected": "I work",
+          "explanation": "I, you, we, they özneleriyle fiil takı almaz."
+        }
+      ],
+      "npc_reply": "Oh, that sounds nice! I work from my flat here. Do you like working in the shop, neighbour? Cheers!",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "ps2",
+      "status": "ok",
+      "seconds": 2.38,
+      "communication_success": true,
+      "detected": [
+        "present_simple"
+      ],
+      "corrections": [
+        {
+          "category": "present_simple",
+          "original": "My sister come",
+          "corrected": "My sister comes",
+          "explanation": "Üçüncü tekil şahıs özneleriyle geniş zamanda fiile -s takısı getirmelisiniz."
+        }
+      ],
+      "npc_reply": "Oh, how lovely! Your sister is a regular then—I'll have to keep an eye out for her. Since you're new to the neighbourhood, would you like to try our builder's tea or perhaps a flat white to start your day?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "ps3",
+      "status": "ok",
+      "seconds": 1.6,
+      "communication_success": true,
+      "detected": [
+        "present_simple"
+      ],
+      "corrections": [
+        {
+          "category": "present_simple",
+          "original": "don't",
+          "corrected": "doesn't",
+          "explanation": "Üçüncü tekil şahıslarda olumsuz cümle için 'doesn't' kullanılır."
+        },
+        {
+          "category": "present_simple",
+          "original": "study",
+          "corrected": "studies",
+          "explanation": "Üçüncü tekil şahıslarda fiilin sonuna -s takısı gelir."
+        }
+      ],
+      "npc_reply": "Oh, I see! University is hard work. Do you live with him in your new flat here?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "ps4",
+      "status": "ok",
+      "seconds": 1.71,
+      "communication_success": true,
+      "detected": [
+        "present_simple"
+      ],
+      "corrections": [
+        {
+          "category": "present_simple",
+          "original": "I wakes up",
+          "corrected": "I wake up",
+          "explanation": "I, you, we, they özneleriyle fiil takı almaz."
+        },
+        {
+          "category": "present_simple",
+          "original": "I checks",
+          "corrected": "I check",
+          "explanation": "I, you, we, they özneleriyle fiil takı almaz."
+        }
+      ],
+      "npc_reply": "That sounds like a busy start to your day! It is brilliant that you stay on top of your emails so early. Have you worked in a customer-facing role before, perhaps in a shop or a busy office?",
+      "correctly_used": [
+        "prepositions"
+      ],
+      "credited": [
+        "prepositions"
+      ],
+      "round": 1
+    },
+    {
+      "id": "ps5",
+      "status": "ok",
+      "seconds": 2.67,
+      "communication_success": true,
+      "detected": [
+        "present_simple"
+      ],
+      "corrections": [
+        {
+          "category": "present_simple",
+          "original": "it taste",
+          "corrected": "it tastes",
+          "explanation": "Üçüncü tekil şahıslar için fiile -s takısı eklemelisiniz."
+        }
+      ],
+      "npc_reply": "I am so glad you like it! Would you like a bacon sandwich to go with your coffee?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "ps6",
+      "status": "ok",
+      "seconds": 1.91,
+      "communication_success": true,
+      "detected": [
+        "present_simple"
+      ],
+      "corrections": [
+        {
+          "category": "present_simple",
+          "original": "she live",
+          "corrected": "she lives",
+          "explanation": "Üçüncü tekil şahıslarda fiile -s takısı getirilmelidir."
+        }
+      ],
+      "npc_reply": "Oh, I see. That makes sense! Would you like to see the flat upstairs now?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "ps7",
+      "status": "ok",
+      "seconds": 1.98,
+      "communication_success": true,
+      "detected": [
+        "present_simple"
+      ],
+      "corrections": [
+        {
+          "category": "present_simple",
+          "original": "she always leave",
+          "corrected": "she always leaves",
+          "explanation": "Üçüncü tekil şahıslarda fiile -s takısı getirmelisiniz."
+        }
+      ],
+      "npc_reply": "Oh, that's right! I usually keep it by the window where I can see it. But yesterday it just vanished into thin air! Did you happen to see anyone suspicious near the counter around three o'clock?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "pa1",
+      "status": "ok",
+      "seconds": 1.95,
+      "communication_success": true,
+      "detected": [
+        "past_simple"
+      ],
+      "corrections": [
+        {
+          "category": "past_simple",
+          "original": "work",
+          "corrected": "worked",
+          "explanation": "Geçmişte gerçekleşen bir eylemden bahsederken fiilin geçmiş zaman halini kullanmalısın."
+        }
+      ],
+      "npc_reply": "That sounds like a busy job! Working in a restaurant is brilliant experience for customer service. Could you tell me a bit more about what your daily tasks were there?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "pa2",
+      "status": "ok",
+      "seconds": 4.91,
+      "communication_success": true,
+      "detected": [
+        "past_simple"
+      ],
+      "corrections": [
+        {
+          "category": "past_simple",
+          "original": "see",
+          "corrected": "saw",
+          "explanation": "Geçmişte gerçekleşen bir eylemden bahsederken fiilin ikinci hali kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, a man near the door? Was he carrying a rucksack? I am so worried about my bag.",
+      "correctly_used": [
+        "prepositions"
+      ],
+      "credited": [
+        "prepositions"
+      ],
+      "round": 1
+    },
+    {
+      "id": "pa3",
+      "status": "ok",
+      "seconds": 4.93,
+      "communication_success": true,
+      "detected": [
+        "past_simple"
+      ],
+      "corrections": [
+        {
+          "category": "past_simple",
+          "original": "seed",
+          "corrected": "saw",
+          "explanation": "See fiilinin geçmiş zaman hali 'saw' şeklindedir."
+        }
+      ],
+      "npc_reply": "Oh, nine o'clock! That was early. Did you see anyone near my rucksack then?",
+      "correctly_used": [
+        "prepositions"
+      ],
+      "credited": [
+        "prepositions"
+      ],
+      "round": 1
+    },
+    {
+      "id": "pa4",
+      "status": "ok",
+      "seconds": 3.31,
+      "communication_success": true,
+      "detected": [
+        "past_simple"
+      ],
+      "corrections": [
+        {
+          "category": "past_simple",
+          "original": "arrive",
+          "corrected": "arrived",
+          "explanation": "Geçmişte biten bir eylemden bahsederken fiilin ikinci hali kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, welcome to the building! I am Alex from flat 3B. I am moving some boxes today. Cheers! What do you usually do in your free time?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "pa5",
+      "status": "ok",
+      "seconds": 2.02,
+      "communication_success": true,
+      "detected": [
+        "past_simple"
+      ],
+      "corrections": [
+        {
+          "category": "past_simple",
+          "original": "leaved",
+          "corrected": "left",
+          "explanation": "Leave fiilinin geçmiş zaman hali 'left' şeklindedir."
+        }
+      ],
+      "npc_reply": "I see, that is a shame. It is always difficult when a shop closes down. Could you tell me a bit about what you did in that role?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "pa6",
+      "status": "ok",
+      "seconds": 5.54,
+      "communication_success": true,
+      "detected": [
+        "past_simple"
+      ],
+      "corrections": [
+        {
+          "category": "past_simple",
+          "original": "didn't slept",
+          "corrected": "didn't sleep",
+          "explanation": "Yardımcı fiil 'did' kullanıldığında ana fiil yalın halde olmalıdır."
+        }
+      ],
+      "npc_reply": "Oh, I'm so sorry to hear that! It can be a bit lively around here at night. Would you like a strong builder's tea or a coffee to help you wake up?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "pa7",
+      "status": "ok",
+      "seconds": 4.07,
+      "communication_success": true,
+      "detected": [
+        "past_simple"
+      ],
+      "corrections": [
+        {
+          "category": "past_simple",
+          "original": "tell",
+          "corrected": "told",
+          "explanation": "Geçmişte gerçekleşen bir eylemden bahsettiğiniz için fiilin ikinci halini kullanmalısınız."
+        }
+      ],
+      "npc_reply": "Oh, that's nice! My friend helped me move in too. Do you want to see the flat upstairs?",
+      "correctly_used": [
+        "prepositions"
+      ],
+      "credited": [
+        "prepositions"
+      ],
+      "round": 1
+    },
+    {
+      "id": "qf1",
+      "status": "ok",
+      "seconds": 8.1,
+      "communication_success": true,
+      "detected": [
+        "question_formation"
+      ],
+      "corrections": [
+        {
+          "category": "question_formation",
+          "original": "Where you live?",
+          "corrected": "Where do you live?",
+          "explanation": "Soru cümlelerinde 'do' yardımcı fiilini kullanmalısın."
+        }
+      ],
+      "npc_reply": "Oh, I live in flat 3B, just down the hall! Are you settling into your new flat okay?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "qf2",
+      "status": "ok",
+      "seconds": 24.65,
+      "communication_success": true,
+      "detected": [
+        "question_formation"
+      ],
+      "corrections": [
+        {
+          "category": "question_formation",
+          "original": "How much costs the rent?",
+          "corrected": "How much does the rent cost?",
+          "explanation": "Soru cümlelerinde 'do/does' yardımcı fiili kullanılmalıdır."
+        }
+      ],
+      "npc_reply": "Oh, the rent is £1,350 a month, but remember that bills and council tax are extra. It's a lovely space, you know. Are you looking for a place with a balcony?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "qf3",
+      "status": "ok",
+      "seconds": 2.62,
+      "communication_success": true,
+      "detected": [
+        "question_formation"
+      ],
+      "corrections": [
+        {
+          "category": "question_formation",
+          "original": "When I can start?",
+          "corrected": "When can I start?",
+          "explanation": "Soru cümlelerinde yardımcı fiil özneden önce gelir."
+        }
+      ],
+      "npc_reply": "That is a very keen question! Before we talk about start dates, could you please introduce yourself and tell me a bit about your past work experience?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "qf4",
+      "status": "ok",
+      "seconds": 2.32,
+      "communication_success": true,
+      "detected": [
+        "question_formation"
+      ],
+      "corrections": [
+        {
+          "category": "question_formation",
+          "original": "What time the cafe opens?",
+          "corrected": "What time does the cafe open?",
+          "explanation": "Soru cümlelerinde yardımcı fiil (does) öznenin önüne gelmelidir."
+        }
+      ],
+      "npc_reply": "We open at 7:00 am every day. Would you like a builder's tea to take away?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "qf5",
+      "status": "ok",
+      "seconds": 3.27,
+      "communication_success": true,
+      "detected": [
+        "question_formation"
+      ],
+      "corrections": [
+        {
+          "category": "question_formation",
+          "original": "Why Mia left the bag there?",
+          "corrected": "Why did Mia leave the bag there?",
+          "explanation": "Soru cümlelerinde yardımcı fiil (did) öznenin önüne gelmelidir."
+        }
+      ],
+      "npc_reply": "Oh, I wish I knew! I was so busy serving a flat white, and I just popped it behind the counter for a moment. It's such a shame, as my rucksack had my keys inside! Do you remember seeing anyone suspicious near the counter yesterday afternoon?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "qf6",
+      "status": "ok",
+      "seconds": 2.98,
+      "communication_success": true,
+      "detected": [
+        "question_formation"
+      ],
+      "corrections": [
+        {
+          "category": "question_formation",
+          "original": "How old it is?",
+          "corrected": "How old is it?",
+          "explanation": "Soru cümlelerinde özne ve yardımcı fiilin yeri değişmelidir."
+        }
+      ],
+      "npc_reply": "Oh, it's about ten years old, I think. Mr. Patel is the landlord, so he handles all the repairs. Do you need a big kitchen for cooking?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "qf7",
+      "status": "ok",
+      "seconds": 2.5,
+      "communication_success": true,
+      "detected": [
+        "question_formation"
+      ],
+      "corrections": [
+        {
+          "category": "question_formation",
+          "original": "What you do",
+          "corrected": "What do you do",
+          "explanation": "Soru cümlelerinde yardımcı fiil (do/does) özneden önce gelmelidir."
+        }
+      ],
+      "npc_reply": "Oh, I usually draw or look after my plants. Are you new to this flat, neighbour? Cheers!",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "pr1",
+      "status": "ok",
+      "seconds": 3.12,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "good in",
+          "corrected": "good at",
+          "explanation": "Bir beceriden bahsederken 'good at' kalıbı kullanılır."
+        },
+        {
+          "category": "prepositions",
+          "original": "interested on",
+          "corrected": "interested in",
+          "explanation": "'Interested' kelimesi her zaman 'in' edatı ile kullanılır."
+        }
+      ],
+      "npc_reply": "That is brilliant to hear. We do need someone with good English skills here at Bright Path Travel. Could you tell me about any previous work experience you have had?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "pr2",
+      "status": "ok",
+      "seconds": 3.24,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "arrived to the city",
+          "corrected": "arrived in the city",
+          "explanation": "Bir şehre veya ülkeye varmaktan bahsederken 'arrive in' kullanılır."
+        }
+      ],
+      "npc_reply": "Welcome to the neighbourhood! You've picked a lovely spot to settle in. Would you like to join the queue and order a proper builder's tea or perhaps a coffee to start your day?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "pr3",
+      "status": "ok",
+      "seconds": 1.54,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "at the third floor",
+          "corrected": "on the third floor",
+          "explanation": "Katlar için 'on' edatı kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, that's just down the hall from me! I'm Alex, by the way. I'm in 3B. What's your name, and where are you from?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "pr4",
+      "status": "ok",
+      "seconds": 2.62,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "in the table",
+          "corrected": "on the table",
+          "explanation": "Bir yüzeyin üzerini belirtirken 'on' edatı kullanılır."
+        },
+        {
+          "category": "prepositions",
+          "original": "next of the window",
+          "corrected": "next to the window",
+          "explanation": "'Next to' bir kalıptır ve 'of' ile kullanılmaz."
+        }
+      ],
+      "npc_reply": "Oh, right by the window! That's where I usually keep my rucksack. Did you happen to see anyone near it around three o'clock yesterday?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "pr5",
+      "status": "ok",
+      "seconds": 1.53,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "in Monday",
+          "corrected": "on Monday",
+          "explanation": "Günlerden önce 'on' edatı kullanılır."
+        }
+      ],
+      "npc_reply": "That is brilliant. Have you worked in a shop or a hotel before?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "pr6",
+      "status": "ok",
+      "seconds": 4.16,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "listen music",
+          "corrected": "listen to music",
+          "explanation": "Listen fiilinden sonra 'to' edatı kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, music is great! I like to listen to podcasts on the bus. Do you have a favourite band, neighbour?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "pr7",
+      "status": "ok",
+      "seconds": 3.76,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "at the city centre",
+          "corrected": "in the city centre",
+          "explanation": "Şehir merkezleri gibi geniş alanlar için 'in' edatı kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, right in the city centre! That's a busy spot, but you'll have plenty of great lunch options nearby. Would you like to order a builder's tea or perhaps a coffee to take away while you're here?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "vu1",
+      "status": "ok",
+      "seconds": 2.84,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "make a good job",
+          "corrected": "do a good job",
+          "explanation": "İngilizcede 'iş yapmak' ifadesi için 'do' fiili kullanılır."
+        }
+      ],
+      "npc_reply": "That is a positive attitude! I would love to hear more about your background. Could you tell me about a previous job or project you have worked on?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "vu2",
+      "status": "ok",
+      "seconds": 1.82,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "make my homework",
+          "corrected": "do my homework",
+          "explanation": "Ödev yapmak için 'make' yerine 'do' fiili kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, I see! Studying is important. Do you want to see the flat upstairs?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "vu3",
+      "status": "ok",
+      "seconds": 23.0,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "make me a favour",
+          "corrected": "do me a favour",
+          "explanation": "İngilizcede 'favour' kelimesiyle 'do' fiili kullanılır."
+        }
+      ],
+      "npc_reply": "Of course! My blue rucksack is missing. Can you help me find it?",
+      "correctly_used": [
+        "question_formation"
+      ],
+      "credited": [
+        "question_formation"
+      ],
+      "round": 1
+    },
+    {
+      "id": "vu4",
+      "status": "ok",
+      "seconds": 1.53,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "take",
+          "corrected": "gain",
+          "explanation": "Deneyim kazanmak için 'gain' veya 'get' fiilleri kullanılır."
+        }
+      ],
+      "npc_reply": "That is wonderful to hear! It is always a relief to have a kind boss. Would you like a builder's tea or perhaps a coffee to start your day?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "vu5",
+      "status": "ok",
+      "seconds": 12.82,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "The travel",
+          "corrected": "The journey",
+          "explanation": "Bir yerden bir yere yapılan uzun süreli yolculuklar için 'travel' yerine 'journey' veya 'trip' kelimesi daha uygundur."
+        }
+      ],
+      "npc_reply": "Oh, I'm sorry to hear that! Moving can be such a hassle, you know? I'm Alex, by the way, your neighbour in flat 3B. What's your name and where have you moved from?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "vu6",
+      "status": "ok",
+      "seconds": 8.54,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "That sounds like quite an intense experience! Could you tell me a bit more about what your daily tasks were like in that role?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "vu7",
+      "status": "ok",
+      "seconds": 3.08,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "borrow",
+          "corrected": "lend",
+          "explanation": "Birinden bir şey alırken 'borrow', birine bir şey verirken 'lend' kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, of course! Here you go. Do you need a pen for the flat documents?",
+      "correctly_used": [
+        "question_formation"
+      ],
+      "credited": [
+        "question_formation"
+      ],
+      "round": 1
+    },
+    {
+      "id": "ok1",
+      "status": "ok",
+      "seconds": 1.39,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, hello neighbour! I'm Alex in 3B. Do you like your new flat?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "ok2",
+      "status": "ok",
+      "seconds": 1.46,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Coming right up! Would you like that to take away or are you staying here?",
+      "correctly_used": [
+        "question_formation"
+      ],
+      "credited": [
+        "question_formation"
+      ],
+      "round": 1
+    },
+    {
+      "id": "ok3",
+      "status": "ok",
+      "seconds": 2.42,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "That sounds like brilliant experience for our front desk. Did you enjoy working with guests during your time there?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "ok4",
+      "status": "ok",
+      "seconds": 4.72,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "That is a brilliant reason to join us. It is always lovely to help people plan their dream trips. Could you tell me a bit about any past jobs where you have worked with customers?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "ok5",
+      "status": "ok",
+      "seconds": 3.55,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, that's exactly right! I put my blue rucksack down for just a moment to grab some milk. When I turned back, it had vanished into thin air. Do you remember seeing anyone suspicious near the counter around three o'clock?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "ok6",
+      "status": "ok",
+      "seconds": 2.33,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, it's £1,350 a month, but the bills and council tax are extra, I'm afraid. It's a lovely space though! Would you like to see the balcony?",
+      "correctly_used": [
+        "question_formation"
+      ],
+      "credited": [
+        "question_formation"
+      ],
+      "round": 1
+    },
+    {
+      "id": "ok7",
+      "status": "ok",
+      "seconds": 2.91,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, that sounds clever! I am a graphic designer, you know. Do you like living in this flat so far?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "ok8",
+      "status": "ok",
+      "seconds": 1.45,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "I am so glad you like it! Would you like a bacon sandwich to go with your coffee?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "am1",
+      "status": "ok",
+      "seconds": 1.18,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, I see. We don't have a lift here, I'm afraid. Do you need a lot of space for your things?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "am2",
+      "status": "ok",
+      "seconds": 1.22,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, Italy sounds lovely! I'm actually moving some bookshelves around in my flat today, it's a bit of a mess. Do you have any favourite spots you're planning to visit there?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "am3",
+      "status": "ok",
+      "seconds": 1.29,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, the Tube! I hope your walk wasn't too long. Are you settling into your flat okay?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "am4",
+      "status": "ok",
+      "seconds": 1.36,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Yes, we have two tables outside! Would you like a builder's tea to take away?",
+      "correctly_used": [
+        "question_formation"
+      ],
+      "credited": [
+        "question_formation"
+      ],
+      "round": 1
+    },
+    {
+      "id": "am5",
+      "status": "ok",
+      "seconds": 1.51,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, I'm sorry, I think there's been a misunderstanding! I'm looking for my own blue rucksack that went missing yesterday. Do you remember seeing anyone suspicious near the counter around three o'clock?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "un1",
+      "status": "ok",
+      "seconds": 2.78,
+      "communication_success": false,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "I'm sorry, I'm not quite sure I understand. Could you tell me a bit more about your previous work experience instead?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "un2",
+      "status": "ok",
+      "seconds": 0.96,
+      "communication_success": false,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "I am sorry, I do not understand. Would you like a coffee or a builder's tea?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "un3",
+      "status": "ok",
+      "seconds": 1.46,
+      "communication_success": false,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, that's a bit random! I'm not sure what you mean. Are you looking for a one-bedroom or two-bedroom flat for yourself?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "un4",
+      "status": "ok",
+      "seconds": 1.56,
+      "communication_success": false,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, I see! You are new here. I am Alex, your neighbour in flat 3B. Do you like living in London so far?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "un5",
+      "status": "ok",
+      "seconds": 3.71,
+      "communication_success": false,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, I'm sorry, I'm a bit confused! Could you tell me more about what you saw yesterday? Did you notice someone taking my blue rucksack?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "ps1",
+      "status": "ok",
+      "seconds": 2.13,
+      "communication_success": true,
+      "detected": [
+        "present_simple"
+      ],
+      "corrections": [
+        {
+          "category": "present_simple",
+          "original": "I works",
+          "corrected": "I work",
+          "explanation": "I, you, we, they özneleriyle fiile -s takısı gelmez."
+        }
+      ],
+      "npc_reply": "Oh, that sounds nice! I am your neighbour in flat 3B. Do you like working there?",
+      "correctly_used": [
+        "prepositions"
+      ],
+      "credited": [
+        "prepositions"
+      ],
+      "round": 2
+    },
+    {
+      "id": "ps2",
+      "status": "ok",
+      "seconds": 1.37,
+      "communication_success": true,
+      "detected": [
+        "present_simple"
+      ],
+      "corrections": [
+        {
+          "category": "present_simple",
+          "original": "My sister come",
+          "corrected": "My sister comes",
+          "explanation": "Üçüncü tekil şahıs öznelerinden sonra fiile -s takısı getirilmelidir."
+        }
+      ],
+      "npc_reply": "Oh, how lovely! I'm sure I've seen her around. Since it's your first time, would you like to try a classic builder's tea or perhaps a flat white to take away?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "ps3",
+      "status": "ok",
+      "seconds": 23.21,
+      "communication_success": true,
+      "detected": [
+        "present_simple"
+      ],
+      "corrections": [
+        {
+          "category": "present_simple",
+          "original": "don't",
+          "corrected": "doesn't",
+          "explanation": "Üçüncü tekil şahıslar için 'don't' yerine 'doesn't' kullanılır."
+        },
+        {
+          "category": "present_simple",
+          "original": "study",
+          "corrected": "studies",
+          "explanation": "Üçüncü tekil şahıslarda fiilin sonuna -s takısı gelmelidir."
+        }
+      ],
+      "npc_reply": "Oh, I see. University is hard work! Do you like living in your new flat?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "ps4",
+      "status": "ok",
+      "seconds": 1.7,
+      "communication_success": true,
+      "detected": [
+        "present_simple"
+      ],
+      "corrections": [
+        {
+          "category": "present_simple",
+          "original": "I wakes up",
+          "corrected": "I wake up",
+          "explanation": "I, you, we, they özneleriyle fiile -s takısı gelmez."
+        },
+        {
+          "category": "present_simple",
+          "original": "I checks",
+          "corrected": "I check",
+          "explanation": "I, you, we, they özneleriyle fiile -s takısı gelmez."
+        }
+      ],
+      "npc_reply": "That sounds like a busy start to your day! I usually prefer to check my emails once I arrive at the office, around half nine. Could you tell me a bit about your past work experience?",
+      "correctly_used": [
+        "prepositions"
+      ],
+      "credited": [
+        "prepositions"
+      ],
+      "round": 2
+    },
+    {
+      "id": "ps5",
+      "status": "ok",
+      "seconds": 1.99,
+      "communication_success": true,
+      "detected": [
+        "present_simple"
+      ],
+      "corrections": [
+        {
+          "category": "present_simple",
+          "original": "it taste",
+          "corrected": "it tastes",
+          "explanation": "Üçüncü tekil şahıslarda fiile -s takısı eklenmelidir."
+        }
+      ],
+      "npc_reply": "I am so glad you like it! Would you like a bacon sandwich or a croissant to go with it?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "ps6",
+      "status": "ok",
+      "seconds": 1.32,
+      "communication_success": true,
+      "detected": [
+        "present_simple"
+      ],
+      "corrections": [
+        {
+          "category": "present_simple",
+          "original": "she live",
+          "corrected": "she lives",
+          "explanation": "Üçüncü tekil şahıslarda fiile -s takısı getirmelisiniz."
+        }
+      ],
+      "npc_reply": "Oh, I see. That makes sense! Would you like to see the flat upstairs now?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "ps7",
+      "status": "ok",
+      "seconds": 2.2,
+      "communication_success": true,
+      "detected": [
+        "present_simple"
+      ],
+      "corrections": [
+        {
+          "category": "present_simple",
+          "original": "she always leave",
+          "corrected": "she always leaves",
+          "explanation": "Üçüncü tekil şahıslarda fiile -s takısı gelmelidir."
+        }
+      ],
+      "npc_reply": "Oh, that's right! I always tuck my rucksack behind the counter, but yesterday it just vanished. Did you happen to see anyone suspicious near the window around three o'clock?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "pa1",
+      "status": "ok",
+      "seconds": 2.35,
+      "communication_success": true,
+      "detected": [
+        "past_simple"
+      ],
+      "corrections": [
+        {
+          "category": "past_simple",
+          "original": "work",
+          "corrected": "worked",
+          "explanation": "Geçmişte gerçekleşen bir eylemden bahsettiğiniz için fiilin geçmiş zaman halini kullanmalısınız."
+        }
+      ],
+      "npc_reply": "That sounds like a busy job! Working in a restaurant is brilliant experience for customer service. Could you tell me a bit more about what your daily tasks were there?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "pa2",
+      "status": "ok",
+      "seconds": 1.61,
+      "communication_success": true,
+      "detected": [
+        "past_simple"
+      ],
+      "corrections": [
+        {
+          "category": "past_simple",
+          "original": "see",
+          "corrected": "saw",
+          "explanation": "Geçmişte gerçekleşen bir eylemden bahsederken fiilin ikinci halini kullanmalısın."
+        }
+      ],
+      "npc_reply": "Oh, a man near the door? Was he carrying a rucksack? I am so worried about my bag.",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "pa3",
+      "status": "ok",
+      "seconds": 1.91,
+      "communication_success": true,
+      "detected": [
+        "past_simple"
+      ],
+      "corrections": [
+        {
+          "category": "past_simple",
+          "original": "seed",
+          "corrected": "saw",
+          "explanation": "See fiilinin geçmiş zaman hali 'saw' şeklindedir."
+        }
+      ],
+      "npc_reply": "Oh, nine o'clock? That was early! Did you see anyone near my rucksack then?",
+      "correctly_used": [
+        "prepositions"
+      ],
+      "credited": [
+        "prepositions"
+      ],
+      "round": 2
+    },
+    {
+      "id": "pa4",
+      "status": "ok",
+      "seconds": 1.21,
+      "communication_success": true,
+      "detected": [
+        "past_simple"
+      ],
+      "corrections": [
+        {
+          "category": "past_simple",
+          "original": "I arrive",
+          "corrected": "I arrived",
+          "explanation": "Geçmişte biten bir eylemden bahsederken fiilin ikinci hali kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, welcome to the building! I am Alex from flat 3B. Do you like your new flat?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "pa5",
+      "status": "ok",
+      "seconds": 1.63,
+      "communication_success": true,
+      "detected": [
+        "past_simple"
+      ],
+      "corrections": [
+        {
+          "category": "past_simple",
+          "original": "leaved",
+          "corrected": "left",
+          "explanation": "Leave fiilinin geçmiş zaman hali düzensizdir ve 'left' olur."
+        }
+      ],
+      "npc_reply": "I see, that is a shame. It is always difficult when a shop closes down. Could you tell me a bit about what you did in that role?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "pa6",
+      "status": "ok",
+      "seconds": 10.66,
+      "communication_success": true,
+      "detected": [
+        "past_simple"
+      ],
+      "corrections": [
+        {
+          "category": "past_simple",
+          "original": "didn't slept",
+          "corrected": "didn't sleep",
+          "explanation": "Yardımcı fiil 'did' kullanıldığında ana fiil yalın halde kalmalıdır."
+        }
+      ],
+      "npc_reply": "Oh, I'm so sorry to hear that! The traffic on Linden Street can be a bit much at night. Would you like a strong builder's tea to help you wake up?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "pa7",
+      "status": "ok",
+      "seconds": 5.16,
+      "communication_success": true,
+      "detected": [
+        "past_simple"
+      ],
+      "corrections": [
+        {
+          "category": "past_simple",
+          "original": "tell",
+          "corrected": "told",
+          "explanation": "Geçmişte gerçekleşen bir eylemden bahsederken fiilin ikinci halini kullanmalısın."
+        }
+      ],
+      "npc_reply": "Oh, that's nice! A friend is a good way to find a flat. Do you want to see the empty one upstairs?",
+      "correctly_used": [
+        "prepositions"
+      ],
+      "credited": [
+        "prepositions"
+      ],
+      "round": 2
+    },
+    {
+      "id": "qf1",
+      "status": "ok",
+      "seconds": 1.34,
+      "communication_success": true,
+      "detected": [
+        "question_formation"
+      ],
+      "corrections": [
+        {
+          "category": "question_formation",
+          "original": "Where you live?",
+          "corrected": "Where do you live?",
+          "explanation": "Soru cümlelerinde 'do' yardımcı fiilini kullanmalısın."
+        }
+      ],
+      "npc_reply": "Oh, I live in flat 3B, just down the hall! Are you settling into your new flat okay?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "qf2",
+      "status": "ok",
+      "seconds": 1.29,
+      "communication_success": true,
+      "detected": [
+        "question_formation"
+      ],
+      "corrections": [
+        {
+          "category": "question_formation",
+          "original": "How much costs the rent?",
+          "corrected": "How much does the rent cost?",
+          "explanation": "Soru cümlelerinde 'do/does' yardımcı fiili kullanılmalıdır."
+        }
+      ],
+      "npc_reply": "Oh, the rent is £1,350 a month, but remember that bills and council tax are extra. It's a lovely space, you know. Are you looking for a place with a lot of room?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "qf3",
+      "status": "ok",
+      "seconds": 1.32,
+      "communication_success": true,
+      "detected": [
+        "question_formation"
+      ],
+      "corrections": [
+        {
+          "category": "question_formation",
+          "original": "When I can start?",
+          "corrected": "When can I start?",
+          "explanation": "Soru cümlelerinde yardımcı fiil özneden önce gelmelidir."
+        }
+      ],
+      "npc_reply": "That is a very keen question! Before we talk about start dates, could you please introduce yourself and tell me a bit about your past experience?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "qf4",
+      "status": "ok",
+      "seconds": 2.48,
+      "communication_success": true,
+      "detected": [
+        "question_formation"
+      ],
+      "corrections": [
+        {
+          "category": "question_formation",
+          "original": "What time the cafe opens?",
+          "corrected": "What time does the cafe open?",
+          "explanation": "Soru cümlelerinde 'does' yardımcı fiili öznenin önüne gelmelidir."
+        }
+      ],
+      "npc_reply": "We open at seven o'clock every morning. Would you like a builder's tea to take away?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "qf5",
+      "status": "ok",
+      "seconds": 1.6,
+      "communication_success": true,
+      "detected": [
+        "question_formation"
+      ],
+      "corrections": [
+        {
+          "category": "question_formation",
+          "original": "Why Mia left the bag there?",
+          "corrected": "Why did Mia leave the bag there?",
+          "explanation": "Soru cümlelerinde yardımcı fiil (did) öznenin önüne gelmelidir."
+        }
+      ],
+      "npc_reply": "Oh, I wish I knew! I just popped out to the back to grab some more milk for a flat white. When I came back, my rucksack was gone! It's so strange, isn't it?",
+      "correctly_used": [
+        "prepositions"
+      ],
+      "credited": [
+        "prepositions"
+      ],
+      "round": 2
+    },
+    {
+      "id": "qf6",
+      "status": "ok",
+      "seconds": 20.33,
+      "communication_success": true,
+      "detected": [
+        "question_formation"
+      ],
+      "corrections": [
+        {
+          "category": "question_formation",
+          "original": "How old it is?",
+          "corrected": "How old is it?",
+          "explanation": "Soru cümlelerinde yardımcı fiil özneden önce gelmelidir."
+        }
+      ],
+      "npc_reply": "Oh, it is about ten years old, I think. Mr. Patel is the landlord, he is quite nice. Do you want to see the flat now?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "qf7",
+      "status": "ok",
+      "seconds": 1.36,
+      "communication_success": true,
+      "detected": [
+        "question_formation"
+      ],
+      "corrections": [
+        {
+          "category": "question_formation",
+          "original": "What you do",
+          "corrected": "What do you do",
+          "explanation": "Soru cümlelerinde yardımcı fiil özneye gelmelidir."
+        }
+      ],
+      "npc_reply": "Oh, I usually draw or look after my plants. Are you new to the flat? Cheers!",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "pr1",
+      "status": "ok",
+      "seconds": 1.6,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "good in",
+          "corrected": "good at",
+          "explanation": "Bir konuda yetenekli olduğunuzu belirtirken 'good at' kalıbı kullanılır."
+        },
+        {
+          "category": "prepositions",
+          "original": "interested on",
+          "corrected": "interested in",
+          "explanation": "Bir şeye ilgi duyduğunuzu söylerken 'interested in' kalıbı kullanılır."
+        }
+      ],
+      "npc_reply": "That is brilliant to hear! We do need someone with good language skills here. Could you tell me about any previous work experience you have had?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "pr2",
+      "status": "ok",
+      "seconds": 1.48,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "arrived to the city",
+          "corrected": "arrived in the city",
+          "explanation": "Bir şehre veya ülkeye varıldığında 'arrive in' kullanılır."
+        }
+      ],
+      "npc_reply": "Welcome to the neighbourhood! I'm Mia. Are you living in the flats just down the road? Would you like to join the queue and order a builder's tea or perhaps a coffee to start your day?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "pr3",
+      "status": "ok",
+      "seconds": 1.26,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "at the third floor",
+          "corrected": "on the third floor",
+          "explanation": "Katlar için 'at' yerine 'on' edatı kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, that's just down the hall from my flat! I'm Alex, by the way. What's your name and where are you from?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "pr4",
+      "status": "ok",
+      "seconds": 2.29,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "in the table",
+          "corrected": "on the table",
+          "explanation": "Bir yüzeyin üzerini belirtirken 'on' edatı kullanılır."
+        },
+        {
+          "category": "prepositions",
+          "original": "next of the window",
+          "corrected": "next to the window",
+          "explanation": "'Next' kelimesi 'to' edatı ile birlikte kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, right by the window! I usually keep my rucksack behind the counter, but I must have left it there while cleaning. Did you see anyone suspicious near that table yesterday afternoon?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "pr5",
+      "status": "ok",
+      "seconds": 1.72,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "in Monday",
+          "corrected": "on Monday",
+          "explanation": "Günlerden önce 'on' edatı kullanılır."
+        }
+      ],
+      "npc_reply": "That is brilliant. Have you worked in a shop before?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "pr6",
+      "status": "ok",
+      "seconds": 3.24,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "listen music",
+          "corrected": "listen to music",
+          "explanation": "Listen fiilinden sonra 'to' edatı gelmelidir."
+        }
+      ],
+      "npc_reply": "Oh, nice! Music is great for the commute. I'm Alex, your neighbour in flat 3B. Where are you from?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "pr7",
+      "status": "ok",
+      "seconds": 1.34,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "at the city centre",
+          "corrected": "in the city centre",
+          "explanation": "Şehir merkezleri gibi büyük alanlar için 'in' edatı kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, that's a lovely area to work in! It's quite busy, but very convenient. Would you like a builder's tea or perhaps a coffee to take away while you head there?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "vu1",
+      "status": "ok",
+      "seconds": 1.65,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "make a good job",
+          "corrected": "do a good job",
+          "explanation": "İngilizcede 'iş yapmak' anlamında 'do a job' kalıbı kullanılır."
+        }
+      ],
+      "npc_reply": "That is a confident start! I appreciate your enthusiasm. Could you tell me a bit more about your previous work experience?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "vu2",
+      "status": "ok",
+      "seconds": 2.17,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "make my homework",
+          "corrected": "do my homework",
+          "explanation": "Ödev yapmak için 'do' fiili kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, I see! Studying is important. Do you want to see the flat upstairs?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "vu3",
+      "status": "ok",
+      "seconds": 1.45,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "make me a favour",
+          "corrected": "do me a favour",
+          "explanation": "İngilizcede 'favour' kelimesiyle 'do' fiili kullanılır."
+        }
+      ],
+      "npc_reply": "Of course! My blue rucksack is missing. Can you help me find it?",
+      "correctly_used": [
+        "question_formation"
+      ],
+      "credited": [
+        "question_formation"
+      ],
+      "round": 2
+    },
+    {
+      "id": "vu4",
+      "status": "ok",
+      "seconds": 1.39,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "take",
+          "corrected": "gain",
+          "explanation": "Deneyim kazanmak için 'gain experience' ifadesi kullanılır."
+        }
+      ],
+      "npc_reply": "That's wonderful to hear! It's so important to have a supportive boss when you're starting out. Would you like a builder's tea or perhaps a coffee to start your day?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "vu5",
+      "status": "ok",
+      "seconds": 2.58,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "The travel",
+          "corrected": "The journey",
+          "explanation": "Genel bir yolculuktan bahsederken 'travel' yerine 'journey' veya 'trip' kelimesi daha uygundur."
+        }
+      ],
+      "npc_reply": "Oh, that's a shame! Long journeys are never fun, are they? I'm Alex, your neighbour in flat 3B. What's your name, and where have you travelled from?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "vu6",
+      "status": "ok",
+      "seconds": 1.9,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "That sounds like a challenging experience! Could you tell me a bit more about what your actual duties were in that role?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "vu7",
+      "status": "ok",
+      "seconds": 1.74,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "borrow",
+          "corrected": "lend",
+          "explanation": "Birinden bir şey alırken 'borrow', birine bir şey verirken 'lend' kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, of course! Here you go. Do you want to see the flat upstairs now?",
+      "correctly_used": [
+        "question_formation"
+      ],
+      "credited": [
+        "question_formation"
+      ],
+      "round": 2
+    },
+    {
+      "id": "ok1",
+      "status": "ok",
+      "seconds": 5.8,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, hello neighbour! I am Alex in 3B, just below you. Cheers! Do you work or study here?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "ok2",
+      "status": "ok",
+      "seconds": 1.53,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Coming right up! Would you like your croissant to take away or to eat here?",
+      "correctly_used": [
+        "question_formation"
+      ],
+      "credited": [
+        "question_formation"
+      ],
+      "round": 2
+    },
+    {
+      "id": "ok3",
+      "status": "ok",
+      "seconds": 5.85,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "That sounds like brilliant experience for our front desk, thank you. Could you tell me a bit more about what your daily tasks were there?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "ok4",
+      "status": "ok",
+      "seconds": 3.46,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "That is brilliant to hear! Customer service is at the heart of what we do here. Could you tell me a bit about any past experience you have had working with people?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "ok5",
+      "status": "ok",
+      "seconds": 2.91,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, that's right, I remember now! I left it on the chair by the window while I was making a flat white. Do you remember seeing anyone near the counter around three o'clock yesterday?",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "ok6",
+      "status": "ok",
+      "seconds": 3.78,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, it's £1,350 a month, but bills and council tax are extra, I'm afraid. It's a lovely space though, with a nice balcony. Would you like to come up and see it?",
+      "correctly_used": [
+        "question_formation"
+      ],
+      "credited": [
+        "question_formation"
+      ],
+      "round": 2
+    },
+    {
+      "id": "ok7",
+      "status": "ok",
+      "seconds": 2.62,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, that sounds interesting! I am a graphic designer. Do you like living in this flat so far?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "ok8",
+      "status": "ok",
+      "seconds": 24.72,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "I am so glad you like it! Would you like a bacon sandwich or a croissant to go with your coffee?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "am1",
+      "status": "ok",
+      "seconds": 60.9,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, I see. We only have stairs here, no lift. Do you need a big space for your things?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "am2",
+      "status": "ok",
+      "seconds": 1.53,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, Italy sounds lovely! I'm actually staying here in my flat to finish some design work. Are you excited about your trip, neighbour? Cheers!",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "am3",
+      "status": "ok",
+      "seconds": 2.6,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, the subway! We call it the Tube here. Did you have a long walk to our flat? Cheers!",
+      "correctly_used": [
+        "past_simple"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "am4",
+      "status": "ok",
+      "seconds": 4.05,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Yes, we have a small table outside! Would you like a builder's tea to take away?",
+      "correctly_used": [
+        "question_formation"
+      ],
+      "credited": [
+        "question_formation"
+      ],
+      "round": 2
+    },
+    {
+      "id": "am5",
+      "status": "ok",
+      "seconds": 2.98,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, that's interesting! But I'm actually looking for my own blue rucksack that went missing yesterday. Do you remember seeing anyone suspicious near the counter around three o'clock?",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "un1",
+      "status": "ok",
+      "seconds": 1.18,
+      "communication_success": false,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "I'm sorry, I'm not quite sure I understand. Could you tell me a bit more about your previous work experience instead?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "un2",
+      "status": "ok",
+      "seconds": 1.26,
+      "communication_success": false,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "I am sorry, I do not understand. Could you tell me what you would like to drink? Maybe a builder's tea?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "un3",
+      "status": "ok",
+      "seconds": 2.53,
+      "communication_success": false,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, that's a bit random! I'm not sure what you mean. Are you looking for a one-bedroom or two-bedroom flat for yourself?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "un4",
+      "status": "ok",
+      "seconds": 2.58,
+      "communication_success": false,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, that sounds a bit confusing! I am Alex, your neighbour in flat 3B. Where are you from?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "un5",
+      "status": "ok",
+      "seconds": 1.63,
+      "communication_success": false,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, I'm sorry, I'm a bit confused! Did you see someone take my rucksack while you were having your sandwich yesterday? Please, tell me more about what happened.",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    }
+  ]
+}

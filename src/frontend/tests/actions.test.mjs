@@ -4,10 +4,11 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { ACTION } from "../js/components/actions.js";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const files = (dir, ext) => readdirSync(join(ROOT, dir)).filter((name) => name.endsWith(ext)).map((name) => join(dir, name));
 const SOURCES = [...files("pages", ".html"), ...files("js/pages", ".js"), ...files("js/components", ".js"), "index.html"];
 

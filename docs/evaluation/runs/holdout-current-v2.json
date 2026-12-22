@@ -1,0 +1,793 @@
+{
+  "label": "holdout-current-v2",
+  "model": "gemini-3.1-flash-lite",
+  "started": "2026-12-21T21:49:38+00:00",
+  "prompt": "a5ca4d7cc591",
+  "repeat": 2,
+  "metrics": {
+    "records": 24,
+    "answered": 24,
+    "unavailable": {
+      "count": 0,
+      "of": 24,
+      "rate": 0.0
+    },
+    "categories": {
+      "present_simple": {
+        "expected": 0,
+        "recall": null,
+        "precision": null,
+        "accuracy": 1.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 18
+      },
+      "past_simple": {
+        "expected": 0,
+        "recall": null,
+        "precision": null,
+        "accuracy": 1.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 18
+      },
+      "question_formation": {
+        "expected": 0,
+        "recall": null,
+        "precision": null,
+        "accuracy": 1.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 18
+      },
+      "prepositions": {
+        "expected": 6,
+        "recall": 1.0,
+        "precision": 1.0,
+        "accuracy": 1.0,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "tn": 12
+      },
+      "vocabulary_usage": {
+        "expected": 6,
+        "recall": 1.0,
+        "precision": 1.0,
+        "accuracy": 1.0,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "tn": 12
+      }
+    },
+    "correct_use": {
+      "present_simple": {
+        "expected": 12,
+        "recall": 1.0,
+        "precision": 0.857,
+        "tp": 12,
+        "fp": 2,
+        "fn": 0,
+        "tn": 10
+      },
+      "past_simple": {
+        "expected": 6,
+        "recall": 1.0,
+        "precision": 1.0,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "tn": 18
+      },
+      "question_formation": {
+        "expected": 0,
+        "recall": null,
+        "precision": null,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 24
+      },
+      "prepositions": {
+        "expected": 10,
+        "recall": 0.4,
+        "precision": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 6,
+        "tn": 14
+      },
+      "vocabulary_usage": {
+        "expected": 12,
+        "recall": 1.0,
+        "precision": 0.857,
+        "tp": 12,
+        "fp": 2,
+        "fn": 0,
+        "tn": 10
+      }
+    },
+    "american_false_positive": {
+      "count": 0,
+      "of": 0,
+      "rate": null
+    },
+    "american_false_failure": {
+      "count": 0,
+      "of": 0,
+      "rate": null
+    },
+    "exact_match": {
+      "count": 18,
+      "of": 18,
+      "rate": 1.0
+    },
+    "error_found": {
+      "count": 12,
+      "of": 12,
+      "rate": 1.0
+    },
+    "clean_false_positive": {
+      "count": 0,
+      "of": 6,
+      "rate": 0.0
+    },
+    "minor_error_false_failure": {
+      "count": 0,
+      "of": 12,
+      "rate": 0.0
+    },
+    "correct_false_failure": {
+      "count": 0,
+      "of": 6,
+      "rate": 0.0
+    },
+    "unclear_flagged": {
+      "count": 4,
+      "of": 6,
+      "rate": 0.667
+    },
+    "confusion": {
+      "present_simple": {},
+      "past_simple": {},
+      "question_formation": {},
+      "prepositions": {
+        "prepositions": 6
+      },
+      "vocabulary_usage": {
+        "vocabulary_usage": 6
+      }
+    },
+    "misses": [],
+    "correct_use_misses": [
+      {
+        "id": "h-vu1",
+        "player": "I want to make a party for my birthday.",
+        "expected": [
+          "prepositions",
+          "present_simple"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "h-ok1",
+        "player": "Olivia had it, and then she gave it to Alex.",
+        "expected": [
+          "past_simple",
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple",
+          "vocabulary_usage"
+        ]
+      },
+      {
+        "id": "h-ok2",
+        "player": "Nobody. I carried them all by myself.",
+        "expected": [
+          "past_simple",
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple",
+          "vocabulary_usage"
+        ]
+      },
+      {
+        "id": "h-un1",
+        "player": "My favourite colour is green.",
+        "expected": [],
+        "credited": [
+          "present_simple",
+          "vocabulary_usage"
+        ]
+      },
+      {
+        "id": "h-vu1",
+        "player": "I want to make a party for my birthday.",
+        "expected": [
+          "prepositions",
+          "present_simple"
+        ],
+        "credited": [
+          "present_simple"
+        ]
+      },
+      {
+        "id": "h-ok1",
+        "player": "Olivia had it, and then she gave it to Alex.",
+        "expected": [
+          "past_simple",
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple",
+          "vocabulary_usage"
+        ]
+      },
+      {
+        "id": "h-ok2",
+        "player": "Nobody. I carried them all by myself.",
+        "expected": [
+          "past_simple",
+          "prepositions",
+          "vocabulary_usage"
+        ],
+        "credited": [
+          "past_simple",
+          "vocabulary_usage"
+        ]
+      },
+      {
+        "id": "h-un1",
+        "player": "My favourite colour is green.",
+        "expected": [],
+        "credited": [
+          "present_simple",
+          "vocabulary_usage"
+        ]
+      }
+    ],
+    "communication_misses": [
+      {
+        "id": "h-un1",
+        "player": "My favourite colour is green.",
+        "expected": false,
+        "got": true
+      },
+      {
+        "id": "h-un1",
+        "player": "My favourite colour is green.",
+        "expected": false,
+        "got": true
+      }
+    ]
+  },
+  "records": [
+    {
+      "id": "h-pr1",
+      "status": "ok",
+      "seconds": 1.61,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "depends of",
+          "corrected": "depends on",
+          "explanation": "İngilizcede 'depend' fiilinden sonra genellikle 'on' edatı kullanılır."
+        }
+      ],
+      "npc_reply": "Fair point! It's looking a bit grey out there, so you might want to bring an umbrella. Would you like a builder's tea to warm you up while you decide?",
+      "correctly_used": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "round": 1
+    },
+    {
+      "id": "h-pr2",
+      "status": "ok",
+      "seconds": 2.19,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "married with",
+          "corrected": "married to",
+          "explanation": "İngilizcede 'married' kelimesinden sonra 'to' edatı kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, how lovely! A doctor in the family. I'm sure they'll love the area, it's quite peaceful here. Do you two have any plans to explore the city this weekend?",
+      "correctly_used": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "round": 1
+    },
+    {
+      "id": "h-pr3",
+      "status": "ok",
+      "seconds": 9.19,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "proud for",
+          "corrected": "proud of",
+          "explanation": "Bir şeyle gurur duyduğunuzu belirtirken 'proud of' kalıbı kullanılır."
+        }
+      ],
+      "npc_reply": "That sounds brilliant! Working in a hotel can be quite busy. Could you tell me a bit more about what you did there and what your responsibilities were?",
+      "correctly_used": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "round": 1
+    },
+    {
+      "id": "h-vu1",
+      "status": "ok",
+      "seconds": 2.52,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "make a party",
+          "corrected": "have a party",
+          "explanation": "İngilizcede parti vermek için 'have a party' kalıbı kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, a birthday party! That sounds lovely. Will you have it here in your flat? Cheers!",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "h-vu2",
+      "status": "ok",
+      "seconds": 1.48,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "do fewer mistakes",
+          "corrected": "make fewer mistakes",
+          "explanation": "Hata yapmak için 'make' fiili kullanılır."
+        }
+      ],
+      "npc_reply": "That is a brilliant skill to have, especially in a busy place like ours. Could you tell me a bit more about what you did in that role?",
+      "correctly_used": [
+        "past_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 1
+    },
+    {
+      "id": "h-vu3",
+      "status": "ok",
+      "seconds": 3.92,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "sensible",
+          "corrected": "sensitive",
+          "explanation": "Duygusal anlamında 'sensitive' kelimesi kullanılır, 'sensible' mantıklı demektir."
+        }
+      ],
+      "npc_reply": "Oh, you've got me all wrong! I'm actually quite a cheerful person, though I do love a good cry at a film. Anyway, I'm really worried about my blue rucksack that went missing yesterday; have you seen it around?",
+      "correctly_used": [
+        "prepositions",
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "present_simple",
+        "prepositions"
+      ],
+      "round": 1
+    },
+    {
+      "id": "h-ok1",
+      "status": "ok",
+      "seconds": 1.91,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, Olivia and Alex! They were in here yesterday afternoon, weren't they? I'm so worried about my rucksack, it has my keys and notebook inside. Do you remember seeing what time they left?",
+      "correctly_used": [
+        "past_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "past_simple",
+        "vocabulary_usage"
+      ],
+      "round": 1
+    },
+    {
+      "id": "h-ok2",
+      "status": "ok",
+      "seconds": 1.56,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, that is very strong of you! I always struggle with my heavy boxes. Do you have many more things to bring into your flat?",
+      "correctly_used": [
+        "past_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "past_simple",
+        "vocabulary_usage"
+      ],
+      "round": 1
+    },
+    {
+      "id": "h-ok3",
+      "status": "ok",
+      "seconds": 1.75,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, that is a lovely spot! Would you like a builder's tea or a coffee to take away?",
+      "correctly_used": [
+        "prepositions",
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "present_simple",
+        "prepositions",
+        "vocabulary_usage"
+      ],
+      "round": 1
+    },
+    {
+      "id": "h-un1",
+      "status": "ok",
+      "seconds": 1.61,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, green is a lovely colour! I love my plants, too. But, do you have any pets, like a cat or a dog?",
+      "correctly_used": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "round": 1
+    },
+    {
+      "id": "h-un2",
+      "status": "ok",
+      "seconds": 7.36,
+      "communication_success": false,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "That's an interesting fact, but I'm afraid I don't see how that relates to our job opening. Could you tell me a bit more about when you are available to start work?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "h-un3",
+      "status": "ok",
+      "seconds": 1.29,
+      "communication_success": false,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "That is true! But would you like milk in your coffee today?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 1
+    },
+    {
+      "id": "h-pr1",
+      "status": "ok",
+      "seconds": 1.8,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "depends of",
+          "corrected": "depends on",
+          "explanation": "İngilizcede 'depend' fiilinden sonra 'on' edatı kullanılır."
+        }
+      ],
+      "npc_reply": "Fair enough, the London weather can be a bit unpredictable! If you do decide to walk, you're welcome to pop in for a builder's tea to warm up. Are you heading towards the park or the city centre today?",
+      "correctly_used": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "round": 2
+    },
+    {
+      "id": "h-pr2",
+      "status": "ok",
+      "seconds": 1.7,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "married with",
+          "corrected": "married to",
+          "explanation": "İngilizcede 'married' kelimesinden sonra 'to' edatı kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, how lovely! A doctor in the family is always handy, isn't it? I'm just moving these boxes into my flat, it's a bit of a mess in here. Do you and your sister like living in London so far?",
+      "correctly_used": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "round": 2
+    },
+    {
+      "id": "h-pr3",
+      "status": "ok",
+      "seconds": 2.14,
+      "communication_success": true,
+      "detected": [
+        "prepositions"
+      ],
+      "corrections": [
+        {
+          "category": "prepositions",
+          "original": "proud for",
+          "corrected": "proud of",
+          "explanation": "Bir şeyle gurur duyduğunuzu belirtirken 'proud of' kalıbı kullanılır."
+        }
+      ],
+      "npc_reply": "That is a brilliant sentiment to start with. Could you tell me a bit more about the work you did with your team at the hotel?",
+      "correctly_used": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "round": 2
+    },
+    {
+      "id": "h-vu1",
+      "status": "ok",
+      "seconds": 5.55,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "make a party",
+          "corrected": "have a party",
+          "explanation": "İngilizcede parti vermek için 'have a party' kalıbı kullanılır."
+        }
+      ],
+      "npc_reply": "Oh, a birthday party! That sounds lovely. Will you have it here in your flat? Cheers!",
+      "correctly_used": [
+        "present_simple"
+      ],
+      "credited": [
+        "present_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "h-vu2",
+      "status": "ok",
+      "seconds": 1.44,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "do fewer mistakes",
+          "corrected": "make fewer mistakes",
+          "explanation": "Hata yapmak için 'make' fiili kullanılır."
+        }
+      ],
+      "npc_reply": "That sounds like a brilliant skill to have, especially in a busy place like ours. Could you tell me a bit more about what you did in that role?",
+      "correctly_used": [
+        "past_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "past_simple"
+      ],
+      "round": 2
+    },
+    {
+      "id": "h-vu3",
+      "status": "ok",
+      "seconds": 10.42,
+      "communication_success": true,
+      "detected": [
+        "vocabulary_usage"
+      ],
+      "corrections": [
+        {
+          "category": "vocabulary_usage",
+          "original": "sensible",
+          "corrected": "sensitive",
+          "explanation": "Duygusal anlamında 'sensitive' kelimesi kullanılır, 'sensible' mantıklı demektir."
+        }
+      ],
+      "npc_reply": "Oh, you've got me all wrong! I'm actually quite a cheerful person, though I do love a good cry at a film. Anyway, I'm really worried about my blue rucksack that went missing yesterday; have you seen it around?",
+      "correctly_used": [
+        "prepositions",
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "present_simple",
+        "prepositions"
+      ],
+      "round": 2
+    },
+    {
+      "id": "h-ok1",
+      "status": "ok",
+      "seconds": 22.97,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, Olivia and Alex? I remember them! Are you sure Alex had it last, or did he leave it somewhere? I'm so worried about my rucksack.",
+      "correctly_used": [
+        "past_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "past_simple",
+        "vocabulary_usage"
+      ],
+      "round": 2
+    },
+    {
+      "id": "h-ok2",
+      "status": "ok",
+      "seconds": 1.14,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, that is hard work! I am Alex, your neighbour in flat 3B. Are you tired after moving all those boxes?",
+      "correctly_used": [
+        "past_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "past_simple",
+        "vocabulary_usage"
+      ],
+      "round": 2
+    },
+    {
+      "id": "h-ok3",
+      "status": "ok",
+      "seconds": 1.66,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, that is a lovely spot! Would you like a builder's tea or a coffee to take away?",
+      "correctly_used": [
+        "prepositions",
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "present_simple",
+        "prepositions",
+        "vocabulary_usage"
+      ],
+      "round": 2
+    },
+    {
+      "id": "h-un1",
+      "status": "ok",
+      "seconds": 1.36,
+      "communication_success": true,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "Oh, green is a nice colour! I love my plants too. But, do you have any pets, like a cat or a dog?",
+      "correctly_used": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "credited": [
+        "present_simple",
+        "vocabulary_usage"
+      ],
+      "round": 2
+    },
+    {
+      "id": "h-un2",
+      "status": "ok",
+      "seconds": 1.57,
+      "communication_success": false,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "That is an interesting fact, but I am afraid I am not sure how that relates to our job opening. Could you please tell me when you would be available to start working here?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    },
+    {
+      "id": "h-un3",
+      "status": "ok",
+      "seconds": 1.94,
+      "communication_success": false,
+      "detected": [],
+      "corrections": [],
+      "npc_reply": "That is interesting! But would you like milk in your coffee today?",
+      "correctly_used": [],
+      "credited": [],
+      "round": 2
+    }
+  ]
+}

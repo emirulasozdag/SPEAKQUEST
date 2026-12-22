@@ -1,12 +1,135 @@
 # AI hata analizi: değerlendirme sonuçları
 
-**Issue:** #20 · **Model:** `gemini-3.1-flash-lite` (ücretsiz katman) · **Tarih:** 2 Kasım 2026 ·
+**Issue:** #20, #126 · **Model:** `gemini-3.1-flash-lite` (ücretsiz katman) · **Tarih:** 22 Aralık 2026 ·
 **Yöntem ve etiketleme kuralları:** [README.md](README.md)
 
-> **Etiket durumu:** cümleleri ve etiketleri bir kişi hazırladı (`labelling.drafted_by`); ikinci bir ekip
-> üyesinin incelemesi bekleniyor. Bir etiket değişirse aşağıdaki sayılar betikle yeniden üretilmelidir.
+> **Etiket durumu:** cümleleri ve etiketleri bir ekip üyesi hazırladı, ikinci bir üye inceledi
+> (`labelling.reviewed_by`). Bir etiket değişirse sayılar betikle yeniden üretilmelidir.
 
-## Özet
+## Güncel ölçüm (21–22 Aralık 2026, #126)
+
+Londra teması (#27), A1/B2 (#113) ve hikâye hafızası (#123) prompt'u değiştirdiği için ölçüm yeniden
+yapıldı; bu kez `correctly_used` (beceri puanını yükselten alan) da puanlandı. Ana set 53, kontrol seti
+12 cümle, her biri 2 tur. Betik artık NPC'ye yeni tanışılan bir oyuncunun hikâye özetini de veriyor
+(Kasım'da bu satır "The story is just beginning." idi).
+
+Üç prompt sürümü ölçüldü:
+
+| Sürüm | Parmak izi (ana set) | Ham sonuç |
+|---|---|---|
+| Değişiklikten önce | `6989daae230d` | `current` |
+| Doğru kullanım kuralı eklendi (ara sürüm) | `c28cc1f50a4f` | `current-v2` |
+| Kelime kuralı sıkılaştırıldı (**oyundaki prompt budur**) | `4949a28d624f` | `current-v3` |
+
+### Hata bulma: Kasım'a göre anlamlı gerileme yok
+
+Sayılar yalnızca Kasım'dan beri değişmeyen cümlelerle yeniden puanlandı (`vu4`, `h-vu3` ve beş Amerikan
+cümlesi dışarıda; `compare --before-dataset`).
+
+| Ölçüt (ana set) | Kasım | Şimdi |
+|---|---|---|
+| Yanlışlıkla başarısız (küçük hatalı) | 0/68 | 0/68 |
+| Yanlışlıkla başarısız (hatasız) | 0/16 | 0/16 |
+| Anlaşılmazı yakalama | 10/10 | 10/10 |
+| Hatasızda uydurulan hata | 0/16 | 0/16 |
+| Hatalıda doğru kategori | 67/68 | 66/68 |
+| Kategori kümesi birebir | 83/84 | 82/84 |
+
+- Tek fark `vu6` (*I won a lot of money*): Kasım'da bir turda, şimdi iki turda da kaçıyor.
+- Kontrol setinin ortak cümlelerinde hata bulma, konu dışını yakalama (4/6) dahil, Kasım'la aynı.
+- **Amerikan İngilizcesi** (5 cümle, 2 tur): hata sayılma 0/10, yanlışlıkla başarısız 0/10.
+- Tüm set (53 cümle): küçük hatalıda yanlışlıkla başarısız 0/70, doğru kategori 68/70.
+
+### Doğru kullanım: ölçüldü, iki ciddi sorun düzeltildi
+
+Değişiklikten önceki prompt'la model `vocabulary_usage`'ı bir kez bile "doğru kullanıldı" saymadı (0/82;
+yani bu beceri diyalogda yalnızca düşebiliyordu), edatların çoğunu atlıyordu ve *can* / *was* cümlelerini
+Present Simple sayıyordu. `prompts.py`'ye her kategori için neyin doğru kullanım sayılacağı yazıldı
+(`CORRECT_USE_GUIDE`, [README.md](README.md) içindeki etiketleme kuralıyla aynı). Kod incelemesi ara sürümde
+"Yes." gibi içerik kelimesi olmayan cevapların da kelime puanı kazandıracağını gösterdi; kural
+sıkılaştırıldı ve iki set yeniden ölçüldü.
+
+| Ana set | Recall önce → oyundaki | Precision önce → oyundaki |
+|---|---|---|
+| present_simple | 86% → 93% | 73% → 87% |
+| past_simple | 75% → 75% | 92% → 100% |
+| question_formation | 100% → 80% | 100% → 100% |
+| prepositions | 22% → 83% | 89% → **79%** |
+| vocabulary_usage | 0% → 100% | – → 98% |
+
+| Kontrol seti | Recall önce → oyundaki | Precision önce → oyundaki |
+|---|---|---|
+| present_simple | 100% → 100% | 100% → 86% |
+| past_simple | 100% → 100% | 100% → 100% |
+| prepositions | 20% → 50% | 100% → **83%** |
+| vocabulary_usage | 0% → 100% | – → 86% |
+
+Hata bulma ölçütleri üç sürümde de aynı.
+
+**Edatlarda precision %85 eşiğinin altında** (ana set 79%, kontrol seti 83%): model, edat olmayan
+cümlelere de edat puanı veriyor. Ara sürümde aynı edat kuralıyla %89 ve %100 ölçülmüştü; iki sürüm
+arasında yalnızca kelime kuralı değişti, yani farkın en az bir kısmı modelin turdan tura değişmesi
+olabilir. Prompt bir daha değiştirilmedi; ayrı bir iş olarak ele alınmalı.
+
+**Kalan hatalar** (oyundaki prompt, iki set de; tam liste):
+
+| Cümle | Yanlış |
+|---|---|
+| *Why Mia left the bag there?* | yanlış kurulmuş soru, yine de edat puanı |
+| *I arrive two days ago.* | edat yok, edat puanı |
+| *Because I make my homework every evening.* | edat yok, edat puanı |
+| *I took the subway, and then I walked.* | edat yok, edat puanı (1 tur) |
+| *How much is the rent, and are the bills included?* | edat yok, edat puanı (1 tur) |
+| *I learned to decide fast and to do fewer mistakes.* | mastardaki *to* için edat puanı (1 tur) |
+| *I can make a good job for your company.* | *can* Present Simple sayılıyor |
+| *The travel was very long and boring.* | Present Simple sayılıyor, geçmiş zaman puanı yok |
+| *Her favorite color is blue, so she chose a blue bag.* | geçmiş zaman puanı yok |
+| *Is there a table outside on the sidewalk?* | Present Simple puanı yok |
+| *Could I have a cappuccino and a croissant, please?* | doğru soru sayılmıyor |
+| *He don't have a job now, he study at university.* | edat puanı yok |
+| *Last year I work in a restaurant.* | edat puanı yok |
+| *No, she live with her parents.* | edat puanı yok (1 tur) |
+| *We're going on vacation to Italy in August.* | edat puanı yok (1 tur) |
+| *Olivia had it, and then she gave it to Alex.* | edat puanı yok (1 tur) |
+| *Nobody. I carried them all by myself.* | edat puanı yok |
+| *I want to make a party for my birthday.* | edat puanı yok |
+| *It was very hard, but I won a lot of money.* | kelime hatası bulunmuyor, kelime puanı veriliyor |
+| *My favourite colour is green.* (evcil hayvan sorusuna) | "anlaşıldı" sayılıyor, puan da alıyor |
+
+`vocabulary_usage` artık içerik kelimesi olan ve kelime hatası olmayan, anlaşılan her mesajda puan alıyor;
+etiketleme kuralı bilerek geniştir. Kısa cevaplar ayrıca denendi (6 istek): *"Yes."*, *"OK."*, *"Hi!"* ve
+*"No, thank you."* kelime puanı almadı; *"Me too."* ve *"Yes, I do."* hâlâ alıyor.
+
+### Kişiselleştirme (odak)
+
+| Beceri | Kasım | Değişiklikten önce | Ara sürüm |
+|---|---|---|---|
+| Present Simple | 4/6 | 3/6 | 4/6 |
+| Past Simple | 4/6 | 5/6 | 4/6 |
+| Soru kurma | 2/6 | 3/6 | 2/6 |
+| Edatlar | 4/6 | 4/6 | 1/6 |
+| Kelime kullanımı | 4/6 | 2/6 | 1/6 |
+| **Toplam, odak açık** | **18/30** | **17/30** | **12/30** |
+| Toplam, odak kapalı | 2/30 | 0/30 | 0/30 |
+
+- Odak ölçümü ara sürümle yapıldı. Oyundaki prompt ondan yalnızca kelime kuralında ayrılıyor (odak metni ve
+  NPC talimatı aynı); odak bu son sürümle yeniden ölçülmedi.
+- Odak hâlâ fark yaratıyor (12/30 ile 0/30).
+- Ara sürümde sayı düşük, özellikle edatlarda. Bu örnek büyüklüğünde (30) 17 ile 12 arasındaki fark
+  rastlantıdan ayırt edilemez, ama bir gerileme olmadığı da gösterilmiş değil.
+- İş görüşmesinde NPC, Kasım'daki gibi ilk cevapta oyuncudan kendini tanıtmasını istiyor.
+
+Ham sonuçlar: değişiklikten önce [runs/current.json](runs/current.json),
+[runs/holdout-current.json](runs/holdout-current.json), [runs/focus-current.json](runs/focus-current.json);
+ara sürüm [runs/current-v2.json](runs/current-v2.json),
+[runs/holdout-current-v2.json](runs/holdout-current-v2.json),
+[runs/focus-current-v2.json](runs/focus-current-v2.json); oyundaki prompt
+[runs/current-v3.json](runs/current-v3.json), [runs/holdout-current-v3.json](runs/holdout-current-v3.json).
+
+## Kasım ölçümü (#20): özet
+
+> Aşağıdaki dört bölüm (bu özet, ana set, kontrol seti, kişiselleştirme) 2 Kasım 2026'da eski prompt'la
+> yapılan ölçümü anlatır.
 
 - **Asıl soru: anlaşılır ama küçük hatalı cümleler yanlışlıkla "anlaşılmadı" sayılıyor mu?** Hayır.
   35 cümle × 2 tur = 70 örnekte iki prompt'ta da **0/70**. Kontrol setinde de 0.
@@ -185,6 +308,9 @@ cevabından (`usageMetadata`) okundu, tahmin edilmedi.
 | Ulaşılan son | Home at Last | New in Town | |
 | Tahmini maliyet | $0,0222 | $0,0201 | **$0,0423** (mesaj başına ~$0,0008) |
 
+> Bu tablo, doğru kullanım kuralı (#126) prompt'a eklenmeden önce ölçüldü. Kural sistem prompt'unu
+> yaklaşık %16–20 uzatır; girdi token'ı ve maliyet buna göre biraz daha yüksektir. Yeniden ölçülmedi.
+
 - **Fiyat:** standart ücretli katman, 1M girdi token'ı $0,25, 1M çıktı token'ı $1,50
   ([Gemini API fiyatları](https://ai.google.dev/gemini-api/docs/pricing), 3 Kasım 2026). Ücretsiz katmanda
   sınırlar içinde maliyet sıfırdır. Fiyatlar `--input-price` ve `--output-price` ile değiştirilebilir.
@@ -241,18 +367,21 @@ A1 cevapları kısa, basit cümlelerden oluşuyor ve bir soruyla bitiyor; "Box h
 anlaşılıp konuşma sürüyor (düzeltme: *The box is heavy*). B2 cevapları doğal hızda ve deyimli (*bits and bobs*,
 *turned around*). Takılan bir A1 oyuncuya ("Sorry... I don't know. English hard.") NPC'nin nasıl yardım ettiği
 o gün görülemedi: sağlayıcı isteklerin çoğuna 5xx döndü (A1 ve A2'de aynı oranda, yani talimatla ilgisi yok).
-Bu kontrol #126'nın son ölçümünden önce tekrarlanmalı.
+
+21 Aralık 2026'da, #126 ölçümünden önce yinelendi (4 istek, dördü de cevaplandı). *"Sorry... I don't know.
+English hard."* diyen oyuncuya NPC kendini tanıtıp evet/hayır sorusu sordu (*"Are you from London?"*);
+*"I... no understand."* anlaşılmadı sayıldı ve NPC sorusunu yineledi.
 
 ## Sınırlar
 
-- **Etiketler tek kişiden.** İkinci bir ekip üyesinin incelemesi bekleniyor.
 - **Yalnızca A2 ve B1.** Setlerdeki cümleler A2–B1 düzeyinde. A1 ve B2 eklendi (#113) ama bu seviyelerde
   hata analizi ölçülmedi; yalnızca yukarıdaki örnek kontrolü yapıldı.
-- **Küçük gruplar.** 8 hatasız ve 5 anlaşılmaz cümlede tek bir cevap oranı 6–10 puan oynatır. Bu
+- **Küçük gruplar.** 13 hatasız, 5 Amerikan İngilizcesi ve 5 anlaşılmaz cümlede tek bir cevap oranı
+  4–10 puan oynatır. Bu
   yüzden her ölçüm 2 tur yapıldı ve önemli bulgular kontrol setiyle de sınandı.
-- **Kurallar ana setteki hatalara bakılarak yazıldı.** Ana setteki "sonra" sonucu bu nedenle iyimser
-  olabilir. Kontrol seti, aynı iyileşmenin tasarımda kullanılmayan cümlelerde de görüldüğünü
-  gösteriyor, ama yalnızca 12 cümle.
+- **Kurallar ana setteki hatalara bakılarak yazıldı.** Hem Kasım'daki kategori rehberi hem de doğru
+  kullanım kuralı için ana setteki "sonra" sonucu iyimser olabilir. Kontrol seti yalnızca 12 cümle;
+  edatlarda doğru kullanım recall'u orada %50'de kalıyor.
 - **Tek model ve sıcaklık 0,4.** Sonuçlar `gemini-3.1-flash-lite` içindir. Model değişirse ölçüm
   yeniden yapılmalıdır.
 - **Her cümle tek NPC cümlesine verilen cevap.** Gerçek oyunda model son 8 mesajı görür; uzun
@@ -260,8 +389,8 @@ Bu kontrol #126'nın son ölçümünden önce tekrarlanmalı.
 
 ## Yeniden üretmek
 
-[README.md](README.md) içindeki komutlar. Ana set ve kontrol seti için iki ölçüm toplam 240 AI
-isteğidir (ücretsiz katman yeterli). Puanlama ve veri seti kuralları `tests/test_evaluation.py` ile
+[README.md](README.md) içindeki komutlar. Tek bir prompt için ana set, kontrol seti ve odak
+ölçümü, tekrar denemeler hariç, 190 AI isteğidir (ücretsiz katman yeterli). Puanlama ve veri seti kuralları `tests/test_evaluation.py` ile
 her CI çalışmasında test edilir.
 
 Demo maliyeti, `src/api` klasöründe (gerçek AI için proje kökündeki `.env`'de `AI_PROVIDER` ve `AI_API_KEY`):

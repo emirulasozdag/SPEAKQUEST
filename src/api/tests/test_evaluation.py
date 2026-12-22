@@ -6,6 +6,7 @@ these tests check, without any AI, that what it reports can be trusted.
 
 import dataclasses
 import json
+import random
 import re
 from pathlib import Path
 
@@ -538,3 +539,201 @@ def test_the_evaluation_gives_the_npc_the_same_knowledge_as_the_game():
         quest = next(q for q in content.quests if q.slug == item.scene)
         npc = next(n for n in content.npcs if n.slug == quest.npc)
         assert context_for(item, content).npc.knows == (*npc.knows, *quest.npc_knows), item.id
+
+
+# --- the story summary and the comparison on common sentences (#126) -------------------------
+
+
+def test_every_context_tells_the_npc_it_has_only_just_met_the_player():
+    from app.content.schema import load_content
+
+    content = load_content()
+    for item in load_dataset(dataset()):
+        quest = next(q for q in content.quests if q.slug == item.scene)
+        npc = next(n for n in content.npcs if n.slug == quest.npc)
+        context = context_for(item, content)
+
+        assert context.story_summary == f"Chapter {quest.chapter}. {npc.name} has only just met the player."
+        assert f"Story so far: {context.story_summary}" in build_prompt(context, item.player).system
+
+
+def test_the_story_summary_is_the_games_own_for_a_new_player(client, db_session):
+    from sqlalchemy import select
+
+    from app.content.seed import seed_content
+    from app.models.content import Npc
+    from app.models.user import User
+    from app.services import dialogue as dialogue_service
+    from tests.test_dialogue_message import EMAIL, VALID_PROFILE, login_headers
+
+    seed_content(db_session)
+    headers = login_headers(client, EMAIL)
+    assert client.put("/api/player/profile", json=VALID_PROFILE, headers=headers).status_code == 201
+    user_id = db_session.scalar(select(User.id).where(User.email == EMAIL))
+    alex = db_session.scalar(select(Npc).where(Npc.slug == "alex"))
+    first = next(s for s in load_dataset(dataset()) if s.scene == "meet_your_neighbor")
+
+    assert context_for(first).story_summary == dialogue_service._story_summary(db_session, user_id, alex)
+
+
+def raw_sentence(sid, **changes) -> dict:
+    base = {"id": sid, "kind": "error", "scene": "the_job_interview", "level": "B1", "npc_line": "Hi.",
+            "player": f"text {sid}", "errors": ["past_simple"], "understood": True, "correctly_used": []}
+    return {**base, **changes}
+
+
+def old_sentence(sid, **changes) -> dict:
+    """A sentence of a set from before correct use was labelled."""
+    return {k: v for k, v in raw_sentence(sid, **changes).items() if k != "correctly_used"}
+
+
+def run_file(label, *records) -> dict:
+    return {"label": label, "records": list(records)}
+
+
+def test_only_unchanged_sentences_that_both_runs_have_are_compared():
+    from scripts.evaluate_analysis import restrict_runs
+
+    old = {"sentences": [old_sentence("same"), old_sentence("reworded"), old_sentence("relabelled"),
+                         old_sentence("lost"), old_sentence("removed")]}
+    new = {"sentences": [raw_sentence("same"), raw_sentence("reworded", player="another text"),
+                         raw_sentence("relabelled", errors=["prepositions"]), raw_sentence("lost"),
+                         raw_sentence("added")]}
+    before = run_file("old", record("same", []), record("reworded", ["past_simple"]), record("relabelled"),
+                      record("lost", ["past_simple"]))
+    after = run_file("new", record("same", ["past_simple"]), record("reworded"), record("relabelled"),
+                     record("added"), record("same", ["past_simple"]))
+
+    before, after, left_out = restrict_runs(before, after, old, new)
+
+    assert left_out == ["reworded", "relabelled", "lost", "added", "removed"]
+    assert before["metrics"]["records"] == 1 and after["metrics"]["records"] == 2  # both rounds
+    assert before["metrics"]["error_found"] == {"count": 0, "of": 1, "rate": 0.0}
+    assert after["metrics"]["error_found"] == {"count": 2, "of": 2, "rate": 1.0}
+    assert before["label"] == "old"
+
+
+@pytest.mark.parametrize("field, value", [
+    ("kind", "correct"), ("scene", "meet_your_neighbor"), ("level", "A2"), ("npc_line", "Hello."),
+    ("player", "other"), ("errors", ["prepositions"]), ("understood", False),
+])
+def test_a_change_to_anything_the_ai_was_asked_or_scored_on_excludes_the_sentence(field, value):
+    from scripts.evaluate_analysis import _sentence_signatures
+
+    before = _sentence_signatures({"sentences": [old_sentence("a")]})
+    after = _sentence_signatures({"sentences": [raw_sentence("a", **{field: value})]})
+
+    assert before["a"] != after["a"]
+
+
+def test_the_order_of_labels_and_later_added_labels_do_not_change_a_sentence():
+    from scripts.evaluate_analysis import _sentence_signatures
+
+    old = {"sentences": [old_sentence("a", errors=["past_simple", "prepositions"])]}
+    new = {"sentences": [raw_sentence("a", errors=["prepositions", "past_simple"],
+                                      correctly_used=["vocabulary_usage"], american=False)]}
+
+    assert _sentence_signatures(old) == _sentence_signatures(new)
+
+
+@pytest.mark.parametrize("old, message", [
+    ({"sentences": [old_sentence("a"), old_sentence("a")]}, "duplicate"),
+    ({"sentences": [{"id": "a"}]}, "not a sentence set"),
+    ({"sentences": ["a"]}, "not a sentence set"),
+    ({"sentences": [old_sentence("a", errors=None)]}, "not a sentence set"),
+    ({"sentences": []}, "no unchanged sentence"),
+    ({}, "not a sentence set"),
+    ([], "not a sentence set"),
+])
+def test_a_broken_or_unrelated_old_set_is_refused(old, message):
+    from scripts.evaluate_analysis import restrict_runs
+
+    new = {"sentences": [raw_sentence("a")]}
+
+    with pytest.raises(ValueError, match=message):
+        restrict_runs(run_file("o", record("a")), run_file("n", record("a")), old, new)
+
+
+@pytest.mark.parametrize("broken", [{}, {"records": None}, {"records": [{}]}, {"records": ["a"]}])
+def test_a_run_file_without_records_is_refused(broken):
+    from scripts.evaluate_analysis import restrict_runs
+
+    data = {"sentences": [raw_sentence("a")]}
+
+    with pytest.raises(ValueError, match="run files"):
+        restrict_runs(broken, run_file("n", record("a")), data, data)
+
+
+def _compare_files(tmp_path, old, new) -> list[str]:
+    files = {"before": run_file("eski", record("a"), record("b")),
+             "after": run_file("yeni", record("a", ["past_simple"]), record("b")),
+             "old": {"sentences": old}, "new": {"sentences": new}}
+    for name, data in files.items():
+        if name in ("before", "after"):
+            data["metrics"] = score([sentence("a"), sentence("b")], data["records"])
+        (tmp_path / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
+    return ["compare", str(tmp_path / "before.json"), str(tmp_path / "after.json")]
+
+
+def test_the_compare_command_restricted_to_common_sentences(tmp_path, capsys):
+    from scripts.evaluate_analysis import main
+
+    command = _compare_files(tmp_path, [old_sentence("a"), old_sentence("b")],
+                             [raw_sentence("a"), raw_sentence("b", player="new text")])
+
+    assert main(command + ["--dataset", str(tmp_path / "new.json"), "--before-dataset", str(tmp_path / "old.json")]) == 0
+
+    report = capsys.readouterr().out
+    assert "(1 ve 1 cevap). Dışarıda kalan: b." in report
+    assert "| Hatalıda doğru kategori | 0% (0/1) | 100% (1/1) | daha iyi |" in report
+
+
+@pytest.mark.parametrize("flags", [["--dataset", "new"], ["--before-dataset", "old"]])
+def test_the_compare_command_needs_both_sentence_sets_or_neither(tmp_path, capsys, flags):
+    from scripts.evaluate_analysis import main
+
+    command = _compare_files(tmp_path, [old_sentence("a")], [raw_sentence("a")])
+
+    with pytest.raises(SystemExit):
+        main(command + [flags[0], str(tmp_path / f"{flags[1]}.json")])
+
+    assert "go together" in capsys.readouterr().err
+
+
+def test_the_compare_command_reports_a_refused_comparison_as_a_usage_error(tmp_path, capsys):
+    from scripts.evaluate_analysis import main
+
+    command = _compare_files(tmp_path, [], [raw_sentence("a")])
+
+    with pytest.raises(SystemExit):
+        main(command + ["--dataset", str(tmp_path / "new.json"), "--before-dataset", str(tmp_path / "old.json")])
+
+    assert "no unchanged sentence" in capsys.readouterr().err
+
+
+def test_random_damage_to_sets_and_runs_is_either_scored_or_refused():
+    from scripts.evaluate_analysis import restrict_runs
+
+    rng = random.Random(126)
+    junk = [None, True, 0, -1, 1.5, "", "x", "a", [], [1, "a"], ["past_simple"], {}, {"id": []}]
+
+    def damage(value):
+        if rng.random() < 0.08:
+            return rng.choice(junk)
+        if isinstance(value, dict):
+            return {k: damage(v) for k, v in value.items() if rng.random() > 0.03}
+        if isinstance(value, list):
+            return [damage(v) for v in value]
+        return value
+
+    data = {"sentences": [raw_sentence("a"), raw_sentence("b", kind="correct", errors=[])]}
+    run = run_file("r", record("a", ["past_simple"]), record("b", status="ai_unavailable"))
+    outcomes = set()
+    for _ in range(1500):
+        try:
+            restrict_runs(damage(run), damage(run), damage(data), damage(data))
+            outcomes.add("scored")
+        except ValueError:
+            outcomes.add("refused")
+
+    assert outcomes == {"scored", "refused"}

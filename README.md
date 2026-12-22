@@ -168,9 +168,9 @@ NPC'ler oyuncunun en çok ihtiyaç duyduğu yapıyı doğal biçimde kullandıra
 Engine oyuncunun kendi hatalarından bir hedef beceri seçer (yeni oyuncuda sahnenin becerisi), prompt
 NPC'ye bu yapıyı gerektiren sorular sordurur ([docs/learning-engine.md](docs/learning-engine.md)).
 
-Hata analizinin doğruluğu etiketli 48 cümle ve 12 cümlelik bir kontrol setiyle ölçülmüştür: anlaşılır
-ama küçük hatalı cümlelerin hiçbiri yanlışlıkla "anlaşılmadı" sayılmaz ve hatalı cümlelerin %99'unda
-doğru kategori bulunur. Yöntem, önce/sonra karşılaştırması ve sınırlar:
+Hata analizinin doğruluğu etiketli 53 cümle ve 12 cümlelik bir kontrol setiyle ölçülmüştür: anlaşılır
+ama küçük hatalı cümlelerin hiçbiri yanlışlıkla "anlaşılmadı" sayılmadı ve ana setteki hatalı cümlelerin
+%97'sinde doğru kategori bulundu. Yöntem, önce/sonra karşılaştırması ve sınırlar:
 [docs/evaluation/results.md](docs/evaluation/results.md).
 
 ## Kapsam (MVP)
