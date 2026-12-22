@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import JSON, Boolean, CheckConstraint, DateTime, ForeignKey, String, Text, UniqueConstraint, false, func
+from sqlalchemy import JSON, Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, false, func
 from sqlalchemy import text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -55,6 +55,10 @@ class DialogueMessage(Base):
     correctly_used: Mapped[list[str]] = mapped_column(JSON, default=list, server_default=sql_text("'[]'"))
     # The player sent a corrected sentence again to practise it: not counted in any skill score
     practice: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Only on the NPC's line in a quest: what it did when the Story Engine accepted an action, e.g.
+    # "Alex smiles." (#123), and the trust that added
+    reaction: Mapped[str | None] = mapped_column(Text)
+    trust_change: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

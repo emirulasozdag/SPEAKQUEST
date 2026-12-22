@@ -88,8 +88,6 @@ class DialogueTurn:
     player_message: DialogueMessage | None = None
     npc_message: DialogueMessage | None = None
     story: StoryActionOutcome | None = None
-    # The NPC's reaction to an accepted story action, e.g. "Alex smiles." (#123); None for none
-    reaction: str | None = None
     # Every objective of the quest with its state after this message; empty when the AI was unavailable
     objectives: tuple["ObjectiveState", ...] = ()
     newly_met: tuple[str, ...] = ()
@@ -300,7 +298,13 @@ def send_message(
     if outcome.newly_met:
         # A new list, so SQLAlchemy sees the JSON column change
         progress.objectives_met = list(outcome.met)
-    npc_message = DialogueMessage(quest_progress_id=progress.id, role=MessageRole.NPC, text=analysis.npc_reply)
+    npc_message = DialogueMessage(
+        quest_progress_id=progress.id,
+        role=MessageRole.NPC,
+        text=analysis.npc_reply,
+        reaction=story_reaction(story, quest.npc.name),
+        trust_change=story.trust_change,
+    )
     db.add(npc_message)
     db.commit()
     badges = award_after(db, user_id, zone)
@@ -313,7 +317,6 @@ def send_message(
         player_message=player_message,
         npc_message=npc_message,
         story=story,
-        reaction=story_reaction(story, quest.npc.name),
         objectives=tuple(
             ObjectiveState(objective["id"], objective["description"], objective["id"] in outcome.met)
             for objective in quest.objectives

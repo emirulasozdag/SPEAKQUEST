@@ -207,6 +207,8 @@ Her kararda "hayır" diyen oyuncu yedi görevle 540 XP toplar ve seviye 5'te kal
 | feedback | text | AI'ın mesaj hakkındaki cümlesi (#120); NPC mesajlarında ve eski mesajlarda boş |
 | correctly_used | json | mesajda hatasız kullanılan beceriler (#120); aynı mesajda hatası olan beceri yazılmaz |
 | practice | bool | "Write it correctly" ile yeniden yazılan cümle (#120); beceri puanına sayılmaz |
+| reaction | text, null | yalnızca görevdeki NPC mesajında: kabul edilen hikâye eyleminin tepkisi, "Alex smiles." (#123); yoksa ve eski mesajlarda boş |
+| trust_change | int | o tepkinin eklediği güven; varsayılan 0 |
 | created_at | timestamptz | |
 
 Prompt'a yalnızca son N mesaj girer. Tüm geçmiş sadece oyuncunun kendisine gösterilir.

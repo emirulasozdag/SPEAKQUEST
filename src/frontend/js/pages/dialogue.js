@@ -123,8 +123,7 @@ function addTurn(turn) {
   conversation.append(line);
   conversation.append(feedbackBlock(turn.player_message, turn.corrections, line));
   conversation.append(newNpcBubble(turn.npc_reply, turn.npc_message));
-  const reaction = reactionLine(turn.story_action);
-  if (reaction) conversation.append(reaction);
+  addReaction(turn.npc_message);
   hint.afterMessage(turn.communication_success);
 }
 
@@ -132,6 +131,7 @@ function showHistory(messages) {
   for (const message of messages) {
     if (message.role === "npc") {
       conversation.append(npcBubble(message.text, message));
+      addReaction(message);
       continue;
     }
     const line = playerLine(message.text, message.corrections ?? []);
@@ -193,9 +193,9 @@ function updateDecisionPanel() {
 }
 
 // What the NPC did after the player's message ("Alex smiles. +2 trust"), under the reply (#123)
-function reactionLine(storyAction) {
-  const parts = reactionParts(storyAction);
-  if (!parts) return null;
+function addReaction(message) {
+  const parts = reactionParts(message);
+  if (!parts) return;
   const line = document.createElement("p");
   line.className = "sq-reaction";
   line.textContent = parts.text;
@@ -206,7 +206,7 @@ function reactionLine(storyAction) {
     // A real space, so the line reads (and is copied) as "Alex smiles. +2 trust"
     line.append(" ", trust);
   }
-  return line;
+  conversation.append(line);
 }
 
 // "Your choice" and "Complete quest" are in the left column, far from the reply box in a long

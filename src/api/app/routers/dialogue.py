@@ -100,7 +100,7 @@ def send_message(
         story_action=StoryActionOut(
             suggested=turn.story.action,
             accepted=turn.story.accepted,
-            reaction=turn.reaction,
+            reaction=turn.npc_message.reaction,
             trust_change=turn.story.trust_change,
         ),
         objectives=[ObjectiveStateOut(id=o.id, description=o.description, met=o.met) for o in turn.objectives],

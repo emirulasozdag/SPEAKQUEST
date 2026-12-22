@@ -21,25 +21,19 @@ test("a quest without decisions never shows the panel", () => {
   assert.equal(decisionPanelVisible({ decisions: 0, chosen: 0, goalsMet: 3, finished: true }), false);
 });
 
-test("an accepted action shows the NPC's reaction and the trust it added", () => {
-  const action = { suggested: "npc_pleased", accepted: true, reaction: "Alex smiles.", trust_change: 2 };
-  assert.deepEqual(reactionParts(action), { text: "Alex smiles.", trust: "+2 trust" });
+test("an NPC message shows its reaction and the trust it added", () => {
+  const message = { reaction: "Alex smiles.", trust_change: 2 };
+  assert.deepEqual(reactionParts(message), { text: "Alex smiles.", trust: "+2 trust" });
   // Trust already at the quest's limit: the reaction still shows, without a number
-  assert.deepEqual(reactionParts({ ...action, trust_change: 0 }), { text: "Alex smiles.", trust: "" });
-});
-
-test("a refused action shows nothing, even if a reaction came with it", () => {
-  const refused = { suggested: "npc_pleased", accepted: false, reaction: "Alex smiles.", trust_change: 2 };
-  assert.equal(reactionParts(refused), null);
+  assert.deepEqual(reactionParts({ ...message, trust_change: 0 }), { text: "Alex smiles.", trust: "" });
 });
 
 test("choices that could not be loaded show the panel at once, to offer trying again", () => {
   assert.equal(decisionPanelVisible({ ...QUEST, decisions: 0, failed: true }), true);
 });
 
-test("a refused action, plain continue or no action shows nothing", () => {
-  assert.equal(reactionParts({ suggested: "ending_good", accepted: false, reaction: null, trust_change: 0 }), null);
-  assert.equal(reactionParts({ suggested: "continue", accepted: true, reaction: null, trust_change: 0 }), null);
+test("a message without a reaction shows nothing", () => {
+  assert.equal(reactionParts({ reaction: null, trust_change: 0 }), null);
   assert.equal(reactionParts(null), null);
 });
 

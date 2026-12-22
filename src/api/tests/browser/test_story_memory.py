@@ -39,6 +39,9 @@ def test_the_choice_waits_for_a_goal_and_the_npc_reacts(page: Page, console, gam
     expect(reaction).to_have_text("Alex smiles. +2 trust")
     # Two goals are met now, so the choice appears
     expect(page.get_by_role("group", name="Do you offer to help?")).to_be_visible()
+
+    page.reload()
+    expect(reaction).to_have_text("Alex smiles. +2 trust")
     assert console.errors == []
 
 

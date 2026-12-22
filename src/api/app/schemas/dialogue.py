@@ -32,6 +32,10 @@ class DialogueMessageOut(BaseModel):
     correctly_used: list[SkillCategory]
     # A corrected sentence sent again: not counted in the skill scores
     practice: bool
+    # What the player sees under an NPC line, e.g. "Alex smiles." (#123); null when nothing happened
+    reaction: str | None
+    # Trust that reaction added (0 when nothing changed)
+    trust_change: int
     created_at: datetime
     # Only filled when the history is read: the mistakes found in this player message. A turn
     # answer carries its corrections at the top level instead.

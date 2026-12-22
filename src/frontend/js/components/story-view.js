@@ -11,12 +11,12 @@ export function decisionPanelVisible({ decisions, chosen, goalsMet, finished, fa
   return finished || chosen > 0 || goalsMet > 0;
 }
 
-// The small line under the NPC's reply: the reaction the backend wrote ("Alex smiles.") and the
-// trust it added, or null when the Story Engine refused the action or nothing happened.
-export function reactionParts(storyAction) {
-  if (!storyAction?.accepted || !storyAction.reaction) return null;
-  const gained = storyAction.trust_change > 0 ? `+${storyAction.trust_change} trust` : "";
-  return { text: storyAction.reaction, trust: gained };
+// The small line under an NPC message: the reaction the backend stored with it ("Alex smiles.") and
+// the trust it added, or null when nothing happened.
+export function reactionParts(message) {
+  if (!message?.reaction) return null;
+  const gained = message.trust_change > 0 ? `+${message.trust_change} trust` : "";
+  return { text: message.reaction, trust: gained };
 }
 
 // The choices already made in one quest, written like the ending page's list
