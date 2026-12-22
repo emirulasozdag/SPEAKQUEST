@@ -265,5 +265,75 @@
     "answer": "belong to",
     "explanation": "Belong to says whose something is. In this question, to stays at the end.",
     "explanation_tr": "Belong to bir şeyin kime ait olduğunu söyler. Bu soruda to sonda kalır."
+  },
+  {
+    "id": "qf_b1_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "You're from Wales,", "partner": "aren't you?" },
+      { "item": "She can drive,", "partner": "can't she?" },
+      { "item": "They didn't come,", "partner": "did they?" },
+      { "item": "He has finished,", "partner": "hasn't he?" },
+      { "item": "Let's go,", "partner": "shall we?" }
+    ],
+    "explanation": "The tag repeats be, have or a verb such as can or did from the sentence. It is usually negative after a positive sentence, and the other way round. After let's, say shall we.",
+    "explanation_tr": "Sondaki soruda cümledeki be, have ya da can, did gibi yardımcı fiil yinelenir. Cümle olumluysa soru genellikle olumsuz, olumsuzsa olumludur. Let's ile shall we kullanılır."
+  },
+  {
+    "id": "qf_b1_32",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "How did you like the play?", "partner": "It was a bit long." },
+      { "item": "How would you like your steak?", "partner": "Medium, please." },
+      { "item": "What's your new boss like as a person?", "partner": "Strict but fair." },
+      { "item": "What would your boss like?", "partner": "A shorter report." },
+      { "item": "Has your boss got over the flu?", "partner": "Yes, she's much better now." }
+    ],
+    "explanation": "\"What's your boss like?\" asks about character, and \"What would your boss like?\" asks what he or she wants. \"How did you like it?\" asks for your opinion.",
+    "explanation_tr": "\"What's your boss like?\" nasıl biri olduğunu, \"What would your boss like?\" ne istediğini sorar. \"How did you like it?\" ise beğenip beğenmediğini sorar."
+  },
+  {
+    "id": "qf_b1_33",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "How long have you", "partner": "lived in this street?" },
+      { "item": "How long ago did you", "partner": "move here?" },
+      { "item": "How many times has she", "partner": "told you that story?" },
+      { "item": "Since when has your brother", "partner": "been afraid of his own dog?" },
+      { "item": "How much longer will it", "partner": "take to finish?" }
+    ],
+    "explanation": "The subject comes after have, has, did or will: have you lived, did you move. Have and has go with the third form of the main verb, did and will with the base form.",
+    "explanation_tr": "Özne have, has, did ya da will'den sonra gelir: have you lived, did you move. Asıl fiil have ve has ile üçüncü hâlinde, did ve will ile yalın hâlindedir."
+  },
+  {
+    "id": "qf_b1_34",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Do you mind if I open the window?", "partner": "Not at all. It's hot in here." },
+      { "item": "Would you mind moving your bag?", "partner": "Sorry, I'll put it on the floor." },
+      { "item": "Do you fancy a walk?", "partner": "Yes, let me get my coat." },
+      { "item": "Did you use to have a beard?", "partner": "Yes, but I shaved it off." },
+      { "item": "Haven't you eaten yet?", "partner": "No, and I'm starving." }
+    ],
+    "explanation": "\"Do you mind if I …?\" asks if you may do something, and \"Would you mind moving …?\" asks somebody else to do it. Here \"Not at all\" means that it is no problem.",
+    "explanation_tr": "\"Do you mind if I …?\" ile izin istenir, \"Would you mind moving …?\" ile birinden bir şey yapması rica edilir. Buradaki \"Not at all\" sakıncası yok demektir."
+  },
+  {
+    "id": "qf_b1_35",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "How come?", "partner": "Why is that?" },
+      { "item": "What's up?", "partner": "What is the matter?" },
+      { "item": "Who says?", "partner": "Who says that's true?" },
+      { "item": "How about it?", "partner": "What do you think of my idea?" },
+      { "item": "Any luck?", "partner": "Did you succeed?" }
+    ],
+    "explanation": "These short questions are common when people talk. \"How come?\" asks for a reason, \"Who says?\" can show that you doubt something, and \"Any luck?\" asks if somebody succeeded.",
+    "explanation_tr": "Bu kısa sorular konuşurken sık kullanılır. \"How come?\" ile neden sorulur, \"Who says?\" ile söylenenden kuşku duyulduğu gösterilebilir, \"Any luck?\" ise burada \"Başarabildin mi?\" demektir."
   }
 ]

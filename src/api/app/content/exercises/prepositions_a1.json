@@ -264,5 +264,75 @@
     "answer": "waiting for",
     "explanation": "Wait needs for before the thing: wait for the bus.",
     "explanation_tr": "Wait, beklenen şeyden önce for ister: wait for the bus."
+  },
+  {
+    "id": "pr_a1_31",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Where is the milk?", "partner": "In the fridge, with the butter." },
+      { "item": "Where is the clock?", "partner": "On the wall, above the door." },
+      { "item": "Where are your shoes?", "partner": "Under the bed, both of them." },
+      { "item": "Where is the bus stop?", "partner": "Next to the bank." },
+      { "item": "Where is Alex?", "partner": "At work until six." }
+    ],
+    "explanation": "Say in the fridge, on the wall, under the bed and next to the bank. Say at work, not at the work.",
+    "explanation_tr": "In the fridge buzdolabında, on the wall duvarda, under the bed yatağın altında, next to the bank bankanın yanında demektir. At work derken the kullanılmaz."
+  },
+  {
+    "id": "pr_a1_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "I listen", "partner": "to music." },
+      { "item": "She looks", "partner": "at the photo." },
+      { "item": "They live", "partner": "in London." },
+      { "item": "He comes", "partner": "from Turkey." },
+      { "item": "We wait", "partner": "for the bus." }
+    ],
+    "explanation": "Learn the verb with its small word: listen to, look at, live in, come from, wait for.",
+    "explanation_tr": "Fiili yanındaki küçük kelimeyle öğren: listen to, look at, live in, come from, wait for."
+  },
+  {
+    "id": "pr_a1_33",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "under", "partner": "below something" },
+      { "item": "between", "partner": "with one thing on each side" },
+      { "item": "near", "partner": "not far from something" },
+      { "item": "behind", "partner": "at the back of something" },
+      { "item": "opposite", "partner": "facing something, on the other side" }
+    ],
+    "explanation": "The cat is under the table. The bank is between two shops. The park is opposite my house, so I see it from my window.",
+    "explanation_tr": "Under altında, between arasında, near yakınında, behind arkasında, opposite ise karşısında demektir."
+  },
+  {
+    "id": "pr_a1_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "I drink tea", "partner": "with milk." },
+      { "item": "She goes to Paris", "partner": "by train." },
+      { "item": "The picture is", "partner": "on the wall." },
+      { "item": "The shop closes", "partner": "at six o'clock." },
+      { "item": "The park is full", "partner": "of people." }
+    ],
+    "explanation": "Say with milk, on the wall, at six o'clock and full of people. Say by train, not by the train.",
+    "explanation_tr": "With milk sütlü, by train trenle, on the wall duvarda, at six o'clock saat altıda, full of people insanlarla dolu demektir. By train derken the kullanılmaz."
+  },
+  {
+    "id": "pr_a1_35",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Who is the cake for?", "partner": "For my dad." },
+      { "item": "Who is the card from?", "partner": "From my cousin." },
+      { "item": "Who do you live with?", "partner": "With two friends." },
+      { "item": "What is the book about?", "partner": "About a small dog." },
+      { "item": "Where are you from?", "partner": "From Izmir." }
+    ],
+    "explanation": "The small word at the end of the question starts the answer: for, from, with, about.",
+    "explanation_tr": "Sorunun sonundaki küçük kelime cevabın başına gelir: for, from, with, about."
   }
 ]

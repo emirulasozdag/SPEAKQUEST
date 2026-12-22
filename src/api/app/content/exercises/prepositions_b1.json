@@ -266,5 +266,75 @@
     "also": ["upon"],
     "explanation": "Based on says where the story comes from. More formal: based upon.",
     "explanation_tr": "Based on hikâyenin neye dayandığını söyler. Daha resmî biçimi based upon olur."
+  },
+  {
+    "id": "pr_b1_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The manager apologised", "partner": "for the delay." },
+      { "item": "The test consists", "partner": "of three parts." },
+      { "item": "He insisted", "partner": "on paying." },
+      { "item": "They succeeded", "partner": "in raising the money." },
+      { "item": "We compared it", "partner": "with last year's result." }
+    ],
+    "explanation": "After a preposition a verb takes -ing: insist on paying, succeed in raising.",
+    "explanation_tr": "Edattan sonra gelen fiil -ing alır: insist on paying, succeed in raising."
+  },
+  {
+    "id": "pr_b1_32",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "in advance", "partner": "before something happens" },
+      { "item": "on purpose", "partner": "not by accident" },
+      { "item": "at least", "partner": "not less than" },
+      { "item": "by heart", "partner": "from memory" },
+      { "item": "in charge of", "partner": "responsible for" }
+    ],
+    "explanation": "If you book a table in advance, you book it some time before the meal. If you know a poem by heart, you can say it without looking.",
+    "explanation_tr": "In advance \"önceden\", on purpose \"bilerek\", at least \"en az\", by heart \"ezbere\", in charge of \"sorumlu\" demektir."
+  },
+  {
+    "id": "pr_b1_33",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "He's responsible", "partner": "for the keys." },
+      { "item": "I'm fed up", "partner": "with this weather." },
+      { "item": "She's keen", "partner": "on climbing." },
+      { "item": "We're aware", "partner": "of the problem." },
+      { "item": "Their flat is similar", "partner": "to ours." }
+    ],
+    "explanation": "Learn each adjective with the preposition it has here: responsible for the keys, fed up with the weather, keen on climbing, aware of the problem, similar to ours.",
+    "explanation_tr": "Her sıfatı buradaki edatıyla birlikte öğren: responsible for \"sorumlu\", fed up with \"bıkmış\", keen on \"meraklı\", aware of \"farkında\", similar to \"benzer\" demektir."
+  },
+  {
+    "id": "pr_b1_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "There is a big difference", "partner": "between the two flats." },
+      { "item": "There was a rise", "partner": "in rents." },
+      { "item": "Nobody found a solution", "partner": "to the problem." },
+      { "item": "She gave no reason", "partner": "for leaving early." },
+      { "item": "He took a photo", "partner": "of the bridge." }
+    ],
+    "explanation": "Nouns have their prepositions too: a difference between, a rise in, a solution to, a reason for, a photo of.",
+    "explanation_tr": "İsimlerin de edatı vardır: a difference between, a rise in, a solution to, a reason for, a photo of."
+  },
+  {
+    "id": "pr_b1_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "I've worked here", "partner": "since 2020." },
+      { "item": "Please reply", "partner": "by Friday at the latest." },
+      { "item": "The baby woke up at some point", "partner": "during the night." },
+      { "item": "She held her breath", "partner": "for over a minute." },
+      { "item": "He didn't start school", "partner": "until he was six." }
+    ],
+    "explanation": "Since goes with a starting point, for with a length of time and by with a deadline. During tells us when something happens, and until tells us how long a situation continues.",
+    "explanation_tr": "Since başlangıç noktasını, for süreyi, by son tarihi belirtir. During bir şeyin hangi dönem içinde olduğunu, until ise bir durumun ne zamana kadar sürdüğünü gösterir."
   }
 ]

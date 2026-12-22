@@ -263,5 +263,75 @@
     "answer": "stopped",
     "explanation": "Stop has one syllable and ends in one vowel + p, so write the p twice: stopped.",
     "explanation_tr": "Stop tek hecelidir ve tek sesli harf + p ile biter, bu yüzden p iki kez yazılır: stopped."
+  },
+  {
+    "id": "pa_a1_31",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Where did you go yesterday?", "partner": "To the museum." },
+      { "item": "When did you get home?", "partner": "At ten o'clock." },
+      { "item": "Who did you meet?", "partner": "My friend Alex." },
+      { "item": "What did you eat?", "partner": "Fish and chips." },
+      { "item": "Was it good?", "partner": "Yes, it was." }
+    ],
+    "explanation": "Where asks for a place, when for a time and who for a person. What did you eat? asks about the food, and Was it good? needs yes or no.",
+    "explanation_tr": "Where ile yer, when ile zaman, who ile kişi sorulur. What did you eat? ne yediğini sorar; Was it good? sorusuna yes ya da no ile cevap verilir."
+  },
+  {
+    "id": "pa_a1_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "I wrote", "partner": "an email to my boss." },
+      { "item": "We drank", "partner": "orange juice." },
+      { "item": "She wore", "partner": "a blue dress." },
+      { "item": "He drove", "partner": "his father's car." },
+      { "item": "They sang", "partner": "a happy song." }
+    ],
+    "explanation": "These verbs have no -ed: write, wrote; drink, drank; wear, wore; drive, drove; sing, sang.",
+    "explanation_tr": "Bu fiiller -ed almaz: write, wrote; drink, drank; wear, wore; drive, drove; sing, sang."
+  },
+  {
+    "id": "pa_a1_33",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Did you sleep well?", "partner": "Yes, I did." },
+      { "item": "Were you at work?", "partner": "No, I wasn't." },
+      { "item": "Did she phone you?", "partner": "No, she didn't." },
+      { "item": "Was Mia ill?", "partner": "Yes, she was." },
+      { "item": "Were they late?", "partner": "Yes, they were." }
+    ],
+    "explanation": "Did you …? gets a short answer with did or didn't: Yes, I did. Was and were change with the person: Were you at work? No, I wasn't.",
+    "explanation_tr": "\"Did you …?\" sorusuna did ya da didn't ile kısa cevap verilir: Yes, I did. Was ve were kişiye göre değişir: Were you at work? No, I wasn't."
+  },
+  {
+    "id": "pa_a1_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "My hands were cold,", "partner": "so I put on my gloves." },
+      { "item": "I was hungry,", "partner": "so I made a sandwich." },
+      { "item": "The bus didn't come,", "partner": "so we were late for school." },
+      { "item": "She lost her key,", "partner": "so she couldn't open the door." },
+      { "item": "The baby was tired,", "partner": "so he slept all morning." }
+    ],
+    "explanation": "So gives the result. Some of the past forms here are put, made, were and slept. Say couldn't for something that was not possible.",
+    "explanation_tr": "So sonucu gösterir. Buradaki geçmiş biçimlerin bazıları put, made, were ve slept'tir. Mümkün olmayan bir şey için couldn't kullanılır."
+  },
+  {
+    "id": "pa_a1_35",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "What was the weather like?", "partner": "Sunny and warm." },
+      { "item": "How was your weekend?", "partner": "I had a great time with my cousins." },
+      { "item": "How much was the ticket?", "partner": "Ten pounds." },
+      { "item": "How old were you then?", "partner": "I was six." },
+      { "item": "Why were you late?", "partner": "Because I missed the bus." }
+    ],
+    "explanation": "The first question asks about the weather and the second about your weekend. How much asks for a price, how old for an age and why for a reason.",
+    "explanation_tr": "İlk soru havayı, ikincisi hafta sonunu sorar. How much ile fiyat, how old ile yaş, why ile neden sorulur."
   }
 ]

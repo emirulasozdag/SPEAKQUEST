@@ -9,11 +9,22 @@ from playwright.sync_api import Browser, Page, Route, expect
 from sqlalchemy import update
 
 from app.core.database import get_db
+from app.engines.exercises import PAIR_MARK
 from app.main import app
 from app.models.exercise import ExerciseRound
 from tests.browser.game import log_in
 from tests.browser.test_player_pages import EMAIL, logged_in
-from tests.browser.test_practice import BY_ID, PHONE, answer_by_api, hold, other_player, round_with, wait_for
+from tests.browser.test_practice import (
+    BY_ID,
+    PHONE,
+    answer_by_api,
+    hold,
+    matches,
+    other_player,
+    round_of,
+    round_with,
+    wait_for,
+)
 
 pytestmark = pytest.mark.browser
 
@@ -106,10 +117,12 @@ def test_the_rounds_are_listed_and_one_can_be_read_again(page: Page, console, ga
         expect(item.get_by_role("heading")).to_have_text(
             f"Question {number + 1} · {'Not right' if number < 2 else 'Right'}"
         )
-        expect(item).to_contain_text(right.answer)
+        for text in getattr(right, "partners", [right.answer]):
+            expect(item).to_contain_text(text)
         expect(item).to_contain_text(exercise["result"]["explanation"])
         if number < 2:
-            expect(item.locator(".sq-wrong")).to_have_text("zzz")
+            wrong = ["no answer"] * len(right.pairs) if exercise["type"] == "match" else ["zzz"]
+            expect(item.locator(".sq-wrong")).to_have_text(wrong)
     # The browser's own Back leads to the list again
     page.go_back()
     expect(rounds).to_have_count(2)
@@ -136,6 +149,41 @@ def test_a_question_that_was_not_answered_keeps_its_answer_to_itself(page: Page,
         options = questions.nth(number).get_by_text(f"Options: {' / '.join(exercise['options'])}", exact=True)
         expect(options).to_have_count(1 if exercise["type"] == "choice" else 0)
         expect(questions.nth(number).locator(".sq-right, .sq-wrong")).to_have_count(0)
+    assert console.errors == []
+
+
+def test_matching_questions_are_read_again_pair_by_pair(page: Page, console, game_api, monkeypatch):
+    game_api.register_with_character()
+    right, changed_over, left = matches()[:3]
+    data = round_of(game_api, monkeypatch, [right, changed_over, left])
+    one, two, *others = changed_over.partners
+    for exercise, partners in ((right, right.partners), (changed_over, [two, one, *others])):
+        body = {"exercise_id": exercise.id, "answer": PAIR_MARK.join(partners)}
+        game_api.call("POST", f"/exercises/rounds/{data['id']}/answers", json=body)
+    game_api.call("POST", f"/exercises/rounds/{data['id']}/finish")
+    open_history(page, f"?round={data['id']}")
+
+    questions = page.locator("#round-questions > li")
+    expect(questions).to_have_count(3)
+    expect(questions.nth(0).locator(".sq-pairs li")).to_have_text(
+        [f"✓Right: {pair.item} · {pair.partner}" for pair in right.pairs]
+    )
+    first, second, *rest = changed_over.items
+    expect(questions.nth(1)).to_contain_text(f"{len(rest)} of {len(rest) + 2} pairs are right.")
+    expect(questions.nth(1).locator(".sq-pairs li")).to_have_text(
+        [
+            f"✗Not right: {first} · {two} → {one}",
+            f"✗Not right: {second} · {one} → {two}",
+            *(f"✓Right: {item} · {partner}" for item, partner in zip(rest, others)),
+        ]
+    )
+    # Nobody answered this one: what it asked, in the order of the round, and not what is right
+    expect(questions.nth(2).get_by_role("heading")).to_have_text("Question 3 · Not answered")
+    expect(questions.nth(2).get_by_text(f"Lines: {' / '.join(left.items)}", exact=True)).to_be_visible()
+    shown = data["exercises"][2]["partners"]
+    expect(questions.nth(2).get_by_text(f"Partners: {' / '.join(shown)}", exact=True)).to_be_visible()
+    expect(questions.nth(2).locator(".sq-pairs")).to_have_count(0)
+    assert left.explanation not in questions.nth(2).inner_text()
     assert console.errors == []
 
 
@@ -337,7 +385,7 @@ def test_the_table_counts_what_was_tried_and_known(page: Page, console, game_api
 
     table = page.get_by_role("table", name="Questions tried and right, by skill and level")
     row = table.get_by_role("row", name=re.compile("^Past Simple"))
-    expect(row.get_by_role("cell")).to_have_text(["–not yet", "10/307 right", "–not yet", "–not yet"])
+    expect(row.get_by_role("cell")).to_have_text(["–not yet", "10/357 right", "–not yet", "–not yet"])
     assert console.errors == []
 
 

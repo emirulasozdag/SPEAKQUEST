@@ -259,5 +259,75 @@
     "answer": "Can you",
     "explanation": "Can comes before you, and there is no do.",
     "explanation_tr": "Can, you'dan önce gelir ve do kullanılmaz: Can you open the window?"
+  },
+  {
+    "id": "qf_a1_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "What is", "partner": "your job?" },
+      { "item": "How old are", "partner": "your children?" },
+      { "item": "Where do", "partner": "you live?" },
+      { "item": "How many brothers", "partner": "do you have?" },
+      { "item": "What time does", "partner": "the lesson end?" }
+    ],
+    "explanation": "In these questions is, are, do or does comes before the subject: Where do you live? What time does the lesson end?",
+    "explanation_tr": "Bu sorularda is, are, do ya da does özneden önce gelir: Where do you live? What time does the lesson end?"
+  },
+  {
+    "id": "qf_a1_32",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Who is that woman?", "partner": "She's my aunt." },
+      { "item": "What is in the bag?", "partner": "Apples and bread." },
+      { "item": "Where is my pen?", "partner": "On the table." },
+      { "item": "When is your birthday?", "partner": "In March." },
+      { "item": "How are you?", "partner": "Fine, thanks." }
+    ],
+    "explanation": "Who asks about a person, what about a thing, where about a place and when about a time. How are you? asks how somebody feels.",
+    "explanation_tr": "Who ile kişi, what ile bir şey, where ile yer, when ile zaman sorulur. How are you? \"Nasılsın?\" demektir."
+  },
+  {
+    "id": "qf_a1_33",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Can you swim?", "partner": "Yes, I can." },
+      { "item": "Is this your coat?", "partner": "No, it isn't." },
+      { "item": "Do you know Rosa?", "partner": "Yes, I do." },
+      { "item": "Have you got a pen?", "partner": "No, I haven't." },
+      { "item": "Are they your friends?", "partner": "Yes, they are." }
+    ],
+    "explanation": "The first word of the question comes back in the short answer: can, is, do, have, are.",
+    "explanation_tr": "Sorunun ilk kelimesi kısa cevapta yeniden gelir: can, is, do, have, are."
+  },
+  {
+    "id": "qf_a1_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Can I", "partner": "sit next to you?" },
+      { "item": "Are you", "partner": "hungry?" },
+      { "item": "Do you", "partner": "like this song?" },
+      { "item": "Is there", "partner": "a bank near here?" },
+      { "item": "How much", "partner": "is it?" }
+    ],
+    "explanation": "In Can I sit …? and Do you like …? the verbs sit and like come after I and you. In Are you hungry? there is only one verb, and are comes before you.",
+    "explanation_tr": "Can I sit …? ve Do you like …? sorularında sit ve like, I ve you'dan sonra gelir. Are you hungry? sorusunda ise tek fiil vardır ve are, you'dan önce gelir."
+  },
+  {
+    "id": "qf_a1_35",
+    "type": "match",
+    "kind": "meaning",
+    "pairs": [
+      { "item": "who", "partner": "asks about a person" },
+      { "item": "where", "partner": "asks about a place" },
+      { "item": "when", "partner": "asks about a time" },
+      { "item": "why", "partner": "asks for a reason" },
+      { "item": "how many", "partner": "asks for a number" }
+    ],
+    "explanation": "The question word tells you what to answer: Where is it? needs a place, and Why is it late? needs a reason.",
+    "explanation_tr": "Soru kelimesi ne cevap verileceğini gösterir: Where is it? bir yer, Why is it late? bir neden ister. How many ile sayı sorulur."
   }
 ]

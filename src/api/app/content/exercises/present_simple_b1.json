@@ -267,5 +267,75 @@
     "answer": "she lives",
     "explanation": "After can you tell me, use normal word order: where she lives.",
     "explanation_tr": "Can you tell me'den sonra düz cümle sırası kullanılır: where she lives."
+  },
+  {
+    "id": "ps_b1_31",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "How does the app work?", "partner": "You scan the code and pay." },
+      { "item": "Why does he leave so early?", "partner": "To avoid the traffic." },
+      { "item": "Who does the shop belong to?", "partner": "An old friend of my father's." },
+      { "item": "How long does it take to learn the rules?", "partner": "About two weeks." },
+      { "item": "What does the price include?", "partner": "Breakfast and wifi." }
+    ],
+    "explanation": "The question word or phrase comes first, then does, the subject and the base form of the verb: How does the app work? Why does he leave so early?",
+    "explanation_tr": "Önce how gibi bir soru kelimesi ya da how long gibi bir soru ifadesi gelir. Ardından does, özne ve fiilin yalın hâli kullanılır: How does the app work? Why does he leave so early?"
+  },
+  {
+    "id": "ps_b1_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "I'll lock the shop", "partner": "after the last customer leaves." },
+      { "item": "We'll miss the train", "partner": "unless we hurry." },
+      { "item": "I'll write the number down", "partner": "in case I forget it." },
+      { "item": "Don't take the cake out", "partner": "until it's cooked in the middle." },
+      { "item": "You can borrow my bike", "partner": "as long as you bring it back." }
+    ],
+    "explanation": "These sentences are about the future, but the verb after \"unless\", \"until\", \"in case\", \"as long as\" and \"after\" is in the present simple: until it's cooked.",
+    "explanation_tr": "Bu cümleler gelecekle ilgilidir ama \"unless\", \"until\", \"in case\", \"as long as\" ve \"after\" ile başlayan bölümde geniş zaman kullanılır: until it's cooked."
+  },
+  {
+    "id": "ps_b1_33",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "This suitcase belongs", "partner": "to the woman in seat twelve." },
+      { "item": "The box contains", "partner": "six wine glasses." },
+      { "item": "Our picnic depends", "partner": "on the weather." },
+      { "item": "My aunt owns", "partner": "two cafés in the city centre." },
+      { "item": "It doesn't matter", "partner": "who gets there first." }
+    ],
+    "explanation": "Belong, contain, depend, own and matter describe a state, not an action. They are normally in the simple form: say it contains, not it is containing.",
+    "explanation_tr": "Belong, contain, depend, own ve matter eylem değil durum anlatır, bu yüzden genellikle -ing almaz: it contains denir, it is containing denmez."
+  },
+  {
+    "id": "ps_b1_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The recipe", "partner": "serves four people." },
+      { "item": "The last train", "partner": "leaves at midnight." },
+      { "item": "The river", "partner": "flows through the city centre." },
+      { "item": "The course", "partner": "consists of ten lessons." },
+      { "item": "The hotel", "partner": "offers free parking." }
+    ],
+    "explanation": "Each subject is one thing, so the verb has -s. The present simple is for facts and for timetables.",
+    "explanation_tr": "Her özne tek bir şeydir, bu yüzden fiil -s alır. Geniş zaman gerçekler ve tarifeler için kullanılır."
+  },
+  {
+    "id": "ps_b1_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Although she lives alone,", "partner": "she never feels lonely." },
+      { "item": "Although the flat is small,", "partner": "it has plenty of light." },
+      { "item": "Although he earns a lot,", "partner": "he never has any money." },
+      { "item": "Although they often argue,", "partner": "they are best friends." },
+      { "item": "Although I speak French,", "partner": "I don't write it well." }
+    ],
+    "explanation": "Although joins two facts that do not seem to fit. The pronoun in the second part shows who or what it is about.",
+    "explanation_tr": "Although birbirine uymuyor gibi görünen iki gerçeği bağlar. İkinci bölümdeki zamir kimden ya da neden söz edildiğini gösterir."
   }
 ]

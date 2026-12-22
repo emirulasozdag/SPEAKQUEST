@@ -247,9 +247,9 @@ sonucundan açılır.
 
 Oyuncu bir beceriyi, seçtiği seviyede 10 soruluk kısa turlarla çalışır. Kurallar
 `src/api/app/engines/exercises.py` içindedir; saf Python'dur ve yapay zekâ çağırmaz, yani AI kapalıyken de
-çalışır. Soruları ekip yazar: `src/api/app/content/exercises/<beceri>_<seviye>.json`, her dosyada 30 soru.
+çalışır. Soruları ekip yazar: `src/api/app/content/exercises/<beceri>_<seviye>.json`, her dosyada 35 soru.
 Bir beceri, dört seviyesinin dosyası da varsa atölyede açılır. Beş becerinin
-beşi de açıktır (600 soru).
+beşi de açıktır (700 soru).
 
 | Tür | Oyuncu ne yapar | Doğru sayılan |
 |---|---|---|
@@ -257,6 +257,7 @@ beşi de açıktır (600 soru).
 | `gap` | Boşluğa uyan kelimeleri yazar | Kabul listesi ya da bütün cümle |
 | `order` | Karışık kelimeleri sıraya dizer | Kabul listesindeki dizilişler |
 | `fix` | Cümlenin işaretli kelimelerini düzeltir | Kabul listesi ya da bütün cümle |
+| `match` | 4–5 satırın her birine eşini bulur (#185) | Bütün çiftler doğruysa |
 
 **Cevap kontrolü:** büyük-küçük harf, fazla boşluk, kıvrık tırnak ve kelimelerin ucundaki noktalama
 sayılmaz; cevabın çevresindeki tırnaklar da sayılmaz. Bunun dışında cevap, kabul listesindeki metinlerden
@@ -270,10 +271,20 @@ Açıklama oyuncunun açıklama dilindedir (#133).
 
 **Turdaki sorular:** önce hiç cevaplanmamış sorular (rastgele), sonra son cevabı yanlış olanlar, en son da
 son cevabı doğru olanlar gelir; son iki grupta en eski cevap önce gelir. Seçilen 10 soru karıştırılır. Böylece
-bir beceri ve seviyenin 30 sorusu, turlar sonuna kadar cevaplanırsa üç turda tekrar etmeden biter; erken
+bir beceri ve seviyenin 35 sorusu, turlar sonuna kadar cevaplanırsa üç tur boyunca hiç tekrar etmez; erken
 bitirilen turun cevapsız soruları yeni soru sayılmaya devam eder. Seçenekler ve karışık kelimeler bir tur
 içinde hep aynı sırada durur; karışık kelimeler hiçbir zaman doğru sırada gelmez. Sıra, turun gizli bir
 rastgele değerinden çıkar; sayfanın bildiği kimliklerden hesaplanabilseydi doğru cevabı ele verirdi.
+
+**Eşleştirme (#185):** çiftler üç türdendir (`kind`): kelime ile anlamı (`meaning`), söz ile karşılığı
+(`reply`) ve cümlenin iki yarısı (`halves`). Satırlar dosyadaki sırayla, eşler turun gizli değeriyle
+karıştırılarak gönderilir; doğru sıra da rastlantıyla çıkabilir, çünkü "hiç çıkmaz" demek de ipucu olurdu.
+Sayfa cevabı, satırların sırasıyla ve aralarına ` / ` koyarak yollar; bu yüzden bir çiftin metninde `/`
+bulunamaz. Soru tek sorudur: bütün çiftler doğruysa doğru sayılır. Sonuçta (`pairs`) her çiftin doğru eşi,
+oyuncunun seçtiği ve doğru olup olmadığı döner. Her satırın tek uygun eşi olduğunu kod bilemez, bunu içerik
+okuması kontrol eder. Eşleştirmeler dosyaların sonuna eklendi (31–35): önceki 600 sorunun saklama anahtarı
+değişmedi, yani oyuncuların eski cevapları yerinde kaldı; bunu `tests/test_exercise_bank.py` korur. Bir soru
+bilerek değiştirilince oradaki `FIRST_600` da yenilenir.
 
 **Öneri:** beceri, soruları olan en öncelikli öğrenme hedefidir; seviye, oyuncunun profildeki
 seviyesidir. Oyuncu ikisini de değiştirebilir.
@@ -309,8 +320,8 @@ verilmezse en çok yanlışın olduğu yer seçilir. Yanlış kalmadıysa 409 d�
 seçeneği işaretlemek ya da hazır kelimeleri dizmek, oyuncunun yapıyı kendi cümlesinde kullanabildiğinin
 kanıtı değildir. Puan seviye testinden ve konuşmalardan gelir (tekrar destesiyle aynı kural).
 
-**İçerik kuralları** (`app/content/exercise_bank.py` ve `tests/test_exercise_bank.py`): dosyada tam 30 soru ve
-her türden en az 5 soru, tekil kimlik, hiçbir cümle iki kez geçmez, seçenekler birbirinden ayrı cevaplardır,
+**İçerik kuralları** (`app/content/exercise_bank.py` ve `tests/test_exercise_bank.py`): dosyada tam 35 soru ve
+her türden en az 5 soru, tekil kimlik, hiçbir cümle ve hiçbir çift iki kez geçmez, seçenekler birbirinden ayrı cevaplardır,
 sıralama sorusunun öteki dizilişleri aynı kelimelerden oluşur ve en az bir yanlış diziliş vardır, her doğru
 cevap yazılabilir uzunluktadır, tamamlanacak metin tek cümledir. Dosyalar uygulama açılırken okunur; hata
 varsa uygulama açılmaz. Cümleler seviye testinin ve AI ölçüm setinin

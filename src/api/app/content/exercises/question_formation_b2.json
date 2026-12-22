@@ -262,5 +262,75 @@
     "also": ["does open"],
     "explanation": "Which one is a singular subject, so say opens. \"Does open\" is only for extra stress.",
     "explanation_tr": "Which one tekil öznedir, bu yüzden opens denir. \"Does open\" yalnız özel vurgu içindir."
+  },
+  {
+    "id": "qf_b2_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Would you mind", "partner": "holding this for a second?" },
+      { "item": "Could you possibly", "partner": "lend me a charger?" },
+      { "item": "Is there any chance", "partner": "of a refund?" },
+      { "item": "Would it be possible", "partner": "to change rooms?" },
+      { "item": "I was wondering", "partner": "if you were free on Friday." }
+    ],
+    "explanation": "Polite requests have fixed patterns: mind doing, could you do, a chance of something, possible to do, wondering if.",
+    "explanation_tr": "Kibar ricaların kalıpları bellidir: mind doing, could you do, a chance of something, possible to do, wondering if."
+  },
+  {
+    "id": "qf_b2_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Nobody called,", "partner": "did they?" },
+      { "item": "Everyone has arrived,", "partner": "haven't they?" },
+      { "item": "There's no milk left,", "partner": "is there?" },
+      { "item": "I'm late,", "partner": "aren't I?" },
+      { "item": "You'd rather stay in,", "partner": "wouldn't you?" }
+    ],
+    "explanation": "Nobody and no make the meaning negative, so the tag is positive. Say they for nobody and everyone, and \"aren't I?\" after \"I'm\". In \"you'd rather\" the 'd is would.",
+    "explanation_tr": "Nobody ve no anlamı olumsuz yaptığı için sondaki soru olumludur. Nobody ve everyone için they, \"I'm\" için \"aren't I?\" denir. \"You'd rather\" içindeki 'd, would'dur."
+  },
+  {
+    "id": "qf_b2_33",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "What makes you think she's upset?", "partner": "She was in tears all morning." },
+      { "item": "Where does that leave us?", "partner": "Back where we started." },
+      { "item": "What are the chances of a refund?", "partner": "Slim, I'd say." },
+      { "item": "What's the point of arguing?", "partner": "There isn't any. Let it go." },
+      { "item": "How did we get into so much debt?", "partner": "One loan after another." }
+    ],
+    "explanation": "These are set questions: \"Where does that leave us?\" asks about our situation now, and \"What's the point?\" asks if it is any use.",
+    "explanation_tr": "Bunlar kalıp sorulardır: \"Where does that leave us?\" şimdi ne durumda olduğumuzu, \"What's the point?\" bir faydası olup olmadığını sorar."
+  },
+  {
+    "id": "qf_b2_34",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "What on earth", "partner": "were you thinking?" },
+      { "item": "Who else", "partner": "knows about this?" },
+      { "item": "Wherever did", "partner": "you find that hat?" },
+      { "item": "How dare you", "partner": "read my letters?" },
+      { "item": "What if", "partner": "nobody turns up?" }
+    ],
+    "explanation": "On earth and -ever make a question stronger or show surprise. \"How dare you …?\" shows anger, and the verb after it has no to: read, not to read.",
+    "explanation_tr": "On earth ve -ever soruyu güçlendirir ya da şaşkınlık gösterir. \"How dare you …?\" öfke bildirir; ardından gelen fiil to almaz: read denir, to read denmez."
+  },
+  {
+    "id": "qf_b2_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "Do you have any idea", "partner": "where the nearest cash machine is?" },
+      { "item": "Could you tell me how long", "partner": "the repair will take?" },
+      { "item": "Would you happen to know whose", "partner": "umbrella this is?" },
+      { "item": "What do you suppose", "partner": "they meant by that?" },
+      { "item": "Can you remember whether", "partner": "I locked the back door?" }
+    ],
+    "explanation": "A question inside another question has the normal word order: where the cash machine is, how long the repair will take. Do you suppose stands after what.",
+    "explanation_tr": "Başka bir sorunun içindeki soruda düz sıra kullanılır: where the cash machine is, how long the repair will take. Do you suppose ise what'tan sonra gelir."
   }
 ]

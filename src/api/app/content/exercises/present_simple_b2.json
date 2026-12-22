@@ -263,5 +263,75 @@
     "answer": "depends",
     "explanation": "The subject is the whole part whether the roof leaks, which takes a singular verb.",
     "explanation_tr": "Özne whether the roof leaks kısmının tamamıdır ve tekil fiil alır."
+  },
+  {
+    "id": "ps_b2_31",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The report suggests", "partner": "that sales are falling." },
+      { "item": "The law requires", "partner": "drivers to wear a seat belt." },
+      { "item": "The price depends", "partner": "on the season." },
+      { "item": "The plan involves", "partner": "closing two streets." },
+      { "item": "This ticket entitles", "partner": "you to a free drink." }
+    ],
+    "explanation": "Each verb has its own pattern: suggest that, require somebody to do, depend on, involve doing, entitle somebody to something.",
+    "explanation_tr": "Her fiilin kendi kalıbı vardır: suggest that, require somebody to do, depend on, involve doing, entitle somebody to something."
+  },
+  {
+    "id": "ps_b2_32",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The new flat lacks", "partner": "any kind of storage space." },
+      { "item": "Olivia closely resembles", "partner": "her grandmother." },
+      { "item": "He tends", "partner": "to worry about small things." },
+      { "item": "Many villages rely", "partner": "on a single bus a day." },
+      { "item": "A mistake like that deserves", "partner": "a proper apology." }
+    ],
+    "explanation": "Lack and resemble take an object directly, tend is followed by to and a verb, and rely by on. All five are about states or habits, so the present simple is normal.",
+    "explanation_tr": "Lack ve resemble doğrudan nesne alır; tend'den sonra to ve fiil, rely'dan sonra on gelir. Beşi de durum ya da alışkanlık anlattığı için geniş zaman olağandır."
+  },
+  {
+    "id": "ps_b2_33",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "He not only cooks dinner", "partner": "but also washes up." },
+      { "item": "It hardly ever rains", "partner": "in this part of the desert." },
+      { "item": "The moment one guest leaves,", "partner": "another one arrives." },
+      { "item": "No other shop in town", "partner": "sells this kind of cheese." },
+      { "item": "The city only goes quiet", "partner": "when the streets are full of snow." }
+    ],
+    "explanation": "In the present simple most verbs take -s or -es after a third person singular subject: he cooks, it rains, one guest leaves. The subject \"the streets\" is plural, so say are.",
+    "explanation_tr": "Geniş zamanda özne üçüncü tekil kişiyse çoğu fiil -s ya da -es alır: he cooks, it rains, one guest leaves. \"The streets\" çoğul olduğu için are kullanılır."
+  },
+  {
+    "id": "ps_b2_34",
+    "type": "match",
+    "kind": "reply",
+    "pairs": [
+      { "item": "Who pays for the repairs?", "partner": "The landlord does." },
+      { "item": "What happens if I cancel?", "partner": "You lose the deposit." },
+      { "item": "How come the gate is locked?", "partner": "They close it at dusk." },
+      { "item": "What's the flat like?", "partner": "Bright but rather noisy." },
+      { "item": "Whose turn is it to cook?", "partner": "Mine, I'm afraid." }
+    ],
+    "explanation": "Who and what are the subject in \"Who pays?\" and \"What happens?\", so there is no does. How come means why and keeps the normal word order.",
+    "explanation_tr": "\"Who pays?\" ve \"What happens?\" sorularında who ve what öznedir, bu yüzden does yoktur. How come \"neden\" demektir ve düz sıra kullanılır."
+  },
+  {
+    "id": "ps_b2_35",
+    "type": "match",
+    "kind": "halves",
+    "pairs": [
+      { "item": "The number of visitors", "partner": "grows every year." },
+      { "item": "A number of visitors", "partner": "complain about the queue." },
+      { "item": "Each of the rooms", "partner": "has its own bathroom." },
+      { "item": "Both of the rooms", "partner": "have a view of the park." },
+      { "item": "Neither of the lifts", "partner": "works at weekends." }
+    ],
+    "explanation": "The number of, each of and, in careful English, neither of take a singular verb. A number of and both of take a plural one.",
+    "explanation_tr": "The number of, each of ve özenli İngilizcede neither of tekil fiil alır. A number of ve both of ise çoğul fiil alır."
   }
 ]
