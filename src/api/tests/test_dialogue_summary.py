@@ -155,3 +155,16 @@ def test_the_history_never_shows_corrections_of_another_player(client, headers, 
 
     assert client.get(f"{HISTORY_URL}/{interview.id}", headers=other).status_code == 404
     assert client.get(f"{SUMMARY_URL}/{interview.id}", headers=other).status_code == 404
+
+
+def test_no_category_is_the_most_common_on_a_tie(client, headers, interview):  # noqa: F811
+    use_ai(
+        reply_json(detected_errors=[mistake("prepositions", "in monday", "on Monday")]),
+        reply_json(detected_errors=[mistake("past_simple", "I go", "I went")]),
+    )
+    for text in ("one", "two"):
+        send(client, headers, text)
+
+    result = summary(client, headers, interview)
+
+    assert (result["mistakes"], result["top_category"]) == (2, None)

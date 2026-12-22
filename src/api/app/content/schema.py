@@ -90,6 +90,8 @@ class DecisionOption(_ContentModel):
     # in the story summary (#123), so it must make sense to every NPC, not only the quest's own.
     story_note: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
     effects: Effects = Effects()
+    # What the player sees once they chose this: the NPC's answer to it
+    reaction: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)] | None = None
 
 
 class DecisionPoint(_ContentModel):

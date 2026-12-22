@@ -416,7 +416,9 @@ async function showSummary() {
     } else {
       const top = document.createElement("p");
       top.className = "mb-2";
-      top.textContent = `Most common mistake: ${skillLabel(summary.top_category)} (${summary.mistakes} in total).`;
+      top.textContent = summary.top_category
+        ? `Most common mistake: ${skillLabel(summary.top_category)} (${summary.mistakes} in total).`
+        : `Mistakes: ${summary.mistakes} in total.`;
       const heading = document.createElement("h3");
       heading.className = "h6";
       heading.textContent = summary.examples.length === 1 ? "Example correction" : "Example corrections";

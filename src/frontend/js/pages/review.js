@@ -106,7 +106,7 @@ function showResult(card, answer) {
   const explanation = explanationNote(answer.explanation, "small d-block mb-1", answer.explanation_language);
   const when = document.createElement("p");
   when.className = "small text-secondary mb-1";
-  when.textContent = comesBackText(answer.due_on, localDay());
+  when.textContent = comesBackText(answer.due_on, localDay(), answer.correct);
   result.append(explanation, when, ruleButton(card.category));
   result.hidden = false;
 }

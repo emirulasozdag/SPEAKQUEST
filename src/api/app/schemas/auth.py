@@ -1,8 +1,11 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, ValidationInfo, field_validator
+from pydantic_core import PydanticCustomError
 
-from app.schemas.request import RequestBody
+from app.schemas.request import RequestBody, require_visible
+
+BLANK_PASSWORD = "A password cannot be only spaces."
 
 
 class _Credentials(RequestBody):
@@ -26,6 +29,12 @@ class _Credentials(RequestBody):
 class RegisterRequest(_Credentials):
     password: str = Field(min_length=8, max_length=72)
 
+    # Only for new passwords: an older account with such a password can still log in
+    @field_validator("password")
+    @classmethod
+    def can_be_seen(cls, value: str) -> str:
+        return require_visible(value, BLANK_PASSWORD)
+
 
 class LoginRequest(_Credentials):
     password: str = Field(min_length=1, max_length=72)
@@ -44,6 +53,13 @@ class ChangePasswordRequest(RequestBody):
     @classmethod
     def fits_bcrypt_limit(cls, value: str) -> str:
         return _Credentials.fits_bcrypt_limit(value)
+
+    @field_validator("new_password")
+    @classmethod
+    def is_a_new_one(cls, value: str, info: ValidationInfo) -> str:
+        if value == info.data.get("current_password"):
+            raise PydanticCustomError("same_password", "Choose a password different from your current one.")
+        return require_visible(value, BLANK_PASSWORD)
 
 
 class TokenResponse(BaseModel):

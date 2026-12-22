@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.engines.categories import SkillCategory
-from app.engines.trust import trust_level
+from app.engines.trust import FRIEND_TRUST, trust_level
 from app.schemas.quests import EndingOut
 from app.schemas.request import RequestBody, RowId
 
@@ -20,6 +20,8 @@ class NpcRelationshipOut(BaseModel):
     trust: int
     # "new", "acquaintance" or "friend": the same level the NPC is told in the AI prompt (#123)
     level: Literal["new", "acquaintance", "friend"]
+    # The trust at which this NPC becomes a friend, so the page can show how far that is
+    friend_at: int = FRIEND_TRUST
 
     @classmethod
     def of(cls, slug: str, name: str, trust: int) -> "NpcRelationshipOut":
@@ -48,6 +50,8 @@ class DecisionOut(BaseModel):
     options: list[DecisionOptionOut]
     # The option the player chose; null while the decision is still open
     chosen: str | None
+    # What the NPC did after that choice; null while open
+    reaction: str | None = None
 
 
 class DecisionRequest(RequestBody):
@@ -62,6 +66,7 @@ class DecisionResultOut(BaseModel):
     decision_id: str
     option_id: str
     flags: list[str]
+    reaction: str | None = None
     # Only the NPCs whose trust this decision changed
     npcs: list[NpcRelationshipOut]
 

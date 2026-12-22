@@ -43,8 +43,9 @@ def test_every_message_is_one_ai_request_when_the_ai_answers_well(offline_runs):
 
 def test_later_messages_send_more_history_so_their_prompts_grow(offline_runs):
     calls = offline_runs[0].calls
-    # The third message of the first quest carries two earlier turns that the first did not
-    assert calls[2].input_tokens > calls[0].input_tokens
+    # The third message carries one turn more than the second. Not compared with the first: by then
+    # goals are met and the prompt's goal list is shorter
+    assert calls[2].input_tokens > calls[1].input_tokens
 
 
 def test_the_scenario_is_the_one_in_docs_demo_md():

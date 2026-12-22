@@ -112,6 +112,7 @@ def quest_decisions(
             prompt=item.point.prompt,
             options=[DecisionOptionOut(id=option.id, label=option.label) for option in item.point.options],
             chosen=item.chosen,
+            reaction=next((option.reaction for option in item.point.options if option.id == item.chosen), None),
         )
         for item in decisions
     ]
@@ -137,6 +138,7 @@ def story_decision(
     return DecisionResultOut(
         decision_id=payload.decision_id,
         option_id=payload.option_id,
+        reaction=result.reaction,
         flags=sorted(result.flags),
         npcs=[NpcRelationshipOut.of(slug, names[slug], trust) for slug, trust in result.trust.items()],
     )

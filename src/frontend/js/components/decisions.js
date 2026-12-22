@@ -3,17 +3,23 @@
 
 import { ApiError, getDecisions, handleApiError, makeDecision } from "../api.js";
 import { showAlert } from "./form.js";
+import { trustText } from "./relationships.js";
 
 function chosenNote(decision) {
   const option = decision.options.find((item) => item.id === decision.chosen);
   const note = document.createElement("p");
   note.className = "small text-secondary mb-0";
   note.textContent = `You chose: ${option?.label ?? decision.chosen}`;
+  if (!decision.reaction) return note;
+  const reaction = document.createElement("span");
+  reaction.className = "d-block fst-italic mt-1";
+  reaction.textContent = decision.reaction;
+  note.append(reaction);
   return note;
 }
 
 function resultNote(result) {
-  return result.npcs.map((npc) => `${npc.name} trusts you more (${npc.trust}/100).`).join(" ");
+  return result.npcs.map((npc) => `${npc.name} trusts you more (${trustText(npc)}).`).join(" ");
 }
 
 function decisionItem(decision, questId, panel) {
@@ -40,7 +46,7 @@ function decisionItem(decision, questId, panel) {
       buttons.querySelectorAll("button").forEach((other) => { other.disabled = true; });
       try {
         const result = await makeDecision(questId, decision.id, option.id);
-        buttons.replaceWith(chosenNote({ ...decision, chosen: option.id }));
+        buttons.replaceWith(chosenNote({ ...decision, chosen: option.id, reaction: result.reaction }));
         // The dialogue page shows "Complete quest" once no decision is left open
         panel.dispatchEvent(new CustomEvent("decision-made"));
         const message = resultNote(result);

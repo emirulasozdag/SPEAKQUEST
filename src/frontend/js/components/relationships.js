@@ -14,6 +14,11 @@ export function peopleMet(quests) {
   return new Set(quests.filter((quest) => ["active", "completed"].includes(quest.status)).map((quest) => quest.npc_slug));
 }
 
+// Trust counts towards friendship, so it is shown against that and not against 100
+export function trustText(npc) {
+  return npc.trust >= npc.friend_at ? "you are friends" : `trust ${npc.trust} of ${npc.friend_at} to be friends`;
+}
+
 function personItem(npc, met) {
   const item = document.createElement("li");
   item.className = "sq-person";
@@ -37,18 +42,19 @@ function personItem(npc, met) {
     level.textContent = "Not met yet";
     return item;
   }
-  level.textContent = `${LEVEL_TEXT[npc.level] ?? LEVEL_TEXT.new} · trust ${npc.trust}/100`;
+  const friend = npc.trust >= npc.friend_at;
+  level.textContent = friend ? LEVEL_TEXT.friend : `${LEVEL_TEXT[npc.level] ?? LEVEL_TEXT.new} · ${trustText(npc)}`;
 
   const bar = document.createElement("div");
   bar.className = "progress sq-ink-bar";
   bar.setAttribute("role", "progressbar");
   bar.setAttribute("aria-label", `${npc.name}'s trust`);
   bar.setAttribute("aria-valuemin", "0");
-  bar.setAttribute("aria-valuemax", "100");
-  bar.setAttribute("aria-valuenow", String(npc.trust));
+  bar.setAttribute("aria-valuemax", String(npc.friend_at));
+  bar.setAttribute("aria-valuenow", String(Math.min(npc.trust, npc.friend_at)));
   const fill = document.createElement("div");
   fill.className = "progress-bar";
-  fill.style.width = `${npc.trust}%`;
+  fill.style.width = `${(Math.min(npc.trust, npc.friend_at) / npc.friend_at) * 100}%`;
   bar.append(fill);
 
   text.append(bar);

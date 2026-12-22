@@ -15,6 +15,7 @@ test("the count of today's cards", () => {
 
 test("when a card comes back, said from the player's own day", () => {
   assert.equal(comesBackText("2026-12-22", "2026-12-21"), "It comes back tomorrow.");
+  assert.match(comesBackText("2026-12-22", "2026-12-21", true), /Get it right again/);
   assert.equal(comesBackText("2026-12-24", "2026-12-21"), "It comes back in 3 days.");
   // Across the end of a month and a year
   assert.equal(comesBackText("2027-01-04", "2026-12-21"), "It comes back in 14 days.");

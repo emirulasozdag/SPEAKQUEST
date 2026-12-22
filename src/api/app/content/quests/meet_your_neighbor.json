@@ -30,12 +30,14 @@
         {
           "id": "help",
           "label": "Help Alex carry the boxes upstairs.",
+          "reaction": "Alex grins. \"Brilliant, thank you! These pots are heavier than they look.\"",
           "story_note": "The player helped Alex carry the heavy boxes of plant pots upstairs.",
           "effects": { "flags": ["helped_alex"], "trust": { "alex": 15 } }
         },
         {
           "id": "not_now",
           "label": "Say you are too tired after the journey.",
+          "reaction": "Alex nods. \"No worries. You get some rest.\"",
           "story_note": "The player told Alex they were too tired after the journey to help carry the boxes.",
           "effects": {}
         }

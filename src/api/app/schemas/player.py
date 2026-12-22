@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, computed_field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, computed_field, field_validator
 
 from app.engines.categories import SkillCategory
 from app.engines.learning import SkillStatus
@@ -14,7 +14,7 @@ from app.models.player import (
     LearningGoal,
     WeeklyGoal,
 )
-from app.schemas.request import RequestBody
+from app.schemas.request import RequestBody, require_visible
 
 CharacterName = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=CHARACTER_NAME_MAX_LENGTH)
@@ -35,6 +35,11 @@ class ProfileUpdateRequest(RequestBody):
     explanation_language: ExplanationLanguage | None = None
     # Left out: the saved goal stays. An explicit null removes it, because "no goal" is a choice (#141)
     weekly_goal: WeeklyGoal | None = None
+
+    @field_validator("character_name")
+    @classmethod
+    def can_be_seen(cls, value: str) -> str:
+        return require_visible(value, "Give your character a name you can see.")
 
 
 class ProfileResponse(BaseModel):

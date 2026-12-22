@@ -57,6 +57,7 @@ test("no mistakes is praise only when the NPC understood every message", () => {
     mistakesText({ ...summary, understood: 2, mistakes: 1, top_category: "past_simple" }, "Alex"),
     "Mistakes found in the messages Alex understood: 1. Most common type: Past Simple.",
   );
+  assert.equal(mistakesText({ ...summary, mistakes: 2 }, "Alex"), "Mistakes in this chat: 2.");
 });
 
 // In English whatever language the browser is set to, like every date in the game

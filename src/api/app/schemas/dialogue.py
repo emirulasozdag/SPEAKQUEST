@@ -52,7 +52,7 @@ class DialogueSummaryOut(BaseModel):
     messages_sent: int
     understood: int
     mistakes: int
-    # Most frequent mistake category, null when the player made none
+    # Most frequent mistake category, null when the player made none or two categories tie
     top_category: SkillCategory | None
     # One to three corrections (empty when there were no mistakes)
     examples: list["CorrectionOut"]

@@ -6,6 +6,7 @@ import pytest
 
 from app.engines.categories import SkillCategory
 from app.engines.prepositions import PREPOSITIONS, has_preposition
+from app.engines.questions import has_question
 from app.services.ai.schemas import DialogueAnalysis, parse_analysis
 from app.services.demo import DEMO_PLAYERS
 from app.services.dialogue import learnable_analysis
@@ -114,6 +115,13 @@ def test_only_the_credit_for_prepositions_is_dropped():
     assert learnable_analysis(analysis, "I went by train.") is analysis
 
 
+def test_a_message_without_a_question_earns_no_credit_for_forming_one():
+    analysis = parsed(detected_errors=[], correctly_used=["past_simple", "question_formation"])
+
+    assert learnable_analysis(analysis, "I went home.").correctly_used == [SkillCategory.PAST_SIMPLE]
+    assert learnable_analysis(analysis, "Did you go home") is analysis
+
+
 def test_a_missing_preposition_is_still_a_mistake():
     mistake = {
         "category": "prepositions", "original": "listen music", "corrected": "listen to music", "explanation": "to",
@@ -164,3 +172,18 @@ def test_a_run_of_other_sentences_is_refused(capsys):
     with pytest.raises(SystemExit):
         main(["rescore", str(folder / "runs" / RUNS[0][1]), "--dataset", str(folder / "holdout.json")])
     assert "not a run of this sentence set" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "text, asks",
+    [
+        ("Where you work", True),
+        ("Hi Alex, do you live here", True),
+        ("Sorry can you say that again", True),
+        ("You like tea?", True),
+        ("I am from Izmir and I like my job.", False),
+        ("I think you can help me.", False),
+    ],
+)
+def test_only_a_message_that_asks_something_has_a_question(text, asks):
+    assert has_question(text) is asks

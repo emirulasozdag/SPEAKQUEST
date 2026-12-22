@@ -5,6 +5,7 @@ PostgreSQL cannot store the character with number 0 in a text, and its integer c
 tests/test_bad_input.py tries every endpoint of the app, so a new one cannot forget them.
 """
 
+import unicodedata
 from typing import Annotated, Any
 
 from pydantic import AfterValidator, BaseModel, field_validator
@@ -32,6 +33,17 @@ def _has_nul(value: Any) -> bool:
     if isinstance(value, list):
         return any(_has_nul(item) for item in value)
     return False
+
+
+# Letters and symbols that draw nothing: Hangul fillers and the empty Braille pattern
+_BLANK_LOOKING = frozenset("\u115f\u1160\u3164\uffa0\u2800")
+
+
+def require_visible(value: str, message: str) -> str:
+    """A 422 with `message` when nothing in the value can be seen (spaces, zero-width characters)."""
+    if not any(unicodedata.category(char)[0] in "LNPS" and char not in _BLANK_LOOKING for char in value):
+        raise PydanticCustomError("invisible", message)
+    return value
 
 
 class RequestBody(BaseModel):

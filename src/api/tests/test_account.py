@@ -260,3 +260,26 @@ def test_one_players_password_change_keeps_other_players_logged_in(client):
     change(client, headers)
 
     assert client.get("/api/auth/me", headers=other).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "password, message",
+    [(" " * 8, "only spaces"), ("\u200b" * 8, "only spaces"), (PASSWORD, "different from your current")],
+    ids=["spaces", "zero-width", "unchanged"],
+)
+def test_a_new_password_must_be_visible_and_new(client, password, message):
+    headers = login_headers(client, "deniz@example.com")
+
+    response = client.post(CHANGE_URL, json={"current_password": PASSWORD, "new_password": password}, headers=headers)
+
+    assert response.status_code == 422
+    assert message in response.json()["detail"][0]["msg"]
+
+
+def test_a_name_and_a_first_password_must_be_visible(client):
+    blank = client.post("/api/auth/register", json={"email": "blank@example.com", "password": " " * 8})
+    headers = login_headers(client, "deniz@example.com")
+    character = {"character_name": "\u200b\u3164", "avatar": 1, "english_level": "A2", "learning_goal": "everyday"}
+    nameless = client.put("/api/player/profile", json=character, headers=headers)
+
+    assert (blank.status_code, nameless.status_code) == (422, 422)
