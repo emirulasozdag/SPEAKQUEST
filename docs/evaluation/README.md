@@ -9,7 +9,7 @@ iletişim başarısını ne kadar doğru değerlendirdiğini ve hangi becerileri
 |---|---|
 | [sentences.json](sentences.json) | Etiketli 53 A2–B1 cümle (ana set) |
 | [holdout.json](holdout.json) | Prompt değişikliğinden sonra yazılmış 12 cümlelik kontrol seti |
-| `runs/*.json` | Her ölçümün ham sonucu: her cümle için modelin cevabı ve tüm metrikler. `before`/`after`/`focus`: Kasım (#20); `current`: Aralık'ta `main`'deki prompt; `current-v2`: oyundaki prompt (#126) |
+| `runs/*.json` | Her ölçümün ham sonucu: her cümle için modelin cevabı ve tüm metrikler. `before`/`after`/`focus`: Kasım (#20); Aralık (#126): `current` değişiklikten önce, `current-v2` ara sürüm, `current-v3` oyundaki prompt |
 | [results.md](results.md) | Sonuçlar, önce/sonra karşılaştırması ve yorum |
 | `src/api/scripts/evaluate_analysis.py` | Ölçüm betiği |
 
@@ -148,7 +148,7 @@ Amerikan İngilizcesi, 5 anlaşılmaz cümle) tek bir cevap oranı 4–10 puan o
 
 `focus` komutu, NPC'nin oyuncuya hedef yapıyı kullandıracak bir soru sorup sormadığını ölçer
 (`runs/focus-v1.json`: ilk odak metni, `runs/focus.json`: Kasım'daki son hâli,
-`runs/focus-current-v2.json`: oyundaki prompt). Üç
+`runs/focus-current-v2.json`: #126'daki ara sürüm). Üç
 sahnede, beş becerinin her biri için NPC cevabı iki kez alınır: **odak açık** ve **odak kapalı**
 (kontrol). Cevabın bir soru içermesi ve o yapıya dair bir işaret taşıması (ör. Past Simple için
 *did you*, *what happened*, *yesterday*) sayılır. Bu bir sezgisel kontroldür; bütün cevaplar
@@ -212,7 +212,7 @@ git show e2821b2:docs/evaluation/sentences.json > old_sentences.json
 ```
 
 ```bash
-cd src/api && python scripts/evaluate_analysis.py compare ../../docs/evaluation/runs/after.json ../../docs/evaluation/runs/current-v2.json --before-dataset ../../old_sentences.json --dataset ../../docs/evaluation/sentences.json
+cd src/api && python scripts/evaluate_analysis.py compare ../../docs/evaluation/runs/after.json ../../docs/evaluation/runs/current-v3.json --before-dataset ../../old_sentences.json --dataset ../../docs/evaluation/sentences.json
 ```
 
 `old_sentences.json` geçici bir dosyadır, commit'lenmez.

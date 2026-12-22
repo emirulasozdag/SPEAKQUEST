@@ -13,8 +13,13 @@ yapıldı; bu kez `correctly_used` (beceri puanını yükselten alan) da puanlan
 12 cümle, her biri 2 tur. Betik artık NPC'ye yeni tanışılan bir oyuncunun hikâye özetini de veriyor
 (Kasım'da bu satır "The story is just beginning." idi).
 
-İki prompt ölçüldü: `main`'deki hâli (parmak izi `6989daae230d`) ve doğru kullanım kuralı eklenmiş hâli
-(`c28cc1f50a4f`, **oyundaki prompt budur**).
+Üç prompt sürümü ölçüldü:
+
+| Sürüm | Parmak izi (ana set) | Ham sonuç |
+|---|---|---|
+| Değişiklikten önce | `6989daae230d` | `current` |
+| Doğru kullanım kuralı eklendi (ara sürüm) | `c28cc1f50a4f` | `current-v2` |
+| Kelime kuralı sıkılaştırıldı (**oyundaki prompt budur**) | `4949a28d624f` | `current-v3` |
 
 ### Hata bulma: Kasım'a göre anlamlı gerileme yok
 
@@ -37,46 +42,67 @@ cümlesi dışarıda; `compare --before-dataset`).
 
 ### Doğru kullanım: ölçüldü, iki ciddi sorun düzeltildi
 
-`main`'deki prompt'la model `vocabulary_usage`'ı bir kez bile "doğru kullanıldı" saymadı (0/82; yani bu
-beceri diyalogda yalnızca düşebiliyordu), edatların çoğunu atlıyordu ve *can* / *was* cümlelerini Present
-Simple sayıyordu. `prompts.py`'ye her kategori için neyin doğru kullanım sayılacağı yazıldı
-(`CORRECT_USE_GUIDE`, [README.md](README.md) içindeki etiketleme kuralıyla aynı) ve iki set yeniden ölçüldü.
+Değişiklikten önceki prompt'la model `vocabulary_usage`'ı bir kez bile "doğru kullanıldı" saymadı (0/82;
+yani bu beceri diyalogda yalnızca düşebiliyordu), edatların çoğunu atlıyordu ve *can* / *was* cümlelerini
+Present Simple sayıyordu. `prompts.py`'ye her kategori için neyin doğru kullanım sayılacağı yazıldı
+(`CORRECT_USE_GUIDE`, [README.md](README.md) içindeki etiketleme kuralıyla aynı). Kod incelemesi ara sürümde
+"Yes." gibi içerik kelimesi olmayan cevapların da kelime puanı kazandıracağını gösterdi; kural
+sıkılaştırıldı ve iki set yeniden ölçüldü.
 
-| Ana set | Recall önce → sonra | Precision önce → sonra |
+| Ana set | Recall önce → oyundaki | Precision önce → oyundaki |
 |---|---|---|
 | present_simple | 86% → 93% | 73% → 87% |
-| past_simple | 75% → 75% | 92% → 86% |
+| past_simple | 75% → 75% | 92% → 100% |
 | question_formation | 100% → 80% | 100% → 100% |
-| prepositions | 22% → 86% | 89% → 89% |
+| prepositions | 22% → 83% | 89% → **79%** |
 | vocabulary_usage | 0% → 100% | – → 98% |
 
-| Kontrol seti | Recall önce → sonra | Precision önce → sonra |
+| Kontrol seti | Recall önce → oyundaki | Precision önce → oyundaki |
 |---|---|---|
 | present_simple | 100% → 100% | 100% → 86% |
 | past_simple | 100% → 100% | 100% → 100% |
-| prepositions | 20% → 40% | 100% → 100% |
+| prepositions | 20% → 50% | 100% → **83%** |
 | vocabulary_usage | 0% → 100% | – → 86% |
 
-Hata bulma ölçütleri iki prompt'ta birebir aynı.
+Hata bulma ölçütleri üç sürümde de aynı.
 
-**Kalan hatalar** (düzeltilmedi: birkaç cümleye özgüler, onlara göre kural yazmak ana sete ezber olur):
+**Edatlarda precision %85 eşiğinin altında** (ana set 79%, kontrol seti 83%): model, edat olmayan
+cümlelere de edat puanı veriyor. Ara sürümde aynı edat kuralıyla %89 ve %100 ölçülmüştü; iki sürüm
+arasında yalnızca kelime kuralı değişti, yani farkın en az bir kısmı modelin turdan tura değişmesi
+olabilir. Prompt bir daha değiştirilmedi; ayrı bir iş olarak ele alınmalı.
 
-- *Why Mia left the bag there?* yanlış kurulmuş soru olduğu hâlde iki turda da geçmiş zaman ve edat puanı alıyor.
-- *The travel was very long and boring.* ve *We're going on vacation…* Present Simple sayılıyor.
-- *Could I have a cappuccino and a croissant, please?* artık doğru soru sayılmıyor (question_formation
-  recall'undaki düşüşün tek nedeni).
-- *My favourite colour is green.* (evcil hayvan sorusuna) "anlaşıldı" sayıldığı için puan da alıyor
-  (kontrol setinde vocabulary_usage ve present_simple precision'ı bu yüzden %86).
-- *Her favorite color is blue, so she chose…* ve *The travel was…* geçmiş zaman puanı alamıyor.
-- Edatlarda iyileşme kontrol setine tam geçmiyor: *Olivia had it, and then she gave it to Alex.* gibi üç
-  cümlede edat hâlâ atlanıyor.
+**Kalan hatalar** (oyundaki prompt, iki set de; tam liste):
 
-`vocabulary_usage` artık kelime hatası olmayan anlaşılan her mesajda puan alıyor. Bu, etiketleme kuralının
-bilerek geniş tutulmasının sonucudur.
+| Cümle | Yanlış |
+|---|---|
+| *Why Mia left the bag there?* | yanlış kurulmuş soru, yine de edat puanı |
+| *I arrive two days ago.* | edat yok, edat puanı |
+| *Because I make my homework every evening.* | edat yok, edat puanı |
+| *I took the subway, and then I walked.* | edat yok, edat puanı (1 tur) |
+| *How much is the rent, and are the bills included?* | edat yok, edat puanı (1 tur) |
+| *I learned to decide fast and to do fewer mistakes.* | mastardaki *to* için edat puanı (1 tur) |
+| *I can make a good job for your company.* | *can* Present Simple sayılıyor |
+| *The travel was very long and boring.* | Present Simple sayılıyor, geçmiş zaman puanı yok |
+| *Her favorite color is blue, so she chose a blue bag.* | geçmiş zaman puanı yok |
+| *Is there a table outside on the sidewalk?* | Present Simple puanı yok |
+| *Could I have a cappuccino and a croissant, please?* | doğru soru sayılmıyor |
+| *He don't have a job now, he study at university.* | edat puanı yok |
+| *Last year I work in a restaurant.* | edat puanı yok |
+| *No, she live with her parents.* | edat puanı yok (1 tur) |
+| *We're going on vacation to Italy in August.* | edat puanı yok (1 tur) |
+| *Olivia had it, and then she gave it to Alex.* | edat puanı yok (1 tur) |
+| *Nobody. I carried them all by myself.* | edat puanı yok |
+| *I want to make a party for my birthday.* | edat puanı yok |
+| *It was very hard, but I won a lot of money.* | kelime hatası bulunmuyor, kelime puanı veriliyor |
+| *My favourite colour is green.* (evcil hayvan sorusuna) | "anlaşıldı" sayılıyor, puan da alıyor |
+
+`vocabulary_usage` artık içerik kelimesi olan ve kelime hatası olmayan, anlaşılan her mesajda puan alıyor;
+etiketleme kuralı bilerek geniştir. Kısa cevaplar ayrıca denendi (6 istek): *"Yes."*, *"OK."*, *"Hi!"* ve
+*"No, thank you."* kelime puanı almadı; *"Me too."* ve *"Yes, I do."* hâlâ alıyor.
 
 ### Kişiselleştirme (odak)
 
-| Beceri | Kasım | `main`'deki prompt | Oyundaki prompt |
+| Beceri | Kasım | Değişiklikten önce | Ara sürüm |
 |---|---|---|---|
 | Present Simple | 4/6 | 3/6 | 4/6 |
 | Past Simple | 4/6 | 5/6 | 4/6 |
@@ -86,17 +112,19 @@ bilerek geniş tutulmasının sonucudur.
 | **Toplam, odak açık** | **18/30** | **17/30** | **12/30** |
 | Toplam, odak kapalı | 2/30 | 0/30 | 0/30 |
 
+- Odak ölçümü ara sürümle yapıldı. Oyundaki prompt ondan yalnızca kelime kuralında ayrılıyor (odak metni ve
+  NPC talimatı aynı); odak bu son sürümle yeniden ölçülmedi.
 - Odak hâlâ fark yaratıyor (12/30 ile 0/30).
-- Oyundaki prompt'ta sayı düşük, özellikle edatlarda. Odak metni ve NPC talimatı değişmedi; yalnızca
-  analiz kuralı uzadı. Bu örnek büyüklüğünde (30) 17 ile 12 arasındaki fark rastlantıdan ayırt edilemez,
-  ama bir gerileme olmadığı da gösterilmiş değil. Ölçüm yinelenmedi.
+- Ara sürümde sayı düşük, özellikle edatlarda. Bu örnek büyüklüğünde (30) 17 ile 12 arasındaki fark
+  rastlantıdan ayırt edilemez, ama bir gerileme olmadığı da gösterilmiş değil.
 - İş görüşmesinde NPC, Kasım'daki gibi ilk cevapta oyuncudan kendini tanıtmasını istiyor.
 
-Ham sonuçlar: `main`'deki prompt için [runs/current.json](runs/current.json),
+Ham sonuçlar: değişiklikten önce [runs/current.json](runs/current.json),
 [runs/holdout-current.json](runs/holdout-current.json), [runs/focus-current.json](runs/focus-current.json);
-oyundaki prompt için [runs/current-v2.json](runs/current-v2.json),
+ara sürüm [runs/current-v2.json](runs/current-v2.json),
 [runs/holdout-current-v2.json](runs/holdout-current-v2.json),
-[runs/focus-current-v2.json](runs/focus-current-v2.json).
+[runs/focus-current-v2.json](runs/focus-current-v2.json); oyundaki prompt
+[runs/current-v3.json](runs/current-v3.json), [runs/holdout-current-v3.json](runs/holdout-current-v3.json).
 
 ## Kasım ölçümü (#20): özet
 
@@ -353,7 +381,7 @@ English hard."* diyen oyuncuya NPC kendini tanıtıp evet/hayır sorusu sordu (*
   yüzden her ölçüm 2 tur yapıldı ve önemli bulgular kontrol setiyle de sınandı.
 - **Kurallar ana setteki hatalara bakılarak yazıldı.** Hem Kasım'daki kategori rehberi hem de doğru
   kullanım kuralı için ana setteki "sonra" sonucu iyimser olabilir. Kontrol seti yalnızca 12 cümle;
-  edatlarda doğru kullanım recall'u orada %40'ta kalıyor.
+  edatlarda doğru kullanım recall'u orada %50'de kalıyor.
 - **Tek model ve sıcaklık 0,4.** Sonuçlar `gemini-3.1-flash-lite` içindir. Model değişirse ölçüm
   yeniden yapılmalıdır.
 - **Her cümle tek NPC cümlesine verilen cevap.** Gerçek oyunda model son 8 mesajı görür; uzun
