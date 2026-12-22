@@ -53,15 +53,35 @@ export function fillCharacterForm(form, profile) {
   if (weeklyGoal) weeklyGoal.value = profile.weekly_goal ?? "";
 }
 
+// The fields as they stand, checked or not, for the draft of character creation
+export function characterDraft(form) {
+  return Object.fromEntries(new FormData(form));
+}
+
+// Puts a kept draft back. It comes from the browser's storage, so a choice the form does not have
+// (an older version of the page, an edited entry) is left out.
+export function restoreCharacterDraft(form, draft) {
+  if (typeof draft?.character_name === "string") {
+    form.querySelector("#character-name").value = draft.character_name.slice(0, NAME_MAX_LENGTH);
+  }
+  const avatar = [...form.querySelectorAll('input[name="avatar"]')].find((input) => input.value === draft?.avatar);
+  if (avatar) avatar.checked = true;
+  for (const name of ["english_level", "learning_goal", "explanation_language"]) {
+    const select = form.querySelector(`select[name="${name}"]`);
+    if ([...select.options].some((option) => option.value === draft?.[name])) select.value = draft[name];
+  }
+}
+
 // Preselects the level the level test suggested (?level=A1 to B2, #95, #113) and says where it came from.
-// The player can still change it before saving.
+// The player can still change it before saving. Returns whether there was a suggestion.
 export function applySuggestedLevel(form) {
   const level = new URLSearchParams(window.location.search).get("level");
   const select = form.querySelector("#english-level");
-  if (![...select.options].some((option) => option.value === level)) return;
+  if (![...select.options].some((option) => option.value === level)) return false;
   select.value = level;
   const note = form.querySelector("#level-test-note");
   note.textContent = `${level} was suggested by your level test. You can still change it.`;
+  return true;
 }
 
 // Checks and saves the form. Returns the saved profile, or null when the player has to fix

@@ -13,10 +13,10 @@ import {
   getStoryEnding,
   getStoryState,
   handleApiError,
-  startQuest,
 } from "../api.js";
 import { showBadges, showStreak, showWeek } from "../components/badges.js";
 import { showAlert } from "../components/form.js";
+import { startQuestAskingFirst } from "../components/quest-start.js";
 import {
   ENDING_PAGE,
   JOURNAL_PAGE,
@@ -120,8 +120,11 @@ async function onStartRecommended(button, quest) {
   button.disabled = true;
   button.textContent = "Starting…";
   try {
-    const started = await startQuest(quest.id);
-    window.location.assign(dialogueUrl(started.id));
+    const started = await startQuestAskingFirst(quest.id);
+    if (started) {
+      window.location.assign(dialogueUrl(started.id));
+      return;
+    }
   } catch (error) {
     if (error instanceof ApiError && error.status === 409) {
       // For example, another quest became active in another tab: the API explains why
@@ -129,9 +132,10 @@ async function onStartRecommended(button, quest) {
     } else {
       handleApiError(error);
     }
-    button.disabled = false;
-    button.textContent = ACTION.startQuest;
   }
+  button.disabled = false;
+  button.textContent = ACTION.startQuest;
+  button.focus({ preventScroll: true });
 }
 
 function showActiveQuest(quest, places, recommended, ending) {

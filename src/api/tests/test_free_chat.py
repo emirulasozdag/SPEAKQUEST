@@ -449,6 +449,36 @@ def test_past_chats_are_listed_newest_first_and_can_be_read(client, headers, met
     )
 
 
+def test_a_chat_that_ended_without_a_message_is_not_listed(client, headers, met_alex, db_session):  # noqa: F811
+    def listed() -> list[int]:
+        return [chat["id"] for chat in client.get(CHATS, headers=headers).json()["chats"]]
+
+    ended_by_player = start(client, headers).json()["id"]
+    # Still open: the player can go on with it
+    assert listed() == [ended_by_player]
+    client.post(f"{CHATS}/{ended_by_player}/finish", headers=headers)
+    assert listed() == []
+    # The page of the chat that has just ended can still be read
+    assert client.get(f"{CHATS}/{ended_by_player}", headers=headers).status_code == 200
+
+    start(client, headers)
+    quest = quest_by_slug(db_session, "the_job_interview")
+    assert client.post(f"/api/quests/{quest.id}/start", headers=headers).status_code == 201
+    assert listed() == []
+
+
+def test_a_chat_with_one_message_stays_listed_after_a_quest_ends_it(client, headers, met_alex, db_session):  # noqa: F811
+    chat = start(client, headers).json()["id"]
+    use_ai(CHAT_REPLY)
+    assert say(client, headers, chat).status_code == 200
+    quest = quest_by_slug(db_session, "the_job_interview")
+    assert client.post(f"/api/quests/{quest.id}/start", headers=headers).status_code == 201
+
+    chats = client.get(CHATS, headers=headers).json()["chats"]
+
+    assert [(c["id"], c["status"], c["player_messages"]) for c in chats] == [(chat, "finished", 1)]
+
+
 def test_another_players_chat_is_not_found(client, headers, met_alex):  # noqa: F811
     chat = start(client, headers).json()
     other = login_headers(client, OTHER_EMAIL)

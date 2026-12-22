@@ -375,6 +375,8 @@ def test_the_goodbye_of_a_chat_is_heard_like_every_line(page: Page, game_api, co
 
 def test_opening_another_chat_stops_the_line_being_read(page: Page, game_api, console, use_ai):
     first = open_new_chat(page, game_api, use_ai, "{ autoRead: true }")
+    use_ai(reply_json(npc_reply="Good to hear!", detected_errors=[]))
+    game_api.call("POST", f"/chats/{first['id']}/messages", json={"message": "I am fine."})
     game_api.call("POST", f"/chats/{first['id']}/finish")
     game_api.call("POST", "/chats", json={"npc_slug": "alex"})
     page.goto("/pages/chat.html")
@@ -385,7 +387,7 @@ def test_opening_another_chat_stops_the_line_being_read(page: Page, game_api, co
 
     page.locator("#past-chats a").last.click()
 
-    expect(page.get_by_text("You did not send a message in this chat.")).to_be_visible()
+    expect(page.get_by_text("You sent 1 message; Alex understood 1.")).to_be_visible()
     assert page.evaluate("window.stopped") > before
     assert console.errors == []
 

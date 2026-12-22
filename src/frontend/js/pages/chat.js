@@ -23,6 +23,7 @@ import {
   startBlockedText,
 } from "../components/chat.js";
 import { conversationView, pendingTurn, showLatest } from "../components/conversation.js";
+import { chatDraftKey, clearDraft, clearEndedChatDrafts, saveDraft, unsentDraft } from "../components/draft.js";
 import { showAlert } from "../components/form.js";
 import { isPractice } from "../components/notebook.js";
 import { emptyNote } from "../components/page-state.js";
@@ -30,6 +31,7 @@ import { portraitUrl } from "../components/quests.js";
 import { SKILLS, skillLabel } from "../components/skills.js";
 import { aiUnavailableText } from "../components/status.js";
 import { createSpeaker, stopListening } from "../components/voice.js";
+import { getSession } from "../state.js";
 
 const loading = document.querySelector("#chat-loading");
 const alertBox = document.querySelector("#chat-alert");
@@ -49,6 +51,9 @@ const state = {
   // The corrected sentence "Write it correctly" put in the reply box, until a message is sent
   practiceSentence: null,
 };
+
+// Whose drafts this page reads and writes, also after the session has ended
+const playerId = getSession().userId;
 
 const voice = createSpeaker();
 
@@ -82,7 +87,7 @@ function newView() {
     onRewrite: (corrected) => {
       input.value = corrected;
       state.practiceSentence = corrected;
-      updateCounter();
+      replyChanged();
       input.focus();
     },
   });
@@ -90,6 +95,21 @@ function newView() {
 
 function updateCounter() {
   counter.textContent = `${input.value.length} / ${input.maxLength}`;
+}
+
+// Every change of the reply box, typed or put there by the page, is kept as the chat's draft, as in
+// a quest (#130)
+function replyChanged() {
+  updateCounter();
+  keepDraft();
+}
+
+// sent: the text is on its way to the server
+function keepDraft(sent = false) {
+  if (state.chat?.status === "active") {
+    const draft = { text: input.value, practice: state.practiceSentence, sent };
+    saveDraft(playerId, chatDraftKey(state.chat.id), draft);
+  }
 }
 
 // --- reading aloud: turned on in a quest's Voice section, and turned off here too ----------------
@@ -204,6 +224,8 @@ async function refreshLeftPage() {
   const [options, chats] = await Promise.all([getChatOptions(), getChats()]);
   // Only the latest read is shown: an older one that comes back late never replaces it
   if (read === leftPageReads) {
+    // A chat can also end elsewhere: in another tab, or because a quest was started
+    clearEndedChatDrafts(playerId, options.partners.find((partner) => partner.open_chat_id)?.open_chat_id);
     showOptions(options);
     showPastChats(chats.chats);
     document.querySelector("#chat-placeholder").textContent = placeholderText(options, chats.chats);
@@ -301,6 +323,7 @@ function playerOpens(chatId) {
 
 // The chat on the right page is gone (a reset in another tab): nothing is shown there any more
 function closeChatView() {
+  clearDraft(playerId, chatDraftKey(state.chat.id));
   state.chat = null;
   input.value = "";
   state.practiceSentence = null;
@@ -326,11 +349,14 @@ async function openChat(chatId, { focus = true } = {}) {
     handleApiError(error);
     return "failed";
   }
+  const draftKey = chatDraftKey(detail.chat.id);
+  if (detail.chat.status !== "active") clearDraft(playerId, draftKey);
   if (state.chat?.id !== detail.chat.id) {
-    // Another chat: what was typed for the last one, and whether it was a practice sentence, go
-    // together. The same chat read again (after a 409) keeps both.
-    input.value = "";
-    state.practiceSentence = null;
+    // Another chat: its own unsent text, and whether that was a practice sentence, replace what was
+    // typed for the last one. The same chat read again (after a 409) keeps both.
+    const draft = unsentDraft(playerId, draftKey, detail.messages);
+    input.value = draft?.text ?? "";
+    state.practiceSentence = draft?.practice ?? null;
     updateCounter();
   }
   state.chat = detail.chat;
@@ -448,11 +474,14 @@ async function sendMessage(message) {
   alertBox.hidden = true;
   retryBox.hidden = true;
   sendButton.textContent = "Sending…";
+  keepDraft(true);
   pending.show(view.playerBubble(message));
   try {
     const turn = await sendChatMessage(chatId, message, isPractice(message, state.practiceSentence));
     pending.clear();
     if (turn.status !== "ok") {
+      // Nothing was saved, so the text stays in the box and can be sent again
+      keepDraft();
       if (turn.chat.status !== "active") {
         // The chat ended meanwhile (another tab, a quest started): nothing was sent
         await showStoredChat(chatId, ENDED_NOT_SENT);
@@ -474,6 +503,7 @@ async function sendMessage(message) {
       retryBox.hidden = false;
       return;
     }
+    clearDraft(playerId, chatDraftKey(chatId));
     state.chat = turn.chat;
     showHeader(turn.chat);
     const line = view.playerLine(turn.player_message.text, turn.corrections);
@@ -489,6 +519,8 @@ async function sendMessage(message) {
     }
   } catch (error) {
     pending.clear();
+    // Without an answer (status 0) the server may still have the message; a refusal means it has not
+    if (error instanceof ApiError && error.status !== 0) keepDraft();
     if (error instanceof ApiError && (error.status === 409 || error.status === 404)) {
       // The chat ended, changed or is gone (a quest was started, another tab, a reset): show what
       // is stored first, then why nothing was saved
@@ -531,7 +563,7 @@ input.addEventListener("keydown", (event) => {
     sendCurrentMessage();
   }
 });
-input.addEventListener("input", updateCounter);
+input.addEventListener("input", replyChanged);
 endButton.addEventListener("click", endChat);
 // Reading or listening never continues on another page
 window.addEventListener("pagehide", () => {

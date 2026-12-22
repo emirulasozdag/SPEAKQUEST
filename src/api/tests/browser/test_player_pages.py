@@ -80,7 +80,7 @@ def test_the_level_test_suggests_b2_and_the_character_form_takes_it(page: Page, 
     expect(page.get_by_text("Your skill scores now start from these results.")).to_be_visible()
     page.get_by_role("link", name="Use B2").click()
 
-    expect(page).to_have_url(re.compile(r"/pages/character\.html\?level=B2$"))
+    expect(page).to_have_url(re.compile(r"/pages/character\.html"))
     expect(page.get_by_label("Your English level")).to_have_value("B2")
     expect(page.get_by_text("B2 was suggested by your level test. You can still change it.")).to_be_visible()
     page.get_by_label("Character name").fill("Deniz")

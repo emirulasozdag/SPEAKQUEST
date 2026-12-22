@@ -25,6 +25,14 @@ def knows_alex(page: Page, game_api, use_ai):
     return page
 
 
+def ended_chat(game_api, use_ai) -> dict:
+    """A chat that is over and still listed, because the player said something in it."""
+    chat = game_api.call("POST", "/chats", json={"npc_slug": "alex"}).json()
+    use_ai(CHAT_REPLY)
+    game_api.call("POST", f"/chats/{chat['id']}/messages", json={"message": "Yesterday I played football."})
+    return game_api.call("POST", f"/chats/{chat['id']}/finish").json()
+
+
 def test_the_map_offers_a_chat_with_the_character_of_a_finished_quest(knows_alex: Page, console):
     page = knows_alex
     page.goto("/pages/map.html")
@@ -148,8 +156,7 @@ def test_a_new_player_is_told_to_finish_a_quest_first(page: Page, console, game_
 def test_a_late_answer_stays_in_its_own_chat(knows_alex: Page, console, game_api, use_ai):
     """While a message is on its way the player cannot open another chat; the answer lands in its own."""
     page = knows_alex
-    old = game_api.call("POST", "/chats", json={"npc_slug": "alex"}).json()
-    game_api.call("POST", f"/chats/{old['id']}/finish")
+    ended_chat(game_api, use_ai)
     chat = game_api.call("POST", "/chats", json={"npc_slug": "alex"}).json()
     page.goto("/pages/chat.html")
     expect(page).to_have_url(re.compile(rf"\?chat={chat['id']}$"))
@@ -220,11 +227,10 @@ def test_a_chat_ended_in_another_tab_shows_its_summary(knows_alex: Page, console
     assert console.errors == []
 
 
-def test_nothing_can_be_sent_while_another_chat_is_opening(knows_alex: Page, console, game_api):
+def test_nothing_can_be_sent_while_another_chat_is_opening(knows_alex: Page, console, game_api, use_ai):
     """Opening a chat, sending and ending happen one at a time (#139, 2nd review)."""
     page = knows_alex
-    old = game_api.call("POST", "/chats", json={"npc_slug": "alex"}).json()
-    game_api.call("POST", f"/chats/{old['id']}/finish")
+    old = ended_chat(game_api, use_ai)
     chat = game_api.call("POST", "/chats", json={"npc_slug": "alex"}).json()
     page.goto("/pages/chat.html")
     expect(page).to_have_url(re.compile(rf"\?chat={chat['id']}$"))

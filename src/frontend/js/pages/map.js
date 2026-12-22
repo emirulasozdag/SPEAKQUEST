@@ -1,10 +1,11 @@
 // City map: draws each place's state from the API, lists its characters and quests,
 // and starts a quest. Quest status and locks are decided by the backend only.
 
-import { ApiError, getChatOptions, getLocations, getQuests, handleApiError, startQuest } from "../api.js";
+import { ApiError, getChatOptions, getLocations, getQuests, handleApiError } from "../api.js";
 import { ACTION } from "../components/actions.js";
 import { chatUrl } from "../components/chat.js";
 import { showAlert } from "../components/form.js";
+import { startQuestAskingFirst } from "../components/quest-start.js";
 import { QUEST_STATUS_LABELS, dialogueUrl, portraitUrl } from "../components/quests.js";
 
 const alertBox = document.querySelector("#map-alert");
@@ -176,8 +177,11 @@ async function onStartQuest(button) {
   button.disabled = true;
   button.textContent = "Starting…";
   try {
-    const quest = await startQuest(button.dataset.questId);
-    window.location.assign(dialogueUrl(quest.id));
+    const quest = await startQuestAskingFirst(button.dataset.questId);
+    if (quest) {
+      window.location.assign(dialogueUrl(quest.id));
+      return;
+    }
   } catch (error) {
     if (error instanceof ApiError && error.status === 409) {
       // For example, another quest is already active: the API explains why
@@ -185,9 +189,10 @@ async function onStartQuest(button) {
     } else {
       handleApiError(error);
     }
-    button.disabled = false;
-    button.textContent = ACTION.startQuest;
   }
+  button.disabled = false;
+  button.textContent = ACTION.startQuest;
+  button.focus({ preventScroll: true });
 }
 
 document.addEventListener("click", (event) => {

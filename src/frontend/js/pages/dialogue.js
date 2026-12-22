@@ -9,14 +9,13 @@ import {
   getDialogueSummary,
   getLocations,
   getQuests,
-  startQuest,
   handleApiError,
   sendDialogueMessage,
 } from "../api.js";
 import { announceBadges } from "../components/badges.js";
 import { showDecisions } from "../components/decisions.js";
 import { decisionPanelVisible, reactionParts } from "../components/story-view.js";
-import { clearDraft, loadDraft, saveDraft } from "../components/draft.js";
+import { clearDraft, saveDraft, unsentDraft } from "../components/draft.js";
 import { createDictation, createSpeaker, stopListening, voiceLabel } from "../components/voice.js";
 import { reducedMotion, wordCard } from "../components/word-card.js";
 import { conversationView, pendingTurn, showLatest } from "../components/conversation.js";
@@ -24,6 +23,7 @@ import { showAlert } from "../components/form.js";
 import { ACTION } from "../components/actions.js";
 import { nextStep, showCelebration } from "../components/celebration.js";
 import { hasSeenGuide, markGuideSeen, openGuide } from "../components/guide.js";
+import { startQuestAskingFirst } from "../components/quest-start.js";
 import { ENDING_PAGE, chapterName, dialogueUrl, portraitUrl } from "../components/quests.js";
 import {
   isPractice,
@@ -421,16 +421,10 @@ function keepDraft(sent = false) {
   }
 }
 
-// Puts the unsent reply back. A page left while the answer was on its way still holds the text of a
-// message the server did get; that one is not offered again.
+// Puts the unsent reply back
 function restoreDraft(messages) {
-  const draft = loadDraft(playerId, state.quest.id);
+  const draft = unsentDraft(playerId, state.quest.id, messages);
   if (!draft) return;
-  const last = messages.findLast((message) => message.role === "player");
-  if (draft.sent && last?.text === draft.text.trim()) {
-    clearDraft(playerId, state.quest.id);
-    return;
-  }
   input.value = draft.text;
   state.practiceSentence = draft.practice;
   updateCounter();
@@ -508,8 +502,14 @@ async function goOn(next, button) {
   button.disabled = true;
   button.textContent = "Starting…";
   try {
-    const started = await startQuest(next.questId);
-    window.location.assign(dialogueUrl(started.id));
+    const started = await startQuestAskingFirst(next.questId);
+    if (started) {
+      window.location.assign(dialogueUrl(started.id));
+      return;
+    }
+    button.disabled = false;
+    button.textContent = next.label;
+    button.focus({ preventScroll: true });
   } catch (error) {
     // For example, the quest was started in another tab: the dashboard shows where things stand
     if (error instanceof ApiError && error.status === 409) window.location.assign("/pages/dashboard.html");
