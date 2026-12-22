@@ -220,16 +220,16 @@ h3 { font-size: 1.2rem; }
 .btn-close:focus-visible,
 .form-control:focus-visible,
 .form-select:focus-visible,
-/* Switches and options in ink, like the buttons (#184) */
-.form-check-input:checked {
-  background-color: var(--sq-ink);
-  border-color: var(--sq-ink);
-}
-
 .form-check-input:focus-visible {
   outline: 3px solid var(--sq-pen);
   outline-offset: 2px;
   box-shadow: none;
+}
+
+/* Switches and options in ink, like the buttons (#184) */
+.form-check-input:checked {
+  background-color: var(--sq-ink);
+  border-color: var(--sq-ink);
 }
 
 .sq-header :focus-visible,
