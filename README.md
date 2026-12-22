@@ -201,6 +201,7 @@ ama küçük hatalı cümlelerin hiçbiri yanlışlıkla "anlaşılmadı" sayıl
   Türkçesi (#137), görevi biten NPC'lerle **serbest sohbet** (#139), verileri indirme (#135), isteğe bağlı
   **haftalık hedef** (#141), **dinleme modu** ve düzeltilen cümleyi sesli söyleme (#138)
 - MVP'den sonra eklenen: **alıştırma atölyesi** (Practice sayfası), bir beceride 10 soruluk kısa turlar (#176, #177)
+- MVP'den sonra eklenen: **alıştırma geçmişi**, biten turlar, gelişim grafiği ve yanlışlardan tur açma (#186)
 - Yapay zekâ destekli yazılı diyalog ve İngilizce hata analizi
 - Learning Engine ve Story Engine
 - Kullanıcıya göre görev seçimi
@@ -617,6 +618,14 @@ Menüdeki **Practice** ya da Progress'teki **Practise with exercises** bağlant�
 - **Kaybolmayanlar:** yarım kalan tur sayfa yeniden açılınca kaldığı sorudan sürer. Gönderilmemiş cevap
   bağlantı kopsa da sayfa yenilense de yerinde durur (yalnızca o tarayıcıda saklanır).
 
+**Practice history** (`/pages/practice-history.html`, Practice sayfasındaki _See your practice history_
+bağlantısı) biten turları en yeniden eskiye listeler. Bir tur açılınca soruları, verilen cevaplar, doğruları ve
+açıklamaları yeniden okunur. Sayfada ayrıca:
+
+- beceri başına, son 20 turun doğru oranını gösteren bir grafik ve aynı sayıların tablosu,
+- beceri ve seviye başına kaç sorunun denendiği ve kaçının son cevabının doğru olduğu,
+- **Practise my mistakes**: son cevabı yanlış olan sorulardan bir tur. Doğru cevaplanan soru yanlışlardan çıkar.
+
 Yapay zekâ kullanılmaz; turlar beceri puanını, XP'yi ve hikâyeyi değiştirmez. Kurallar:
 [docs/learning-engine.md](docs/learning-engine.md#alıştırma-atölyesi-176).
 
@@ -701,7 +710,7 @@ artık çalışmaz (`401`).
 | Dialogue | `POST /dialogue/message`, `GET /dialogue/history/{quest_id}`, `GET /dialogue/summary/{quest_id}`, `POST /dialogue/messages/{id}/help` (NPC cümlesinin kolay hâli / Türkçesi), `POST /dialogue/messages/{id}/speech` (NPC cümlesinin sesi) |
 | Chats | `GET /chats`, `GET /chats/options`, `POST /chats`, `GET /chats/{id}`, `POST /chats/{id}/messages`, `POST /chats/{id}/finish` (serbest sohbet) |
 | Learning | `GET /learning/errors`, `GET /learning/skills`, `GET /learning/recommendations`, `GET /learning/timeline`, `GET /learning/review`, `POST /learning/review/{error_id}/answer`, `GET /learning/words`, `GET /learning/rules` |
-| Exercises | `GET /exercises/options`, `POST /exercises/rounds`, `GET /exercises/rounds/{id}`, `POST /exercises/rounds/{id}/answers`, `POST /exercises/rounds/{id}/finish` |
+| Exercises | `GET /exercises/options`, `GET /exercises/progress`, `GET /exercises/rounds`, `POST /exercises/rounds`, `GET /exercises/rounds/{id}`, `POST /exercises/rounds/{id}/answers`, `POST /exercises/rounds/{id}/finish` |
 | Dictation | `GET /dictation/round`, `POST /dictation/check`, `GET /dictation/sentences/{id}/speech` (Listen and write) |
 | Reading | `GET /reading/texts`, `GET /reading/texts/{id}`, `POST /reading/texts/{id}/answers`, `POST /reading/texts/{id}/retelling` (Reading corner) |
 | Placement | `GET /placement/test`, `POST /placement/result` (seviye testi, [docs/placement-test.md](docs/placement-test.md)) |
@@ -809,7 +818,7 @@ Chromium) dener: kayıt → giriş → karakter → dashboard, harita → görev
 düzeltme rozeti, karar, görevi tamamlama ve özet), Quest Journal sekmeleri ve Learning Progress.
 Sonradan eklenen sayfalar da kapsanır: seviye testi, rozetler ve seri, yazdırılabilir rapor, hikâye
 sonu, serbest sohbet, haftalık hedef, üç demo oyuncusuyla sayfa düzeni, dinleme modu (sahte ses ve mikrofonla), dinleyip yazma (sahte sesle), tarayıcının Geri tuşuyla ya da başka sekmeden sonra sayfaya dönüş, gizlilik sayfası ve profildeki şifre değiştirme, ilerlemeyi sıfırlama ve hesap silme.
-Alıştırma atölyesi de kapsanır: dört soru türü yalnız klavyeyle, kelime sıralama dokunarak, kopan bağlantı ve ikinci sekme.
+Alıştırma atölyesi de kapsanır: dört soru türü yalnız klavyeyle, kelime sıralama dokunarak, kopan bağlantı ve ikinci sekme; geçmiş sayfasında grafik, eski tur, yanlışlardan tur ve saat dilimi.
 Testler sunucuyu kendisi başlatır; her test boş bir test veritabanı ve sahte AI istemcisi kullanır,
 gerçek AI çağrılmaz. Her test sayfada JavaScript ya da konsol hatası olmadığını da kontrol eder.
 Normal `pytest` bu testleri atlar, tarayıcı gerekmez. Çalıştırmak için `src/api` klasöründe:

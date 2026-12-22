@@ -1,14 +1,19 @@
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel
+from pydantic import AfterValidator, BaseModel
 
 from app.content.exercise_bank import ChoiceExercise, Exercise, GapExercise, OrderExercise
+from app.core.days import UTC
 from app.engines.categories import SkillCategory
 from app.engines.exercises import ROUND_SIZE, ExerciseType, same_words, shown_options, shown_words
 from app.engines.review import find_mistake, utf16_span
 from app.models.exercise import ExerciseAnswer, RoundStatus
 from app.models.player import EnglishLevel, ExplanationLanguage
-from app.services.exercises import ExerciseOptions, RoundItem, RoundView
+from app.services.exercises import CHART_ROUNDS, ExerciseOptions, FinishedRound, History, RoundItem, RoundView
+
+# SQLite returns the stored UTC times without a zone; a browser would read them as its own time
+UtcTime = Annotated[datetime, AfterValidator(lambda moment: moment if moment.tzinfo else moment.replace(tzinfo=UTC))]
 
 
 class ExerciseLevelOut(BaseModel):
@@ -56,6 +61,8 @@ class StartRoundRequest(BaseModel):
     # null: the suggested one
     category: SkillCategory | None = None
     level: EnglishLevel | None = None
+    # Only exercises the player got wrong the last time; null above is then where most of them are
+    mistakes: bool = False
 
 
 class ExerciseAnswerIn(BaseModel):
@@ -139,6 +146,12 @@ def _result(exercise: Exercise, answer: ExerciseAnswer, language: ExplanationLan
     )
 
 
+class PlayedOut(BaseModel):
+    total: int
+    answered: int
+    correct: int
+
+
 class RoundOut(BaseModel):
     id: int
     category: SkillCategory
@@ -147,9 +160,13 @@ class RoundOut(BaseModel):
     total: int
     answered: int
     correct: int
-    started_at: datetime
-    # null while it is open, and when it only ended because its last questions were changed
-    finished_at: datetime | None
+    # Questions of the round that were changed or taken out since, and are not in it any more
+    left_out: int
+    # The numbers above without that change: as the round was played, for the history
+    played: PlayedOut
+    started_at: UtcTime
+    # null while it is open
+    finished_at: UtcTime | None
     exercises: list[ExerciseOut]
 
     @classmethod
@@ -163,7 +180,63 @@ class RoundOut(BaseModel):
             total=len(view.items),
             answered=len(answers),
             correct=sum(answer.correct for answer in answers),
+            left_out=view.left_out,
+            played=PlayedOut(
+                total=len(view.round.exercise_ids),
+                answered=len(view.answers),
+                correct=sum(answer.correct for answer in view.answers),
+            ),
             started_at=view.round.started_at,
-            finished_at=view.round.finished_at,
+            finished_at=view.finished_at,
             exercises=[ExerciseOut.of(view.round.shuffle_key, item, view.explanation_language) for item in view.items],
+        )
+
+
+class FinishedRoundOut(BaseModel):
+    """A finished round in the history. The numbers are those of the day it was played."""
+
+    id: int
+    category: SkillCategory
+    level: EnglishLevel
+    total: int
+    answered: int
+    correct: int
+    finished_at: UtcTime
+
+    @classmethod
+    def of(cls, finished: FinishedRound) -> "FinishedRoundOut":
+        return cls(**vars(finished))
+
+
+class RoundHistoryOut(BaseModel):
+    rounds: list[FinishedRoundOut]
+    # Every finished round, also those on the other pages
+    total: int
+    # Those that come after this page
+    older: int
+
+    @classmethod
+    def of(cls, history: History) -> "RoundHistoryOut":
+        rounds = [FinishedRoundOut.of(finished) for finished in history.rounds]
+        return cls(rounds=rounds, total=history.total, older=history.older)
+
+
+class SkillRoundsOut(BaseModel):
+    category: SkillCategory
+    # The oldest first; rounds without an answer are not in it
+    rounds: list[FinishedRoundOut]
+
+
+class ExerciseProgressOut(BaseModel):
+    skills: list[SkillRoundsOut]
+    # The most rounds a skill has here
+    rounds_shown: int = CHART_ROUNDS
+
+    @classmethod
+    def of(cls, points: dict[SkillCategory, list[FinishedRound]]) -> "ExerciseProgressOut":
+        return cls(
+            skills=[
+                SkillRoundsOut(category=category, rounds=[FinishedRoundOut.of(finished) for finished in rounds])
+                for category, rounds in points.items()
+            ]
         )

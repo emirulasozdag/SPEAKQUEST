@@ -290,6 +290,21 @@ düğmeyle yeniden göndertir. Bir istek sürerken alıştırma alanındaki hiç
 değiştirmeye çalışmaz. Kelime sıralamada birden çok doğru diziliş olabilir; oyuncunun dizilişini virgülleriyle
 birlikte (`player_sentence`) sunucu yazar. Başka sekmede başka bir oyuncu giriş yaparsa açık sayfalar onun adına yeniden yüklenir.
 
+**Geçmiş (#186):** `/pages/practice-history.html`. Biten turlar en yeniden eskiye, sayfa sayfa listelenir.
+Listedeki ve grafikteki sayılar saklanan cevaplardan sayılır: bir soru sonradan değişse de o günkü sonuç aynı
+kalır. Eski tur açıldığında değişmiş sorular gösterilmez, çünkü verilen cevap yeni soruya göre kontrol edilmedi;
+sayfa kaç sorunun eksik olduğunu yazar (`left_out`), sonucu ise oynandığı günkü sayılarla verir (`played`). Cevaplanmamış sorunun doğru cevabı burada da gönderilmez.
+Bütün açık soruları değiştiği için bitmiş sayılan tur da listededir; tarihi son cevabının tarihidir ve yeni
+tur açılınca da öyle kalır.
+
+Grafik beceri başına son 20 turun (`CHART_ROUNDS`) doğru oranını gösterir; cevapsız turun oranı olmadığı için
+o tur grafikte yoktur. Turlar farklı seviyelerde olabildiği için seviye değişen yerler işaretlidir. Grafik
+Progress'teki konuşma grafiğine karışmaz. Günler tarayıcının saat dilimiyle yazılır.
+
+**Yanlışlarımı çalış:** `POST /api/exercises/rounds` isteğinde `mistakes: true`. Turda yalnızca son cevabı yanlış
+olan sorular bulunur; 10'dan çoksa en uzun süredir bekleyenler seçilir, azsa tur kısa olur. Beceri ya da seviye
+verilmezse en çok yanlışın olduğu yer seçilir. Yanlış kalmadıysa 409 döner ve tur açılmaz.
+
 **Beceri puanına katkısı yok.** Turlar puanı, XP'yi, rozetleri, seriyi ve hikâyeyi değiştirmez. Neden: bir
 seçeneği işaretlemek ya da hazır kelimeleri dizmek, oyuncunun yapıyı kendi cümlesinde kullanabildiğinin
 kanıtı değildir. Puan seviye testinden ve konuşmalardan gelir (tekrar destesiyle aynı kural).
@@ -391,6 +406,8 @@ kendiliğinden yeni formüle uyar.
   yazmaz, puanlar ve sayılar değişmez.
 - `GET /api/learning/review`, `POST /api/learning/review/{error_id}/answer`: tekrar destesi (#121).
 - `GET /api/learning/words`: My words; `GET /api/learning/rules`: kural kartları.
+- `GET /api/exercises/rounds?limit=&before=`, `GET /api/exercises/progress`: alıştırma geçmişi (#186).
+  Sayfa, `before` ile verilen turdan devam eder: arada biten bir tur sayfaları kaydırmaz.
 - `GET /api/exercises/options`, `POST /api/exercises/rounds`, `GET /api/exercises/rounds/{id}`,
   `POST /api/exercises/rounds/{id}/answers`, `POST /api/exercises/rounds/{id}/finish`: alıştırma atölyesi (#176).
 - `GET /api/dictation/round?level=&skip=`, `POST /api/dictation/check`,

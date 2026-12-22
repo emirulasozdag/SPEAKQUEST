@@ -35,13 +35,14 @@ import {
   roundDrafts,
   roundIdFrom,
   sentenceNotes,
-  sentenceParts,
   skillChoices,
   soFarText,
   stepText,
   summaryTexts,
   usedUpDrafts,
 } from "../components/practice.js";
+import { historyUrl } from "../components/practice-history.js";
+import { correction, sentenceNodes, textElement } from "../components/practice-view.js";
 import { ruleButton } from "../components/rule-card.js";
 import { skillLabel } from "../components/skills.js";
 import { getSession } from "../state.js";
@@ -165,13 +166,6 @@ function setAddress(query = "") {
   window.history.replaceState(null, "", `${PRACTICE_PAGE}${query}`);
 }
 
-function textElement(tag, text, className = "") {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
-
 // ---------- Choosing a skill and a level ----------
 
 function choice(name, value, title, note, { checked = false, disabled = false, badge = "" } = {}) {
@@ -270,17 +264,7 @@ function showSentence(exercise) {
     line.replaceChildren();
     return;
   }
-  line.replaceChildren(
-    ...sentenceParts(exercise).map((part) => {
-      if (part.kind === "text") return document.createTextNode(part.text);
-      if (part.kind === "mistake") return Object.assign(document.createElement("mark"), { className: "sq-pencil", textContent: part.text });
-      const gap = document.createElement("span");
-      gap.className = "sq-gap";
-      gap.append(textElement("span", "(gap)", "visually-hidden"));
-      return gap;
-    }),
-  );
-  if (exercise.hint) line.append(" ", textElement("span", exercise.hint, "sq-gap-hint"));
+  line.replaceChildren(...sentenceNodes(exercise));
 }
 
 function keepDraft(text) {
@@ -453,10 +437,7 @@ function showResult(exercise, sent) {
     lines.push(textElement("p", `You had already answered this question: “${answer.answer}”. The first answer counts.`, "small mb-1"));
   }
   if (!answer.correct) {
-    const change = document.createElement("p");
-    change.className = "mb-1";
-    change.append(textElement("span", answer.answer, "sq-wrong"), " → ", textElement("span", answer.right_answer, "sq-right"));
-    lines.push(change);
+    lines.push(correction(answer));
   }
   lines.push(...sentenceNotes(exercise).map((note) => textElement("p", note, "mb-1")));
   lines.push(
@@ -527,11 +508,8 @@ async function endRound() {
 function mistakeItem(exercise) {
   const item = document.createElement("li");
   item.className = "sq-skill-row";
-  const { answer, right_answer: right, right_sentence: sentence, explanation, explanation_language: language } = exercise.result;
-  const change = document.createElement("p");
-  change.className = "mb-1";
-  change.append(textElement("span", answer, "sq-wrong"), " → ", textElement("span", right, "sq-right"));
-  item.append(change);
+  const { right_sentence: sentence, explanation, explanation_language: language } = exercise.result;
+  item.append(correction(exercise.result));
   if (exercise.type !== "order") item.append(textElement("p", sentence, "mb-1"));
   item.append(explanationNote(explanation, "small d-block text-secondary", language));
   return item;
@@ -545,6 +523,8 @@ function showSummary() {
   const mistakes = byId("summary-mistakes");
   mistakes.replaceChildren(...mistakesOf(round).map(mistakeItem));
   mistakes.hidden = !mistakes.children.length;
+  // The right answers and the unanswered questions as well (#186)
+  byId("summary-all").href = historyUrl(round.id);
   showRoundPanel();
   setAddress(`?round=${round.id}`);
   showSection(byId("practice-summary"));

@@ -435,6 +435,21 @@ export function startExerciseRound(category, level) {
   return authRequest("/exercises/rounds", { method: "POST", body: { category, level } });
 }
 
+/** A round of the questions answered wrong last time; without a skill and level, where most of them are (#186). */
+export function startMistakesRound(category = null, level = null) {
+  return authRequest("/exercises/rounds", { method: "POST", body: { category, level, mistakes: true } });
+}
+
+/** The finished rounds, the newest first (#186). */
+export function getExerciseHistory(limit, before = null) {
+  return authRequest(`/exercises/rounds?${new URLSearchParams({ limit, ...(before && { before }) })}`);
+}
+
+/** The latest rounds of every skill, for the chart (#186). */
+export function getExerciseProgress() {
+  return authRequest("/exercises/progress");
+}
+
 export function getExerciseRound(roundId) {
   return authRequest(`/exercises/rounds/${encodeURIComponent(roundId)}`);
 }

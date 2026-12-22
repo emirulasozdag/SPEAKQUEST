@@ -191,6 +191,20 @@ def pick_round(
     return chosen
 
 
+def pick_mistakes(
+    exercise_ids: Sequence[str],
+    last_answers: Mapping[str, LastAnswer],
+    rng: random.Random,
+    size: int = ROUND_SIZE,
+) -> list[str]:
+    """The exercises of a round of mistakes (#186): only those whose latest answer was wrong, the
+    longest ago first when there are too many, then mixed. Empty when no mistake is left."""
+    wrong = [name for name in exercise_ids if name in last_answers and not last_answers[name].correct]
+    chosen = sorted(wrong, key=lambda name: last_answers[name].order)[:size]
+    rng.shuffle(chosen)
+    return chosen
+
+
 _SPACES = re.compile(r"\s+")
 
 

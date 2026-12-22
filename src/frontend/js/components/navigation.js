@@ -38,6 +38,7 @@ const SECTIONS = {
   "/pages/dictation.html": "/pages/progress.html",
   "/pages/reading.html": "/pages/progress.html",
   "/pages/ending.html": "/pages/journal.html",
+  "/pages/practice-history.html": "/pages/practice.html",
   "/pages/placement.html": "/pages/profile.html",
 };
 
