@@ -1,0 +1,269 @@
+[
+  {
+    "id": "pr_a2_01",
+    "type": "choice",
+    "sentence": "The bank is ___ the post office and the café.",
+    "answer": "between",
+    "distractors": ["among", "next", "through"],
+    "explanation": "There are two places, one on each side, so use between.",
+    "explanation_tr": "İki yanda birer yer vardır, bu yüzden between kullanılır."
+  },
+  {
+    "id": "pr_a2_02",
+    "type": "choice",
+    "sentence": "I'll be back ___ ten minutes.",
+    "answer": "in",
+    "distractors": ["at", "on", "by"],
+    "explanation": "In ten minutes means ten minutes from now.",
+    "explanation_tr": "In ten minutes \"on dakika sonra\" demektir."
+  },
+  {
+    "id": "pr_a2_03",
+    "type": "choice",
+    "sentence": "We've lived here ___ 2015.",
+    "answer": "since",
+    "distractors": ["for", "from", "in"],
+    "explanation": "2015 is the start, and we still live here: since 2015.",
+    "explanation_tr": "2015 başlangıçtır ve hâlâ burada oturuyoruz: since 2015."
+  },
+  {
+    "id": "pr_a2_04",
+    "type": "choice",
+    "sentence": "He waited ___ two hours.",
+    "answer": "for",
+    "distractors": ["since", "during", "while"],
+    "explanation": "For says how long something lasts: he waited for two hours.",
+    "explanation_tr": "For bir şeyin ne kadar sürdüğünü söyler: for two hours \"iki saat boyunca\" demektir."
+  },
+  {
+    "id": "pr_a2_05",
+    "type": "choice",
+    "sentence": "Are you good ___ maths?",
+    "answer": "at",
+    "distractors": ["on", "of", "by"],
+    "explanation": "Say good at a subject or a sport: good at maths.",
+    "explanation_tr": "Bir derste ya da sporda iyi olmak good at ile söylenir: good at maths."
+  },
+  {
+    "id": "pr_a2_06",
+    "type": "choice",
+    "sentence": "She is afraid ___ dogs.",
+    "answer": "of",
+    "distractors": ["from", "by", "with"],
+    "explanation": "Afraid goes with of: afraid of dogs.",
+    "explanation_tr": "Afraid, of ile kullanılır: afraid of dogs."
+  },
+  {
+    "id": "pr_a2_07",
+    "type": "choice",
+    "sentence": "Walk ___ the bridge, and the museum is on the other side.",
+    "answer": "across",
+    "distractors": ["through", "between", "into"],
+    "explanation": "You go from one side of the bridge to the other, so use across.",
+    "explanation_tr": "Köprünün bir yanından öbür yanına geçilir, bu yüzden across kullanılır."
+  },
+  {
+    "id": "pr_a2_08",
+    "type": "choice",
+    "sentence": "My flat is ___ the third floor.",
+    "answer": "on",
+    "distractors": ["in", "at", "to"],
+    "explanation": "Use on with floors: on the third floor.",
+    "explanation_tr": "Katlarla on kullanılır: on the third floor."
+  },
+  {
+    "id": "pr_a2_09",
+    "type": "gap",
+    "sentence": "It often rains here ___ night.",
+    "hint": "(in, on or at)",
+    "answer": "at",
+    "explanation": "Say at night, but in the morning and in the evening.",
+    "explanation_tr": "Gece için at night denir; sabah ve akşam için in the morning, in the evening."
+  },
+  {
+    "id": "pr_a2_10",
+    "type": "gap",
+    "sentence": "Olivia was born ___ 14 June.",
+    "hint": "(in, on or at)",
+    "answer": "on",
+    "explanation": "14 June is one day, so use on. With the month alone it is in June.",
+    "explanation_tr": "14 June tek bir gündür, bu yüzden on kullanılır. Yalnız ay olsaydı in June olurdu."
+  },
+  {
+    "id": "pr_a2_11",
+    "type": "gap",
+    "sentence": "I usually see my parents ___ the weekend.",
+    "hint": "(in, on or at)",
+    "answer": "at",
+    "also": ["on"],
+    "explanation": "British English says at the weekend. On the weekend is American, and it is right too.",
+    "explanation_tr": "İngiliz İngilizcesinde at the weekend denir. Amerikan İngilizcesindeki on the weekend de doğrudur."
+  },
+  {
+    "id": "pr_a2_12",
+    "type": "gap",
+    "sentence": "They arrived ___ London last night and took a taxi to their hotel.",
+    "hint": "(in, on or to)",
+    "answer": "in",
+    "explanation": "London is the place they reached. With a city, say arrive in.",
+    "explanation_tr": "Londra vardıkları yerdir. Bir şehre varmak arrive in ile söylenir."
+  },
+  {
+    "id": "pr_a2_13",
+    "type": "gap",
+    "sentence": "Can you help me ___ my homework?",
+    "hint": "(with, at or for)",
+    "answer": "with",
+    "explanation": "Say help somebody with something.",
+    "explanation_tr": "Birine bir konuda yardım etmek help somebody with something ile söylenir."
+  },
+  {
+    "id": "pr_a2_14",
+    "type": "gap",
+    "sentence": "This jacket is different ___ mine.",
+    "hint": "(one word)",
+    "answer": "from",
+    "also": ["to", "than"],
+    "explanation": "Different from is right everywhere. You also hear different to in Britain and different than in America.",
+    "explanation_tr": "Different from her yerde doğrudur. İngiltere'de different to, Amerika'da different than de duyulur."
+  },
+  {
+    "id": "pr_a2_15",
+    "type": "gap",
+    "sentence": "What do you usually have ___ breakfast?",
+    "hint": "(to, for or on)",
+    "answer": "for",
+    "explanation": "To say what you eat at a meal, use for: eggs for breakfast.",
+    "explanation_tr": "Bir öğünde ne yendiği for ile söylenir: eggs for breakfast."
+  },
+  {
+    "id": "pr_a2_16",
+    "type": "gap",
+    "sentence": "Alex is ___ holiday this week, so he isn't at work.",
+    "hint": "(in, on or at)",
+    "answer": "on",
+    "explanation": "Somebody who is away from work to rest or travel is on holiday.",
+    "explanation_tr": "Dinlenmek ya da gezmek için işten izinli olan kişi on holiday, yani tatildedir."
+  },
+  {
+    "id": "pr_a2_17",
+    "type": "order",
+    "answer": "She walked out of the room.",
+    "also": ["Out of the room she walked."],
+    "explanation": "Out of shows movement from inside: out of the room.",
+    "explanation_tr": "Out of içeriden dışarıya hareketi gösterir: out of the room."
+  },
+  {
+    "id": "pr_a2_18",
+    "type": "order",
+    "answer": "The café is opposite the station.",
+    "also": ["The station is opposite the café.", "Opposite the station is the café.", "Opposite the café is the station."],
+    "explanation": "Opposite means on the other side, facing something. It needs no of here: opposite the station.",
+    "explanation_tr": "Opposite \"karşısında\" demektir. Burada of almadan kullanılır: opposite the station."
+  },
+  {
+    "id": "pr_a2_19",
+    "type": "order",
+    "answer": "What are you looking for?",
+    "also": ["For what are you looking?", "You are looking for what?"],
+    "explanation": "Look for means try to find. In a question, for usually stays at the end.",
+    "explanation_tr": "Look for aramak demektir. Soruda for genellikle sonda kalır."
+  },
+  {
+    "id": "pr_a2_20",
+    "type": "order",
+    "answer": "We've been here since Monday morning.",
+    "also": ["Since Monday morning we've been here."],
+    "explanation": "Since comes before the time when something started: since Monday morning.",
+    "explanation_tr": "Since, bir şeyin başladığı zamandan önce gelir: since Monday morning."
+  },
+  {
+    "id": "pr_a2_21",
+    "type": "order",
+    "answer": "He is interested in old cars.",
+    "also": ["In old cars he is interested."],
+    "explanation": "Interested goes with in. The usual order is he + is + interested + in; \"In old cars\" comes first only for special stress.",
+    "explanation_tr": "Interested, in ile kullanılır. Normal sıra he + is + interested + in olur; \"In old cars\" yalnız özel vurgu için başa gelir."
+  },
+  {
+    "id": "pr_a2_22",
+    "type": "order",
+    "answer": "Turn left at the second roundabout.",
+    "also": ["At the second roundabout turn left."],
+    "explanation": "Use at for the point where you turn: at the second roundabout.",
+    "explanation_tr": "Dönülen nokta at ile söylenir: at the second roundabout, yani ikinci döner kavşakta."
+  },
+  {
+    "id": "pr_a2_23",
+    "type": "order",
+    "answer": "My parents got married in 1990.",
+    "also": ["In 1990 my parents got married."],
+    "explanation": "In comes before the year, and the time can also stand at the start.",
+    "explanation_tr": "In yıldan önce gelir; zaman başta da durabilir."
+  },
+  {
+    "id": "pr_a2_24",
+    "type": "fix",
+    "sentence": "I've worked here since two years.",
+    "mistake": "since",
+    "answer": "for",
+    "also": ["for the last", "for the past", "over the last", "over the past"],
+    "explanation": "Two years says how long, so use for. Since needs a starting point. For the last two years is right too.",
+    "explanation_tr": "Two years ne kadar sürdüğünü söyler, bu yüzden for kullanılır. Since bir başlangıç noktası ister. For the last two years da doğrudur."
+  },
+  {
+    "id": "pr_a2_25",
+    "type": "fix",
+    "sentence": "We arrived to the airport at noon.",
+    "mistake": "to",
+    "answer": "at",
+    "explanation": "Arrive does not go with to. For a building or an airport, say arrive at.",
+    "explanation_tr": "Arrive, to ile kullanılmaz. Bina ya da havaalanı için arrive at denir."
+  },
+  {
+    "id": "pr_a2_26",
+    "type": "fix",
+    "sentence": "She is married with a doctor.",
+    "mistake": "with",
+    "answer": "to",
+    "explanation": "Say married to somebody.",
+    "explanation_tr": "Biriyle evli olmak married to somebody ile söylenir."
+  },
+  {
+    "id": "pr_a2_27",
+    "type": "fix",
+    "sentence": "What time did you get to home?",
+    "mistake": "to home",
+    "answer": "home",
+    "explanation": "Home takes no to after get, go or come: get home.",
+    "explanation_tr": "Get, go ve come'dan sonra home, to almaz: get home."
+  },
+  {
+    "id": "pr_a2_28",
+    "type": "fix",
+    "sentence": "He is good in cooking.",
+    "mistake": "in",
+    "answer": "at",
+    "explanation": "To say what somebody does well, use good at: good at cooking.",
+    "explanation_tr": "Birinin neyi iyi yaptığı good at ile söylenir: good at cooking."
+  },
+  {
+    "id": "pr_a2_29",
+    "type": "fix",
+    "sentence": "We went to Izmir with plane.",
+    "mistake": "with",
+    "answer": "by",
+    "also": ["on a", "in a", "on the", "in the"],
+    "explanation": "By plane says how you travel. You can also say on a plane or in a plane. Say the plane when we both know which one it is.",
+    "explanation_tr": "Neyle gidildiği a ya da the olmadan by ile söylenir: by plane. On a plane ve in a plane de doğrudur; belli bir uçak için the kullanılır."
+  },
+  {
+    "id": "pr_a2_30",
+    "type": "fix",
+    "sentence": "The café is next of the cinema.",
+    "mistake": "of",
+    "answer": "to",
+    "explanation": "Next to means right at the side of something. Next goes with to, not with of.",
+    "explanation_tr": "Next to \"hemen yanında\" demektir. Burada next, of ile değil to ile kullanılır."
+  }
+]

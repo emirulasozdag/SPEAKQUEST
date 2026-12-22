@@ -1,0 +1,268 @@
+[
+  {
+    "id": "vu_a1_01",
+    "type": "choice",
+    "sentence": "I ___ breakfast at eight every day.",
+    "answer": "have",
+    "distractors": ["go", "play", "listen"],
+    "explanation": "For meals, say have: have breakfast, have lunch, have dinner.",
+    "explanation_tr": "Öğünlerle have kullanılır: have breakfast, have lunch, have dinner."
+  },
+  {
+    "id": "vu_a1_02",
+    "type": "choice",
+    "sentence": "It's cold, so can you ___ the door, please?",
+    "answer": "close",
+    "distractors": ["turn off", "finish", "end"],
+    "explanation": "You close a door or a window. You turn off a light or a TV.",
+    "explanation_tr": "Kapı ve pencere için close, ışık ve televizyon için turn off denir."
+  },
+  {
+    "id": "vu_a1_03",
+    "type": "choice",
+    "sentence": "My mother's brother is my ___.",
+    "answer": "uncle",
+    "distractors": ["aunt", "cousin", "grandfather"],
+    "explanation": "The brother of your mother or father is your uncle.",
+    "explanation_tr": "Annenin ya da babanın erkek kardeşi uncle'dır; dayı da amca da aynı kelimedir."
+  },
+  {
+    "id": "vu_a1_04",
+    "type": "choice",
+    "sentence": "I'm very ___, so I need some water.",
+    "answer": "thirsty",
+    "distractors": ["hungry", "old", "short"],
+    "explanation": "Thirsty means that you need water. Hungry means that you need food.",
+    "explanation_tr": "Thirsty \"susamış\", hungry ise \"acıkmış\" demektir."
+  },
+  {
+    "id": "vu_a1_05",
+    "type": "choice",
+    "sentence": "She ___ a red coat today.",
+    "answer": "is wearing",
+    "distractors": ["is using", "is dressing", "is closing"],
+    "explanation": "For clothes on your body, say wear.",
+    "explanation_tr": "Üzerindeki giysiler için wear fiili kullanılır."
+  },
+  {
+    "id": "vu_a1_06",
+    "type": "choice",
+    "sentence": "We buy bread at the ___.",
+    "answer": "bakery",
+    "distractors": ["library", "bank", "hospital"],
+    "explanation": "A bakery makes and sells bread and cakes.",
+    "explanation_tr": "Bakery ekmek ve pasta yapıp satan yerdir, yani fırın."
+  },
+  {
+    "id": "vu_a1_07",
+    "type": "choice",
+    "sentence": "This bag costs £500, so it is very ___.",
+    "answer": "expensive",
+    "distractors": ["cheap", "free", "poor"],
+    "explanation": "Something that costs a lot of money is expensive.",
+    "explanation_tr": "Çok para tutan bir şey expensive'dir; ucuz olan ise cheap."
+  },
+  {
+    "id": "vu_a1_08",
+    "type": "choice",
+    "sentence": "I can't ___ my glasses.",
+    "answer": "find",
+    "distractors": ["look", "meet", "search"],
+    "explanation": "You look for something, and then you find it.",
+    "explanation_tr": "Bir şeyi önce ararsın (look for), sonra bulursun (find)."
+  },
+  {
+    "id": "vu_a1_09",
+    "type": "gap",
+    "sentence": "The day after Monday is ___.",
+    "hint": "(a day)",
+    "answer": "Tuesday",
+    "explanation": "The days are Monday, Tuesday, Wednesday. They start with a capital letter.",
+    "explanation_tr": "Günler Monday, Tuesday, Wednesday diye gider ve büyük harfle başlar."
+  },
+  {
+    "id": "vu_a1_10",
+    "type": "gap",
+    "sentence": "Alex ___ English very well.",
+    "hint": "(speak / talk, Present Simple)",
+    "answer": "speaks",
+    "explanation": "For languages, use speak. With Alex, the verb takes -s: speaks.",
+    "explanation_tr": "Dillerle speak kullanılır. Özne Alex olduğu için fiil -s alır: speaks."
+  },
+  {
+    "id": "vu_a1_11",
+    "type": "gap",
+    "sentence": "Can you ___ a photo of us, please?",
+    "hint": "(take / make)",
+    "answer": "take",
+    "explanation": "In English you take a photo.",
+    "explanation_tr": "İngilizcede fotoğraf çekmek take a photo ile söylenir."
+  },
+  {
+    "id": "vu_a1_12",
+    "type": "gap",
+    "sentence": "I always ___ my homework after dinner.",
+    "hint": "(do / make, Present Simple)",
+    "answer": "do",
+    "explanation": "Say do your homework, not make.",
+    "explanation_tr": "Ödev için make değil do kullanılır: do your homework."
+  },
+  {
+    "id": "vu_a1_13",
+    "type": "gap",
+    "sentence": "We eat soup with a ___.",
+    "hint": "(fork / spoon)",
+    "answer": "spoon",
+    "explanation": "A spoon is for soup. A fork is for food like meat or salad.",
+    "explanation_tr": "Spoon çorba içindir, yani kaşık. Fork ise çataldır."
+  },
+  {
+    "id": "vu_a1_14",
+    "type": "gap",
+    "sentence": "Please ___ to the teacher and write the answers.",
+    "hint": "(listen / hear)",
+    "answer": "listen",
+    "explanation": "Listen to means that you try to hear.",
+    "explanation_tr": "Listen to dinlemek, hear ise duymak demektir."
+  },
+  {
+    "id": "vu_a1_15",
+    "type": "gap",
+    "sentence": "Olivia is 20 and Mia is 25, so Mia is ___.",
+    "hint": "(older / younger)",
+    "answer": "older",
+    "explanation": "25 is more than 20, so Mia is older.",
+    "explanation_tr": "25, 20'den büyüktür, bu yüzden Mia daha büyüktür: older."
+  },
+  {
+    "id": "vu_a1_16",
+    "type": "gap",
+    "sentence": "I ___ TV every evening.",
+    "hint": "(watch / look, Present Simple)",
+    "answer": "watch",
+    "explanation": "For TV and films, use watch.",
+    "explanation_tr": "Televizyon ve film için watch kullanılır."
+  },
+  {
+    "id": "vu_a1_17",
+    "type": "order",
+    "answer": "She has long brown hair.",
+    "explanation": "Say the length first and then the colour: long brown hair.",
+    "explanation_tr": "Önce uzunluk, sonra renk söylenir: long brown hair."
+  },
+  {
+    "id": "vu_a1_18",
+    "type": "order",
+    "answer": "Can I have the bill please?",
+    "also": ["Please can I have the bill?", "Can I please have the bill?"],
+    "explanation": "In a café, ask Can I have …? Please comes at the end, at the start or before have.",
+    "explanation_tr": "Kafede Can I have …? diye istenir. Please sonda, başta ya da have'den önce durur."
+  },
+  {
+    "id": "vu_a1_19",
+    "type": "order",
+    "answer": "How do I get to the station?",
+    "explanation": "You ask this when you want to know the way to a place.",
+    "explanation_tr": "Bir yere nasıl gideceğini How do I get to …? ile sorarsın: \"İstasyona nasıl giderim?\""
+  },
+  {
+    "id": "vu_a1_20",
+    "type": "order",
+    "answer": "He goes to bed at eleven.",
+    "also": ["At eleven he goes to bed."],
+    "explanation": "Go to bed has no \"the\". Here the time comes at the end or at the start.",
+    "explanation_tr": "Yatmak go to bed ile söylenir ve \"the\" almaz. Bu cümlede saat sonda ya da başta durur."
+  },
+  {
+    "id": "vu_a1_21",
+    "type": "order",
+    "answer": "My brother is taller than me.",
+    "explanation": "Taller than compares how tall two people are.",
+    "explanation_tr": "Taller than iki kişinin boyunu karşılaştırır: \"-den daha uzun\"."
+  },
+  {
+    "id": "vu_a1_22",
+    "type": "order",
+    "answer": "I have a headache today.",
+    "also": ["Today I have a headache."],
+    "keep_capital": true,
+    "explanation": "Say have a headache, with a.",
+    "explanation_tr": "Baş ağrısı a ile söylenir: have a headache. Today sonda ya da başta durur."
+  },
+  {
+    "id": "vu_a1_23",
+    "type": "order",
+    "answer": "Have a nice day at work!",
+    "explanation": "You say this to somebody who is going to work.",
+    "explanation_tr": "İşe giden birine güzel bir gün dilemek için söylenir."
+  },
+  {
+    "id": "vu_a1_24",
+    "type": "fix",
+    "sentence": "I have 25 years old.",
+    "mistake": "I have",
+    "answer": "I am",
+    "also": ["I'm"],
+    "explanation": "For your age, use be: I am 25 years old, or I'm 25 years old.",
+    "explanation_tr": "Yaş be fiiliyle söylenir: I am 25 years old ya da I'm 25 years old."
+  },
+  {
+    "id": "vu_a1_25",
+    "type": "fix",
+    "sentence": "Can you say me your name?",
+    "mistake": "say",
+    "answer": "tell",
+    "also": ["give"],
+    "explanation": "Tell me your name and give me your name are both right. Say cannot be used with me like this.",
+    "explanation_tr": "Adını sorarken hem tell me your name hem give me your name doğrudur. Say, me ile böyle kullanılmaz."
+  },
+  {
+    "id": "vu_a1_26",
+    "type": "fix",
+    "sentence": "She makes a shower every morning.",
+    "mistake": "makes",
+    "answer": "has",
+    "also": ["takes"],
+    "explanation": "Say have a shower or take a shower, not make.",
+    "explanation_tr": "Duş almak make ile değil have a shower ya da take a shower ile söylenir."
+  },
+  {
+    "id": "vu_a1_27",
+    "type": "fix",
+    "sentence": "Please open the light.",
+    "mistake": "open the light",
+    "answer": "turn on the light",
+    "also": ["turn the light on", "switch on the light", "switch the light on", "put on the light", "put the light on"],
+    "explanation": "For a light, say turn on, switch on or put on. On can also come after the light: turn the light on.",
+    "explanation_tr": "Işık için turn on, switch on ya da put on denir. On sona da gelebilir: turn the light on."
+  },
+  {
+    "id": "vu_a1_28",
+    "type": "fix",
+    "sentence": "My sister is long and has brown eyes.",
+    "mistake": "long",
+    "answer": "tall",
+    "explanation": "People are tall. Hair and roads are long.",
+    "explanation_tr": "İnsanlar için tall, saç ve yol için long denir."
+  },
+  {
+    "id": "vu_a1_29",
+    "type": "gap",
+    "sentence": "A shop that sells books is called a ___.",
+    "hint": "(bookshop / library)",
+    "answer": "bookshop",
+    "also": ["bookstore"],
+    "explanation": "A bookshop sells books. At a library you can borrow them.",
+    "explanation_tr": "Bookshop kitap satan yer, yani kitapçıdır. Library ise kitap ödünç alınan kütüphanedir."
+  },
+  {
+    "id": "vu_a1_30",
+    "type": "gap",
+    "sentence": "We ___ a cake for Mia's birthday yesterday.",
+    "hint": "(make / bake, Past Simple)",
+    "answer": "made",
+    "also": ["baked"],
+    "explanation": "You can make a cake or bake a cake. The past forms are made and baked.",
+    "explanation_tr": "Pasta yapmak make a cake ya da bake a cake ile söylenir. Geçmiş biçimleri made ve baked olur."
+  }
+]

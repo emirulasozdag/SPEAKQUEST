@@ -610,7 +610,7 @@ Kurallar: [learning-engine.md](docs/learning-engine.md), "Okuma köşesi".
 Menüdeki **Practice** ya da Progress'teki **Practise with exercises** bağlantısı `/pages/practice.html` sayfasını açar.
 
 - **Seçim:** beceri ve seviye. Önerilen beceri ve oyuncunun kendi seviyesi işaretli gelir; her seviyenin
-  yanında kaç sorunun denendiği yazar. Soruları henüz yazılmamış beceri listede durur ama seçilemez.
+  yanında kaç sorunun denendiği yazar. Beş becerinin her seviyesinde 30, toplam 600 soru vardır.
 - **Tur:** 10 soru, dört tür: seçenek, boşluk, kelime sıralama ve hata düzeltme. Hepsi dokunarak ya da yalnız
   klavyeyle çözülür; kelimeler sürüklenmez, basılınca cümleye geçer.
 - **Sonuç:** cevaptan sonra doğrusu, açıklaması ve kural kartı; tur bitince puan ve yanlışlar.

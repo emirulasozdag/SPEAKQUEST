@@ -39,11 +39,7 @@ FIRST_FILE = file_name(SkillCategory.PRESENT_SIMPLE, EnglishLevel.A1)
 
 
 def test_the_open_skills_have_every_level():
-    assert BANK.skills == [
-        SkillCategory.PRESENT_SIMPLE,
-        SkillCategory.PAST_SIMPLE,
-        SkillCategory.QUESTION_FORMATION,
-    ]
+    assert BANK.skills == list(SkillCategory)
     for skill in BANK.skills:
         assert [len(BANK.sets[skill, level]) for level in EnglishLevel] == [EXERCISES_PER_LEVEL] * len(EnglishLevel)
 
@@ -189,6 +185,8 @@ def test_the_ids_name_the_file():
         SkillCategory.PRESENT_SIMPLE: "ps",
         SkillCategory.PAST_SIMPLE: "pa",
         SkillCategory.QUESTION_FORMATION: "qf",
+        SkillCategory.PREPOSITIONS: "pr",
+        SkillCategory.VOCABULARY_USAGE: "vu",
     }
     for (skill, level), exercises in BANK.sets.items():
         expected = [f"{prefixes[skill]}_{level.lower()}_{number:02d}" for number in range(1, len(exercises) + 1)]

@@ -1,0 +1,268 @@
+[
+  {
+    "id": "vu_b1_01",
+    "type": "choice",
+    "sentence": "You should ___ attention to the signs.",
+    "answer": "pay",
+    "distractors": ["make", "put", "do"],
+    "explanation": "The fixed phrase is pay attention to something.",
+    "explanation_tr": "Dikkat etmek pay attention to something kalıbıyla söylenir."
+  },
+  {
+    "id": "vu_b1_02",
+    "type": "choice",
+    "sentence": "I can't ___ to buy a new car this year.",
+    "answer": "afford",
+    "distractors": ["pay", "spend", "cost"],
+    "explanation": "Can't afford means that you don't have enough money for something.",
+    "explanation_tr": "Can't afford bir şeye paranın yetmemesi demektir."
+  },
+  {
+    "id": "vu_b1_03",
+    "type": "choice",
+    "sentence": "She ___ an appointment with the dentist.",
+    "answer": "made",
+    "distractors": ["did", "put", "said"],
+    "explanation": "Say make an appointment with a doctor or a dentist.",
+    "explanation_tr": "Doktordan ya da dişçiden randevu almak make an appointment ile söylenir."
+  },
+  {
+    "id": "vu_b1_04",
+    "type": "choice",
+    "sentence": "The meeting was ___ because the manager was ill.",
+    "answer": "cancelled",
+    "distractors": ["denied", "refused", "erased"],
+    "explanation": "Cancel means decide that a planned event will not happen.",
+    "explanation_tr": "Cancel, planlanmış bir şeyi iptal etmek demektir."
+  },
+  {
+    "id": "vu_b1_05",
+    "type": "choice",
+    "sentence": "It's a very ___ area, with no noise at all.",
+    "answer": "quiet",
+    "distractors": ["quite", "silence", "calmly"],
+    "explanation": "Quiet means with little or no noise. Quite, with the e at the end, is another word: quite good, quite right.",
+    "explanation_tr": "Quiet \"sessiz\" demektir. Sonu e ile biten quite ise başka bir kelimedir: quite good \"oldukça iyi\", quite right \"tamamen haklı\"."
+  },
+  {
+    "id": "vu_b1_06",
+    "type": "choice",
+    "sentence": "I ___ a cold last week.",
+    "answer": "caught",
+    "distractors": ["held", "kept", "made"],
+    "explanation": "Catch a cold means become ill with a cold. The past of catch is caught.",
+    "explanation_tr": "Catch a cold \"nezle olmak, soğuk algınlığına yakalanmak\" demektir. Catch fiilinin geçmişi caught olur."
+  },
+  {
+    "id": "vu_b1_07",
+    "type": "choice",
+    "sentence": "The new law will ___ every tenant in the city.",
+    "answer": "affect",
+    "distractors": ["effect", "infect", "afford"],
+    "explanation": "Affect is the verb. Effect is usually a noun: have an effect on.",
+    "explanation_tr": "Affect fiildir. Effect ise genellikle isimdir: have an effect on."
+  },
+  {
+    "id": "vu_b1_08",
+    "type": "choice",
+    "sentence": "Keep the ___ in case you want to return the shoes.",
+    "answer": "receipt",
+    "distractors": ["recipe", "prescription", "invitation"],
+    "explanation": "A receipt shows that you paid. A recipe tells you how to cook something.",
+    "explanation_tr": "Receipt ödeme yaptığını gösteren fiştir. Recipe ise yemek tarifidir."
+  },
+  {
+    "id": "vu_b1_09",
+    "type": "gap",
+    "sentence": "I ___ my driving test last month, so now I can drive alone.",
+    "hint": "(pass / win)",
+    "answer": "passed",
+    "explanation": "You pass a test, and you win a game or a prize.",
+    "explanation_tr": "Sınav geçmek pass, oyun ya da ödül kazanmak win ile söylenir."
+  },
+  {
+    "id": "vu_b1_10",
+    "type": "gap",
+    "sentence": "Olivia finally ___ a decision after a week of thinking.",
+    "hint": "(make / do, Past Simple)",
+    "answer": "made",
+    "explanation": "Say make a decision. The past is made.",
+    "explanation_tr": "Karar vermek make a decision ile söylenir. Geçmişi made olur."
+  },
+  {
+    "id": "vu_b1_11",
+    "type": "gap",
+    "sentence": "Can you ___ me to call the plumber tomorrow?",
+    "hint": "(remember / remind)",
+    "answer": "remind",
+    "explanation": "You remember something yourself. Somebody else reminds you.",
+    "explanation_tr": "Kendin hatırlarsan remember, biri sana hatırlatırsa remind kullanılır."
+  },
+  {
+    "id": "vu_b1_12",
+    "type": "gap",
+    "sentence": "The company ___ fifty new workers last year.",
+    "hint": "(hire / rent)",
+    "answer": "hired",
+    "explanation": "A company hires people. You rent a flat.",
+    "explanation_tr": "İşe insan almak hire, ev kiralamak rent ile söylenir."
+  },
+  {
+    "id": "vu_b1_13",
+    "type": "gap",
+    "sentence": "Many nurses are ___ to working at night.",
+    "hint": "(used / usual)",
+    "answer": "used",
+    "explanation": "Be used to something means that it is normal for you. A verb after it takes -ing.",
+    "explanation_tr": "Be used to bir şeye alışkın olmak demektir. Ardından fiil gelirse -ing alır."
+  },
+  {
+    "id": "vu_b1_14",
+    "type": "gap",
+    "sentence": "Two men ___ the bank at midday yesterday.",
+    "hint": "(steal / rob, Past Simple)",
+    "answer": "robbed",
+    "explanation": "You rob a bank or a person, and you steal money or things.",
+    "explanation_tr": "Banka ya da kişi rob ile, para ya da eşya steal ile kullanılır."
+  },
+  {
+    "id": "vu_b1_15",
+    "type": "gap",
+    "sentence": "My grandmother ___ five children on her own.",
+    "hint": "(raise / rise, Past Simple)",
+    "answer": "raised",
+    "explanation": "Raise takes an object: raise children. Rise has none: prices rise.",
+    "explanation_tr": "Raise nesne alır: raise children. Rise nesne almaz: prices rise."
+  },
+  {
+    "id": "vu_b1_16",
+    "type": "gap",
+    "sentence": "The main ___ between the two flats is the price.",
+    "hint": "(different)",
+    "answer": "difference",
+    "explanation": "After the main you need a noun: difference.",
+    "explanation_tr": "The main'den sonra isim gerekir: difference."
+  },
+  {
+    "id": "vu_b1_17",
+    "type": "order",
+    "answer": "He takes after his father.",
+    "explanation": "Take after somebody means be like an older person in your family.",
+    "explanation_tr": "Take after, ailedeki bir büyüğe benzemek ya da çekmek demektir."
+  },
+  {
+    "id": "vu_b1_18",
+    "type": "order",
+    "answer": "We ran out of milk yesterday.",
+    "also": ["Yesterday we ran out of milk."],
+    "explanation": "Run out of something means that there is no more of it.",
+    "explanation_tr": "Run out of bir şeyin bitmesi demektir: evde süt kalmamıştır."
+  },
+  {
+    "id": "vu_b1_19",
+    "type": "order",
+    "answer": "It's not worth waiting any longer.",
+    "also": ["It's worth not waiting any longer."],
+    "explanation": "\"Not worth waiting\" means that waiting is not useful enough. \"Worth not waiting\" means that it is better to stop now. A verb after worth takes -ing.",
+    "explanation_tr": "\"Not worth waiting\" beklemeye değmez, \"worth not waiting\" ise beklemeyi bırakmak daha iyi demektir. Worth kelimesinden sonra gelen fiil -ing alır."
+  },
+  {
+    "id": "vu_b1_20",
+    "type": "order",
+    "answer": "She is getting on well with everyone.",
+    "also": ["With everyone she is getting on well.", "She is getting on with everyone well."],
+    "explanation": "Get on well with somebody means have a good relationship. Well can also come at the end.",
+    "explanation_tr": "Get on well with, biriyle iyi geçinmek demektir. Well sona da gelebilir."
+  },
+  {
+    "id": "vu_b1_21",
+    "type": "order",
+    "answer": "Make sure the door is locked.",
+    "explanation": "Make sure means check that something is true or done. You can also say make sure to lock the door.",
+    "explanation_tr": "Make sure bir şeyin öyle olduğundan emin olmak demektir. Make sure to lock the door da denebilir."
+  },
+  {
+    "id": "vu_b1_22",
+    "type": "order",
+    "answer": "The company is doing well this year.",
+    "also": ["This year the company is doing well.", "The company this year is doing well.", "The company is this year doing well."],
+    "explanation": "Do well means be successful.",
+    "explanation_tr": "Do well başarılı olmak, işleri iyi gitmek demektir."
+  },
+  {
+    "id": "vu_b1_23",
+    "type": "order",
+    "answer": "I can't make up my mind.",
+    "also": ["I can't make my mind up."],
+    "keep_capital": true,
+    "explanation": "Make up your mind means decide. Up can also come at the end.",
+    "explanation_tr": "Make up your mind karar vermek demektir. Up sona da gelebilir."
+  },
+  {
+    "id": "vu_b1_24",
+    "type": "fix",
+    "sentence": "He did a big effort to finish on time.",
+    "mistake": "did",
+    "answer": "made",
+    "also": ["put in"],
+    "explanation": "Say make an effort or put in an effort, not do.",
+    "explanation_tr": "Çaba göstermek do ile değil, make an effort ya da put in an effort ile söylenir."
+  },
+  {
+    "id": "vu_b1_25",
+    "type": "fix",
+    "sentence": "The doctor gave me a recipe for antibiotics.",
+    "mistake": "recipe",
+    "answer": "prescription",
+    "explanation": "A doctor writes a prescription. A recipe is for cooking.",
+    "explanation_tr": "Doktorun yazdığı reçete prescription'dır. Recipe ise yemek tarifidir."
+  },
+  {
+    "id": "vu_b1_26",
+    "type": "gap",
+    "sentence": "My sister wants to ___ a course to improve her computer skills.",
+    "hint": "(do / make)",
+    "answer": "do",
+    "also": ["take"],
+    "explanation": "A student does a course or takes a course.",
+    "explanation_tr": "Kursa gitmek do a course ya da take a course ile söylenir; make kullanılmaz."
+  },
+  {
+    "id": "vu_b1_27",
+    "type": "fix",
+    "sentence": "Be careful not to loose your ticket.",
+    "mistake": "loose",
+    "answer": "lose",
+    "explanation": "Lose, with one o, is the verb. Loose means not tight.",
+    "explanation_tr": "Kaybetmek fiili tek o ile lose yazılır. Loose ise bol ya da gevşek demektir."
+  },
+  {
+    "id": "vu_b1_28",
+    "type": "fix",
+    "sentence": "I have a lot of works to do today.",
+    "mistake": "works",
+    "answer": "work",
+    "also": ["jobs", "tasks", "things"],
+    "explanation": "Work is uncountable when it means things you have to do. Jobs, tasks and things are countable, so they are right too.",
+    "explanation_tr": "Yapılacak iş anlamındaki work sayılamaz. Jobs, tasks ve things sayılabilir, bu yüzden onlar da doğrudur."
+  },
+  {
+    "id": "vu_b1_29",
+    "type": "fix",
+    "sentence": "My neighbour gave me some useful informations.",
+    "mistake": "informations",
+    "answer": "information",
+    "also": ["pieces of information", "bits of information", "info"],
+    "explanation": "Information is uncountable, so it has no plural. To count it, say pieces of information or bits of information. Info is the short form.",
+    "explanation_tr": "Information sayılamaz, bu yüzden çoğul yapılmaz. Saymak için pieces of information ya da bits of information denir. Info kısa biçimidir."
+  },
+  {
+    "id": "vu_b1_30",
+    "type": "fix",
+    "sentence": "The long delay was very frustrated for the passengers.",
+    "mistake": "frustrated",
+    "answer": "frustrating",
+    "explanation": "The delay is frustrating, and the people who have to wait are frustrated.",
+    "explanation_tr": "Can sıkan gecikmenin kendisi frustrating, beklemekten canı sıkılan yolcular ise frustrated olur."
+  }
+]
