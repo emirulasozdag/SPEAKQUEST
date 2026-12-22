@@ -19,7 +19,7 @@ NEW, MIDWAY, FINISHED = "Elif", "Ayşe", "Burak"
 PHONE, TABLET, DESKTOP = 360, 768, 1280
 
 # The pages of the game a player can open from a link without anything in the address
-PAGES = ("dashboard", "map", "chat", "journal", "progress", "errors", "report", "review", "ending", "profile")
+PAGES = ("dashboard", "map", "chat", "journal", "progress", "errors", "report", "review", "dictation", "ending", "profile")
 
 # The free space on each side of every text in a map label, in the map's own units
 LABEL_SPACE = """() => [...document.querySelectorAll('.sq-place-label')].flatMap((label) => {

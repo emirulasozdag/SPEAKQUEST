@@ -8,7 +8,7 @@ export const LOGIN_PAGE = "/pages/login.html";
 // another site or the login and register pages themselves, is ignored (no open redirect).
 const RETURN_PAGES = new Set([
   "dashboard", "map", "dialogue", "chat", "journal", "progress", "errors", "report", "review", "ending", "profile",
-  "placement",
+  "placement", "dictation",
 ]);
 
 /** The page to open after logging in, or null when `value` is not one of the game's own pages. */
@@ -34,6 +34,7 @@ const SECTIONS = {
   "/pages/report.html": "/pages/progress.html",
   "/pages/errors.html": "/pages/progress.html",
   "/pages/review.html": "/pages/progress.html",
+  "/pages/dictation.html": "/pages/progress.html",
   "/pages/ending.html": "/pages/journal.html",
   "/pages/placement.html": "/pages/profile.html",
 };

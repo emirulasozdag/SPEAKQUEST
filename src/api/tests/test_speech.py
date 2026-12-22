@@ -134,11 +134,13 @@ def test_every_character_has_a_voice_of_their_own():
 
 def test_every_quest_opens_with_a_recording_of_exactly_its_line():
     """Failed after a changed opening line or voice? Run: python -m scripts.record_openings"""
-    lines = record_openings.opening_lines()
-    assert len(lines) == len(load_content().quests)
-    assert [text for name, (_, text) in lines.items() if find_recording(name) is None] == []
+    openings = {quest.npc_opening for quest in load_content().quests}
+    lines = record_openings.lines_to_record()
+    assert {text for name, (_, text) in lines.items() if find_recording(name)} >= openings
+    # Nothing is left over. The sentences of "Listen and write" (#187) may wait for their recording.
     recorded = {path.stem for path in speech_service.RECORDINGS_DIR.iterdir()}
-    assert recorded == set(lines)
+    assert recorded <= set(lines)
+    assert [text for _, text in lines.values()][: len(openings)] == [quest.npc_opening for quest in load_content().quests]
 
 
 def test_a_recording_belongs_to_one_text_and_one_voice():

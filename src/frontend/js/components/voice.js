@@ -208,13 +208,13 @@ export function createSpeaker(scope = globalThis) {
     if (supported) scope.speechSynthesis.cancel();
   }
 
-  function readWithBrowser(line, text, onFail) {
+  function readWithBrowser(line, text, pace, onFail) {
     const voice = pickVoice(voices(), settings.voiceURI);
     line.utterances = speechParts(text, voice).map((part) => {
       const utterance = new scope.SpeechSynthesisUtterance(part);
       if (voice) utterance.voice = voice;
       utterance.lang = voice?.lang ?? "en-GB";
-      utterance.rate = settings.rate;
+      utterance.rate = settings.rate * pace;
       utterance.onerror = (event) => {
         if (line.ended) return;
         const stopped = event.error === "canceled" || event.error === "interrupted";
@@ -230,11 +230,11 @@ export function createSpeaker(scope = globalThis) {
     line.utterances.forEach((utterance) => scope.speechSynthesis.speak(utterance));
   }
 
-  async function readAsCharacter(line, load) {
+  async function readAsCharacter(line, load, pace) {
     const recording = await load().catch(() => null);
     if (line.ended || !recording) return false;
     // The recordings are already a little slow: the default speed plays them as they are
-    const started = await audio.play(recording, settings.rate / DEFAULT_SETTINGS.rate, {
+    const started = await audio.play(recording, (settings.rate * pace) / DEFAULT_SETTINGS.rate, {
       onEnd: () => finish(line),
     });
     return started;
@@ -257,9 +257,9 @@ export function createSpeaker(scope = globalThis) {
      * load() fetches the line in the character's own voice (a Blob, or null without one); while it is
      * on its way onWait runs, and onStart once something is heard. onEnd runs once when the line is
      * over for any reason; onFail only when the browser could not say it. Being replaced or stopped
-     * is no failure.
+     * is no failure. pace: below 1 this line is read slower than the player's own speed (#187).
      */
-    speak(text, { load, onWait, onStart, onFail, onEnd } = {}) {
+    speak(text, { load, onWait, onStart, onFail, onEnd, pace = 1 } = {}) {
       if (!supported || !text) return false;
       // The microphone would hear the line being read; what was said until now still counts
       current?.stop();
@@ -269,15 +269,15 @@ export function createSpeaker(scope = globalThis) {
       playing = line;
       if (!load || !settings.characters) {
         onStart?.();
-        readWithBrowser(line, text, onFail);
+        readWithBrowser(line, text, pace, onFail);
         return true;
       }
       onWait?.();
       audio.unlock();
-      readAsCharacter(line, load).then((started) => {
+      readAsCharacter(line, load, pace).then((started) => {
         if (line.ended) return;
         onStart?.();
-        if (!started) readWithBrowser(line, text, onFail);
+        if (!started) readWithBrowser(line, text, pace, onFail);
       });
       return true;
     },

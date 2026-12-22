@@ -34,6 +34,7 @@ kullanmayı gerektiren yeni bir görev açılır.
 - [Sesli giriş ve NPC seslendirmesi](#sesli-giriş-ve-npc-seslendirmesi)
 - [Serbest sohbet](#serbest-sohbet)
 - [Tekrar destesi, My words ve kural kartları](#tekrar-destesi-my-words-ve-kural-kartları)
+- [Listen and write](#listen-and-write)
 - [Rozetler ve günlük seri](#rozetler-ve-günlük-seri)
 - [Verilerimi nasıl silerim?](#verilerimi-nasıl-silerim)
 - [API Özeti](#api-özeti)
@@ -555,6 +556,26 @@ sohbet açılamaz. Kurallar: [docs/story-bible.md](docs/story-bible.md#serbest-s
 - **Kural kartları:** her becerinin kısa kuralı (İngilizce ve Türkçe) ve iki örneği; diyalogdaki
   düzeltmeden, Progress'teki "Practise next"ten ve tekrar kartından "See the rule" ile açılır.
 
+## Listen and write
+
+Oyuncu Linden Street'teki karakterlerin kısa cümlelerini dinler ve duyduğunu yazar (#187). Dashboard'daki
+**Practise listening** düğmesi ve Learning Progress'teki bağlantı `/pages/dictation.html` adresini açar.
+
+- Bir tur 8 cümledir. Seviye oyuncunun kendi seviyesiyle başlar, A1–B2 arasından değiştirilebilir. Her
+  seviyede 26 cümle vardır (`app/content/dictation.json`).
+- Cümle istendiği kadar **Listen** ya da **Listen slowly** ile dinlenir. Yazısı cevaptan önce sayfada görünmez.
+- Sonuç kelime kelime gösterilir: doğru, eksik, fazla ya da farklı. Büyük harf, noktalama ve kısa ya da uzun
+  biçim (`doesn't`, `does not`) hata sayılmaz.
+- XP, beceri puanı, rozetler, seri, güven ve hikâye değişmez. Yazılan cevap sunucuda kontrol edilir, saklanmaz
+  ve ses servisine gönderilmez.
+- Tarayıcıda İngilizce ses yoksa sayfa bunu söyler. Oyunda hiçbir şey bu sayfaya bağlı değildir.
+
+![Listen and write: kaçan kelimeler kutu içinde, söylenmeyen kelimelerin üstü çizili](docs/screenshots/listen-and-write/result.png)
+
+Cümleyi tarayıcının sesi okur; `app/content/speech/` içinde kaydı olan cümle karakterin kendi sesiyle çalar. Şu an
+bu cümlelerin kaydı yoktur; `python -m scripts.record_openings` görev açılışlarından sonra bunları da kaydeder.
+Kurallar: [learning-engine.md](docs/learning-engine.md), "Dinleyip yazma".
+
 ## Rozetler ve günlük seri
 
 Dashboard'daki **Your streak** paneli oyuncunun kaç gündür art arda İngilizce pratik yaptığını, **Badges**
@@ -637,6 +658,7 @@ artık çalışmaz (`401`).
 | Chats | `GET /chats`, `GET /chats/options`, `POST /chats`, `GET /chats/{id}`, `POST /chats/{id}/messages`, `POST /chats/{id}/finish` (serbest sohbet) |
 | Learning | `GET /learning/errors`, `GET /learning/skills`, `GET /learning/recommendations`, `GET /learning/timeline`, `GET /learning/review`, `POST /learning/review/{error_id}/answer`, `GET /learning/words`, `GET /learning/rules` |
 | Exercises | `GET /exercises/options`, `POST /exercises/rounds`, `GET /exercises/rounds/{id}`, `POST /exercises/rounds/{id}/answers`, `POST /exercises/rounds/{id}/finish` |
+| Dictation | `GET /dictation/round`, `POST /dictation/check`, `GET /dictation/sentences/{id}/speech` (Listen and write) |
 | Placement | `GET /placement/test`, `POST /placement/result` (seviye testi, [docs/placement-test.md](docs/placement-test.md)) |
 | Story | `GET /story/state`, `GET /story/decisions/{quest_id}`, `POST /story/decision`, `GET /story/ending` |
 | Demo | `GET /demo/accounts`, `POST /demo/login` (yalnızca `DEMO_MODE=true` iken, aksi halde `404`) |
@@ -741,7 +763,7 @@ oyuncunun verisini okuyup değiştiremediğini doğrular.
 Chromium) dener: kayıt → giriş → karakter → dashboard, harita → görev başlatma → diyalog (mesaj,
 düzeltme rozeti, karar, görevi tamamlama ve özet), Quest Journal sekmeleri ve Learning Progress.
 Sonradan eklenen sayfalar da kapsanır: seviye testi, rozetler ve seri, yazdırılabilir rapor, hikâye
-sonu, serbest sohbet, haftalık hedef, üç demo oyuncusuyla sayfa düzeni, dinleme modu (sahte ses ve mikrofonla), tarayıcının Geri tuşuyla ya da başka sekmeden sonra sayfaya dönüş, gizlilik sayfası ve profildeki şifre değiştirme, ilerlemeyi sıfırlama ve hesap silme.
+sonu, serbest sohbet, haftalık hedef, üç demo oyuncusuyla sayfa düzeni, dinleme modu (sahte ses ve mikrofonla), dinleyip yazma (sahte sesle), tarayıcının Geri tuşuyla ya da başka sekmeden sonra sayfaya dönüş, gizlilik sayfası ve profildeki şifre değiştirme, ilerlemeyi sıfırlama ve hesap silme.
 Testler sunucuyu kendisi başlatır; her test boş bir test veritabanı ve sahte AI istemcisi kullanır,
 gerçek AI çağrılmaz. Her test sayfada JavaScript ya da konsol hatası olmadığını da kontrol eder.
 Normal `pytest` bu testleri atlar, tarayıcı gerekmez. Çalıştırmak için `src/api` klasöründe:

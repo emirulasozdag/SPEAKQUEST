@@ -14,7 +14,9 @@ from app.core.errors import http_error_handler, validation_error_handler
 from app.core.frontend import FrontendFiles
 from app.core.logging import RequestContextMiddleware, configure_logging
 from app.core.security_headers import SecurityHeadersMiddleware
+from app.content.dictation import dictation_bank
 from app.routers import (
+    dictation,
     auth,
     demo,
     dialogue,
@@ -40,8 +42,9 @@ check_secret_key(settings, logging.getLogger("speakquest.startup"))
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     # Says in the log right away when migrations are waiting, without running them (#132)
     schema_status()
-    # A mistake in the exercise files stops the start, not a player's round (#176)
+    # A mistake in the exercise or dictation files stops the start, not a player's round (#176, #187)
     exercise_bank()
+    dictation_bank()
     yield
 
 
@@ -70,6 +73,7 @@ for router in (
     free_chat,
     learning,
     exercises,
+    dictation,
     story,
     placement,
     demo,
