@@ -9,6 +9,7 @@ export const LOGIN_PAGE = "/pages/login.html";
 const RETURN_PAGES = new Set([
   "dashboard", "map", "dialogue", "chat", "journal", "progress", "errors", "report", "review", "ending", "profile",
   "placement", "dictation", "reading",
+  "practice",
 ]);
 
 /** The page to open after logging in, or null when `value` is not one of the game's own pages. */

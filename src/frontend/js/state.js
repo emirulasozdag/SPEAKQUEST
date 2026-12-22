@@ -25,12 +25,33 @@ export function getSession() {
 
 // A session is valid while its access token has not expired.
 export function hasValidSession() {
+  // Without its player no page could tell whose game it shows (#177)
+  if (!read().userId) return false;
   const { token, tokenExpiresAt } = read();
   return Boolean(token) && Date.now() < (tokenExpiresAt ?? 0);
 }
 
 export function setSession(partial) {
   write({ ...read(), ...partial });
+}
+
+// Changes whenever somebody logs out on purpose, in any tab (#177)
+const LEFT_KEY = "speakquest.left";
+
+export function lastLeft() {
+  try {
+    return localStorage.getItem(LEFT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function noteLeaving() {
+  try {
+    localStorage.setItem(LEFT_KEY, `${Date.now()} ${Math.random()}`);
+  } catch {
+    // No other tab shares a session that is not stored.
+  }
 }
 
 export function clearSession() {

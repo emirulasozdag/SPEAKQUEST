@@ -43,6 +43,19 @@ export function clearDraft(userId, questId, storage) {
   saveDraft(userId, questId, { text: "" }, storage);
 }
 
+/** The names of one player's drafts that start with `group`, such as those of one exercise round (#177). */
+export function draftNames(userId, group, storage) {
+  if (!userId) return [];
+  try {
+    const target = storage ?? browserStorage();
+    const keys = Array.from({ length: target.length }, (_, index) => target.key(index));
+    return keys.filter((key) => key.startsWith(prefixOf(userId) + group)).map((key) => key.slice(prefixOf(userId).length));
+  } catch {
+    // Nothing was stored, or it cannot be reached
+    return [];
+  }
+}
+
 /** Every draft of one player: they logged out, reset the game or deleted the account. */
 export function clearDrafts(userId, storage) {
   if (!userId) return;

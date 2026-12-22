@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Short English exercises in SpeakQuest: choose a skill and a level and answer ten questions.">
+  <title>Practice – SpeakQuest</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Kalam:wght@400;700&amp;family=Young+Serif&amp;display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/notebook.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
+  <script type="module" src="/js/app.js"></script>
+  <script type="module" src="/js/pages/practice.js"></script>
+</head>
+<body data-auth="required">
+  <header data-component="navbar" data-variant="game"></header>
+
+  <main class="container py-5">
+    <div id="practice-alert" role="alert" hidden></div>
+    <!-- What a screen reader hears: a result, an error, a word put in its place. Always here, so it is heard -->
+    <p id="practice-news" class="visually-hidden" role="status"></p>
+    <p id="practice-loading" class="sq-loading" role="status">Loading your exercises…</p>
+
+    <!-- The exercise workshop (#177): a skill and a level, a round of questions, its result -->
+    <div id="practice-content" class="sq-book" hidden>
+      <div class="sq-book-page sq-book-left">
+        <section aria-labelledby="practice-title">
+          <h1 id="practice-title" class="sq-chapter-title">Practice</h1>
+          <p class="text-secondary sq-practice-about">Short rounds on one skill, away from the story. Choose an answer, fill a gap, put words in order or correct a mistake.</p>
+        </section>
+
+        <!-- During a round and after it: what is practised, and how the questions went -->
+        <section id="round-panel" class="sq-page-section" aria-labelledby="round-title" hidden>
+          <h2 id="round-title" class="sq-page-heading"></h2>
+          <p id="round-so-far" class="mb-2"></p>
+          <ol id="round-steps" class="sq-round-steps list-unstyled" aria-label="Questions of this round"></ol>
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <button id="round-end" type="button" class="btn btn-sm btn-outline-secondary">End this round</button>
+            <div id="round-rule"></div>
+          </div>
+        </section>
+
+        <section class="sq-page-section sq-practice-about" aria-labelledby="practice-about-title">
+          <h2 id="practice-about-title" class="sq-page-heading">How it works</h2>
+          <ul class="small mb-0">
+            <li>You can leave a round and come back to it later.</li>
+            <li>New questions are chosen first, then the ones you got wrong.</li>
+            <li>Capital letters and the full stop at the end do not matter.</li>
+            <li>Practice does not change your skill scores.</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="sq-book-page sq-book-right">
+        <section id="practice-setup" aria-labelledby="setup-title" hidden>
+          <h2 id="setup-title" class="sq-page-heading" tabindex="-1">Choose what to practise</h2>
+          <p id="setup-note" class="sq-target" hidden></p>
+          <form id="setup-form">
+            <fieldset class="mb-4">
+              <legend class="h6 fw-bold">Skill</legend>
+              <div id="skill-choices" class="sq-picks"></div>
+            </fieldset>
+            <fieldset class="mb-4">
+              <legend class="h6 fw-bold">Level</legend>
+              <div id="level-choices" class="sq-picks"></div>
+            </fieldset>
+            <button id="setup-start" type="submit" class="btn btn-primary">Start the round</button>
+          </form>
+        </section>
+
+        <section id="practice-card" class="sq-review-card sq-practice-card" aria-labelledby="card-title" hidden>
+          <h2 id="card-title" class="sq-page-heading" tabindex="-1"></h2>
+          <p id="card-instruction" class="mb-2"></p>
+          <p id="card-sentence" class="sq-practice-sentence"></p>
+
+          <form id="answer-form" novalidate>
+            <div id="answer-fields"></div>
+            <div id="answer-error" class="invalid-feedback d-block" hidden></div>
+            <button id="answer-check" type="submit" class="btn btn-primary mt-3">Check</button>
+          </form>
+
+          <div id="answer-result" class="sq-review-result" role="group" aria-labelledby="result-verdict" tabindex="-1" hidden></div>
+          <button id="answer-next" type="button" class="btn btn-primary mt-3" hidden>Next question</button>
+        </section>
+
+        <section id="practice-summary" aria-labelledby="summary-title" hidden>
+          <h2 id="summary-title" class="sq-page-heading" tabindex="-1">Round finished</h2>
+          <p id="summary-score" class="sq-review-count mb-1"></p>
+          <p id="summary-text"></p>
+          <ul id="summary-mistakes" class="sq-practice-mistakes list-unstyled mb-4" aria-label="Your mistakes in this round"></ul>
+          <div class="d-flex flex-wrap gap-2">
+            <button id="summary-again" type="button" class="btn btn-primary">Practise again</button>
+            <button id="summary-choose" type="button" class="btn btn-outline-primary">Choose another skill or level</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer data-component="footer"></footer>
+</body>
+</html>

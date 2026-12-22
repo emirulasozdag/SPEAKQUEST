@@ -111,6 +111,18 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
 - **Doğru cümleyi söyleme (#138):** `.sq-margin-note` içindeki `.sq-say-it`, **Listen** ve **Say it**
   düğmelerini taşır. Duyulmayan kelime `.sq-say-missed` ile kesik çizgiyle işaretlenir; kırmızı kullanılmaz,
   çünkü tarayıcı yanlış duymuş olabilir. Ekran okuyucu için kelimenin yanında "(not heard)" yazar.
+- **Alıştırma atölyesi (#177):** soru kartı `.sq-practice-card`; sol kenarı dolma kalem mavisidir, çünkü kırmızı
+  yalnızca düzeltmeler içindir. Boşluk `.sq-gap` ile çizgi olarak görünür, ekran okuyucuya "(gap)" der; yanlış
+  kelimeler `.sq-pencil` ile işaretlidir.
+  - Beceri, seviye ve seçenekler `.sq-pick` satırlarıdır: içinde gerçek bir radyo düğmesi vardır, satırın tamamı
+    basılabilir. Seçilemeyen satır kesik çerçevelidir ve nedenini yazar.
+  - Kelime sıralamada iki sıra düğme vardır: `.sq-word-line` (cümle) ve `.sq-word-bank` (kelimeler). Kullanılan
+    kelimenin sıradaki yeri boş kalır, öteki kelimeler sırasını korur. Odak sıradaki boş kelimeye, hepsi bitince
+    **Check**'e geçer; her adım `role="status"` ile okunur.
+  - Cevabın sonucu ve kelimelerin yeri, sayfada hep duran gizli `#practice-news` alanından okunur; odak da sonuca
+    geçer. İstek sürerken bütün içerik `inert` olur, sonra odak yeni ekranın cevap alanına ya da başlığına gider.
+  - `.sq-round-steps` turun sorularını ✓, ✗ ya da numarayla gösterir; durum gizli metinle de yazılır.
+  - Telefonda tur sürerken tanıtım metinleri gizlenir, soru ekranda kalır.
 - **Beceri adları:** tek kaynak backend'deki `SKILL_LABELS` (`engines/categories.py`); sayfalar
   `components/skills.js` içindeki `skillLabel()` ile yazar, ikisinin aynı kaldığını bir test denetler.
 - **Dil geri bildirimi:** `.sq-turn-feedback` içindeki `.sq-correction-badge` butonu düzeltmeleri açıp
@@ -149,6 +161,7 @@ Ortak kurallar `main.css`'te:
 - **Diyalog (#184):** solda sahne, hedefler ve karar; sağda konuşma ve hemen altında cevap kutusu; solun devamında London notes ve ses ayarları (`.sq-book-talk`, `.sq-book-extras`). Telefonda sıra hedefler, konuşma, cevap kutusu, sonra kelimeler ve sestir. Yeni cevap gelince cevap kutusu da ekrana gelir (`showLatest()`).
 - **Bildirimler (#184):** kısa bildirimler sağ üstte çıkar; altta cevap kutusunu kapatıyorlardı.
 - **İlerleme:** solda beceriler ve "Practise next", sağda kırmızı kalemli hatalar, altında tam genişlikte grafik kâğıdı.
+- **Alıştırma (#177):** solda turun durumu ve kısa kurallar, sağda seçim, soru ya da turun sonucu.
 - **Profil:** defterin iç kapağı; solda karakter, sağda hesap.
 - **Rapor:** antetli tek kâğıt, yazdırınca da aynı görünür.
 - **Son:** defterin son sayfası, oyunun en büyük anı. Solda "The end", büyük başlık, süs ve sonun metni; altında üç sayı pasaport damgası gibi basılır. Sağda kararlar hikâyeden geçen bir çizgi üzerinde noktalarla sıralanır, en altta el yazısıyla kapanış notu. Sayfa bir kez yavaşça açılır, damgalar sırayla basılır; `prefers-reduced-motion` açıkken hareket yoktur.
@@ -178,6 +191,7 @@ Her eylemin tek adı vardır; adlar `js/components/actions.js` içindeki `ACTION
 | Hedefler bitti, karar kaldı | **Make your choice** | diyalog |
 | Görevi bitirmek | **Complete quest** | diyalog |
 | Bir hatanın geçtiği konuşmayı okumak | **View conversation** | bütün hatalarım |
+| Bir beceriyi alıştırmalarla çalışmak | **Practise with exercises** | ilerleme |
 | Haritaya gitmek | **Open the city map** | dashboard, günlük, diyalog, ilerleme, profil, hatırlatma notu |
 | Günlüğe gitmek | **Open the quest journal** | dashboard, son |
 | Dashboard'a dönmek | **Back to dashboard** | diyalog, kutlama penceresi, son |

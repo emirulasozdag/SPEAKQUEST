@@ -34,3 +34,19 @@ export function reloadOnReturn(player) {
     if (reload) window.location.reload();
   });
 }
+
+/** Whether another player has logged in since the page was opened. Logging out alone is no change. */
+export function isOtherPlayer(openedBy, now) {
+  return openedBy != null && now != null && now !== openedBy;
+}
+
+/**
+ * Another player logs in, in another tab: every page of the first one is opened again, or its
+ * buttons would act on the new player's game (#177). The browser sends "storage" to the other tabs.
+ */
+export function reloadOnOtherPlayer(player) {
+  const openedBy = player();
+  window.addEventListener("storage", () => {
+    if (isOtherPlayer(openedBy, player())) window.location.reload();
+  });
+}

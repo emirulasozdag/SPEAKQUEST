@@ -277,6 +277,18 @@ rastgele değerinden çıkar; sayfanın bildiği kimliklerden hesaplanabilseydi 
 **Öneri:** beceri, soruları olan en öncelikli öğrenme hedefidir; seviye, oyuncunun profildeki
 seviyesidir. Oyuncu ikisini de değiştirebilir.
 
+**Sayfa (#177):** `/pages/practice.html`. Sunucunun gönderdiğini gösterir, neyin doğru olduğuna kendisi karar
+vermez; sayfanın metinleri ve küçük kuralları `src/frontend/js/components/practice.js` içindedir. Düzeltme sorusunda
+işaretli kelimelerin yerini de (`mark_start`, `mark_end`) sunucu, cevabı kontrol ettiği kuralla söyler; sayfa
+kendisi arasaydı "is"i "This"in içinde bulabilirdi. Yönerge "Change only what is wrong" der,
+çünkü eş anlamlı bir fiil de doğru cümle kurar ama sorulan o değildir. Daha önce cevaplanmış bir soruya
+yeniden gönderilen cevap sayılmaz; farklı bir cevapsa sayfa bunu ve sayılan ilk cevabı yazar.
+
+Bağlantı koparsa cevabın sunucuya ulaşıp ulaşmadığı bilinemez; sayfa da bunu söyler, cevabı saklar ve aynı
+düğmeyle yeniden göndertir. Bir istek sürerken alıştırma alanındaki hiçbir düğme çalışmaz, böylece iki yanıt aynı ekranı
+değiştirmeye çalışmaz. Kelime sıralamada birden çok doğru diziliş olabilir; oyuncunun dizilişini virgülleriyle
+birlikte (`player_sentence`) sunucu yazar. Başka sekmede başka bir oyuncu giriş yaparsa açık sayfalar onun adına yeniden yüklenir.
+
 **Beceri puanına katkısı yok.** Turlar puanı, XP'yi, rozetleri, seriyi ve hikâyeyi değiştirmez. Neden: bir
 seçeneği işaretlemek ya da hazır kelimeleri dizmek, oyuncunun yapıyı kendi cümlesinde kullanabildiğinin
 kanıtı değildir. Puan seviye testinden ve konuşmalardan gelir (tekrar destesiyle aynı kural).

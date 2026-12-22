@@ -8,12 +8,14 @@ from sqlalchemy.exc import IntegrityError
 
 from app.content.exercise_bank import EXERCISES_PER_LEVEL, ExerciseBank, OrderExercise, load_exercises
 from app.engines.categories import SkillCategory
-from app.engines.exercises import ANSWER_MAX_CHARS, ROUND_SIZE, ExerciseType
+from app.engines.exercises import ANSWER_MAX_CHARS, ROUND_SIZE, ExerciseType, words_of
+from app.engines.review import find_mistake, utf16_span
 from app.models import Base
 from app.models import exercise as exercise_model
 from app.models.exercise import ExerciseAnswer, ExerciseRound
-from app.models.player import PlayerProfile
+from app.models.player import ExplanationLanguage, PlayerProfile
 from app.models.user import User
+from app.schemas.exercises import _result
 from app.services import exercises as exercise_service
 from app.services.users import remove_account
 from tests.test_dialogue_message import EMAIL, headers, seeded  # noqa: F401  (fixtures)
@@ -162,6 +164,8 @@ def test_the_right_answers_are_not_sent_before_the_player_answers(client, header
                 assert shown["sentence"] == exercise.sentence
                 assert shown["hint"] == getattr(exercise, "hint", None)
                 assert shown["mistake"] == getattr(exercise, "mistake", None)
+                marked = shown["sentence"][shown["mark_start"] : shown["mark_end"]] if shown["mistake"] else None
+                assert marked == shown["mistake"]
                 assert sorted(shown["options"]) == sorted(getattr(exercise, "options", []))
         client.post(f"{ROUNDS}/{data['id']}/finish", headers=headers)
 
@@ -178,6 +182,7 @@ def test_an_answer_comes_back_with_its_result_only(client, headers):  # noqa: F8
         "answer": exercise.answer,
         "right_answer": exercise.answer,
         "right_sentence": exercise.solution,
+        "player_sentence": exercise.solution if isinstance(exercise, OrderExercise) else None,
         "explanation": exercise.explanation_tr,
         "explanation_language": "tr",
     }
@@ -493,3 +498,21 @@ def test_the_database_error_of_another_rule_is_not_taken_for_a_second_round(clie
             db_session.flush()
         db_session.rollback()
         assert exercise_service._breaks(caught.value, *rule) is is_second_round
+
+
+def test_the_marked_words_are_counted_as_the_browser_counts():
+    sentence = "\N{GRINNING FACE} He cook lunch."
+    assert utf16_span(sentence, find_mistake(sentence, "cook")) == (6, 10)
+    assert utf16_span("He cook lunch.", (3, 7)) == (3, 7)
+
+
+def test_every_right_order_comes_back_as_the_sentence_it_is():
+    """The words come without commas: "What time is it do you know?" would teach a mistake."""
+    orders = [exercise for exercise in BY_ID.values() if isinstance(exercise, OrderExercise)]
+    assert any("," in sentence for exercise in orders for sentence in exercise.also)
+    for exercise in orders:
+        for sentence in exercise.sentences:
+            given = SimpleNamespace(correct=True, answer=" ".join(words_of(sentence)))
+            assert _result(exercise, given, ExplanationLanguage.TR).player_sentence == sentence
+        wrong = SimpleNamespace(correct=False, answer=WRONG)
+        assert _result(exercise, wrong, ExplanationLanguage.TR).player_sentence is None

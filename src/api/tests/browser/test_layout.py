@@ -91,7 +91,7 @@ def test_the_menu_stays_on_one_line_on_a_small_desktop(page: Page, console, play
 
     links = page.get_by_role("navigation", name="Main").locator(".nav-link")
 
-    expect(links).to_have_count(6)
+    expect(links).to_have_count(7)
     assert len({round(link.bounding_box()["y"]) for link in links.all()}) == 1
     assert console.errors == []
 
