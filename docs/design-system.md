@@ -142,6 +142,7 @@ Ortak kurallar `main.css`'te:
 - **Düğmeler:** birincil eylem mürekkep laciverti (`.btn-primary`); diğerleri lacivert çerçeveli (`.btn-outline-primary`) ya da daha hafif (`.btn-outline-secondary`); kırmızı (`.btn-danger`, `.btn-outline-danger`) yalnızca silme ve sıfırlama içindir.
 - **Bağlantılar:** dolma kalem mavisi (`--sq-pen`, masada 8:1).
 - **Odak halkası:** sayfada dolma kalem mavisi, lacivert üst menüde amber; ikisi de 3:1'in üzerinde.
+- **Seçenekler:** boş seçenek yuvarlağı, onay kutusu ve anahtar beyaz zeminli ve `--sq-ink-soft` kenarlıdır (kenar en az 3:1); seçilince mürekkep laciverti olur.
 - **Notlar (callout):** öneri, kilit nedeni, karar notu, gizlilik uyarısı, "sıradaki pratik" ve son kutusu tek görünümdedir: soldan renkli kenar, fosforlu kalem zemini; kilitli görev kesik kenar, son yeşil.
 - **Üst menü:** logo giriş yapmış oyuncuyu oyuna götürür; kendi menü öğesi olmayan sayfa ait olduğu öğeyi seçili gösterir (diyalog → City map, rapor → Progress, son → Quest journal, seviye testi → Profile); serbest sohbetin kendi öğesi vardır (**Chat**, #184); "Skip to content" bağlantısı vardır; sunucu durumu yalnızca bir sorun varken görünür.
 

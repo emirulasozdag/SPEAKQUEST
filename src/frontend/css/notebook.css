@@ -505,8 +505,10 @@
   color: var(--sq-ink);
 }
 
-/* The player's own lines: written in pen, straight on the page */
+/* The player's own lines: written in pen, straight on the page. Full width, like the feedback under
+   them: a short line and its comment start at the same edge as the long ones (#23) */
 .sq-bubble-player {
+  width: 100%;
   max-width: 36rem;
   margin-left: auto;
   padding: var(--sq-space-2) var(--sq-space-1) var(--sq-space-2) var(--sq-space-4);
@@ -561,6 +563,7 @@
 
 /* Feedback under the player's line, in the margin */
 .sq-book .sq-turn-feedback {
+  width: 100%;
   max-width: 36rem;
   margin-left: auto;
   margin-top: calc(-1 * var(--sq-space-2));
