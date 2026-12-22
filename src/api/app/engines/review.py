@@ -80,6 +80,13 @@ def find_mistake(sentence: str, original: str) -> tuple[int, int] | None:
     return match.span() if match else None
 
 
+def utf16_span(text: str, span: tuple[int, int]) -> tuple[int, int]:
+    """The same place counted as JavaScript counts it (UTF-16 code units), so the page's slice()
+    finds it even after an emoji in the text."""
+    start, end = (len(text[:at].encode("utf-16-le")) // 2 for at in span)
+    return start, end
+
+
 def corrected_sentence(sentence: str, original: str, corrected: str) -> str | None:
     """The player's sentence with this one mistake corrected (find_mistake); None when the mistake
     is not quoted word for word in the sentence."""

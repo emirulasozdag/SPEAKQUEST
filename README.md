@@ -200,6 +200,7 @@ ama küçük hatalı cümlelerin hiçbiri yanlışlıkla "anlaşılmadı" sayıl
 - MVP'den sonra eklenen: **tekrar destesi**, kelime ve kural kartları (#121), NPC cümlesinin kolay hâli ve
   Türkçesi (#137), görevi biten NPC'lerle **serbest sohbet** (#139), verileri indirme (#135), isteğe bağlı
   **haftalık hedef** (#141), **dinleme modu** ve düzeltilen cümleyi sesli söyleme (#138)
+- MVP'den sonra eklenen: **alıştırma atölyesi** (Practice sayfası), bir beceride 10 soruluk kısa turlar (#176, #177)
 - Yapay zekâ destekli yazılı diyalog ve İngilizce hata analizi
 - Learning Engine ve Story Engine
 - Kullanıcıya göre görev seçimi
@@ -603,6 +604,22 @@ düğmesi ve Learning Progress'teki bağlantı `/pages/reading.html` adresini a�
 
 Kurallar: [learning-engine.md](docs/learning-engine.md), "Okuma köşesi".
 
+
+## Alıştırma atölyesi
+
+Menüdeki **Practice** ya da Progress'teki **Practise with exercises** bağlantısı `/pages/practice.html` sayfasını açar.
+
+- **Seçim:** beceri ve seviye. Önerilen beceri ve oyuncunun kendi seviyesi işaretli gelir; her seviyenin
+  yanında kaç sorunun denendiği yazar. Soruları henüz yazılmamış beceri listede durur ama seçilemez.
+- **Tur:** 10 soru, dört tür: seçenek, boşluk, kelime sıralama ve hata düzeltme. Hepsi dokunarak ya da yalnız
+  klavyeyle çözülür; kelimeler sürüklenmez, basılınca cümleye geçer.
+- **Sonuç:** cevaptan sonra doğrusu, açıklaması ve kural kartı; tur bitince puan ve yanlışlar.
+- **Kaybolmayanlar:** yarım kalan tur sayfa yeniden açılınca kaldığı sorudan sürer. Gönderilmemiş cevap
+  bağlantı kopsa da sayfa yenilense de yerinde durur (yalnızca o tarayıcıda saklanır).
+
+Yapay zekâ kullanılmaz; turlar beceri puanını, XP'yi ve hikâyeyi değiştirmez. Kurallar:
+[docs/learning-engine.md](docs/learning-engine.md#alıştırma-atölyesi-176).
+
 ## Rozetler ve günlük seri
 
 Dashboard'daki **Your streak** paneli oyuncunun kaç gündür art arda İngilizce pratik yaptığını, **Badges**
@@ -792,6 +809,7 @@ Chromium) dener: kayıt → giriş → karakter → dashboard, harita → görev
 düzeltme rozeti, karar, görevi tamamlama ve özet), Quest Journal sekmeleri ve Learning Progress.
 Sonradan eklenen sayfalar da kapsanır: seviye testi, rozetler ve seri, yazdırılabilir rapor, hikâye
 sonu, serbest sohbet, haftalık hedef, üç demo oyuncusuyla sayfa düzeni, dinleme modu (sahte ses ve mikrofonla), dinleyip yazma (sahte sesle), tarayıcının Geri tuşuyla ya da başka sekmeden sonra sayfaya dönüş, gizlilik sayfası ve profildeki şifre değiştirme, ilerlemeyi sıfırlama ve hesap silme.
+Alıştırma atölyesi de kapsanır: dört soru türü yalnız klavyeyle, kelime sıralama dokunarak, kopan bağlantı ve ikinci sekme.
 Testler sunucuyu kendisi başlatır; her test boş bir test veritabanı ve sahte AI istemcisi kullanır,
 gerçek AI çağrılmaz. Her test sayfada JavaScript ya da konsol hatası olmadığını da kontrol eder.
 Normal `pytest` bu testleri atlar, tarayıcı gerekmez. Çalıştırmak için `src/api` klasöründe:

@@ -11,6 +11,7 @@ import {
   handleApiError,
   resetProgress,
 } from "../api.js";
+import { leaveOnPurpose } from "../api.js";
 import { ACTION } from "../components/actions.js";
 import { applySuggestedLevel, fillCharacterForm, saveCharacterForm } from "../components/character-form.js";
 import { clearDrafts } from "../components/draft.js";
@@ -78,6 +79,7 @@ deleteForm.addEventListener("submit", async (event) => {
   try {
     await deleteAccount(deletePassword.value);
     clearDrafts(getSession().userId);
+    leaveOnPurpose();
     clearSession();
     window.location.assign("/");
     return;

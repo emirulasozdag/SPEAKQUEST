@@ -14,6 +14,7 @@ const GAME_LINKS = [
   { href: "/pages/map.html", label: "City map" },
   { href: "/pages/chat.html", label: "Chat" },
   { href: "/pages/journal.html", label: "Quest journal" },
+  { href: "/pages/practice.html", label: "Practice" },
   { href: "/pages/progress.html", label: "Progress" },
   { href: "/pages/profile.html", label: "Profile" },
 ];

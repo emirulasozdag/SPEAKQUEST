@@ -4,7 +4,8 @@ from pydantic import BaseModel
 
 from app.content.exercise_bank import ChoiceExercise, Exercise, GapExercise, OrderExercise
 from app.engines.categories import SkillCategory
-from app.engines.exercises import ROUND_SIZE, ExerciseType, shown_options, shown_words
+from app.engines.exercises import ROUND_SIZE, ExerciseType, same_words, shown_options, shown_words
+from app.engines.review import find_mistake, utf16_span
 from app.models.exercise import ExerciseAnswer, RoundStatus
 from app.models.player import EnglishLevel, ExplanationLanguage
 from app.services.exercises import ExerciseOptions, RoundItem, RoundView
@@ -72,6 +73,9 @@ class ExerciseResultOut(BaseModel):
     right_answer: str
     # The whole sentence, with the right words in it
     right_sentence: str
+    # order, answered right: the player's own order as a sentence. An exercise can have several, each
+    # with its own commas, which the words the player sent do not have
+    player_sentence: str | None = None
     explanation: str
     explanation_language: ExplanationLanguage
 
@@ -90,8 +94,12 @@ class ExerciseOut(BaseModel):
     # order: the words mixed up, and the mark at the end of the sentence
     words: list[str] = []
     end_mark: str | None = None
-    # fix: the wrong words in the sentence
+    # fix: the wrong words in the sentence, and where they are in it (start, end, in UTF-16 code
+    # units as JavaScript counts), found by the same rule as the answer check: a search on the page
+    # could find "is" inside "This"
     mistake: str | None = None
+    mark_start: int | None = None
+    mark_end: int | None = None
     result: ExerciseResultOut | None = None
 
     @classmethod
@@ -109,6 +117,9 @@ class ExerciseOut(BaseModel):
                 out.hint = exercise.hint
             else:
                 out.mistake = exercise.mistake
+                # The content check makes sure that the words are there, and only once
+                found = find_mistake(exercise.sentence, exercise.mistake)
+                out.mark_start, out.mark_end = utf16_span(exercise.sentence, found)
         if item.answer is not None:
             out.result = _result(exercise, item.answer, language)
         return out
@@ -116,11 +127,13 @@ class ExerciseOut(BaseModel):
 
 def _result(exercise: Exercise, answer: ExerciseAnswer, language: ExplanationLanguage) -> ExerciseResultOut:
     turkish = language == ExplanationLanguage.TR
+    ordered = exercise.sentences if isinstance(exercise, OrderExercise) else []
     return ExerciseResultOut(
         correct=answer.correct,
         answer=answer.answer,
         right_answer=exercise.answer,
         right_sentence=exercise.solution,
+        player_sentence=next((sentence for sentence in ordered if same_words(answer.answer, [sentence])), None),
         explanation=exercise.explanation_tr if turkish else exercise.explanation,
         explanation_language=language,
     )

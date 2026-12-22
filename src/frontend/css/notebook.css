@@ -1932,3 +1932,203 @@
   color: var(--sq-fix);
   font-weight: 700;
 }
+
+
+/* ---------- Practice: the exercise workshop (#177) ---------- */
+
+/* Seven menu items leave no room on a small desktop when the server status shows up: they stand a
+   little closer, and only the status goes on to a second line */
+@media (min-width: 992px) {
+  .sq-header .nav-link,
+  .sq-header .btn {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .sq-header .navbar-nav .nav-link {
+    padding-inline: var(--sq-space-2) !important; /* Bootstrap's px-lg-3 is !important too */
+  }
+}
+
+/* The choices of a skill, a level or an answer: the whole row is the target of the radio button */
+.sq-picks {
+  display: grid;
+  gap: var(--sq-space-2);
+}
+
+.sq-pick {
+  display: flex;
+  gap: var(--sq-space-2);
+  align-items: baseline;
+  min-height: 2.75rem;
+  padding: var(--sq-space-2) var(--sq-space-3);
+  background: var(--sq-surface);
+  border: 1px solid var(--sq-page-edge);
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+
+.sq-pick .form-check-input {
+  flex: none;
+  margin: 0;
+  background-color: var(--sq-surface);
+  border-color: var(--sq-ink-soft);
+  transform: translateY(0.15rem);
+}
+
+.sq-pick .form-check-input:checked {
+  background-color: var(--sq-pen);
+  border-color: var(--sq-pen);
+}
+
+.sq-pick:hover {
+  border-color: var(--sq-pen);
+}
+
+.sq-pick:has(:checked) {
+  border-color: var(--sq-pen);
+  box-shadow: inset 0.25rem 0 0 var(--sq-pen);
+}
+
+.sq-pick:has(:focus-visible) {
+  outline: 2px solid var(--sq-pen);
+  outline-offset: 2px;
+}
+
+.sq-pick:has(:disabled) {
+  background: none;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.sq-pick-badge {
+  padding: 0 var(--sq-space-2);
+  font-size: var(--sq-text-sm);
+  background: var(--sq-highlight-soft);
+  border-radius: 0.2rem;
+}
+
+/* An answer without spaces is as long as the player made it */
+.sq-practice-card .sq-review-result,
+.sq-practice-mistakes {
+  overflow-wrap: anywhere;
+}
+
+/* The question card: the pen's blue, because red is for corrections only */
+.sq-practice-card {
+  border-left-color: var(--sq-pen);
+}
+
+.sq-practice-sentence {
+  font-size: var(--sq-text-lg);
+}
+
+.sq-practice-sentence mark {
+  padding: 0;
+  color: inherit;
+  background: none;
+}
+
+.sq-gap {
+  display: inline-block;
+  min-width: 4.5rem;
+  border-bottom: 2px solid var(--sq-pen);
+}
+
+.sq-gap-hint {
+  font-size: var(--sq-text-base);
+  color: var(--sq-ink-soft);
+}
+
+/* Words to put in order: the sentence on a ruled line, the words still to use below it */
+.sq-word-line,
+.sq-word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sq-space-2);
+  align-items: center;
+}
+
+.sq-word-line {
+  min-height: 3.75rem;
+  margin-bottom: var(--sq-space-3);
+  padding: var(--sq-space-2) 0;
+  border-bottom: 2px solid var(--sq-rule);
+}
+
+.sq-word-line-empty {
+  color: var(--sq-ink-soft);
+}
+
+.sq-word-end {
+  font-size: var(--sq-text-lg);
+}
+
+.sq-word {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: var(--sq-space-1) var(--sq-space-3);
+  color: var(--sq-ink);
+  background: var(--sq-surface);
+  border: 1px solid var(--sq-ink-soft);
+  border-radius: 0.3rem;
+}
+
+.sq-word:hover {
+  border-color: var(--sq-pen);
+  box-shadow: 0 1px 0 var(--sq-pen);
+}
+
+.sq-word-line .sq-word {
+  color: var(--sq-pen);
+}
+
+/* The empty place of a word that is in the sentence */
+.sq-word:disabled {
+  color: transparent;
+  background: none;
+  border: 1px dashed var(--sq-page-edge);
+  box-shadow: none;
+}
+
+/* The questions of a round: answered right, answered wrong, or their number */
+.sq-round-steps {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1.9rem));
+  gap: var(--sq-space-1);
+  margin-bottom: var(--sq-space-3);
+}
+
+.sq-round-steps > li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font-size: var(--sq-text-sm);
+  background: var(--sq-surface);
+  border: 1px solid var(--sq-page-edge);
+  border-radius: 50%;
+}
+
+.sq-round-steps > .is-right {
+  color: var(--sq-fix);
+  background: var(--sq-apartment-tint);
+}
+
+.sq-round-steps > .is-wrong {
+  color: var(--sq-error);
+  background: var(--sq-surface);
+  border-color: var(--sq-error);
+}
+
+.sq-round-steps > [aria-current] {
+  font-weight: 700;
+  outline: 2px solid var(--sq-pen);
+  outline-offset: 1px;
+}
+
+@media (max-width: 991.98px) {
+  .is-in-round .sq-practice-about {
+    display: none;
+  }
+}

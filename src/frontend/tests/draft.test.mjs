@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { clearDraft, clearDrafts, loadDraft, saveDraft } from "../js/components/draft.js";
+import { draftNames } from "../js/components/draft.js";
 
 function fakeStorage(entries = {}) {
   const map = new Map(Object.entries(entries));
@@ -81,4 +82,15 @@ test("storage that is missing or refuses access changes nothing", () => {
     clearDraft(1, 7, storage);
     clearDrafts(1, storage);
   }
+});
+
+test("the drafts of a group are found by name, without other drafts and other players", () => {
+  const storage = fakeStorage({ "speakquest.session": "{}" });
+  for (const [user, name] of [[1, "exercise.7.a"], [1, "exercise.77.a"], [1, "5"], [11, "exercise.7.a"]]) {
+    saveDraft(user, name, { text: "Hello" }, storage);
+  }
+  assert.deepEqual(draftNames(1, "exercise.", storage), ["exercise.7.a", "exercise.77.a"]);
+  assert.deepEqual(draftNames(1, "exercise.7.", storage), ["exercise.7.a"]);
+  assert.deepEqual(draftNames(undefined, "exercise.", storage), []);
+  assert.deepEqual(draftNames(1, "exercise.", blockedStorage), []);
 });
