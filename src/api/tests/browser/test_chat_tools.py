@@ -79,6 +79,10 @@ def test_the_hint_of_a_chat_offers_sentences_for_its_topic(page: Page, chat, con
     expect(reply_box(page)).to_have_value(words)
     expect(reply_box(page)).to_be_focused()
     assert len(chat_drafts(page)) == 1
+    with page.expect_response(re.compile(r"/api/chats/\d+$")):
+        page.get_by_role("button", name="Continue the chat").click()
+    expect(page.get_by_role("button", name="Send")).to_be_enabled()
+    expect(panel).to_be_visible()
     page.get_by_role("button", name="Hide the hint").click()
     expect(panel).to_be_hidden()
     assert console.errors == []

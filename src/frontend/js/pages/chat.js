@@ -270,7 +270,6 @@ function showHeader(chat) {
 function showHint(chat, messages) {
   document.querySelector("#hint-topic").textContent = `Tell ${chat.npc_name} about your day, or ask a question.`;
   showStarters(document.querySelector("#hint-starters"), [chat.topic], input, replyChanged);
-  hint.set(false);
   const last = messages.findLast((message) => message.role === "player");
   if (last) hint.afterMessage(last.communication_success !== false);
 }
@@ -387,6 +386,8 @@ async function openChat(chatId, { focus = true } = {}) {
     input.value = draft?.text ?? "";
     state.practiceSentence = draft?.practice ?? null;
     updateCounter();
+    // The same chat read again keeps a hint the player opened
+    hint.set(false);
   }
   state.chat = detail.chat;
   view = newView();

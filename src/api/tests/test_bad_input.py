@@ -132,6 +132,14 @@ def test_a_nul_deeper_in_a_body_is_refused(client, headers):  # noqa: F811
         assert response.json()["detail"][0]["type"] == "nul_character"
 
 
+def test_a_deeply_nested_body_is_refused(client):  # noqa: F811
+    body = '{"email": ' + "[" * 2000 + "]" * 2000 + ', "password": "x"}'
+
+    response = client.post("/api/auth/login", content=body, headers={"Content-Type": "application/json"})
+
+    assert response.status_code == 422
+
+
 def test_a_nul_in_the_address_is_not_found(client, headers):  # noqa: F811
     bodies = {"answers": {"question_id": "q1", "answer": "True"}, "retelling": {"text": "It is about a cat."}}
     for method, path, name in parameters("path", "string"):
@@ -165,8 +173,13 @@ def test_a_quest_message_with_a_nul_never_reaches_the_ai(client, headers, db_ses
     fake = use_ai(reply_json())
 
     response = client.post("/api/dialogue/message", json={"message": NUL}, headers=headers)
+    half = client.post(
+        "/api/dialogue/message",
+        content=json.dumps({"message": "Hi \ud800"}),
+        headers={**headers, "Content-Type": "application/json"},
+    )
 
-    assert response.status_code == 422
+    assert response.status_code == half.status_code == 422
     assert fake.calls == []
     assert db_session.scalar(select(func.count()).select_from(DialogueMessage)) == 1
 

@@ -1,10 +1,11 @@
 """What the API accepts from outside: text and ids the database can hold.
 
-PostgreSQL cannot store the character with number 0 in a text, and its integer columns end at
+PostgreSQL cannot store the character with number 0 or half of an emoji (a lone surrogate) in a text, and its integer columns end at
 2147483647. Without these types such a request got as far as the database and answered 500.
 tests/test_bad_input.py tries every endpoint of the app, so a new one cannot forget them.
 """
 
+import re
 import unicodedata
 from typing import Annotated, Any
 
@@ -25,13 +26,22 @@ def _possible_id(value: int) -> int:
 RowId = Annotated[int, AfterValidator(_possible_id)]
 
 
-def _has_nul(value: Any) -> bool:
-    if isinstance(value, str):
-        return "\x00" in value
-    if isinstance(value, dict):
-        return any(_has_nul(part) for pair in value.items() for part in pair)
-    if isinstance(value, list):
-        return any(_has_nul(item) for item in value)
+# NUL and lone surrogates
+_UNSTORABLE = re.compile("[\x00\ud800-\udfff]")
+
+
+def _unstorable(value: Any) -> bool:
+    # A loop, not recursion: a deeply nested body must not end in a RecursionError
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, str) and _UNSTORABLE.search(item):
+            return True
+        if isinstance(item, dict):
+            pending.extend(item.keys())
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
     return False
 
 
@@ -47,13 +57,13 @@ def require_visible(value: str, message: str) -> str:
 
 
 class RequestBody(BaseModel):
-    """The parent of every request body. A NUL character in any field is a 422 for that field,
+    """The parent of every request body. A character the database cannot store, in any field is a 422 for that field,
     before the endpoint runs: nothing is counted, stored or sent to the AI."""
 
     @field_validator("*", mode="before")
     @classmethod
     def _storable(cls, value: Any) -> Any:
-        if _has_nul(value):
+        if _unstorable(value):
             raise PydanticCustomError(
                 "nul_character", "Your text has a character that cannot be used. Type it again."
             )

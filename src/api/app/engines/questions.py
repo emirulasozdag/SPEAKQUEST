@@ -16,7 +16,8 @@ _QUESTION = re.compile(
         |shall|should|may|might|have|has|had )
       (?: n't | 's | 're | 'd )? \b
     | \b (?: do|does|did|can|could|will|would|shall|should|may|are|is|am|was|were|have|has )
-      (?: n't )? \s+ (?: i|you|we|they|he|she|it|there ) \b
+      (?: n't )? \s+ (?: i|you|we|they|he|she|it|there|your ) \b
+    | \b (?: who|what|where|when|why|how|which ) (?: 's | 're | \s+ (?: is|are|am|was|were|do|does|did|can|could|will|would ) ) \b
     """,
     re.VERBOSE | re.IGNORECASE,
 )
