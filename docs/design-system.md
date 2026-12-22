@@ -91,6 +91,15 @@ token'larla aynı değerleri kullanır. Bir token değişirse bu dosyalar da gü
   "Türkçesi". Cevap `.sq-line-help-text` olarak cümlenin altına yazılır; Türkçesi `lang="tr"` taşır. Bir
   seçenek kullanılınca düğmesi kapanır, cevap sayfa yenilenince geri gelir. AI yoksa `.sq-line-help-note`
   sakin bir not gösterir ve oyun sürer (`components/line-help.js`).
+- **Dinleme modu (#138):** yeni NPC cümlesinin yazısı (`.sq-npc-line`) gizli gelir, yerinde `.sq-listen-first`
+  notu durur. **Show text** düğmesi **Listen** ile **Help** arasındadır; basılınca yazı açılır, düğme kalkar ve
+  odak cümleye geçer (`components/conversation.js`).
+- **Ses düğmeleri (#138):** cümle okunurken **Listen** düğmesi **Stop** olur (`listenButton()`). **Speak**
+  açıkken cevap kutusu `.is-dictated` çerçevesini alır ve sözler konuşurken kutuya yazılır; altındaki
+  `.sq-voice-status` satırı sözlerin nerede olduğunu ve henüz gönderilmediğini söyler.
+- **Doğru cümleyi söyleme (#138):** `.sq-margin-note` içindeki `.sq-say-it`, **Listen** ve **Say it**
+  düğmelerini taşır. Duyulmayan kelime `.sq-say-missed` ile kesik çizgiyle işaretlenir; kırmızı kullanılmaz,
+  çünkü tarayıcı yanlış duymuş olabilir. Ekran okuyucu için kelimenin yanında "(not heard)" yazar.
 - **Beceri adları:** tek kaynak backend'deki `SKILL_LABELS` (`engines/categories.py`); sayfalar
   `components/skills.js` içindeki `skillLabel()` ile yazar, ikisinin aynı kaldığını bir test denetler.
 - **Dil geri bildirimi:** `.sq-turn-feedback` içindeki `.sq-correction-badge` butonu düzeltmeleri açıp

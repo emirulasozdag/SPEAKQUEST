@@ -407,6 +407,12 @@
   font-size: var(--sq-text-sm);
 }
 
+/* Listening mode (#138): what stands in for the text until the player shows it */
+.sq-listen-first {
+  color: var(--sq-ink-soft);
+  font-style: italic;
+}
+
 /* Its Help button sits in the row next to Listen; the options and answers open below the row */
 .sq-line-help {
   display: contents;
@@ -557,6 +563,27 @@
   color: var(--sq-pencil);
 }
 
+/* Hear and say the corrected sentence (#138) */
+.sq-say-it {
+  margin-top: var(--sq-space-3);
+}
+
+.sq-say-sentence {
+  color: var(--sq-ink);
+  font-weight: 700;
+}
+
+.sq-say-result > :first-child {
+  margin-top: var(--sq-space-2);
+}
+
+/* A word the browser did not hear. No red: it is not a mistake the teacher marked */
+.sq-say-missed {
+  text-decoration: underline dashed var(--sq-ink);
+  text-underline-offset: 0.25em;
+  font-weight: 700;
+}
+
 .sq-rewrite {
   margin-top: var(--sq-space-3);
   padding: 0.2rem var(--sq-space-3);
@@ -648,6 +675,13 @@
   padding: var(--sq-space-3);
   background: var(--sq-highlight-soft);
   border-radius: 0.3rem;
+}
+
+/* While the player speaks, their words are written into this box (#138) */
+.sq-lined.form-control.is-dictated,
+.sq-lined.form-control.is-dictated:focus {
+  border-color: var(--sq-error);
+  box-shadow: 0 0 0 0.2rem rgba(194, 65, 45, 0.2);
 }
 
 .sq-starters {
