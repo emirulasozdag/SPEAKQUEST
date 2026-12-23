@@ -7,6 +7,7 @@ from app.engines.categories import SkillCategory
 from app.engines.free_chat import MAX_CHAT_MESSAGES
 from app.models.free_chat import FreeChat, FreeChatStatus
 from app.schemas.dialogue import CorrectionOut, DialogueMessageOut
+from app.schemas.request import RequestBody
 
 
 class ChatPartnerOut(BaseModel):
@@ -29,7 +30,7 @@ class ChatOptionsOut(BaseModel):
     max_messages: int = MAX_CHAT_MESSAGES
 
 
-class StartChatRequest(BaseModel):
+class StartChatRequest(RequestBody):
     npc_slug: str
     # null: the suggested topic
     topic: SkillCategory | None = None

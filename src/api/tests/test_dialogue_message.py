@@ -152,6 +152,9 @@ def test_an_allowed_story_action_goes_through_the_story_engine(client, headers, 
     }
     trust = client.get("/api/story/state", headers=headers).json()["npcs"]
     assert {n["slug"]: n["trust"] for n in trust}["olivia"] == ACTION_TRUST_STEP
+    # Stored with the reply, so the line is still there after a reload
+    reply = client.get(f"/api/dialogue/history/{interview.id}", headers=headers).json()["messages"][-1]
+    assert (reply["reaction"], reply["trust_change"]) == ("Olivia nods and makes a note.", ACTION_TRUST_STEP)
 
 
 def test_a_story_action_the_quest_does_not_allow_is_refused(client, headers, interview, db_session):

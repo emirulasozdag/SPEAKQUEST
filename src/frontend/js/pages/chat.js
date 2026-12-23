@@ -22,14 +22,19 @@ import {
   placeholderText,
   startBlockedText,
 } from "../components/chat.js";
+import { askFirst } from "../components/confirm.js";
 import { conversationView, pendingTurn, showLatest } from "../components/conversation.js";
+import { chatDraftKey, clearDraft, clearEndedChatDrafts, saveDraft, unsentDraft } from "../components/draft.js";
 import { showAlert } from "../components/form.js";
+import { hintToggle, showStarters } from "../components/hint.js";
 import { isPractice } from "../components/notebook.js";
 import { emptyNote } from "../components/page-state.js";
 import { portraitUrl } from "../components/quests.js";
 import { SKILLS, skillLabel } from "../components/skills.js";
 import { aiUnavailableText } from "../components/status.js";
-import { createSpeaker, stopListening } from "../components/voice.js";
+import { createDictation, createSpeaker, stopListening } from "../components/voice.js";
+import { setupVoicePanel } from "../components/voice-panel.js";
+import { getSession } from "../state.js";
 
 const loading = document.querySelector("#chat-loading");
 const alertBox = document.querySelector("#chat-alert");
@@ -50,7 +55,20 @@ const state = {
   practiceSentence: null,
 };
 
+// Whose drafts this page reads and writes, also after the session has ended
+const playerId = getSession().userId;
+
 const voice = createSpeaker();
+const voiceButton = document.querySelector("#voice-button");
+const dictation = createDictation({
+  button: voiceButton,
+  input,
+  status: document.querySelector("#voice-status"),
+  onChange: () => replyChanged(),
+  // The microphone would hear the line that is still being read
+  onListen: () => voice.stop(),
+});
+const hint = hintToggle(document.querySelector("#hint-button"), document.querySelector("#hint-panel"));
 
 function portrait() {
   const image = document.createElement("img");
@@ -73,6 +91,7 @@ function newView() {
   // "Say it" in the chat shown until now has no place for its result any more, and a line still being
   // read would have no Stop button
   stopListening();
+  dictation.clearStatus?.();
   voice.stop();
   return conversationView({
     npcName: () => state.chat?.npc_name,
@@ -82,7 +101,7 @@ function newView() {
     onRewrite: (corrected) => {
       input.value = corrected;
       state.practiceSentence = corrected;
-      updateCounter();
+      replyChanged();
       input.focus();
     },
   });
@@ -92,7 +111,22 @@ function updateCounter() {
   counter.textContent = `${input.value.length} / ${input.maxLength}`;
 }
 
-// --- reading aloud: turned on in a quest's Voice section, and turned off here too ----------------
+// Every change of the reply box, typed or put there by the page, is kept as the chat's draft, as in
+// a quest (#130)
+function replyChanged() {
+  updateCounter();
+  keepDraft();
+}
+
+// sent: the text is on its way to the server
+function keepDraft(sent = false) {
+  if (state.chat?.status === "active") {
+    const draft = { text: input.value, practice: state.practiceSentence, sent };
+    saveDraft(playerId, chatDraftKey(state.chat.id), draft);
+  }
+}
+
+// --- reading aloud: the Voice section, and a note next to the reply box while it is on ------------
 
 const voiceNote = document.querySelector("#chat-voice");
 
@@ -104,10 +138,16 @@ function showVoiceNote() {
     : "New replies are read aloud.";
 }
 
+const voicePanel = setupVoicePanel(document.querySelector("#voice-panel"), voice, {
+  onListeningOff: () => view?.showHeardText(),
+  onChange: showVoiceNote,
+});
+
 document.querySelector("#chat-voice-off").addEventListener("click", () => {
   voice.update({ listening: false, autoRead: false });
   voice.stop();
   view.showHeardText();
+  voicePanel.refresh();
   showVoiceNote();
   // The button is gone
   input.focus();
@@ -204,6 +244,8 @@ async function refreshLeftPage() {
   const [options, chats] = await Promise.all([getChatOptions(), getChats()]);
   // Only the latest read is shown: an older one that comes back late never replaces it
   if (read === leftPageReads) {
+    // A chat can also end elsewhere: in another tab, or because a quest was started
+    clearEndedChatDrafts(playerId, options.partners.find((partner) => partner.open_chat_id)?.open_chat_id);
     showOptions(options);
     showPastChats(chats.chats);
     document.querySelector("#chat-placeholder").textContent = placeholderText(options, chats.chats);
@@ -223,6 +265,13 @@ function showHeader(chat) {
   document.querySelector("#chat-title").textContent = `Chat with ${chat.npc_name}`;
   document.querySelector("#chat-topic-line").textContent = `Practising: ${skillLabel(chat.topic)}`;
   document.querySelector("#chat-status").textContent = chatStatusText(chat);
+}
+
+function showHint(chat, messages) {
+  document.querySelector("#hint-topic").textContent = `Tell ${chat.npc_name} about your day, or ask a question.`;
+  showStarters(document.querySelector("#hint-starters"), [chat.topic], input, replyChanged);
+  const last = messages.findLast((message) => message.role === "player");
+  if (last) hint.afterMessage(last.communication_success !== false);
 }
 
 function showMessages(messages) {
@@ -265,8 +314,9 @@ function setBusy(busy) {
   sendButton.disabled = busy;
   endButton.disabled = busy;
   input.readOnly = busy;
+  voiceButton.disabled = busy;
   // These write into the reply box, which is cleared when the answer arrives
-  conversation.querySelectorAll(".sq-rewrite").forEach((button) => (button.disabled = busy));
+  document.querySelectorAll(".sq-rewrite, .sq-starter").forEach((button) => (button.disabled = busy));
   content.setAttribute("aria-busy", String(busy));
 }
 
@@ -301,6 +351,7 @@ function playerOpens(chatId) {
 
 // The chat on the right page is gone (a reset in another tab): nothing is shown there any more
 function closeChatView() {
+  clearDraft(playerId, chatDraftKey(state.chat.id));
   state.chat = null;
   input.value = "";
   state.practiceSentence = null;
@@ -326,12 +377,17 @@ async function openChat(chatId, { focus = true } = {}) {
     handleApiError(error);
     return "failed";
   }
+  const draftKey = chatDraftKey(detail.chat.id);
+  if (detail.chat.status !== "active") clearDraft(playerId, draftKey);
   if (state.chat?.id !== detail.chat.id) {
-    // Another chat: what was typed for the last one, and whether it was a practice sentence, go
-    // together. The same chat read again (after a 409) keeps both.
-    input.value = "";
-    state.practiceSentence = null;
+    // Another chat: its own unsent text, and whether that was a practice sentence, replace what was
+    // typed for the last one. The same chat read again (after a 409) keeps both.
+    const draft = unsentDraft(playerId, draftKey, detail.messages);
+    input.value = draft?.text ?? "";
+    state.practiceSentence = draft?.practice ?? null;
     updateCounter();
+    // The same chat read again keeps a hint the player opened
+    hint.set(false);
   }
   state.chat = detail.chat;
   view = newView();
@@ -342,6 +398,7 @@ async function openChat(chatId, { focus = true } = {}) {
   document.querySelector("#chat-view").hidden = false;
   document.querySelector("#chat-summary").hidden = true;
   showHeader(detail.chat);
+  showHint(detail.chat, detail.messages);
   showMessages(detail.messages);
   const open = detail.chat.status === "active";
   setOpen(open);
@@ -438,6 +495,7 @@ async function sendCurrentMessage() {
     input.focus();
     return;
   }
+  dictation.stop();
   await exclusively(() => sendMessage(message));
   if (state.chat?.status === "active") input.focus({ preventScroll: true });
 }
@@ -448,11 +506,14 @@ async function sendMessage(message) {
   alertBox.hidden = true;
   retryBox.hidden = true;
   sendButton.textContent = "Sending…";
+  keepDraft(true);
   pending.show(view.playerBubble(message));
   try {
     const turn = await sendChatMessage(chatId, message, isPractice(message, state.practiceSentence));
     pending.clear();
     if (turn.status !== "ok") {
+      // Nothing was saved, so the text stays in the box and can be sent again
+      keepDraft();
       if (turn.chat.status !== "active") {
         // The chat ended meanwhile (another tab, a quest started): nothing was sent
         await showStoredChat(chatId, ENDED_NOT_SENT);
@@ -474,6 +535,7 @@ async function sendMessage(message) {
       retryBox.hidden = false;
       return;
     }
+    clearDraft(playerId, chatDraftKey(chatId));
     state.chat = turn.chat;
     showHeader(turn.chat);
     const line = view.playerLine(turn.player_message.text, turn.corrections);
@@ -483,12 +545,16 @@ async function sendMessage(message) {
     input.value = "";
     state.practiceSentence = null;
     updateCounter();
+    dictation.clearStatus?.();
+    hint.afterMessage(turn.player_message.communication_success);
     if (turn.chat.status !== "active") {
       setOpen(false);
       await showEnding(chatId);
     }
   } catch (error) {
     pending.clear();
+    // Without an answer (status 0) the server may still have the message; a refusal means it has not
+    if (error instanceof ApiError && error.status !== 0) keepDraft();
     if (error instanceof ApiError && (error.status === 409 || error.status === 404)) {
       // The chat ended, changed or is gone (a quest was started, another tab, a reset): show what
       // is stored first, then why nothing was saved
@@ -503,9 +569,21 @@ async function sendMessage(message) {
   }
 }
 
-function endChat() {
-  exclusively(async () => {
-    const chatId = state.chat.id;
+// Ending is final, so it is asked first; a chat with nothing in it has nothing to lose
+async function endChat() {
+  if (state.busy) return;
+  dictation.stop();
+  const chatId = state.chat.id;
+  if (state.chat.player_messages || input.value.trim()) {
+    const sure = await askFirst({
+      title: `End your chat with ${state.chat.npc_name}?`,
+      text: "You will see how it went, but you cannot continue this chat later. A message you have written but not sent will be lost.",
+      yes: "End the chat",
+      no: "Keep chatting",
+    });
+    if (!sure) return;
+  }
+  await exclusively(async () => {
     try {
       await finishChat(chatId);
       setOpen(false);
@@ -531,7 +609,7 @@ input.addEventListener("keydown", (event) => {
     sendCurrentMessage();
   }
 });
-input.addEventListener("input", updateCounter);
+input.addEventListener("input", replyChanged);
 endButton.addEventListener("click", endChat);
 // Reading or listening never continues on another page
 window.addEventListener("pagehide", () => {

@@ -145,30 +145,8 @@
           <ul id="culture-list" class="sq-word-cards list-unstyled mb-0"></ul>
         </section>
 
-        <section id="voice-panel" class="sq-page-section" aria-labelledby="voice-title" hidden>
-          <h2 id="voice-title" class="sq-page-heading">Voice</h2>
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" id="voice-auto" aria-describedby="voice-auto-note">
-            <label class="form-check-label" for="voice-auto">Read replies aloud</label>
-          </div>
-          <p id="voice-auto-note" class="small text-secondary mb-2">You hear and see every new reply.</p>
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" id="voice-listening" aria-describedby="voice-listening-note">
-            <label class="form-check-label" for="voice-listening">Listening mode</label>
-          </div>
-          <p id="voice-listening-note" class="small text-secondary mb-3">You only hear a new reply. Press <em>Show text</em> to read it too.</p>
-          <p id="voice-none" class="small mb-3" hidden>Your browser has no English voice, so the text of every reply stays visible.</p>
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" id="voice-characters" aria-describedby="voice-characters-note">
-            <label class="form-check-label" for="voice-characters">Character voices</label>
-          </div>
-          <p id="voice-characters-note" class="small text-secondary mb-3">Each character has their own AI voice. When it is not available, your browser's voice reads the line.</p>
-          <label for="voice-select" class="form-label small mb-1">Browser voice</label>
-          <select id="voice-select" class="form-select form-select-sm mb-3"></select>
-          <label for="voice-rate" class="form-label small mb-1">Speed: <span id="voice-rate-value">1.0×</span></label>
-          <input type="range" class="form-range mb-2" id="voice-rate" min="0.7" max="1.3" step="0.1">
-          <button id="voice-test" type="button" class="btn btn-sm btn-outline-secondary">Test the browser voice</button>
-        </section>
+        <!-- Filled by js/components/voice-panel.js; hidden where the browser cannot read aloud -->
+        <section id="voice-panel" class="sq-page-section" aria-labelledby="voice-title" hidden></section>
       </aside>
     </div>
   </main>

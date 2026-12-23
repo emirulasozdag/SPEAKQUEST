@@ -69,7 +69,8 @@ function skillItem(skill) {
 
   const parts = [statusText(skill)];
   if (practised) {
-    parts.push(`${skill.correct_count} correct, ${skill.error_count} ${skill.error_count === 1 ? "mistake" : "mistakes"}`);
+    // Both count messages, not single mistakes: the list below can show more corrections
+    parts.push(`Messages: ${skill.correct_count} correct, ${skill.error_count} with a mistake`);
   }
   if (skill.repeated) parts.push("a mistake you keep making");
   item.querySelector(".skill-detail").textContent = parts.join(" · ");
@@ -143,7 +144,7 @@ function showMistakes(errors, skills) {
     const count = totals.get(category) ?? 0;
     // The engine counts no mistakes from practice messages (#120); a skill with only those says so
     heading.textContent = count
-      ? `${skillLabel(category)} · ${count} ${count === 1 ? "time" : "times"}`
+      ? `${skillLabel(category)} · in ${count} ${count === 1 ? "message" : "messages"}`
       : `${skillLabel(category)} · only in practice`;
     item.append(heading);
     for (const error of groups.get(category).slice(0, EXAMPLES_PER_SKILL)) {

@@ -435,7 +435,7 @@ def test_an_answer_the_database_cannot_store_is_refused(client, headers, text): 
 
     refused = answer(client, headers, data["id"], name, text)
 
-    assert refused.status_code == 422 and "Type it again" in refused.json()["detail"]
+    assert refused.status_code == 422 and "Type it again" in refused.text
     assert answer(client, headers, data["id"], name, WRONG).json()["answered"] == 1
 
 

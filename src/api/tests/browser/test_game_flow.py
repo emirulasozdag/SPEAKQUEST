@@ -47,7 +47,8 @@ def test_register_log_in_create_a_character_and_see_the_dashboard(page: Page, co
     page.get_by_role("button", name="Move to London").click()
 
     expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
-    expect(page.get_by_role("heading", name="Good to see you, Deniz")).to_be_visible()
+    # One greeting: "Welcome to London, Deniz!" below, not "Good to see you" as well
+    expect(page.get_by_role("heading", name="Deniz", exact=True)).to_be_visible()
     expect(page.get_by_text("Level 1 · A2")).to_be_visible()
     expect(page.get_by_text("0 / 50 XP to level 2")).to_be_visible()
     # No active quest yet: the Adaptive Quest Engine suggests the first one
@@ -218,11 +219,11 @@ def test_learning_progress_shows_what_the_player_practised(page: Page, console, 
 
     skills = page.locator("section", has=page.get_by_role("heading", name="Skills"))
     present = skills.get_by_role("listitem").filter(has_text="Present simple")
-    expect(present.get_by_text("1 correct, 1 mistake")).to_be_visible()
+    expect(present.get_by_text("Messages: 1 correct, 1 with a mistake")).to_be_visible()
     expect(present.get_by_role("progressbar", name="Present simple score")).to_be_visible()
 
     mistakes = page.locator("section", has=page.get_by_role("heading", name="Mistakes you make most"))
-    expect(mistakes.get_by_text("Present simple · 1 time")).to_be_visible()
+    expect(mistakes.get_by_text("Present simple · in 1 message")).to_be_visible()
     expect(mistakes.get_by_text("my name are Deniz")).to_be_visible()
     expect(mistakes.get_by_text("my name is Deniz")).to_be_visible()
     expect(mistakes.get_by_text("Meet Your Neighbour")).to_be_visible()

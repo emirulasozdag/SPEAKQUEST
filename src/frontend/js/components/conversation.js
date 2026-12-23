@@ -158,11 +158,12 @@ export function conversationView({ npcName, portrait, voice, isFinished, onRewri
   }
 
   // A reply that has just arrived: read aloud when the player asked for that, and in listening mode
-  // heard before it is read. Without an English voice, or when the browser cannot say the line, its
-  // text is there at once.
+  // heard before it is read. The character's own voice is enough for that (message.id: the server may
+  // have it). When neither it nor the browser can say the line, its text appears.
   function newNpcBubble(text, message = null) {
     const row = npcBubble(text, message);
-    const reveal = voice.settings.listening && voice.canBeHeard() ? hideText(row) : null;
+    const heard = message?.id ? voice.mayBeHeard() : voice.canBeHeard();
+    const reveal = voice.settings.listening && heard ? hideText(row) : null;
     if (reveal || voice.settings.autoRead) readAloud.get(row)?.(reveal);
     return row;
   }

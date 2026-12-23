@@ -6,16 +6,11 @@ import { test } from "node:test";
 import {
   EMPTY_TEXT,
   completedQuests,
-  formatReportDate,
   hasAnyData,
   latestMistakes,
   questsSummary,
   skillRow,
 } from "../js/components/report.js";
-
-test("the report date uses the day/month/year order", () => {
-  assert.equal(formatReportDate(new Date(2026, 10, 5)), "05/11/2026");
-});
 
 test("the quest summary uses the singular for one quest", () => {
   assert.equal(questsSummary(1, 1), "1 of 1 quest completed");

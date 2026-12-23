@@ -2,8 +2,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { clearDraft, clearDrafts, loadDraft, saveDraft } from "../js/components/draft.js";
-import { draftNames } from "../js/components/draft.js";
+import {
+  chatDraftKey,
+  clearCharacterDraft,
+  clearDraft,
+  clearDrafts,
+  clearEndedChatDrafts,
+  draftNames,
+  loadCharacterDraft,
+  loadDraft,
+  saveCharacterDraft,
+  saveDraft,
+  unsentDraft,
+} from "../js/components/draft.js";
 
 function fakeStorage(entries = {}) {
   const map = new Map(Object.entries(entries));
@@ -82,6 +93,72 @@ test("storage that is missing or refuses access changes nothing", () => {
     clearDraft(1, 7, storage);
     clearDrafts(1, storage);
   }
+});
+
+test("a chat and a quest with the same number have their own drafts", () => {
+  const storage = fakeStorage();
+  saveDraft(1, 7, { text: "In the quest" }, storage);
+  saveDraft(1, chatDraftKey(7), { text: "In the chat", practice: "In the chat" }, storage);
+  assert.equal(loadDraft(1, 7, storage).text, "In the quest");
+  assert.deepEqual(loadDraft(1, chatDraftKey(7), storage), { text: "In the chat", practice: "In the chat", sent: false });
+  clearDraft(1, chatDraftKey(7), storage);
+  assert.equal(loadDraft(1, 7, storage).text, "In the quest");
+});
+
+test("clearEndedChatDrafts keeps the open chat, the quests, the character and other players", () => {
+  const storage = fakeStorage();
+  const keys = [[1, 3], [1, chatDraftKey(3)], [1, chatDraftKey(31)], [1, chatDraftKey(4)], [2, chatDraftKey(4)]];
+  for (const [user, key] of keys) saveDraft(user, key, { text: "Hello" }, storage);
+  saveCharacterDraft(1, { character_name: "Deniz" }, storage);
+  const left = () => keys.filter(([user, key]) => loadDraft(user, key, storage)).map(([user, key]) => `${user}.${key}`);
+
+  clearEndedChatDrafts(1, 3, storage);
+  assert.deepEqual(left(), ["1.3", "1.chat-3", "2.chat-4"]);
+  clearEndedChatDrafts(undefined, null, storage);
+  clearEndedChatDrafts(1, undefined, storage);
+  assert.deepEqual(left(), ["1.3", "2.chat-4"]);
+  assert.deepEqual(loadCharacterDraft(1, storage), { character_name: "Deniz" });
+});
+
+test("a message the server already has is not offered again", () => {
+  const messages = [
+    { role: "player", text: "Hello." },
+    { role: "npc", text: "Hi!" },
+  ];
+  const storage = fakeStorage();
+  saveDraft(1, 7, { text: " Hello. ", sent: true }, storage);
+  assert.equal(unsentDraft(1, 7, messages, storage), null);
+  assert.equal(loadDraft(1, 7, storage), null);
+
+  // On its way, but another message is the last one; and the same text typed again
+  saveDraft(1, 7, { text: "Goodbye.", sent: true }, storage);
+  assert.equal(unsentDraft(1, 7, messages, storage).text, "Goodbye.");
+  saveDraft(1, 7, { text: "Hello." }, storage);
+  assert.equal(unsentDraft(1, 7, messages, storage).text, "Hello.");
+  assert.equal(unsentDraft(1, 8, [], storage), null);
+});
+
+test("the character draft belongs to one player and goes with the other drafts", () => {
+  const storage = fakeStorage();
+  const fields = { character_name: "Deniz", avatar: "2" };
+  assert.equal(saveCharacterDraft(1, fields, storage), true);
+  assert.deepEqual(loadCharacterDraft(1, storage), fields);
+  assert.equal(loadCharacterDraft(2, storage), null);
+  clearCharacterDraft(1, storage);
+  assert.equal(loadCharacterDraft(1, storage), null);
+  saveCharacterDraft(1, fields, storage);
+  clearDrafts(1, storage);
+  assert.equal(loadCharacterDraft(1, storage), null);
+});
+
+test("a broken character draft, no player or no storage is no draft", () => {
+  for (const value of ["", "{", "null", "7", '"Deniz"', "[1]"]) {
+    assert.equal(loadCharacterDraft(1, fakeStorage({ "speakquest.draft.1.character": value })), null);
+  }
+  assert.equal(saveCharacterDraft(undefined, { character_name: "Deniz" }, fakeStorage()), false);
+  assert.equal(loadCharacterDraft(undefined, fakeStorage({ "speakquest.draft.undefined.character": "{}" })), null);
+  assert.equal(saveCharacterDraft(1, {}, blockedStorage), false);
+  assert.equal(loadCharacterDraft(1, blockedStorage), null);
 });
 
 test("the drafts of a group are found by name, without other drafts and other players", () => {

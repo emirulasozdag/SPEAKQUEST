@@ -114,7 +114,7 @@ passwordForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   passwordAlert.hidden = true;
   setFieldError(currentPassword, currentPassword.value ? null : "Enter your current password.");
-  setFieldError(newPassword, newPassword.value.length >= 8 ? null : "Use at least 8 characters.");
+  setFieldError(newPassword, newPassword.value.length >= 8 ? null : "This password is too short.");
   setFieldError(repeatPassword, repeatPassword.value === newPassword.value ? null : "The two new passwords do not match.");
   if (focusFirstInvalid(passwordForm)) return;
 

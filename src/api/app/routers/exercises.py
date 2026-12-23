@@ -12,6 +12,7 @@ from app.schemas.exercises import (
     RoundOut,
     StartRoundRequest,
 )
+from app.schemas.request import RowId
 from app.services import exercises as exercise_service
 
 router = APIRouter(prefix="/exercises", tags=["exercises"])
@@ -90,7 +91,7 @@ def exercise_progress(
 
 @router.get("/rounds/{round_id}", response_model=RoundOut)
 def read_round(
-    round_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+    round_id: RowId, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ) -> RoundOut:
     """A round with its exercises; the right answer only of those the player has answered."""
     try:
@@ -101,7 +102,7 @@ def read_round(
 
 @router.post("/rounds/{round_id}/answers", response_model=RoundOut)
 def answer_exercise(
-    round_id: int,
+    round_id: RowId,
     payload: ExerciseAnswerIn,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -119,7 +120,7 @@ def answer_exercise(
 
 @router.post("/rounds/{round_id}/finish", response_model=RoundOut)
 def finish_round(
-    round_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+    round_id: RowId, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ) -> RoundOut:
     """End a round before its last exercise. Ending one that has already ended changes nothing."""
     try:

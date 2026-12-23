@@ -39,12 +39,14 @@
         {
           "id": "invite",
           "label": "Call Alex and Mia and invite them to share the empty table.",
+          "reaction": "Rosa claps her hands. \"The more the merrier!\"",
           "story_note": "The player called Alex and Mia and invited them to share the empty table at the River Festival.",
           "effects": { "flags": ["invited_neighbours"], "trust": { "rosa": 10, "alex": 5, "mia": 5 } }
         },
         {
           "id": "keep_it_simple",
           "label": "Say you are happy to focus on the flower stall today.",
+          "reaction": "Rosa nods. \"Right you are. Let's make these flowers look their best.\"",
           "story_note": "The player chose to focus on the flower stall at the River Festival.",
           "effects": {}
         }

@@ -12,10 +12,6 @@ export const EMPTY_TEXT = {
   focus: "A study focus appears after you have practised a skill.",
 };
 
-export function formatReportDate(date) {
-  return date.toLocaleDateString("en-GB");
-}
-
 export function questsSummary(completed, total) {
   return `${completed} of ${total} ${total === 1 ? "quest" : "quests"} completed`;
 }

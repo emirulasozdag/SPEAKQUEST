@@ -36,12 +36,14 @@
         {
           "id": "stay_and_help",
           "label": "Stay a little longer and help the traveller book a new ticket.",
+          "reaction": "Olivia looks pleased. \"That was kind of you. Thank you for staying.\"",
           "story_note": "The player stayed late at the office and helped a tired traveller book a new train ticket.",
           "effects": { "flags": ["helped_late_customer"], "trust": { "olivia": 15 } }
         },
         {
           "id": "come_back_tomorrow",
           "label": "Politely ask the traveller to come back tomorrow morning.",
+          "reaction": "Olivia nods slowly. \"All right. I hope they can wait until the morning.\"",
           "story_note": "The player politely asked a tired traveller to come back to the office the next morning.",
           "effects": {}
         }

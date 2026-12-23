@@ -18,6 +18,7 @@ from app.engines.exercises import (
 from app.engines.review import find_mistake, utf16_span
 from app.models.exercise import ExerciseAnswer, RoundStatus
 from app.models.player import EnglishLevel, ExplanationLanguage
+from app.schemas.request import RequestBody
 from app.services.exercises import CHART_ROUNDS, ExerciseOptions, FinishedRound, History, RoundItem, RoundView
 
 # SQLite returns the stored UTC times without a zone; a browser would read them as its own time
@@ -65,7 +66,7 @@ class ExerciseOptionsOut(BaseModel):
         )
 
 
-class StartRoundRequest(BaseModel):
+class StartRoundRequest(RequestBody):
     # null: the suggested one
     category: SkillCategory | None = None
     level: EnglishLevel | None = None
@@ -73,7 +74,7 @@ class StartRoundRequest(BaseModel):
     mistakes: bool = False
 
 
-class ExerciseAnswerIn(BaseModel):
+class ExerciseAnswerIn(RequestBody):
     exercise_id: str
     # The option, the missing words, the words in order, the corrected words, or the partners of the
     # items in their order with " / " between them. Its length is checked in the service, so a too

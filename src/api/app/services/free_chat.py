@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Literal
 
-from sqlalchemy import select, update
+from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -276,11 +276,15 @@ def finish_chat(db: Session, user_id: int, chat_id: int) -> FreeChat:
 
 
 def list_chats(db: Session, user_id: int) -> list[FreeChat]:
-    """The player's chats, newest first."""
+    """The player's chats, newest first. One that ended before the player said anything is left out:
+    it holds only the NPC's greeting."""
     return list(
         db.scalars(
             select(FreeChat)
-            .where(FreeChat.user_id == user_id)
+            .where(
+                FreeChat.user_id == user_id,
+                or_(FreeChat.status == FreeChatStatus.ACTIVE, FreeChat.player_messages > 0),
+            )
             .options(selectinload(FreeChat.npc))
             .order_by(FreeChat.id.desc())
         )

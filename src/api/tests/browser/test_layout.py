@@ -47,7 +47,8 @@ def play_as(page: Page, monkeypatch):
     def open_game(name: str) -> None:
         page.goto("/pages/login.html")
         page.get_by_role("button", name=re.compile(f"^{name} ·")).click()
-        expect(page.get_by_role("heading", name=f"Good to see you, {name}")).to_be_visible()
+        # "Good to see you, Burak", or only the name next to a new player's "Welcome to London"
+        expect(page.locator("#player-name")).to_contain_text(name)
 
     return open_game
 
@@ -111,6 +112,56 @@ def test_every_map_label_fits_its_box(page: Page, console, play_as, pixels):
 
     assert len(spaces) == 8
     assert [text for text, space in spaces if space < 8] == []
+    assert console.errors == []
+
+
+# The height of every text on the map as the player sees it, in pixels
+TEXT_SIZES = """() => {
+    const map = document.querySelector('.sq-map');
+    const scale = map.getBoundingClientRect().width / map.viewBox.baseVal.width;
+    return [...map.querySelectorAll('text')].map((text) => parseFloat(getComputedStyle(text).fontSize) * scale);
+}"""
+
+
+@pytest.mark.parametrize("pixels", [PHONE, 992])
+def test_the_map_can_be_read_and_the_page_never_scrolls_sideways(page: Page, console, play_as, pixels):
+    play_as(MIDWAY)
+    width(page, pixels)
+    page.goto("/pages/map.html")
+    expect(page.locator("[data-place-status]", has_text="Loading")).to_have_count(0)
+
+    assert min(page.evaluate(TEXT_SIZES)) >= 12
+    assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+    assert console.errors == []
+
+
+# --- windows over the page --------------------------------------------------------------------
+
+
+def test_the_page_behind_a_rule_does_not_scroll(page: Page, console, play_as):
+    play_as(MIDWAY)
+    page.goto("/pages/progress.html")
+    rule = page.get_by_role("button", name=re.compile("^See the rule")).first
+    rule.click()
+    dialog = page.get_by_role("dialog")
+    expect(dialog).to_be_visible()
+    before = page.evaluate("window.scrollY")
+
+    page.mouse.move(5, 400)
+    page.mouse.wheel(0, 600)
+    page.wait_for_timeout(300)
+    assert page.evaluate("window.scrollY") == before
+
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    page.evaluate("window.scrollTo(0, 0)")
+    page.mouse.wheel(0, 600)
+    # Not wait_for_function: when it has to wait, the page's CSP refuses its eval
+    for _ in range(50):
+        if page.evaluate("window.scrollY") > 0:
+            break
+        page.wait_for_timeout(100)
+    assert page.evaluate("window.scrollY") > 0
     assert console.errors == []
 
 
@@ -360,4 +411,77 @@ def test_no_page_is_wider_than_a_phone(page: Page, console, play_as, player):
             too_wide.append(name)
 
     assert too_wide == []
+    assert console.errors == []
+
+
+# --- the keyboard focus -----------------------------------------------------------------------
+
+INK, PEN = "rgb(30, 42, 71)", "rgb(36, 64, 142)"
+
+# How well the text of a field stands out from the field itself (WCAG contrast ratio)
+TEXT_CONTRAST = """(field) => {
+    const light = (colour) => {
+        const [r, g, b] = colour.match(/[0-9.]+/g).slice(0, 3).map((part) => {
+            const c = part / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const style = getComputedStyle(field);
+    const [dark, bright] = [light(style.color), light(style.backgroundColor)].sort((a, b) => a - b);
+    return (bright + 0.05) / (dark + 0.05);
+}"""
+
+
+def expect_focus_ring(control) -> None:
+    """The game's own ring, not the browser's or Bootstrap's."""
+    expect(control).to_be_focused()
+    expect(control).to_have_css("outline", f"{PEN} solid 3px")
+    expect(control).to_have_css("box-shadow", "none")
+
+
+def test_a_field_stays_readable_while_the_player_types(page: Page, console):
+    page.goto("/pages/login.html")
+
+    for label in ("Email", "Password"):
+        field = page.get_by_label(label, exact=True)
+        field.click()
+
+        expect_focus_ring(field)
+        assert field.evaluate(TEXT_CONTRAST) >= 4.5
+    assert console.errors == []
+
+
+def test_every_kind_of_control_shows_the_same_focus_ring(page: Page, console, play_as):
+    play_as(NEW)
+    page.goto("/pages/profile.html")
+    level = page.get_by_label("English level")
+    expect(level).to_be_visible()
+
+    # From here on with the keyboard: a button shows the ring only then
+    page.keyboard.press("Tab")
+    level.focus()
+    expect_focus_ring(level)
+    assert level.evaluate(TEXT_CONTRAST) >= 4.5
+
+    page.get_by_role("button", name="Reset game progress").focus()
+    expect_focus_ring(page.get_by_role("button", name="Reset game progress"))
+    page.keyboard.press("Enter")
+    window = page.get_by_role("dialog")
+    expect(window).to_be_visible()
+
+    close = window.get_by_role("button", name="Close")
+    close.focus()
+    expect_focus_ring(close)
+    expect(close).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+
+    # A ticked box is in ink with and without the focus (#184)
+    box = window.get_by_role("checkbox")
+    box.focus()
+    page.keyboard.press("Space")
+    expect(box).to_be_checked()
+    expect_focus_ring(box)
+    expect(box).to_have_css("background-color", INK)
+    close.focus()
+    expect(box).to_have_css("background-color", INK)
     assert console.errors == []

@@ -207,6 +207,8 @@ Her kararda "hayır" diyen oyuncu yedi görevle 540 XP toplar ve seviye 5'te kal
 | feedback | text | AI'ın mesaj hakkındaki cümlesi (#120); NPC mesajlarında ve eski mesajlarda boş |
 | correctly_used | json | mesajda hatasız kullanılan beceriler (#120); aynı mesajda hatası olan beceri yazılmaz |
 | practice | bool | "Write it correctly" ile yeniden yazılan cümle (#120); beceri puanına sayılmaz |
+| reaction | text, null | yalnızca görevdeki NPC mesajında: kabul edilen hikâye eyleminin tepkisi, "Alex smiles." (#123); yoksa ve eski mesajlarda boş |
+| trust_change | int | o tepkinin eklediği güven; varsayılan 0 |
 | created_at | timestamptz | |
 
 Prompt'a yalnızca son N mesaj girer. Tüm geçmiş sadece oyuncunun kendisine gösterilir.
@@ -267,7 +269,8 @@ ile yazılır; düzeltme, beceri gözlemi ve NPC cümlesine yardım görevdeki g
 - Yalnızca tamamlanmış bir görevin NPC'siyle sohbet açılır; görev aktifken sohbet açılmaz.
 - Oyuncunun aynı anda tek açık sohbeti olur (`uq_free_chats_one_active_per_user`, `status = 'active'`
   koşullu tekil indeks). Aynı anda iki istek gelirse indeks birini reddeder (`409`).
-- Görev başlatmak açık sohbeti bitirir (`services/quests.finish_open_chats`).
+- Görev başlatmak açık sohbeti bitirir (`services/quests.finish_open_chats`). API sormaz; oyuncuya onayı
+  sayfa sorar (`js/components/quest-start.js`).
 - Aynı oyuncunun yazma işlemleri önce oyuncunun `users` satırını kilitler (`services/locks.lock_player`):
   sohbet açma, AI cevabından sonra görev ya da sohbet mesajını yazma, görev başlatma ve tamamlama,
   hikâye kararı, rozet verme, tekrar kartı cevabı, alıştırma turu açma, cevaplama ve bitirme (#176),
@@ -285,7 +288,7 @@ ile yazılır; düzeltme, beceri gözlemi ve NPC cümlesine yardım görevdeki g
   `quest_id` `null`'dır.
 
 **API:** `GET /api/chats/options` (sohbet edilebilecek NPC'ler, önerilen konu, aktif görev var mı),
-`GET /api/chats` (yeniden eskiye), `POST /api/chats` (`201`), `GET /api/chats/{id}` (mesajlar,
+`GET /api/chats` (yeniden eskiye; mesaj yazılmadan bitmiş sohbetler listelenmez), `POST /api/chats` (`201`), `GET /api/chats/{id}` (mesajlar,
 düzeltmeler, yardımlar ve özet), `POST /api/chats/{id}/messages` (görev mesajlarıyla aynı hız
 sınırı), `POST /api/chats/{id}/finish`. Başka oyuncunun sohbeti `404`'tür. Sıfırlama ve hesap silme
 sohbetleri ve mesajlarını siler.

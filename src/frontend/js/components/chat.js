@@ -51,11 +51,13 @@ export function placeholderText(options, chats) {
 // The summary's line about mistakes. Mistakes are only counted in messages the NPC understood, so
 // "no mistakes" is not praise when the NPC did not understand the player.
 export function mistakesText(summary, npcName) {
-  if (summary.top_category) {
+  if (summary.mistakes) {
     const where = summary.understood < summary.messages_sent
       ? `Mistakes found in the messages ${npcName} understood`
       : "Mistakes in this chat";
-    return `${where}: ${summary.mistakes}. Most common type: ${skillLabel(summary.top_category)}.`;
+    // No type is named when two are equally common
+    const top = summary.top_category ? ` Most common type: ${skillLabel(summary.top_category)}.` : "";
+    return `${where}: ${summary.mistakes}.${top}`;
   }
   if (!summary.messages_sent) return "";
   if (!summary.understood) return "Try shorter, clearer sentences next time.";

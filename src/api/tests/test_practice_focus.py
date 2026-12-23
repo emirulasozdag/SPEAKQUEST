@@ -6,6 +6,7 @@ import itertools
 
 import pytest
 
+from app.content.schema import load_content
 from app.content.seed import seed_content
 from app.engines.categories import SkillCategory
 from app.engines.learning import (
@@ -17,7 +18,7 @@ from app.engines.learning import (
     skill_scores,
 )
 from app.models.player import EnglishLevel
-from app.services.ai.prompts import PRACTICE_GUIDE, SKILL_LABELS, build_prompt
+from app.services.ai.prompts import PRACTICE_GUIDE, SKILL_LABELS, NpcProfile, QuestBrief, build_prompt
 from tests.ai_fakes import job_interview_context, reply_json
 from tests.test_dialogue_message import EMAIL, headers, interview, send, use_ai  # noqa: F401
 from tests.test_quest_complete import quest_by_slug
@@ -111,6 +112,91 @@ def test_the_focus_changes_only_the_practice_section():
     assert plain == before + "\nTEACHING RULES" + rest
 
 
+GOALS = ("introduce_yourself", "describe_experience", "explain_motivation")
+
+
+def goal_section(system: str) -> str:
+    return system.split("\nNEXT GOAL\n", 1)[1].split("PRACTICE FOCUS", 1)[0].split("TEACHING RULES", 1)[0]
+
+
+@pytest.mark.parametrize("done", [(), GOALS[:1], GOALS[:2], (GOALS[0], GOALS[2])])
+def test_the_npc_leads_to_the_open_goals_in_their_order(done):
+    context = dataclasses.replace(job_interview_context(), objectives_met=done, practice_focus=PREPS)
+    descriptions = {goal.id: goal.description for goal in context.quest.objectives}
+
+    section = goal_section(build_prompt(context, "Hi").system)
+
+    listed = [line.split(". ", 1)[1] for line in section.splitlines() if line[:1].isdigit()]
+    assert listed == [descriptions[goal] for goal in GOALS if goal not in done]
+
+
+def test_what_the_player_has_to_ask_or_suggest_is_left_to_the_player():
+    content = load_content()
+    asked = suggested = 0
+    for quest in content.quests:
+        npc = next(npc for npc in content.npcs if npc.slug == quest.npc)
+        context = dataclasses.replace(
+            job_interview_context(), npc=NpcProfile.from_content(npc, quest), quest=QuestBrief.from_template(quest)
+        )
+        for line in goal_section(build_prompt(context, "Hi").system).splitlines():
+            if not line[:1].isdigit():
+                continue
+            goal = line.split(". ", 1)[1]
+            assert goal.startswith("Ask ") == ("never ask it yourself" in goal), goal
+            assert goal.startswith("Suggest ") == ("never give your own" in goal), goal
+            asked += goal.startswith("Ask ")
+            suggested += goal.startswith("Suggest ")
+    # The content has such goals; a new wording of them would need a new rule
+    assert (asked, suggested) == (7, 2)
+
+
+def test_the_goal_comes_before_the_weak_skill():
+    context = dataclasses.replace(job_interview_context(), practice_focus=PREPS)
+
+    system = build_prompt(context, "Hi").system
+
+    assert system.index("NEXT GOAL") < system.index("PRACTICE FOCUS")
+    section = focus_section(system)
+    assert "The next goal comes first." in section
+    assert "In most replies" not in section
+
+
+def test_with_every_goal_done_the_focus_chooses_the_questions_again():
+    context = dataclasses.replace(job_interview_context(), objectives_met=GOALS, practice_focus=PREPS)
+
+    system = build_prompt(context, "Hi").system
+
+    assert "NEXT GOAL" not in system
+    assert "In most replies" in focus_section(system)
+    assert "The next goal comes first." not in focus_section(system)
+
+
+def test_a_conversation_without_goals_has_no_goal_section():
+    plain = job_interview_context()
+    context = dataclasses.replace(plain, quest=dataclasses.replace(plain.quest, objectives=()), practice_focus=PREPS)
+
+    system = build_prompt(context, "Hi").system
+
+    assert "NEXT GOAL" not in system
+    assert "In most replies" in focus_section(system)
+
+
+def test_the_last_reply_of_a_chat_leads_nowhere():
+    context = dataclasses.replace(job_interview_context(), closing=True, practice_focus=PREPS)
+
+    system = build_prompt(context, "Hi").system
+
+    assert "NEXT GOAL" not in system and "PRACTICE FOCUS" not in system
+    assert "never ask again" not in system
+
+
+@pytest.mark.parametrize("focus", [None, PREPS])
+def test_the_npc_is_told_not_to_repeat_its_questions(focus):
+    context = dataclasses.replace(job_interview_context(), practice_focus=focus)
+
+    assert "never ask again what you have already asked" in build_prompt(context, "Hi").system
+
+
 def test_every_skill_has_a_label_and_a_guide():
     assert set(SKILL_LABELS) == set(PRACTICE_GUIDE) == set(SkillCategory)
 
@@ -133,6 +219,18 @@ def test_a_new_player_in_the_job_interview_is_asked_about_the_past(client, heade
     send(client, headers, "Good morning.")
 
     assert SKILL_LABELS[PAST] in focus_section(fake.calls[0][0])
+
+
+def test_a_goal_that_is_done_leaves_the_next_prompt(client, headers, interview):  # noqa: F811
+    fake = use_ai(reply_json(objectives_met=[GOALS[0]]), reply_json())
+
+    send(client, headers, "Hello, I am Deniz.")
+    send(client, headers, "Nice office.")
+
+    first, second = (goal_section(system) for system, _ in fake.calls)
+    assert "1. Introduce yourself to Olivia." in first
+    assert "Introduce yourself" not in second
+    assert "1. Describe a job" in second
 
 
 def test_the_players_own_repeated_mistake_steers_the_next_reply(client, headers, interview):  # noqa: F811

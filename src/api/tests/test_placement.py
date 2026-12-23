@@ -360,3 +360,13 @@ def test_the_test_page_is_accessible_and_writes_api_text_safely():
     assert "innerHTML" not in script
     # The page sends the player back only to one of its own forms, never to a URL from the query string
     assert 'const FORM_PAGES = { character: "/pages/character.html", profile: "/pages/profile.html" };' in script
+
+
+def test_a_writing_level_that_did_not_decide_is_explained(client, headers):
+    every = dict(RIGHT)
+    use_ai(writing_reply("A2"))
+
+    body = submit(client, headers, every, writing=TEXT).json()
+
+    assert body["suggested_level"] == "B2"
+    assert "Your writing looks like A2, but your answers" in body["reason"]

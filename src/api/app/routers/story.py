@@ -20,6 +20,7 @@ from app.schemas.story import (
     StoryLocationOut,
     StoryStateOut,
 )
+from app.schemas.request import RowId
 from app.services import learning as learning_service
 from app.services import players as player_service
 from app.services import story as story_service
@@ -96,7 +97,7 @@ _REFUSAL_STATUS = {
 
 @router.get("/decisions/{quest_id}", response_model=list[DecisionOut])
 def quest_decisions(
-    quest_id: int,
+    quest_id: RowId,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[DecisionOut]:
@@ -111,6 +112,7 @@ def quest_decisions(
             prompt=item.point.prompt,
             options=[DecisionOptionOut(id=option.id, label=option.label) for option in item.point.options],
             chosen=item.chosen,
+            reaction=next((option.reaction for option in item.point.options if option.id == item.chosen), None),
         )
         for item in decisions
     ]
@@ -136,6 +138,7 @@ def story_decision(
     return DecisionResultOut(
         decision_id=payload.decision_id,
         option_id=payload.option_id,
+        reaction=result.reaction,
         flags=sorted(result.flags),
         npcs=[NpcRelationshipOut.of(slug, names[slug], trust) for slug, trust in result.trust.items()],
     )

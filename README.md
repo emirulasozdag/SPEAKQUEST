@@ -529,8 +529,8 @@ konuşan eski sesleri (Rocko, Eddy, Fred…) ve ses efektleri, başka ses varken
 cihazda ses varken kendiliğinden seçilmezler.
 
 **Listening mode** (#138, varsayılan kapalı) aynı bölümdedir: NPC'nin yeni cümlesi önce yalnızca ses olarak
-gelir, yazısı **Show text** ile açılır. Eski mesajlar hep yazılıdır. Tarayıcıda İngilizce ses yoksa ya da cümle
-okunamazsa yazı kendiliğinden görünür. Ayar serbest sohbette de geçerlidir; sesli okuma açıkken orada bir not
+gelir, yazısı **Show text** ile açılır. Eski mesajlar hep yazılıdır. Karakterin kendi sesi
+yeterlidir, tarayıcıda İngilizce ses olması gerekmez; cümleyi ikisi de okuyamazsa yazı kendiliğinden görünür. Aynı **Voice** bölümü serbest sohbette de vardır; sesli okuma açıkken orada ayrıca bir not
 çıkar ve **Turn off** ile kapatılabilir.
 
 Düzeltme kartındaki **Listen** doğru cümleyi okur, **Say it** ise oyuncunun söylediğini kelime kelime doğru
@@ -748,6 +748,11 @@ değil, backend kurallarıyla doğrulanarak yapılır.
 **Hata formatı:** her hata cevabı aynı şekildedir: `{"detail": "...", "request_id": "..."}`. Doğrulama
 hatalarında (`422`) `detail`, gönderilen değerleri tekrar etmeyen bir alan listesidir. Beklenmeyen bir
 hata iç ayrıntı göstermeden `500` ve genel bir cümleyle döner; ayrıntı yalnızca loga yazılır.
+
+**Veritabanının tutamayacağı girdi:** istek gövdeleri `RequestBody`'den türer ve satır kimlikleri `RowId`
+tipindedir (`app/schemas/request.py`). Herhangi bir alanda NUL karakteri (`\x00`) `422` alır ve AI
+çağrılmaz; hiçbir satırda olamayacak bir kimlik (0, negatif ya da çok büyük) o adresin kendi `404` cevabını
+alır. `tests/test_bad_input.py` bunu bütün adreslerde dener.
 
 **İstek kimliği ve loglama:** her `/api` cevabında `X-Request-ID` başlığı vardır (çağıran geçerli bir
 kimlik gönderirse o kullanılır). Backend logları `key=value` satırlarıdır ve her satır o isteğin

@@ -7,6 +7,7 @@ from app.engines.categories import SkillCategory
 from app.models.dialogue import HelpKind, MessageRole
 from app.models.player import ExplanationLanguage
 from app.schemas.badges import EarnedBadgeOut
+from app.schemas.request import RequestBody
 
 
 class CorrectionOut(BaseModel):
@@ -31,6 +32,10 @@ class DialogueMessageOut(BaseModel):
     correctly_used: list[SkillCategory]
     # A corrected sentence sent again: not counted in the skill scores
     practice: bool
+    # What the player sees under an NPC line, e.g. "Alex smiles." (#123); null when nothing happened
+    reaction: str | None
+    # Trust that reaction added (0 when nothing changed)
+    trust_change: int
     created_at: datetime
     # Only filled when the history is read: the mistakes found in this player message. A turn
     # answer carries its corrections at the top level instead.
@@ -47,7 +52,7 @@ class DialogueSummaryOut(BaseModel):
     messages_sent: int
     understood: int
     mistakes: int
-    # Most frequent mistake category, null when the player made none
+    # Most frequent mistake category, null when the player made none or two categories tie
     top_category: SkillCategory | None
     # One to three corrections (empty when there were no mistakes)
     examples: list["CorrectionOut"]
@@ -58,7 +63,7 @@ class DialogueHistoryOut(BaseModel):
     messages: list[DialogueMessageOut]
 
 
-class SendMessageRequest(BaseModel):
+class SendMessageRequest(RequestBody):
     # Length and emptiness are checked by the service after trimming, so the player gets one
     # clear sentence instead of a validation list
     message: str
@@ -112,7 +117,7 @@ class DialogueTurnOut(BaseModel):
     badges_earned: list[EarnedBadgeOut] = []
 
 
-class LineHelpRequest(BaseModel):
+class LineHelpRequest(RequestBody):
     kind: HelpKind
 
 

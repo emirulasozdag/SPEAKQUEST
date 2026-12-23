@@ -13,10 +13,10 @@ import {
   getStoryEnding,
   getStoryState,
   handleApiError,
-  startQuest,
 } from "../api.js";
 import { showBadges, showStreak, showWeek } from "../components/badges.js";
 import { showAlert } from "../components/form.js";
+import { startFromButton } from "../components/quest-start.js";
 import {
   ENDING_PAGE,
   JOURNAL_PAGE,
@@ -46,13 +46,14 @@ const COMPLETED_SHOWN = 5;
 function showWelcome(profile, isNew) {
   const welcome = document.querySelector("#welcome");
   welcome.hidden = !isNew;
+  // One greeting is enough: a new player is welcomed to London, everyone else is greeted by name
+  document.querySelector("#player-name").textContent = isNew ? profile.character_name : `Good to see you, ${profile.character_name}`;
   if (!isNew) return;
   welcome.querySelector("h2").textContent = `Welcome to London, ${profile.character_name}!`;
 }
 
 function showProfile(profile) {
   document.querySelector("#player-avatar").src = avatarUrl(profile.avatar);
-  document.querySelector("#player-name").textContent = `Good to see you, ${profile.character_name}`;
   document.querySelector("#player-level").textContent = `Level ${profile.level} · ${profile.english_level}`;
 
   const bar = document.querySelector("#xp-bar");
@@ -90,8 +91,12 @@ function showNextStep(body, recommended, places, ending) {
         <button type="button" class="btn btn-primary" id="start-recommended">${ACTION.startQuest}</button>
         <a class="btn btn-outline-primary" href="${MAP_PAGE}">${ACTION.openMap}</a>
         <a class="btn btn-link px-0" href="${JOURNAL_PAGE}">${ACTION.openJournal}</a>
-      </div>`;
-    body.querySelector("#start-recommended").addEventListener("click", (event) => onStartRecommended(event.currentTarget, recommended));
+      </div>
+      <div id="start-problem" class="mt-3" role="alert" hidden></div>`;
+    // The suggested quest starts right here: no detour through the map and the place (#119)
+    body.querySelector("#start-recommended").addEventListener("click", (event) =>
+      startFromButton(event.currentTarget, recommended.id, body.querySelector("#start-problem")),
+    );
     body.querySelector(".sq-chapter-number").textContent = chapterName(recommended);
     body.querySelector("h3").textContent = [recommended.title, place?.name].filter(Boolean).join(" · ");
     body.querySelector(".sq-recommended .fw-bold").textContent = RECOMMENDATION_HEADING;
@@ -112,25 +117,6 @@ function showNextStep(body, recommended, places, ending) {
     body.innerHTML = `
       <p>You have no active quest right now. Pick a place on the city map to start one.</p>
       <a class="btn btn-outline-primary" href="${MAP_PAGE}">${ACTION.openMap}</a>`;
-  }
-}
-
-// The suggested quest starts right here: no detour through the map and the place (#119)
-async function onStartRecommended(button, quest) {
-  button.disabled = true;
-  button.textContent = "Starting…";
-  try {
-    const started = await startQuest(quest.id);
-    window.location.assign(dialogueUrl(started.id));
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 409) {
-      // For example, another quest became active in another tab: the API explains why
-      showAlert(alertBox, error.message, "warning");
-    } else {
-      handleApiError(error);
-    }
-    button.disabled = false;
-    button.textContent = ACTION.startQuest;
   }
 }
 

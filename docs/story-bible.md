@@ -404,7 +404,7 @@ modelindedir. Bilinmeyen alan adı hatadır.
 | `prerequisites` | `quests_completed` (tamamlanmış görevler), `flags` (kararlarla açılan bayraklar), `min_trust` (`{npc: 0–100}`). Hepsi sağlanmalıdır. Boşsa görev başlangıç görevidir; tam bir tane olabilir. |
 | `rewards` | `xp` ve `trust` (`{npc: değişim}`). Görev tamamlanınca backend tarafından verilir. |
 | `allowed_story_actions` | AI'ın bu görevde önerebileceği hikâye aksiyonları. Story Engine bu listede olmayanı reddeder. |
-| `decision_points` | `[{id, prompt, options[{id, label, story_note, effects{flags, trust}}]}]`. Oyuncunun verdiği kararlar ve sonuçları. En az iki seçenek. `story_note`: seçimin "The player …" diye başlayan, en fazla 120 karakterlik tek cümlelik özeti; her NPC'ye anlatılabilir olmalıdır (#123). |
+| `decision_points` | `[{id, prompt, options[{id, label, story_note, reaction, effects{flags, trust}}]}]`. Oyuncunun verdiği kararlar ve sonuçları. En az iki seçenek. `story_note`: seçimin "The player …" diye başlayan, en fazla 120 karakterlik tek cümlelik özeti; her NPC'ye anlatılabilir olmalıdır (#123). |
 
 ### Hikâye aksiyonları
 

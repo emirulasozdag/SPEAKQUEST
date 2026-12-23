@@ -2,6 +2,7 @@ from pydantic import BaseModel, Field
 
 from app.engines.dictation import ANSWER_MAX_CHARS, Comparison, WordStatus
 from app.models.player import EnglishLevel
+from app.schemas.request import RequestBody
 
 
 class DictationSentenceOut(BaseModel):
@@ -17,7 +18,7 @@ class DictationRoundOut(BaseModel):
     sentences: list[DictationSentenceOut]
 
 
-class DictationAnswerIn(BaseModel):
+class DictationAnswerIn(RequestBody):
     sentence_id: str = Field(max_length=10)
     answer: str = Field(max_length=ANSWER_MAX_CHARS)
 

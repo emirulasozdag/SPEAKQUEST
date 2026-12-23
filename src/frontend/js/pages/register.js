@@ -25,7 +25,7 @@ function validate() {
     errors.email = "Enter a valid email address.";
   }
   if (fields.password.value.length < 8) {
-    errors.password = "Use at least 8 characters.";
+    errors.password = "This password is too short.";
   }
   if (fields.confirm.value !== fields.password.value) {
     errors.confirm = "The passwords do not match.";

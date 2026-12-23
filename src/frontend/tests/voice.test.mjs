@@ -262,6 +262,41 @@ test("a line can only be heard with an English voice", () => {
   assert.equal(createSpeaker({ localStorage: fakeStorage() }).canBeHeard(), false);
 });
 
+test("a line that may have a character's voice is worth waiting for without an English voice", () => {
+  const turkishOnly = (settings) => {
+    const scope = characterScope({ settings });
+    scope.speechSynthesis.getVoices = () => [voice("Ali", "tr-TR")];
+    return createSpeaker(scope);
+  };
+  assert.equal(turkishOnly({ characters: true }).mayBeHeard(), true);
+  assert.equal(turkishOnly({ characters: false }).mayBeHeard(), false);
+  assert.equal(createSpeaker(fakeSpeechScope(fakeStorage({ [SETTINGS_KEY]: '{"characters":false}' }))).mayBeHeard(), true);
+  assert.equal(createSpeaker({ localStorage: fakeStorage() }).mayBeHeard(), false);
+});
+
+test("a line that must be understood is not read by a voice of another language", async () => {
+  const scope = characterScope();
+  scope.speechSynthesis.getVoices = () => [voice("Ali", "tr-TR")];
+  const calls = [];
+  const hear = (load) =>
+    createSpeaker(scope).speak("Hi!", {
+      load,
+      onStart: () => calls.push("start"),
+      onFail: () => calls.push("fail"),
+      onEnd: () => calls.push("end"),
+    });
+
+  hear(async () => null);
+  await settle();
+  assert.deepEqual([calls, scope.spoken], [["end", "fail"], []]);
+
+  // The character's own voice needs no voice of the browser
+  calls.length = 0;
+  hear(async () => RECORDING);
+  await settle();
+  assert.deepEqual([calls, scope.played.length, scope.spoken], [["start"], 1, []]);
+});
+
 test("one line can be read slower without changing the player's own speed (#187)", async () => {
   const scope = fakeSpeechScope(fakeStorage({ [SETTINGS_KEY]: '{"rate":1}' }));
   const speaker = createSpeaker(scope);

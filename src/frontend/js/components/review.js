@@ -14,9 +14,11 @@ export function cardsTodayText(count) {
 }
 
 /** The day a card comes back, said from `today` ("tomorrow", "in 3 days"). Days are "YYYY-MM-DD". */
-export function comesBackText(dueOn, today) {
+export function comesBackText(dueOn, today, correct = false) {
   if (!dueOn) return "You have learned this one: it leaves your deck.";
   const days = Math.round((Date.parse(`${dueOn}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+  // A first right answer also comes back the next day: say why, so it does not look like a wrong one
+  if (days <= 1 && correct) return "It comes back tomorrow. Get it right again and the wait gets longer.";
   if (days <= 1) return "It comes back tomorrow.";
   return `It comes back in ${days} days.`;
 }

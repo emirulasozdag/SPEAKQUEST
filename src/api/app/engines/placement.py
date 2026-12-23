@@ -90,6 +90,9 @@ def score_placement(
     correct = len(right)
     a1_correct, b1_correct, b2_correct = right_at(EnglishLevel.A1), right_at(EnglishLevel.B1), right_at(EnglishLevel.B2)
     level, reason = _suggest(correct, len(questions), a1_correct, b1_correct, b2_correct, writing_level)
+    # The page shows the writing's level too: say why it is not the suggestion
+    if writing_level is not None and writing_as_game_level(writing_level) != level and "your writing" not in reason:
+        reason += f" Your writing looks like {writing_level}, but your answers to the questions decide here."
     return PlacementResult(
         suggested_level=level,
         correct=correct,

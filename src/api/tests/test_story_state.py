@@ -96,7 +96,7 @@ def test_the_api_never_returns_npc_secrets(client, headers):
     npc = client.get(STATE_URL, headers=headers).json()["npcs"][0]
 
     # level is worked out from trust (#123); personality, knows and other prompt facts stay hidden
-    assert set(npc) == {"slug", "name", "trust", "level"}
+    assert set(npc) == {"slug", "name", "trust", "level", "friend_at"}
 
 
 # --- quests move the story -------------------------------------------------------------------

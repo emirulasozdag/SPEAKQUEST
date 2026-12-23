@@ -39,6 +39,9 @@ def test_the_choice_waits_for_a_goal_and_the_npc_reacts(page: Page, console, gam
     expect(reaction).to_have_text("Alex smiles. +2 trust")
     # Two goals are met now, so the choice appears
     expect(page.get_by_role("group", name="Do you offer to help?")).to_be_visible()
+
+    page.reload()
+    expect(reaction).to_have_text("Alex smiles. +2 trust")
     assert console.errors == []
 
 
@@ -53,7 +56,7 @@ def test_the_dashboard_shows_how_much_each_npc_trusts_the_player(page: Page, con
     expect(people.get_by_role("listitem")).to_have_count(4)
     # Helping Alex gave +15 trust: Alex knows the player now, the others have not met them yet
     alex = people.get_by_role("listitem").filter(has_text="Alex")
-    expect(alex).to_contain_text("Getting to know you · trust 15/100")
+    expect(alex).to_contain_text("Getting to know you · trust 15 of 30 to be friends")
     expect(alex.get_by_role("progressbar", name="Alex's trust")).to_have_attribute("aria-valuenow", "15")
     rosa = people.get_by_role("listitem").filter(has_text="Rosa")
     expect(rosa).to_contain_text("Not met yet")

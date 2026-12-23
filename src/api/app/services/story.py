@@ -150,6 +150,7 @@ class DecisionResult:
     flags: frozenset[str]
     # New trust of every NPC the decision changed, by NPC slug
     trust: dict[str, int]
+    reaction: str | None
 
 
 def list_decisions(db: Session, user_id: int, quest_id: int) -> list[QuestDecision]:
@@ -195,7 +196,7 @@ def make_decision(db: Session, user_id: int, quest_id: int, decision_id: str, op
         # The same decision sent twice at once: the unique constraint lets only one through
         db.rollback()
         raise _already_made() from None
-    return DecisionResult(flags=after.flags, trust=changed)
+    return DecisionResult(flags=after.flags, trust=changed, reaction=option.reaction)
 
 
 @dataclass(frozen=True)

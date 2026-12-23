@@ -28,6 +28,7 @@ from app.engines.learning import (
 )
 from app.engines.objectives import apply_objectives
 from app.engines.prepositions import has_preposition
+from app.engines.questions import has_question
 from app.engines.story import StoryActionOutcome, StoryProgress, story_reaction
 from app.engines.trust import trust_level
 from app.models.content import Npc, QuestTemplate
@@ -88,8 +89,6 @@ class DialogueTurn:
     player_message: DialogueMessage | None = None
     npc_message: DialogueMessage | None = None
     story: StoryActionOutcome | None = None
-    # The NPC's reaction to an accepted story action, e.g. "Alex smiles." (#123); None for none
-    reaction: str | None = None
     # Every objective of the quest with its state after this message; empty when the AI was unavailable
     objectives: tuple["ObjectiveState", ...] = ()
     newly_met: tuple[str, ...] = ()
@@ -144,7 +143,7 @@ class ConversationSummary:
     # Messages the NPC understood; communication is judged apart from grammar
     understood: int
     mistakes: int
-    # The most frequent mistake category; None when there were no mistakes
+    # The most frequent mistake category; None when there were no mistakes or two categories tie
     top_category: str | None
     # Up to MAX_SUMMARY_EXAMPLES corrections, one per category first (most frequent category first)
     examples: tuple[LanguageError, ...]
@@ -170,7 +169,7 @@ def summarize(messages: list[DialogueMessage], errors: list[LanguageError]) -> C
         messages_sent=len(messages),
         understood=sum(1 for message in messages if message.communication_success),
         mistakes=len(errors),
-        top_category=ranked[0] if ranked else None,
+        top_category=ranked[0] if ranked and list(counts.values()).count(counts[ranked[0]]) == 1 else None,
         examples=tuple((one_each + rest)[:MAX_SUMMARY_EXAMPLES]),
     )
 
@@ -185,13 +184,19 @@ def learnable_analysis(analysis: DialogueAnalysis, message: str) -> DialogueAnal
 
     A message without any preposition is no evidence of using them well, whatever the AI says (#172).
     A mistake stays: the preposition can be what is missing ("I listen music").
+    In the same way, a message without a question is no evidence of forming questions well.
     """
     if not analysis.communication_success:
         return analysis.model_copy(update={"detected_errors": [], "correctly_used": []})
-    if SkillCategory.PREPOSITIONS in analysis.correctly_used and not has_preposition(message):
-        used = [category for category in analysis.correctly_used if category != SkillCategory.PREPOSITIONS]
-        return analysis.model_copy(update={"correctly_used": used})
-    return analysis
+    unearned = set()
+    if not has_preposition(message):
+        unearned.add(SkillCategory.PREPOSITIONS)
+    if not has_question(message):
+        unearned.add(SkillCategory.QUESTION_FORMATION)
+    if unearned.isdisjoint(analysis.correctly_used):
+        return analysis
+    used = [category for category in analysis.correctly_used if category not in unearned]
+    return analysis.model_copy(update={"correctly_used": used})
 
 
 def _mistakes(
@@ -300,7 +305,13 @@ def send_message(
     if outcome.newly_met:
         # A new list, so SQLAlchemy sees the JSON column change
         progress.objectives_met = list(outcome.met)
-    npc_message = DialogueMessage(quest_progress_id=progress.id, role=MessageRole.NPC, text=analysis.npc_reply)
+    npc_message = DialogueMessage(
+        quest_progress_id=progress.id,
+        role=MessageRole.NPC,
+        text=analysis.npc_reply,
+        reaction=story_reaction(story, quest.npc.name),
+        trust_change=story.trust_change,
+    )
     db.add(npc_message)
     db.commit()
     badges = award_after(db, user_id, zone)
@@ -313,7 +324,6 @@ def send_message(
         player_message=player_message,
         npc_message=npc_message,
         story=story,
-        reaction=story_reaction(story, quest.npc.name),
         objectives=tuple(
             ObjectiveState(objective["id"], objective["description"], objective["id"] in outcome.met)
             for objective in quest.objectives

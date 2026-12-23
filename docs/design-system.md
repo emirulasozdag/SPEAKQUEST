@@ -43,7 +43,7 @@ Tüm görseller `src/frontend/assets/` altındaki elle yazılmış SVG'lerdir; t
 - `portraits/{mia,alex,olivia,rosa}.svg` ve `avatars/avatar-{1,2,3}.svg`: aynı çizim dili. Daire içinde düz
   şekiller, kontur yok, mekân `-tint` rengiyle arka plan.
 - `scenes/{cafe,apartment,office,market}.svg`: diyalog ekranı ve landing kartları için 800×240 sahne arka planları.
-- Şehir haritası `pages/map.html` içinde satır içi SVG'dir, böylece CSS ve JS mekânlara erişebilir.
+- Şehir haritası `pages/map.html` içinde satır içi SVG'dir, böylece CSS ve JS mekânlara erişebilir. Telefonda yazılar okunur boyda kalır; harita kendi çerçevesinde (`.sq-map-scroll`) yana kayar ve gidilecek yerden başlar.
   Harita 800×600'dür: üstte Linden Street ve şehir merkezi, altta Thames kıyısındaki pazar ve eski
   taş köprü (`--sq-stone`). Londra teması (#27) için haritada süs öğeleri vardır: kırmızı çift katlı
   otobüs, kırmızı telefon kulübesi, uzakta bir saat kulesi ve nehrin üzerinde "River Thames" yazısı
@@ -149,7 +149,7 @@ Her sayfa aynı fontları (Atkinson Hyperlegible, Young Serif, Kalam), `main.css
 Ortak kurallar `main.css`'te:
 
 - **Zemin ve kâğıt:** sayfa zemini masa rengidir (`--sq-desk`); `.sq-panel` defter kâğıdıdır (`--sq-page`, sayfa kenarı, hafif gölge).
-- **Başlıklar:** `h1`–`h3` ve `--sq-font-display` Young Serif'tir; tarayıcının sahte kalın üretmesi kapalıdır (`font-synthesis: none`).
+- **Başlıklar:** `h1`–`h3` ve `--sq-font-display` Young Serif'tir; tarayıcının sahte kalın üretmesi kapalıdır (`font-synthesis: none`). Rakamlar büyük rakamdır (`lining-nums`); yoksa 0, "o" gibi görünür.
 - **Düğmeler:** birincil eylem mürekkep laciverti (`.btn-primary`); diğerleri lacivert çerçeveli (`.btn-outline-primary`) ya da daha hafif (`.btn-outline-secondary`); kırmızı (`.btn-danger`, `.btn-outline-danger`) yalnızca silme ve sıfırlama içindir.
 - **Bağlantılar:** dolma kalem mavisi (`--sq-pen`, masada 8:1).
 - **Odak halkası:** sayfada dolma kalem mavisi, lacivert üst menüde amber; ikisi de 3:1'in üzerinde.
@@ -198,14 +198,14 @@ Her eylemin tek adı vardır; adlar `js/components/actions.js` içindeki `ACTION
 
 | Eylem | Ad | Nerede |
 |---|---|---|
-| Açık bir görevi başlatmak | **Start quest** | dashboard (önerilen görev), harita |
+| Açık bir görevi başlatmak | **Start quest** | dashboard (önerilen görev), harita, günlük; başka görev sürerken yerine önce onu bitirmeyi söyleyen bir not çıkar |
 | Aktif görevin konuşmasına dönmek | **Continue quest** | dashboard, günlük, harita, sohbet, hatırlatma notu |
 | Hedefler bitti, karar kaldı | **Make your choice** | diyalog |
 | Görevi bitirmek | **Complete quest** | diyalog |
 | Bir hatanın geçtiği konuşmayı okumak | **View conversation** | bütün hatalarım |
 | Bir beceriyi alıştırmalarla çalışmak | **Practise with exercises** | ilerleme |
 | Son cevabı yanlış olan soruları çalışmak | **Practise my mistakes** | alıştırma geçmişi |
-| Haritaya gitmek | **Open the city map** | dashboard, günlük, diyalog, ilerleme, profil, hatırlatma notu |
+| Haritaya gitmek | **Open the city map** | dashboard, diyalog, ilerleme, profil, hatırlatma notu |
 | Günlüğe gitmek | **Open the quest journal** | dashboard, son |
 | Dashboard'a dönmek | **Back to dashboard** | diyalog, kutlama penceresi, son |
 | Hikâyenin sonunu görmek | **See how your story ended** | dashboard, günlük, diyalog, kutlama penceresi |
@@ -247,9 +247,13 @@ metinler), gövdede yine Atkinson Hyperlegible.
   konuşmasındaki ilk düzeltme açık, sonrakiler kapalı başlar (#32, #120), ekran okuyucu düzeltmeyi listeden bir kez okur (üstteki yazı `aria-hidden`).
 - **Write it correctly:** düzeltilmiş cümlenin tamamını cevap kutusuna koyar; oyuncu doğrusunu bir kez de yazar.
 - **Cevap taslağı** (`js/components/draft.js`, testleri `tests/draft.test.mjs`): kutudaki metin oyuncu ve
-  görev başına yalnızca tarayıcıda (`localStorage`) saklanır ve sayfa açılınca geri gelir; "Write it
+  görev ya da serbest sohbet başına yalnızca tarayıcıda (`localStorage`) saklanır ve sayfa açılınca geri gelir; "Write it
   correctly" cümlesi de saklandığı için pratik sayılmaya devam eder (#130). Mesaj gönderilince, görev
-  bitince, **Log out**, oyun sıfırlama ve hesap silmede silinir; oturum kendiliğinden düşerse kalır.
+  ya da sohbet bitince, **Log out**, oyun sıfırlama ve hesap silmede silinir; oturum kendiliğinden düşerse kalır.
+  Karakter oluşturma formu da aynı yerde saklanır, böylece seviye testine gidip dönünce dolu kalır; karakter
+  oluşunca ya da **Log out** ile silinir.
+- **Görev başlatma** (`js/components/quest-start.js`): harita, dashboard ve görev sonu penceresi görevi buradan
+  başlatır. Açık bir serbest sohbet varsa önce sorulur; ilk düğme sohbeti korur (**Keep the chat**).
 - **Stuck? Get a hint:** sıradaki hedefi ve görevin hedef becerilerine uygun cümle başlangıçlarını gösterir.
 - **Kelime kartları:** London notes çevrilebilir kartlardır; arka yüzde ifade ve anlamı birliktedir.
 - **Hedef tiki:** mesajın yeni tamamladığı hedef bir kez kalemle işaretlenir ve fosforlu kalemle boyanır.
