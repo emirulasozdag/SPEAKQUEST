@@ -20,6 +20,9 @@ def on_dashboard(page: Page, game_api) -> None:
     game_api.register_with_character()
     log_in(page, EMAIL)
     expect(page).to_have_url(re.compile(r"/pages/dashboard\.html$"))
+    # Until its last request is answered: an answer that comes after the logout sends the page to the login by itself
+    expect(page.locator("#dashboard-content")).to_be_visible()
+    expect(page.locator("#dashboard-loading")).to_be_hidden()
 
 
 def mark(page: Page) -> None:
