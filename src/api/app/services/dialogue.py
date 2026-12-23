@@ -19,6 +19,7 @@ from app.content.schema import Badge
 from app.core.config import get_settings
 from app.core.days import UTC
 from app.engines.categories import SkillCategory
+from app.engines.explanation import explanation_in
 from app.engines.learning import (
     DetectedMistake,
     PracticeFocus,
@@ -194,6 +195,18 @@ def learnable_analysis(analysis: DialogueAnalysis, message: str) -> DialogueAnal
     return analysis
 
 
+def explained_in(analysis: DialogueAnalysis, language: ExplanationLanguage) -> DialogueAnalysis:
+    """The analysis with every explanation in the player's language, whatever language the AI used."""
+    errors = []
+    for error in analysis.detected_errors:
+        explanation = explanation_in(language, error.explanation, error.category)
+        if explanation != error.explanation:
+            # Never the text: only that it happened, and for what
+            logger.warning("ai explained in another language wanted=%s category=%s", language, error.category)
+        errors.append(error.model_copy(update={"explanation": explanation}))
+    return analysis.model_copy(update={"detected_errors": errors})
+
+
 def _mistakes(
     analysis: DialogueAnalysis, language: ExplanationLanguage = ExplanationLanguage.TR
 ) -> list[DetectedMistake]:
@@ -259,7 +272,7 @@ def send_message(
             status="ai_unavailable", quest_id=quest.id, npc_reply=result.npc_reply, ai_reason=result.reason
         )
 
-    analysis = learnable_analysis(result.analysis, text)
+    analysis = explained_in(learnable_analysis(result.analysis, text), language)
     lock_player(db, user_id)
     progress = _lock_active_progress(db, progress_id)
     if progress is None:

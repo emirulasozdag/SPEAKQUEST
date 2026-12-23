@@ -267,7 +267,9 @@ kullanılıp kullanılamayacağı (`where she's.` olmaz) cümleye bağlıdır. L
 biçimleri `tests/test_exercise_bank.py` bulur; `'s` biçimleri orada soru soru yazılıdır ve içerik okumasında
 kontrol edilir. Bütün cümleyi yazan oyuncu, verilen kelimeleri değiştirmeden yazar.
 Doğru cevap ve açıklama sayfaya ancak oyuncu o soruyu cevapladıktan sonra gönderilir.
-Açıklama oyuncunun açıklama dilindedir (#133).
+Açıklama oyuncunun açıklama dilindedir (#133). Model ara sıra başka bir dilde cevap verebiliyor (Claude
+Haiku'da Rusça ve Portekizce görüldü); `engines/explanation.py` böyle bir açıklamanın yerine o becerinin hazır kısa
+açıklamasını koyar. Düzeltmenin kendisi değişmez.
 
 **Turdaki sorular:** önce hiç cevaplanmamış sorular (rastgele), sonra son cevabı yanlış olanlar, en son da
 son cevabı doğru olanlar gelir; son iki grupta en eski cevap önce gelir. Seçilen 10 soru karıştırılır. Böylece
