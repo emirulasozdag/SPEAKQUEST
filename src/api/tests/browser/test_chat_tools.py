@@ -189,7 +189,11 @@ def test_a_refused_start_is_explained_at_the_button(page: Page, two_open_quests,
     problem = page.get_by_role("alert").filter(has_text="Finish your active quest before starting another one.")
     expect(problem).to_be_visible()
     expect(start).to_be_enabled()
-    distance = problem.bounding_box()["y"] - (start.bounding_box()["y"] + start.bounding_box()["height"])
+    # Both places in one reading: the page scrolls to the explanation, so two readings are two moments
+    distance = problem.evaluate(
+        "(problem, start) => problem.getBoundingClientRect().top - start.getBoundingClientRect().bottom",
+        start.element_handle(),
+    )
     assert 0 <= distance < 60
 
 

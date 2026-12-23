@@ -1,11 +1,11 @@
 // "Stuck? Get a hint" above the reply box, the same in a quest and in a free chat.
 
-import { sentenceStarters, starterText } from "./notebook.js";
+import { starterText } from "./notebook.js";
 
-/** Fills `box` with ways to start a sentence for these skills; a click puts one into the reply box. */
-export function showStarters(box, skills, input, onChange) {
+/** Fills `box` with these ways to start a sentence; a click puts one into the reply box. */
+export function showStarters(box, starters, input, onChange) {
   box.replaceChildren(
-    ...sentenceStarters(skills).map((starter) => {
+    ...starters.map((starter) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "sq-starter";

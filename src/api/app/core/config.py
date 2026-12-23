@@ -37,8 +37,9 @@ class Settings(BaseSettings):
     ai_api_key: str = ""
     # Provider model names are retired quickly, so the name is a setting; empty uses the default
     ai_model: str = ""
-    # One call may take longer than this only if the provider hangs; one retry follows a timeout
-    ai_timeout_seconds: float = 20.0
+    # A normal answer takes 1-4 seconds; a call longer than this hangs, and one retry follows. Short
+    # enough that the retry gets its full time too within the budget below
+    ai_timeout_seconds: float = 12.0
     # All AI calls for one player message together (retries and the correction attempt included)
     # finish within this time; what does not fit becomes the safe fallback reply
     ai_message_budget_seconds: float = 30.0

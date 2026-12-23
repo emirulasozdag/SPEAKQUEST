@@ -9,13 +9,13 @@ export const LOGIN_PAGE = "/pages/login.html";
 const RETURN_PAGES = new Set([
   "dashboard", "map", "dialogue", "chat", "journal", "progress", "errors", "report", "review", "ending", "profile",
   "placement", "dictation", "reading",
-  "practice",
+  "practice", "practice-history",
 ]);
 
 /** The page to open after logging in, or null when `value` is not one of the game's own pages. */
 export function safeNextPage(value) {
   if (typeof value !== "string") return null;
-  const match = /^\/pages\/([a-z]+)\.html(\?[\w=&%.-]*)?$/.exec(value);
+  const match = /^\/pages\/([a-z-]+)\.html(\?[\w=&%.-]*)?$/.exec(value);
   return match && RETURN_PAGES.has(match[1]) ? value : null;
 }
 

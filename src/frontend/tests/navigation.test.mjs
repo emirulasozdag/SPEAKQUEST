@@ -13,6 +13,7 @@ test("the logo opens the game for a logged-in player and the landing page for ev
 test("only the game's own pages are accepted as the page to come back to", () => {
   assert.equal(safeNextPage("/pages/dialogue.html?quest=3"), "/pages/dialogue.html?quest=3");
   assert.equal(safeNextPage("/pages/placement.html?from=profile"), "/pages/placement.html?from=profile");
+  assert.equal(safeNextPage("/pages/practice-history.html"), "/pages/practice-history.html");
   assert.equal(safeNextPage("/pages/dictation.html"), "/pages/dictation.html");
   assert.equal(safeNextPage("/pages/reading.html?text=a1_lost_cat"), "/pages/reading.html?text=a1_lost_cat");
   assert.equal(safeNextPage("/pages/errors.html?category=past_simple"), "/pages/errors.html?category=past_simple");

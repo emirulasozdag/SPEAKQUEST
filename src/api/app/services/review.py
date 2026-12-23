@@ -61,6 +61,18 @@ def load_card_mistakes(db: Session, user_id: int) -> list[CardMistake]:
         )
         .order_by(LanguageError.id)
     )
+    rows = list(rows)
+    of_message: dict[int, list[LanguageError]] = {}
+    for error, _, _ in rows:
+        of_message.setdefault(error.message_id, []).append(error)
+
+    def pairs(error: LanguageError, before: bool) -> tuple[tuple[str, str], ...]:
+        return tuple(
+            (other.original, other.corrected)
+            for other in of_message[error.message_id]
+            if (other.id < error.id if before else other.id > error.id)
+        )
+
     return [
         CardMistake(
             error_id=error.id,
@@ -71,6 +83,8 @@ def load_card_mistakes(db: Session, user_id: int) -> list[CardMistake]:
             sentence=sentence,
             quest_title=title,
             explanation_language=error.explanation_language,
+            before=pairs(error, before=True),
+            after=pairs(error, before=False),
         )
         for error, sentence, title in rows
     ]
@@ -103,7 +117,7 @@ def get_deck(db: Session, user_id: int, today: date) -> Deck:
 class AnswerResult:
     correct: bool
     mistake: CardMistake
-    # The player's sentence with the mistake corrected; None when the mistake is not quoted in it
+    # The player's sentence with every mistake corrected; None when this one is not quoted in it
     corrected_sentence: str | None
     state: ReviewState
     # Cards still waiting in today's deck after this answer
@@ -128,7 +142,7 @@ def answer_card(db: Session, user_id: int, error_id: int, answer: str, today: da
     if not any(card.key == key for card in deck.today):
         raise CardNotToday
 
-    correct = is_correct_answer(answer, asked.corrected, asked.sentence, asked.original)
+    correct = is_correct_answer(answer, asked)
     row = rows.get(key)
     before = _as_state(row) if row else None
     state = next_state(before, correct, today)
@@ -155,7 +169,7 @@ def answer_card(db: Session, user_id: int, error_id: int, answer: str, today: da
     return AnswerResult(
         correct=correct,
         mistake=asked,
-        corrected_sentence=corrected_sentence(asked.sentence, asked.original, asked.corrected),
+        corrected_sentence=corrected_sentence(asked),
         state=state,
         left_today=len(deck.today) - 1,
     )

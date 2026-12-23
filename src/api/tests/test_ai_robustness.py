@@ -39,6 +39,7 @@ def use_provider(transport, clock: FakeClock | None = None) -> GeminiClient:
         api_key="test-key",
         transport=transport,
         sleep=lambda seconds: None,
+        timeout=get_settings().ai_timeout_seconds,
         **({"clock": clock} if clock else {}),
     )
     app.dependency_overrides[get_ai_client] = lambda: gemini
@@ -147,10 +148,10 @@ def test_a_provider_that_never_answers_is_given_up_within_the_budget(client, hea
 
     assert_fallback(send(client, headers, README_EXAMPLE))
 
-    # One full try and one shortened retry, never the old 20 s + 20 s
+    # One full try and one retry, which is cut short only when the budget has less than a full try left
     assert len(transport.timeouts) == 2
     assert transport.timeouts[0] == get_settings().ai_timeout_seconds
-    assert MIN_ATTEMPT_SECONDS <= transport.timeouts[1] < get_settings().ai_timeout_seconds
+    assert MIN_ATTEMPT_SECONDS <= transport.timeouts[1] <= get_settings().ai_timeout_seconds
     # The fake clock starts a moment before the request sets its deadline, hence the small margin
     assert sum(transport.timeouts) <= budget + 0.5
     assert game_state(client, headers) == before

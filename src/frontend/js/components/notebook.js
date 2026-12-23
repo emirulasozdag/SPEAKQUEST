@@ -4,14 +4,17 @@
 
 /**
  * Splits the player's text into plain parts and marked mistakes.
- * Each correction's `original` is looked up in the text (case-insensitive, left to right, without
+ * Each correction's `original` is looked up in the text (case-insensitive, longest first, without
  * overlaps); one the AI quoted differently is simply not marked, the margin note still shows it.
  * Returns [{ text, fix? }, …] whose texts join back into the original text.
  */
 export function markMistakes(text, corrections) {
   const found = [];
   const lower = text.toLowerCase();
-  for (const fix of corrections) {
+  // Longer quotes choose first: of "of" and "of take", the one that corrects more is marked. The
+  // review cards do the same (engines/review.py)
+  const longestFirst = [...corrections].sort((a, b) => (b.original?.trim().length ?? 0) - (a.original?.trim().length ?? 0));
+  for (const fix of longestFirst) {
     const needle = fix.original?.trim().toLowerCase();
     if (!needle) continue;
     let from = 0;
@@ -81,6 +84,48 @@ const STARTERS = {
   prepositions: ["It's next to …", "It's behind …", "It's opposite …"],
   vocabulary_usage: ["I'd like …, please.", "Could I have …?", "That sounds …"],
 };
+
+// Ways to start on each goal of the quests, by the goal's id in the quest files. A goal with the same
+// id in two quests (greet, describe_location, …) has starters that fit both. Every goal must have its
+// own (tests/notebook.test.mjs).
+const GOAL_STARTERS = {
+  greet: ["Hello! How …?", "Good morning, …", "Nice to meet you, …"],
+  introduce_yourself: ["My name is …", "I'm from …", "I'm a …"],
+  describe_routine: ["Every morning I …", "I usually …", "After work I …"],
+  order: ["I'd like …, please.", "Could I have …?", "Can I get …?"],
+  answer_preference: ["I'd like it with …", "I prefer …", "No …, thank you."],
+  describe_location: ["It's next to …", "It's behind …", "It's opposite …"],
+  ask_the_way: ["Where can I find …?", "Excuse me, where is …?", "Could you tell me where …?"],
+  buy_something: ["I'd like to buy …", "How much is …?", "I need it because …"],
+  ask_price: ["How much is …?", "Does the rent include …?", "Could you tell me how much …?"],
+  ask_details: ["How many rooms …?", "Are the bills …?", "What are the neighbours …?"],
+  describe_needs: ["I need …", "I'm looking for …", "It's important for me to …"],
+  ask_dates: ["When do they want to …?", "How long are they …?", "What dates …?"],
+  ask_people_and_budget: ["How many people …?", "How much do they want to …?", "What is their …?"],
+  ask_preferences: ["Does she like …?", "Does she prefer …?", "What does she …?"],
+  suggest_trip: ["I think they should …", "How about …?", "They could go to …"],
+  explain_tasks: ["A customer assistant …", "Every day they …", "They also help …"],
+  help_customer: ["The trip costs …", "The trip starts on …", "The price includes …"],
+  describe_week: ["On weekdays I usually …", "I start work at …", "In the evening I …"],
+  say_how_often: ["I always …", "I sometimes …", "I never …"],
+  agree_house_rule: ["Let's agree that …", "I can take out …", "We should be quiet after …"],
+  describe_experience: ["In my last job I …", "I worked as …", "I was responsible for …"],
+  explain_motivation: ["I want to work here because …", "I'm interested in …", "I would like to …"],
+  describe_yesterday: ["Yesterday I went …", "I saw …", "When I arrived, I …"],
+  ask_questions: ["When did you last …?", "Where did you …?", "Did you …?"],
+  suggest_next_step: ["You could …", "Why don't you …?", "Let's …"],
+  arrange_stall: ["Put the tables …", "The flowers can go next to …", "Let's put the price board …"],
+  describe_flowers: ["These flowers are …", "This plant has …", "They smell …"],
+  give_festival_tips: ["You can find the music …", "The food is next to …", "The children's corner is …"],
+};
+// Every goal is done: ways to end the conversation
+const GOODBYE_STARTERS = ["Thank you for …", "It was nice to …", "See you …"];
+
+/** Starters for the next goal (null when all are done); a goal without its own gets the skills' ones. */
+export function goalStarters(goal, skills) {
+  if (!goal) return GOODBYE_STARTERS;
+  return GOAL_STARTERS[goal.id] ?? sentenceStarters(skills);
+}
 
 /** Up to `limit` sentence starters for the quest's target skills, in their order, without repeats. */
 export function sentenceStarters(skills, limit = 4) {

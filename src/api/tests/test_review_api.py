@@ -145,6 +145,23 @@ def test_the_whole_corrected_sentence_is_a_right_answer_too(client, headers, int
     assert answer(client, headers, card["error_id"], "Yesterday I arrived in London").json()["correct"] is True
 
 
+def test_a_message_with_two_mistakes_shows_and_accepts_the_fully_corrected_sentence(client, headers, interview):  # noqa: F811
+    say(
+        client,
+        headers,
+        "Every morning I drinks tea and I goes to work.",
+        mistake("I drinks", "I drink", "present_simple"),
+        mistake("I goes", "I go", "present_simple"),
+    )
+    cards = deck(client, headers)["cards"]
+    assert len(cards) == 2
+    right = "Every morning I drink tea and I go to work."
+
+    for card in cards:
+        body = answer(client, headers, card["error_id"], right).json()
+        assert (body["correct"], body["corrected_sentence"]) == (True, right)
+
+
 def test_a_wrong_answer_shows_the_correction_and_brings_the_card_back_tomorrow(client, headers, interview):  # noqa: F811
     say(client, headers, "Yesterday I arrive in London.", mistake())
     card = deck(client, headers)["cards"][0]

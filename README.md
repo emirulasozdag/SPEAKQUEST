@@ -36,6 +36,7 @@ kullanmayı gerektiren yeni bir görev açılır.
 - [Tekrar destesi, My words ve kural kartları](#tekrar-destesi-my-words-ve-kural-kartları)
 - [Listen and write](#listen-and-write)
 - [Reading corner](#reading-corner)
+- [Alıştırma atölyesi](#alıştırma-atölyesi)
 - [Rozetler ve günlük seri](#rozetler-ve-günlük-seri)
 - [Verilerimi nasıl silerim?](#verilerimi-nasıl-silerim)
 - [API Özeti](#api-özeti)
@@ -810,10 +811,10 @@ Windows PowerShell'de ikinci satır yerine:
 $env:TEST_DATABASE_URL="postgresql+psycopg://speakquest:speakquest@localhost:5433/speakquest_test"; pytest
 ```
 
-CI'da altı iş vardır: `api-tests` testleri SQLite'ta çalıştırır. `postgres` işi ise gerçek bir
+CI'da altı denetim vardır: `api-tests` testleri SQLite'ta çalıştırır. `postgres` işi ise gerçek bir
 PostgreSQL'de tek bir migration head olduğunu kontrol eder, boş veritabanında `alembic upgrade head`,
 `alembic check` ve `alembic downgrade base` çalıştırır ve testleri PostgreSQL'de koşar. Üçüncü iş
-`browser-tests` tarayıcı duman testlerini koşar (aşağıda). Dördüncü iş `frontend-tests` ön yüz
+`browser-tests` tarayıcı duman testlerini üç parça hâlinde aynı anda koşar (aşağıda). Dördüncü iş `frontend-tests` ön yüz
 modüllerinin Node birim testlerini koşar (yukarıda).
 `lint` ve `dependency-audit` işleri aşağıdaki kod denetimlerini çalıştırır.
 `tests/test_access_control.py` her korumalı endpoint'in token istediğini ve bir oyuncunun başka bir
@@ -836,8 +837,8 @@ pytest -m browser
 ```
 
 Tarayıcıyı görerek izlemek için `pytest -m browser --headed --slowmo 300`. CI'daki `browser-tests`
-işi bu testleri ayrı koşar; bir test kırılırsa ekran görüntüsü `browser-test-screenshots` artifact'i
-olarak yüklenir (yerelde `--screenshot only-on-failure --output test-results`).
+denetimi, test dosyalarını üçe bölen `browser-tests-part` işlerinin hepsi geçince yeşil olur; bir test
+kırılırsa ekran görüntüsü o parçanın `browser-test-screenshots-<parça>` artifact'i olarak yüklenir (yerelde `--screenshot only-on-failure --output test-results`).
 
 **Kod denetimi ve bağımlılık taraması:** CI'daki `lint` işi backend'de `ruff check`, frontend'de
 ESLint çalıştırır. Yalnızca hata yakalayan kurallar açıktır (tanımsız isim, kullanılmayan import ya da

@@ -211,7 +211,8 @@ Anlaşılmayan mesajlar (#125) zaten hata kaydı üretmez, kart da olmaz.
 
 **Cevap kontrolü:** oyuncu işaretli kelimelerin doğrusunu yazar. Cevap, normalleştirilmiş hâliyle
 düzeltmeye eşitse doğrudur. Hatanın düzeltildiği **bütün cümle** de doğru sayılır (yanlış kelimeler
-cümlede aynen geçiyorsa). Kontrol sunucuda yapılır; düzeltme sayfaya cevaptan önce gönderilmez.
+cümlede aynen geçiyorsa). Mesajda başka hatalar da varsa kart yalnızca kendi hatasını sorar: ötekiler düzeltilmiş
+de olsa, olduğu gibi kalmış da olsa cevap doğrudur. Cevaptan sonra gösterilen cümlede ise hepsi düzeltilmiştir. Kontrol sunucuda yapılır; düzeltme sayfaya cevaptan önce gönderilmez.
 Cevap kontrolü bilerek katıdır: eş anlamlı başka bir doğru cevap yanlış sayılır, kart yarın yeniden
 gelir. Bunun bedeli küçüktür ve kural açıklanabilir kalır.
 

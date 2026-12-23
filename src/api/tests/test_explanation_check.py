@@ -1,7 +1,6 @@
 """An explanation in the wrong language never reaches the player (engines/explanation.py)."""
 
 import json
-from pathlib import Path
 
 import pytest
 
@@ -11,6 +10,7 @@ from app.engines.explanation import GENERAL_EXPLANATIONS, OWN_EXPLANATIONS, expl
 from app.models.player import EnglishLevel, ExplanationLanguage
 from app.services.ai.retelling import review_retelling
 from tests.ai_fakes import FakeAiClient, reply_json
+from tests.repo_files import repo_file
 from tests.test_dialogue_message import (  # noqa: F401  (fixtures)
     README_EXAMPLE,
     headers,
@@ -22,7 +22,6 @@ from tests.test_dialogue_message import (  # noqa: F401  (fixtures)
 from tests.test_player_profile import PROFILE_URL, VALID_PROFILE
 
 TR, EN = ExplanationLanguage.TR, ExplanationLanguage.EN
-RUNS = Path(__file__).resolve().parents[3] / "docs" / "evaluation" / "runs"
 
 # Real answers of Claude Haiku to players who had chosen Turkish
 NOT_TURKISH = [
@@ -96,7 +95,7 @@ def test_the_ai_answers_of_the_evaluation_all_pass():
     """Every explanation the model gave there is Turkish: not one may be thrown away."""
     texts = {
         correction["explanation"]
-        for path in RUNS.glob("*.json")
+        for path in repo_file("docs", "evaluation", "runs").glob("*.json")
         for record in json.loads(path.read_text(encoding="utf-8"))["records"]
         for correction in record.get("corrections", [])
     }
