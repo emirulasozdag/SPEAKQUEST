@@ -3,11 +3,13 @@
 import pytest
 from sqlalchemy import func, select, update
 
+from app.engines.categories import SkillCategory
+from app.engines.explanation import OWN_EXPLANATIONS
 from app.engines.free_chat import MAX_CHAT_MESSAGES
 from app.models.dialogue import DialogueMessage, MessageHelp
 from app.models.free_chat import FreeChat
 from app.models.learning import LanguageError, SkillObservation
-from app.models.player import PlayerProfile
+from app.models.player import ExplanationLanguage, PlayerProfile
 from app.models.quest_progress import QuestProgress
 from app.models.story import NpcRelationship, StoryDecision, StoryState
 from app.models.user import User
@@ -192,6 +194,18 @@ def test_a_message_is_answered_and_corrected_like_in_a_quest(client, headers, me
     assert count(db_session, SkillObservation) >= 1
     # The skill window counts chat messages like quest messages
     assert body["player_message"]["id"] in recent_message_ids(db_session, user_id(db_session))
+
+
+def test_a_chat_correction_in_another_language_is_explained_in_the_players_own(client, headers, met_alex, db_session):  # noqa: F811
+    chat = start(client, headers).json()
+    error = {"category": "past_simple", "original": "I go", "corrected": "I went", "explanation": "Após 'did' usa-se 'go'."}
+    use_ai(reply_json(detected_errors=[error]))
+
+    (correction,) = say(client, headers, chat["id"], "Last year I go to Rome.").json()["corrections"]
+
+    ours = OWN_EXPLANATIONS[ExplanationLanguage.TR][SkillCategory.PAST_SIMPLE]
+    assert (correction["corrected"], correction["explanation"]) == ("I went", ours)
+    assert db_session.scalars(select(LanguageError)).one().explanation == ours
 
 
 def test_a_chat_message_without_a_preposition_earns_no_credit_for_them(client, headers, met_alex, db_session):  # noqa: F811

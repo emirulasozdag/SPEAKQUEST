@@ -39,6 +39,7 @@ from app.services.dialogue import (
     _mistakes,
     _story_summary,
     get_corrections,
+    explained_in,
     learnable_analysis,
     summarize,
     well_used,
@@ -210,7 +211,7 @@ def send_chat_message(
         chat = _own_chat(db, user_id, chat_id)
         return ChatTurn(status="ai_unavailable", chat=chat, npc_reply=result.npc_reply, ai_reason=result.reason)
 
-    analysis = learnable_analysis(result.analysis, text)
+    analysis = explained_in(learnable_analysis(result.analysis, text), language)
     # The player first, then the chat: the order a reset and start_quest use, so they never wait
     # for each other the other way round (the mistakes written below point at the player's row)
     lock_player(db, user_id)

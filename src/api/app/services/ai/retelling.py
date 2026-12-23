@@ -15,6 +15,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 
+from app.engines.explanation import explanation_in
 from app.models.player import EnglishLevel, ExplanationLanguage
 from app.services.ai.client import AiClient, AiError
 from app.services.ai.schemas import AnalysisFailure, _load_json_object
@@ -116,9 +117,12 @@ def parse_review(raw: str) -> RetellingReview | AnalysisFailure:
         return AnalysisFailure(reason="invalid_schema", detail="; ".join(problems[:5]))
 
 
-def _about_the_players_words(review: RetellingReview, written: str) -> RetellingReview:
+def _about_the_players_words(
+    review: RetellingReview, written: str, language: ExplanationLanguage
+) -> RetellingReview:
     """Leaves out a "correction" of words the player never wrote, one that changes nothing, and one
-    that changes a number: a wrong price is a wrong fact, not a mistake of English."""
+    that changes a number: a wrong price is a wrong fact, not a mistake of English. What stays is
+    explained in the player's language."""
 
     def plain(text: str) -> str:
         return " ".join(text.replace("’", "'").casefold().split())
@@ -128,7 +132,7 @@ def _about_the_players_words(review: RetellingReview, written: str) -> Retelling
 
     said = plain(written)
     kept = [
-        c
+        c.model_copy(update={"explanation": explanation_in(language, c.explanation)})
         for c in review.corrections
         if plain(c.original) in said
         and plain(c.original) != plain(c.corrected)
@@ -165,4 +169,4 @@ def review_retelling(
     if isinstance(outcome, AnalysisFailure):
         logger.warning("ai retelling failed reason=invalid_reply detail=%s", outcome.reason)
         return RetellingResult(reason="invalid_reply")
-    return RetellingResult(review=_about_the_players_words(outcome, written))
+    return RetellingResult(review=_about_the_players_words(outcome, written, language))
