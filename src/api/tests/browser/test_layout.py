@@ -156,7 +156,12 @@ def test_the_page_behind_a_rule_does_not_scroll(page: Page, console, play_as):
     expect(dialog).to_be_hidden()
     page.evaluate("window.scrollTo(0, 0)")
     page.mouse.wheel(0, 600)
-    page.wait_for_function("window.scrollY > 0")
+    # Not wait_for_function: when it has to wait, the page's CSP refuses its eval
+    for _ in range(50):
+        if page.evaluate("window.scrollY") > 0:
+            break
+        page.wait_for_timeout(100)
+    assert page.evaluate("window.scrollY") > 0
     assert console.errors == []
 
 
