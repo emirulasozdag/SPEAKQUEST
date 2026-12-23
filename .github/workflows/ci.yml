@@ -79,8 +79,16 @@ jobs:
 
   # Browser smoke tests of the main game flow (tests/browser): the real frontend in Chromium
   # against a live server with a test database and a fake AI
-  browser-tests:
+  # The browser tests in three parts at the same time: together they had grown past the time limit.
+  # Every third test file goes to the same part, so a new file is picked up by itself.
+  browser-tests-part:
+    name: browser-tests-part (${{ matrix.part }})
     runs-on: ubuntu-latest
+    strategy:
+      # A broken test in one part does not hide the results of the others
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2]
     # Normally about 5 minutes; a job that hangs stops here instead of after GitHub's 6 hours
     timeout-minutes: 15
     defaults:
@@ -104,15 +112,29 @@ jobs:
         run: python -m playwright install chromium
 
       - name: Run the browser tests
-        run: pytest -m browser -v --screenshot only-on-failure --output test-results
+        run: |
+          files=$(ls tests/browser/test_*.py | awk -v part=${{ matrix.part }} 'NR % 3 == part')
+          echo "$files"
+          pytest -m browser -v --screenshot only-on-failure --output test-results $files
 
       - name: Upload screenshots of failed tests
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: browser-test-screenshots
+          name: browser-test-screenshots-${{ matrix.part }}
           path: src/api/test-results/
           if-no-files-found: ignore
+
+  # The check that main requires before a merge: green only when every part above passed. It always
+  # runs, because GitHub counts a skipped check as passed.
+  browser-tests:
+    runs-on: ubuntu-latest
+    needs: browser-tests-part
+    if: always()
+    timeout-minutes: 5
+    steps:
+      - name: Check that every part passed
+        run: test "${{ needs.browser-tests-part.result }}" = "success"
 
   # Unit tests for the frontend modules that run without a browser (Node's built-in test runner)
   frontend-tests:

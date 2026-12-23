@@ -1,12 +1,14 @@
 // The teaching side of the London notebook: the red pencil, the corrected sentence and the hints.
 
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
   correctedSentence,
   isPractice,
   markMistakes,
+  goalStarters,
   nextGoal,
   sentenceStarters,
   starterText,
@@ -67,6 +69,11 @@ test("there is no corrected sentence when no mistake could be found in the text"
   assert.equal(correctedSentence(TEXT, []), null);
 });
 
+test("of two mistakes on the same words, the longer one is corrected", () => {
+  const corrections = [fix("of", "for"), fix("of take", "for taking")];
+  assert.equal(correctedSentence("I was responsible of take orders.", corrections), "I was responsible for taking orders.");
+});
+
 // ---------- hints ----------
 
 test("sentence starters take one from each target skill first", () => {
@@ -81,6 +88,28 @@ test("sentence starters take one from each target skill first", () => {
 test("unknown skills give no starters, and the limit is kept", () => {
   assert.deepEqual(sentenceStarters(["dancing"]), []);
   assert.equal(sentenceStarters(["present_simple", "past_simple", "prepositions"], 2).length, 2);
+});
+
+test("every goal of every quest has starters of its own", () => {
+  const folder = new URL("../../api/app/content/quests/", import.meta.url);
+  const fallback = ["fallback"];
+  let goals = 0;
+  for (const file of readdirSync(folder).filter((name) => name.endsWith(".json"))) {
+    for (const goal of JSON.parse(readFileSync(new URL(file, folder), "utf8")).objectives) {
+      // Without starters of its own, a goal would get the ones of the skills: none for this skill
+      const starters = goalStarters(goal, fallback);
+      assert.ok(starters.length >= 2, `${file}: ${goal.id}`);
+      for (const starter of starters) assert.ok(starterText(starter).trim(), starter);
+      goals += 1;
+    }
+  }
+  assert.ok(goals > 0);
+});
+
+test("the starters follow the next goal, and say goodbye when all are done", () => {
+  assert.ok(goalStarters({ id: "greet" }, ["present_simple"]).every((starter) => !starter.startsWith("I usually")));
+  assert.deepEqual(goalStarters({ id: "a_new_goal" }, ["dancing", "past_simple"]), sentenceStarters(["past_simple"]));
+  assert.match(goalStarters(null, []).join(), /See you/);
 });
 
 test("a starter goes into the reply box without its dots, ready to go on typing", () => {

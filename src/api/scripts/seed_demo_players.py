@@ -35,8 +35,11 @@ def rebuild() -> None:
         seed_demo_players(db)
     for player in DEMO_PLAYERS:
         print(f"{player.label}: {player.character.character_name} ({player.email})")
-    if not demo_enabled(get_settings()):
+    settings = get_settings()
+    if not settings.demo_mode:
         print("DEMO_MODE is off: set DEMO_MODE=true in .env and restart the API to see them on the login page.")
+    elif not demo_enabled(settings):
+        print("ENVIRONMENT is production: the login page never shows the demo players there.")
 
 
 def main(arguments: list[str] | None = None) -> None:

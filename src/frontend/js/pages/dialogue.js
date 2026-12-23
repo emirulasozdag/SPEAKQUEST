@@ -29,6 +29,7 @@ import { startQuestAskingFirst } from "../components/quest-start.js";
 import { ENDING_PAGE, chapterName, dialogueUrl, portraitUrl } from "../components/quests.js";
 import {
   isPractice,
+  goalStarters,
   nextGoal,
 } from "../components/notebook.js";
 import { skillLabel } from "../components/skills.js";
@@ -249,6 +250,11 @@ function updateHint() {
   document.querySelector("#hint-goal").textContent = goal
     ? `Next goal: ${goal.description}`
     : "Every goal is done. Say goodbye, or finish the quest.";
+  // Only when the goal changes, so a starter with the focus is not replaced for nothing
+  const key = goal?.id ?? "";
+  if (state.hintGoal === key) return;
+  state.hintGoal = key;
+  showStarters(document.querySelector("#hint-starters"), goalStarters(goal, state.quest?.target_skills ?? []), input, replyChanged);
 }
 
 const hint = hintToggle(hintButton, hintPanel);
@@ -446,8 +452,16 @@ async function celebrate(done) {
   const shown = showCelebration(celebration, done, nextStep(done, recommended), {
     reduced: reducedMotion(),
     onNext: goOn,
+    onRead: readSummary,
   });
   if (!shown) announceBadges(done.badges_earned);
+}
+
+// "Read the summary": the summary is below the goals and the choice, so bring it into view and
+// start reading there (a closed dialog would leave the focus on the page itself)
+function readSummary() {
+  document.querySelector("#summary-panel").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+  document.querySelector("#summary-title").focus({ preventScroll: true });
 }
 
 async function goOn(next, button) {
@@ -589,7 +603,6 @@ async function loadDialogue() {
     document.querySelector("#quest-chapter").textContent = chapterName(summary);
     // The place's colour runs through the whole book: lines, cards, the scene's frame
     content.classList.add(`sq-${summary.location_slug}`);
-    showStarters(document.querySelector("#hint-starters"), summary.target_skills ?? [], input, replyChanged);
     showCultureNotes(summary.culture_notes ?? []);
     document.querySelector("#quest-panel").classList.add(`sq-${summary.location_slug}`);
     document.querySelector("#scene-bg").src = `/assets/scenes/${summary.location_slug}.svg`;

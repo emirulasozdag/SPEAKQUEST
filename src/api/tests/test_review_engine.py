@@ -1,5 +1,6 @@
 """The review deck's rules (#121, engines/review.py): pure functions, no database."""
 
+from dataclasses import replace
 from datetime import date, timedelta
 
 import pytest
@@ -20,6 +21,7 @@ from app.engines.review import (
     corrected_sentence,
     find_mistake,
     is_correct_answer,
+    mistake_place,
     next_state,
     normalize_answer,
 )
@@ -40,6 +42,10 @@ def mistake(error_id: int, original: str = "I arrive", corrected: str = "I arriv
     )
 
 
+def in_sentence(sentence: str, original: str, corrected: str, before=(), after=()) -> CardMistake:
+    return replace(mistake(1, original, corrected), sentence=sentence, before=tuple(before), after=tuple(after))
+
+
 def state(due_on: date | None, last_reviewed_on: date | None = None, streak: int = 1) -> ReviewState:
     return ReviewState(streak=streak, due_on=due_on, last_reviewed_on=last_reviewed_on, reviews=streak, correct_reviews=streak)
 
@@ -52,28 +58,28 @@ def state(due_on: date | None, last_reviewed_on: date | None = None, streak: int
     ["I arrived", "i arrived", "  I  arrived. ", "I arrived!", "“I arrived”", "Yesterday I arrived in London."],
 )
 def test_the_correction_is_accepted_whatever_the_case_spaces_and_end_punctuation(answer):
-    assert is_correct_answer(answer, "I arrived", "Yesterday I arrive in London.", "I arrive")
+    assert is_correct_answer(answer, in_sentence("Yesterday I arrive in London.", "I arrive", "I arrived"))
 
 
 @pytest.mark.parametrize("answer", ["I arrive", "I arrived yesterday", "", "   ", ".", "Yesterday I arrive in London."])
 def test_a_wrong_or_empty_answer_is_not_accepted(answer):
-    assert not is_correct_answer(answer, "I arrived", "Yesterday I arrive in London.", "I arrive")
+    assert not is_correct_answer(answer, in_sentence("Yesterday I arrive in London.", "I arrive", "I arrived"))
 
 
 def test_curly_and_straight_apostrophes_are_the_same_answer():
-    assert is_correct_answer("I don’t like it", "I don't like it")
+    assert is_correct_answer("I don’t like it", mistake(1, corrected="I don't like it"))
     assert normalize_answer("It’s OK") == normalize_answer("it's ok")
 
 
 def test_the_whole_sentence_only_counts_when_the_mistake_is_quoted_in_it():
     # The AI quoted words that are not in the message: only the corrected words are accepted
-    assert corrected_sentence("I go home yesterday.", "I goes", "I went") is None
-    assert not is_correct_answer("I went home yesterday.", "I went", "I go home yesterday.", "I goes")
-    assert is_correct_answer("I went", "I went", "I go home yesterday.", "I goes")
+    assert corrected_sentence(in_sentence("I go home yesterday.", "I goes", "I went")) is None
+    assert not is_correct_answer("I went home yesterday.", in_sentence("I go home yesterday.", "I goes", "I went"))
+    assert is_correct_answer("I went", in_sentence("I go home yesterday.", "I goes", "I went"))
 
 
 def test_the_corrected_sentence_replaces_the_first_place_the_mistake_appears_case_ignored():
-    assert corrected_sentence("My name are Deniz.", "my name are", "my name is") == "my name is Deniz."
+    assert corrected_sentence(in_sentence("My name are Deniz.", "my name are", "my name is")) == "my name is Deniz."
 
 
 # --- which mistakes become cards --------------------------------------------------------------
@@ -186,20 +192,20 @@ def test_a_card_answered_today_is_never_in_todays_deck_again():
 
 def test_the_mistake_is_found_as_whole_words_not_inside_another_word():
     assert find_mistake("This morning they is late.", "is") == (18, 20)
-    assert corrected_sentence("This morning they is late.", "is", "are") == "This morning they are late."
-    assert is_correct_answer("This morning they are late", "are", "This morning they is late.", "is")
-    assert not is_correct_answer("Thare morning they is late", "are", "This morning they is late.", "is")
+    assert corrected_sentence(in_sentence("This morning they is late.", "is", "are")) == "This morning they are late."
+    assert is_correct_answer("This morning they are late", in_sentence("This morning they is late.", "is", "are"))
+    assert not is_correct_answer("Thare morning they is late", in_sentence("This morning they is late.", "is", "are"))
 
 
 def test_a_quote_that_is_only_part_of_a_word_is_not_found():
     assert find_mistake("I goed home.", "go") is None
-    assert corrected_sentence("I goed home.", "go", "went") is None
+    assert corrected_sentence(in_sentence("I goed home.", "go", "went")) is None
 
 
 def test_letters_with_a_longer_lowercase_form_do_not_move_the_place():
     # "İ".casefold() is two characters: positions are taken on the sentence itself
-    assert corrected_sentence("İpek go home.", "go", "goes") == "İpek goes home."
-    assert corrected_sentence("Straße ist go", "go", "goes") == "Straße ist goes"
+    assert corrected_sentence(in_sentence("İpek go home.", "go", "goes")) == "İpek goes home."
+    assert corrected_sentence(in_sentence("Straße ist go", "go", "goes")) == "Straße ist goes"
 
 
 def test_a_quote_with_punctuation_at_its_ends_is_still_found():
@@ -209,12 +215,77 @@ def test_a_quote_with_punctuation_at_its_ends_is_still_found():
 
 def test_a_word_is_not_found_inside_a_word_with_an_apostrophe():
     # "can" in "can't" (straight and curly apostrophe) is part of another word (GPT review, round 2)
-    assert corrected_sentence("I can't run now, but I can last year.", "can", "could") == (
+    assert corrected_sentence(in_sentence("I can't run now, but I can last year.", "can", "could")) == (
         "I can't run now, but I could last year."
     )
-    assert corrected_sentence("I can’t run now, but I can last year.", "can", "could") == (
+    assert corrected_sentence(in_sentence("I can’t run now, but I can last year.", "can", "could")) == (
         "I can’t run now, but I could last year."
     )
     # A quote mark next to the words does not hide them
-    assert corrected_sentence("She say 'hello'", "She say", "She says") == "She says 'hello'"
+    assert corrected_sentence(in_sentence("She say 'hello'", "She say", "She says")) == "She says 'hello'"
     assert find_mistake("'Where you live?' I ask", "Where you live?") == (1, 16)
+
+
+# --- several mistakes in one message ----------------------------------------------------------
+
+TWO = "Every morning I drinks tea and I goes to work by bus."
+DRINKS, GOES = ("I drinks", "I drink"), ("I goes", "I go")
+
+
+@pytest.mark.parametrize(
+    "card",
+    [in_sentence(TWO, *DRINKS, after=[GOES]), in_sentence(TWO, *GOES, before=[DRINKS])],
+    ids=["first mistake", "second mistake"],
+)
+def test_the_whole_sentence_has_every_mistake_of_the_message_corrected(card):
+    right = "Every morning I drink tea and I go to work by bus."
+
+    assert corrected_sentence(card) == right
+    assert is_correct_answer(right, card)
+
+
+def test_the_other_mistakes_may_be_left_but_not_the_one_the_card_asks_about():
+    card = in_sentence(TWO, *DRINKS, after=[GOES])
+
+    assert is_correct_answer("Every morning I drink tea and I goes to work by bus.", card)
+    assert not is_correct_answer("Every morning I drinks tea and I go to work by bus.", card)
+    assert not is_correct_answer(TWO, card)
+    assert not is_correct_answer("Every morning I drink tea and I went to work by bus.", card)
+
+
+def test_the_same_words_twice_belong_to_one_mistake_each():
+    sentence = "Yesterday I go home and she go home."
+    went, goes = ("go", "went"), ("go", "goes")
+
+    first, second = in_sentence(sentence, *went, after=[goes]), in_sentence(sentence, *goes, before=[went])
+
+    assert corrected_sentence(first) == corrected_sentence(second) == "Yesterday I went home and she goes home."
+    assert (mistake_place(first), mistake_place(second)) == ((12, 14), (28, 30))
+
+
+def test_a_mistake_inside_a_longer_one_shows_the_longer_correction():
+    sentence = "I was responsible of take orders."
+    narrow, wide = ("of", "for"), ("of take", "for taking")
+    card = in_sentence(sentence, *narrow, after=[wide])
+
+    assert mistake_place(card) == (18, 20)
+    for mistake_card in (card, in_sentence(sentence, *wide, before=[narrow])):
+        assert corrected_sentence(mistake_card) == "I was responsible for taking orders."
+        assert is_correct_answer("I was responsible for taking orders.", mistake_card)
+    # The card's own words corrected and nothing else is still a right answer
+    assert is_correct_answer("I was responsible for take orders.", card)
+
+
+def test_a_mistake_the_ai_did_not_quote_does_not_change_the_sentence():
+    card = in_sentence("She go home.", "go", "goes", before=[("we was", "we were")])
+
+    assert corrected_sentence(card) == "She goes home."
+
+
+def test_many_mistakes_in_one_message_are_checked_quickly():
+    words = [(f"bad{index}", f"good{index}") for index in range(40)]
+    sentence = " ".join(original for original, _ in words)
+    card = in_sentence(sentence, *words[0], after=words[1:])
+
+    assert is_correct_answer(corrected_sentence(card), card)
+    assert not is_correct_answer(sentence, card)

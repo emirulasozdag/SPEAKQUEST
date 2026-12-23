@@ -47,7 +47,7 @@ function countUp(element, target, reduced) {
 
 // Fills the <dialog id="celebration"> and opens it. Returns false where the browser cannot show a
 // modal dialog, so the caller can fall back to the plain result text and the badge toast.
-export function showCelebration(dialog, done, next, { reduced = false, onNext } = {}) {
+export function showCelebration(dialog, done, next, { reduced = false, onNext, onRead } = {}) {
   if (!dialog || typeof dialog.showModal !== "function") return false;
   const lines = celebrationLines(done);
 
@@ -82,7 +82,10 @@ export function showCelebration(dialog, done, next, { reduced = false, onNext } 
   nextButton.textContent = next.label;
   nextButton.disabled = false;
   nextButton.onclick = () => onNext?.(next, nextButton);
-  dialog.querySelector("#celebration-close").onclick = () => dialog.close();
+  dialog.querySelector("#celebration-close").onclick = () => {
+    dialog.close();
+    onRead?.();
+  };
 
   dialog.classList.toggle("is-still", reduced);
   dialog.showModal();

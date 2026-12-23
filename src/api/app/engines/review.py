@@ -61,9 +61,10 @@ def can_be_card(original: str, corrected: str) -> bool:
     return bool(wrong) and bool(right) and wrong != right
 
 
-def find_mistake(sentence: str, original: str) -> tuple[int, int] | None:
+def find_mistake(sentence: str, original: str, taken: Iterable[tuple[int, int]] = ()) -> tuple[int, int] | None:
     """Where the mistake's words are in the player's sentence: the first place they appear as whole
-    words, case ignored; None when the AI did not quote them word for word.
+    words, case ignored; None when the AI did not quote them word for word. A place that overlaps
+    one of `taken` (other mistakes of the same message) is passed over.
 
     The match is made on the sentence itself, not on a lowercased copy, so the positions stay right
     for letters whose lowercase form is longer (the Turkish "İ"); and "is" is not found inside "This",
@@ -76,8 +77,12 @@ def find_mistake(sentence: str, original: str) -> tuple[int, int] | None:
     # and an apostrophe between letters belongs to the word: "can" is not found in "can't"
     before = r"(?<!\w)(?<!\w['’])" if re.match(r"\w", words) else ""
     after = r"(?!\w)(?!['’]\w)" if re.search(r"\w$", words) else ""
-    match = re.search(before + re.escape(words) + after, sentence, re.IGNORECASE)
-    return match.span() if match else None
+    taken = tuple(taken)
+    for match in re.finditer(before + re.escape(words) + after, sentence, re.IGNORECASE):
+        start, end = match.span()
+        if all(end <= other_start or start >= other_end for other_start, other_end in taken):
+            return start, end
+    return None
 
 
 def utf16_span(text: str, span: tuple[int, int]) -> tuple[int, int]:
@@ -87,26 +92,11 @@ def utf16_span(text: str, span: tuple[int, int]) -> tuple[int, int]:
     return start, end
 
 
-def corrected_sentence(sentence: str, original: str, corrected: str) -> str | None:
-    """The player's sentence with this one mistake corrected (find_mistake); None when the mistake
-    is not quoted word for word in the sentence."""
-    found = find_mistake(sentence, original)
-    if found is None:
-        return None
-    start, end = found
-    return sentence[:start] + corrected.strip() + sentence[end:]
-
-
-def is_correct_answer(answer: str, corrected: str, sentence: str | None = None, original: str = "") -> bool:
-    """Whether the player wrote the correction. The corrected words alone are enough; the whole
-    sentence with the mistake corrected is accepted too, since that is also writing it correctly."""
-    given = normalize_answer(answer)
-    if not given:
-        return False
-    if given == normalize_answer(corrected):
-        return True
-    whole = corrected_sentence(sentence, original, corrected) if sentence else None
-    return whole is not None and given == normalize_answer(whole)
+def _with_corrections(sentence: str, corrections: dict[tuple[int, int], str]) -> str:
+    # From the end to the start, so the places still to be replaced do not move
+    for (start, end), corrected in sorted(corrections.items(), reverse=True):
+        sentence = sentence[:start] + corrected.strip() + sentence[end:]
+    return sentence
 
 
 @dataclass(frozen=True)
@@ -158,6 +148,85 @@ class CardMistake:
     quest_title: str
     # The language the explanation was written in (#133): "tr" or "en"
     explanation_language: str = "tr"
+    # The other mistakes of the same message as (original, corrected), split at this one: those the
+    # AI listed before it and after it
+    before: tuple[tuple[str, str], ...] = ()
+    after: tuple[tuple[str, str], ...] = ()
+
+
+def _place(sentence: str, pairs: Sequence[tuple[str, str]], taken: Iterable[tuple[int, int]] = ()) -> dict[int, tuple[int, int]]:
+    """The place in the sentence of each mistake that has one, by its position in `pairs`.
+
+    Longer quotes choose first, so of "of" and "of take" the one that corrects more wins; quotes of
+    the same length keep the AI's order: of "I go … she go", the second "go" belongs to the second
+    mistake. The conversation page marks them the same way (js/components/notebook.js).
+    """
+    places: dict[int, tuple[int, int]] = {}
+    taken = list(taken)
+    for index in sorted(range(len(pairs)), key=lambda index: -len(pairs[index][0].strip())):
+        found = find_mistake(sentence, pairs[index][0], taken)
+        if found:
+            places[index] = found
+            taken.append(found)
+    return places
+
+
+def _places(mistake: CardMistake) -> tuple[tuple[int, int] | None, dict[tuple[int, int], str]]:
+    """Where the card's own mistake is, and the places of the message's other mistakes with their
+    corrections. The own mistake is never lost to an overlap: if a longer one covers it, it goes first."""
+    pairs = [*mistake.before, (mistake.original, mistake.corrected), *mistake.after]
+    at = len(mistake.before)
+    places = _place(mistake.sentence, pairs)
+    if at not in places:
+        own = find_mistake(mistake.sentence, mistake.original)
+        if own is None:
+            return None, {}
+        others = [(original, corrected) for index, (original, corrected) in enumerate(pairs) if index != at]
+        return own, {place: others[index][1] for index, place in _place(mistake.sentence, others, [own]).items()}
+    return places[at], {place: pairs[index][1] for index, place in places.items() if index != at}
+
+
+def mistake_place(mistake: CardMistake) -> tuple[int, int] | None:
+    """Where the card's mistake is in the player's sentence; None when it is not quoted word for word."""
+    return _places(mistake)[0]
+
+
+def corrected_sentence(mistake: CardMistake) -> str | None:
+    """The player's sentence with every mistake of the message corrected, so the page never shows a
+    wrong sentence as the right one; None when the card's own mistake is not quoted in it."""
+    if find_mistake(mistake.sentence, mistake.original) is None:
+        return None
+    pairs = [*mistake.before, (mistake.original, mistake.corrected), *mistake.after]
+    places = _place(mistake.sentence, pairs)
+    return _with_corrections(mistake.sentence, {place: pairs[index][1] for index, place in places.items()})
+
+
+def is_correct_answer(answer: str, mistake: CardMistake) -> bool:
+    """Whether the player wrote the correction. The corrected words alone are enough; the whole
+    sentence with the mistake corrected is accepted too, since that is also writing it correctly.
+    The card asks about one mistake: the message's other mistakes may be corrected or left as they were."""
+    given = normalize_answer(answer)
+    if not given:
+        return False
+    if given == normalize_answer(mistake.corrected):
+        return True
+    own, others = _places(mistake)
+    if own is None:
+        return False
+    # The sentence the page shows as the right one is always right, also when a longer mistake covers this one
+    if given == normalize_answer(corrected_sentence(mistake)):
+        return True
+    # The sentence, read from left to right, with every way it may be written so far. Only the ways
+    # the answer still agrees with are kept, so many mistakes in one message stay cheap to check.
+    ways = {""}
+    cursor = 0
+    for (start, end), corrected in sorted({**others, own: mistake.corrected}.items()):
+        between = mistake.sentence[cursor:start]
+        written = {corrected.strip()} if (start, end) == own else {corrected.strip(), mistake.sentence[start:end]}
+        ways = {way + between + words for way in ways for words in written}
+        ways = {way for way in ways if given.startswith(normalize_answer(way))}
+        cursor = end
+    return any(given == normalize_answer(way + mistake.sentence[cursor:]) for way in ways)
 
 
 @dataclass(frozen=True)

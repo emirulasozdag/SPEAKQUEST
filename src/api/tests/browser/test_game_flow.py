@@ -163,6 +163,9 @@ def test_talk_to_the_npc_make_a_choice_and_complete_the_quest(page: Page, consol
     expect(celebration.get_by_role("button", name=re.compile(r"^Next quest: "))).to_be_visible()
     celebration.get_by_role("button", name="Read the summary").click()
     expect(celebration).to_be_hidden()
+    # The button brings the player to the summary, not only out of the window
+    expect(page.get_by_role("heading", name="Quest summary")).to_be_focused()
+    expect(page.get_by_text("Alex understood 2 of your 2 messages.")).to_be_in_viewport()
     expect(page.get_by_text("Quest complete! +50 XP")).to_be_visible()
     expect(page.get_by_text("Level up! You are now level 2 with 50 XP.")).to_be_visible()
     summary = page.locator("section", has=page.get_by_role("heading", name="Quest summary"))

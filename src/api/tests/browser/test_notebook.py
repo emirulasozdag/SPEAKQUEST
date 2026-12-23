@@ -64,8 +64,10 @@ def test_a_hint_names_the_next_goal_and_starts_a_sentence(in_conversation: Page,
 
     expect(page.get_by_text("Next goal: Greet Alex.")).to_be_visible()
     starters = page.get_by_role("group", name="Start your sentence with:")
-    starters.get_by_role("button", name="Every morning I …").click()
-    expect(page.get_by_label("Your reply")).to_have_value("Every morning I ")
+    # The starters fit the goal the hint names, not another goal of the quest
+    expect(starters.get_by_role("button", name="Every morning I …")).to_have_count(0)
+    starters.get_by_role("button", name="Nice to meet you, …").click()
+    expect(page.get_by_label("Your reply")).to_have_value("Nice to meet you, ")
     page.get_by_role("button", name="Hide the hint").click()
     expect(page.get_by_text("Next goal: Greet Alex.")).to_be_hidden()
     assert console.errors == []

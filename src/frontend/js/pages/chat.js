@@ -27,7 +27,7 @@ import { conversationView, pendingTurn, showLatest } from "../components/convers
 import { chatDraftKey, clearDraft, clearEndedChatDrafts, saveDraft, unsentDraft } from "../components/draft.js";
 import { showAlert } from "../components/form.js";
 import { hintToggle, showStarters } from "../components/hint.js";
-import { isPractice } from "../components/notebook.js";
+import { isPractice, sentenceStarters } from "../components/notebook.js";
 import { emptyNote } from "../components/page-state.js";
 import { portraitUrl } from "../components/quests.js";
 import { SKILLS, skillLabel } from "../components/skills.js";
@@ -269,7 +269,7 @@ function showHeader(chat) {
 
 function showHint(chat, messages) {
   document.querySelector("#hint-topic").textContent = `Tell ${chat.npc_name} about your day, or ask a question.`;
-  showStarters(document.querySelector("#hint-starters"), [chat.topic], input, replyChanged);
+  showStarters(document.querySelector("#hint-starters"), sentenceStarters([chat.topic]), input, replyChanged);
   const last = messages.findLast((message) => message.role === "player");
   if (last) hint.afterMessage(last.communication_success !== false);
 }

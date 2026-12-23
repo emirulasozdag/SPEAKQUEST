@@ -14,7 +14,7 @@ from app.engines.learning import (
     TargetReason,
     example_sentence,
 )
-from app.engines.review import CARDS_PER_DAY, Card, Deck, find_mistake, utf16_span
+from app.engines.review import CARDS_PER_DAY, Card, Deck, mistake_place, utf16_span
 from app.models.player import ExplanationLanguage
 from app.schemas.request import RequestBody
 
@@ -167,7 +167,7 @@ class ReviewCardOut(BaseModel):
     @classmethod
     def from_card(cls, card: Card) -> "ReviewCardOut":
         mistake = card.mistake
-        mark = find_mistake(mistake.sentence, mistake.original)
+        mark = mistake_place(mistake)
         if mark:
             mark = utf16_span(mistake.sentence, mark)
         return cls(
@@ -219,7 +219,7 @@ class ReviewAnswerOut(BaseModel):
     category: SkillCategory
     original: str
     corrected: str
-    # The player's whole sentence with the mistake corrected; null when it cannot be rebuilt
+    # The player's whole sentence with every mistake corrected; null when it cannot be rebuilt
     corrected_sentence: str | None
     # One short sentence, in the language named by explanation_language (#133)
     explanation: str
