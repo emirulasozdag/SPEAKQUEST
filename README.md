@@ -36,6 +36,7 @@ kullanmayı gerektiren yeni bir görev açılır.
 - [Tekrar destesi, My words ve kural kartları](#tekrar-destesi-my-words-ve-kural-kartları)
 - [Listen and write](#listen-and-write)
 - [Reading corner](#reading-corner)
+- [Alıştırma atölyesi](#alıştırma-atölyesi)
 - [Rozetler ve günlük seri](#rozetler-ve-günlük-seri)
 - [Verilerimi nasıl silerim?](#verilerimi-nasıl-silerim)
 - [API Özeti](#api-özeti)
