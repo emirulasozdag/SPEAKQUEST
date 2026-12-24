@@ -35,7 +35,7 @@ Kurulum:
 
 1. `.env` içine `DEMO_MODE=true` yazın ve API'yi yeniden başlatın (`docker compose up -d api`). Eksik
    oyuncular açılışta kendiliğinden kurulur, var olanlara dokunulmaz.
-2. Giriş sayfasının altında **Demo players** bölümü çıkar. Bir oyuncuya tıklamak, şifre sormadan o
+2. Ana sayfada, giriş ve kayıt sayfalarında **Demo players** bölümü çıkar. Bir oyuncuya tıklamak, şifre sormadan o
    oyuncu olarak oyunu açar. **Log out** yeniden bu listeye döner.
 
 Sunumdan önce ya da bir şey ters giderse şu komut üç hesabı sıfırdan kurar, denerken oynananlar silinir:
@@ -48,7 +48,7 @@ Oyuncular gerçek oyun servisleriyle oynatılır (XP, seviye, beceri puanları,
 güven, rozetler ve son motorlar tarafından hesaplanır). Yalnızca NPC cevapları önceden yazılıdır, yani
 kurulum AI'a hiç istek atmaz. Oyuncuların şifresi rastgeledir ve hiçbir yerde gösterilmez.
 
-> `DEMO_MODE` yalnızca sunum bilgisayarında açılmalı: açıkken giriş sayfasına gelen herkes bu
+> `DEMO_MODE` yalnızca sunum bilgisayarında açılmalı: açıkken siteye gelen herkes bu
 > oyuncularla girebilir. `ENVIRONMENT=production` iken her durumda kapalıdır.
 
 ## Hazırlık

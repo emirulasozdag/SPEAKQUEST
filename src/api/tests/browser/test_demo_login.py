@@ -54,3 +54,27 @@ def test_logging_out_as_a_demo_player_goes_back_to_the_demo_players(page: Page, 
         expect(page).to_have_url(f"{base_url}/pages/login.html")
         expect(page.get_by_role("heading", name="Demo players")).to_be_visible()
     assert console.errors == []
+
+
+@pytest.mark.parametrize("path", ["/", "/pages/register.html"])
+def test_the_other_visitor_pages_open_the_demo_players_too(page: Page, console, base_url, monkeypatch, path):
+    monkeypatch.setattr(demo_router, "get_settings", lambda: Settings(demo_mode=True))
+    seed_demo()
+
+    page.goto(f"{base_url}{path}")
+    expect(page.get_by_role("heading", name="Demo players")).to_be_visible()
+    page.get_by_role("button", name="Ayşe · Halfway through").click()
+
+    expect(page.get_by_role("heading", name="Good to see you, Ayşe")).to_be_visible()
+    assert console.errors == []
+
+
+@pytest.mark.parametrize("path", ["/", "/pages/register.html"])
+def test_without_demo_mode_the_other_visitor_pages_show_none(page: Page, console, base_url, monkeypatch, path):
+    monkeypatch.setattr(demo_router, "get_settings", lambda: Settings(demo_mode=False))
+    seed_demo()
+    with page.expect_response("**/api/demo/accounts") as answer:
+        page.goto(f"{base_url}{path}")
+    assert answer.value.status == 404
+    expect(page.locator("#demo-players")).to_be_hidden()
+    assert console.errors == []

@@ -2,6 +2,7 @@
 // in and moves on to character creation.
 
 import { ApiError, LOGIN_PAGE, handleApiError, registerUser } from "../api.js";
+import { showDemoPlayers } from "../components/demo-players.js";
 import { applyFieldErrors, clearErrorsOnEdit, setFieldError } from "../components/form.js";
 import { showAlert } from "../components/form.js";
 import { CHARACTER_PAGE, logIn } from "../session.js";
@@ -18,6 +19,7 @@ const fields = {
 };
 
 clearErrorsOnEdit(form);
+showDemoPlayers({ alertBox, submitButton });
 
 function validate() {
   const errors = {};

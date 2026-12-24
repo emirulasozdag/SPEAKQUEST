@@ -48,6 +48,13 @@
         </form>
 
         <p class="mt-4 mb-0 text-center">Already playing? <a href="/pages/login.html">Log in</a></p>
+
+        <!-- Only shown while the server runs in demo mode (scripts/seed_demo_players.py) -->
+        <section id="demo-players" class="sq-demo-players" aria-labelledby="demo-players-title" hidden>
+          <h2 id="demo-players-title" class="sq-demo-title">Demo players</h2>
+          <p class="sq-demo-intro">Open the game at three points of the story, no password needed.</p>
+          <ul id="demo-player-list" class="sq-demo-list"></ul>
+        </section>
     </section>
   </main>
 

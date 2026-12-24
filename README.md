@@ -370,7 +370,7 @@ docker compose up -d
 ```
 
 Oyuncular açılışta kendiliğinden kurulur; sonraki açılışlarda oldukları gibi kalırlar. Üçünü de baştaki hâline
-döndürmek için: `docker compose exec api python -m scripts.seed_demo_players`. Giriş sayfasının altında **Demo players** bölümü çıkar; bir oyuncuya tıklamak şifre sormadan oyunu açar.
+döndürmek için: `docker compose exec api python -m scripts.seed_demo_players`. Ana sayfada, giriş ve kayıt sayfalarında **Demo players** bölümü çıkar; bir oyuncuya tıklamak şifre sormadan oyunu açar.
 Ayrıntı ve uyarılar: [docs/demo.md](docs/demo.md#hazır-demo-oyuncuları-tek-tıkla-giriş).
 
 PostgreSQL bilgisayarınızda **5433** portundan erişilebilir (yerel bir PostgreSQL ile çakışmaması
