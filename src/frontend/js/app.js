@@ -6,7 +6,7 @@ import { leaveOnPurpose } from "./api.js";
 import { clearDrafts } from "./components/draft.js";
 import { renderFooter } from "./components/footer.js";
 import { renderNavbar } from "./components/navbar.js";
-import { DASHBOARD_PAGE } from "./components/navigation.js";
+import { DASHBOARD_PAGE, LOGIN_PAGE } from "./components/navigation.js";
 import { reloadOnReturn } from "./components/page-return.js";
 import { reloadOnOtherPlayer } from "./components/page-return.js";
 import { apiStatus } from "./components/status.js";
@@ -48,10 +48,12 @@ function wireLogout() {
     if (!event.target.closest('[data-action="logout"]')) return;
     event.preventDefault();
     // Logging out on purpose also forgets the unsent replies; an ended session keeps them (#130)
-    clearDrafts(getSession().userId);
+    const { userId, demo } = getSession();
+    clearDrafts(userId);
     leaveOnPurpose();
     clearSession();
-    window.location.assign("/");
+    // A demo player goes back to the list of demo players, ready for the next one
+    window.location.assign(demo ? LOGIN_PAGE : "/");
   });
 }
 

@@ -36,7 +36,7 @@ Kurulum:
 1. `.env` içine `DEMO_MODE=true` yazın ve API'yi yeniden başlatın (`docker compose up -d api`). Eksik
    oyuncular açılışta kendiliğinden kurulur, var olanlara dokunulmaz.
 2. Giriş sayfasının altında **Demo players** bölümü çıkar. Bir oyuncuya tıklamak, şifre sormadan o
-   oyuncu olarak oyunu açar.
+   oyuncu olarak oyunu açar. **Log out** yeniden bu listeye döner.
 
 Sunumdan önce ya da bir şey ters giderse şu komut üç hesabı sıfırdan kurar, denerken oynananlar silinir:
 

@@ -39,3 +39,18 @@ def test_one_click_opens_the_game_as_the_finished_demo_player(page: Page, consol
     expect(page).to_have_url(f"{base_url}/pages/dashboard.html")
     expect(page.get_by_role("heading", name="Good to see you, Burak")).to_be_visible()
     expect(page.get_by_text("Your story has ended")).to_be_visible()
+
+
+def test_logging_out_as_a_demo_player_goes_back_to_the_demo_players(page: Page, console, base_url, monkeypatch):
+    monkeypatch.setattr(demo_router, "get_settings", lambda: Settings(demo_mode=True))
+    seed_demo()
+
+    page.goto(f"{base_url}/pages/login.html")
+    # Twice: the next demo player can be opened right away
+    for button, name in (("Burak · Story finished", "Burak"), ("Ayşe · Halfway through", "Ayşe")):
+        page.get_by_role("button", name=button).click()
+        expect(page.get_by_role("heading", name=f"Good to see you, {name}")).to_be_visible()
+        page.get_by_role("button", name="Log out").click()
+        expect(page).to_have_url(f"{base_url}/pages/login.html")
+        expect(page.get_by_role("heading", name="Demo players")).to_be_visible()
+    assert console.errors == []

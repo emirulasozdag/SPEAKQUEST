@@ -25,10 +25,10 @@ export async function logIn(email, password, before = sessionNow()) {
 // One click on a demo player on the login page; works only while the server is in demo mode
 export async function logInAsDemo(slug) {
   const before = sessionNow();
-  await startSession(await demoLogin(slug), before);
+  await startSession(await demoLogin(slug), before, { demo: true });
 }
 
-async function startSession({ access_token: token, expires_in: expiresIn }, before) {
+async function startSession({ access_token: token, expires_in: expiresIn }, before, { demo = false } = {}) {
   const tokenExpiresAt = Date.now() + expiresIn * 1000;
   // Kept in one step, when it is known whose token this is: other tabs never see a session without
   // its player (#177)
@@ -42,7 +42,8 @@ async function startSession({ access_token: token, expires_in: expiresIn }, befo
   if (lastLeft() !== before.left) {
     throw new SessionChangedError(409, "Somebody has just logged out in another tab. To log in here, try again.");
   }
-  setSession({ token, tokenExpiresAt, email: user.email, userId: user.id });
+  // demo: logging out goes back to the list of demo players (app.js)
+  setSession({ token, tokenExpiresAt, email: user.email, userId: user.id, demo });
 }
 
 // Players without a character create one first; everyone else goes to the dashboard.
