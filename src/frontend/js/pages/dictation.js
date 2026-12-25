@@ -1,5 +1,6 @@
 // Listen and write (#187): the player hears a sentence, writes it and sees word by word what they
-// missed. The text of a sentence is on this page only for the voice: it is shown after the answer.
+// missed. The text of a sentence is on this page for the voice: it is shown after the answer, or
+// before it when the player asks for it.
 
 import { checkDictation, getDictationRound, getSentenceSpeech, handleApiError } from "../api.js";
 import { LEVEL_LABELS, SLOW_PACE, englishVoiceReady, roundText, verdictText, wordText } from "../components/dictation.js";
@@ -17,6 +18,8 @@ const answerError = find("answer-error");
 const result = find("result");
 const nextButton = find("next");
 const status = find("voice-status");
+const showButton = find("show");
+const shownText = find("text");
 const level = find("level");
 
 const voice = createSpeaker();
@@ -66,6 +69,14 @@ function showReading(button) {
 
 // --- one sentence -----------------------------------------------------------------------------------
 
+/** The sentence in writing, for a player who cannot make it out. Every sentence starts without it. */
+function showText(open) {
+  shownText.textContent = open ? current().text : "";
+  shownText.hidden = !open;
+  showButton.textContent = open ? "Hide the text" : "Show the text";
+  showButton.setAttribute("aria-expanded", String(open));
+}
+
 function showSentence({ play }) {
   nextButton.hidden = true;
   const sentence = current();
@@ -77,6 +88,8 @@ function showSentence({ play }) {
   find("portrait").src = portraitUrl(sentence.npc_slug);
   find("speaker").textContent = `${sentence.npc_name} says:`;
   status.textContent = "";
+  showText(false);
+  showButton.hidden = false;
   input.value = "";
   answerError.hidden = true;
   input.removeAttribute("aria-invalid");
@@ -134,6 +147,9 @@ function showResult(answer) {
   result.replaceChildren(...parts, sentence);
   result.className = `sq-review-result ${answer.correct ? "is-right" : "is-wrong"}`;
   form.hidden = true;
+  // The result has the sentence in it
+  showText(false);
+  showButton.hidden = true;
   result.hidden = false;
   nextButton.textContent = state.results.length < state.sentences.length ? "Next sentence" : "See how you did";
   nextButton.hidden = false;
@@ -252,6 +268,7 @@ for (const choice of LISTEN_BUTTONS) {
     else read(current(), choice);
   });
 }
+showButton.addEventListener("click", () => showText(shownText.hidden));
 form.addEventListener("submit", onCheck);
 input.addEventListener("keydown", (event) => {
   // Enter checks: a sentence has one line. Not while a keyboard is still composing a letter.

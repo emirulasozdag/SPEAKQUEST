@@ -9,7 +9,8 @@ class DictationSentenceOut(BaseModel):
     id: str
     npc_slug: str
     npc_name: str
-    # Not shown before the player has answered: the browser's voice needs it to read the sentence aloud
+    # The browser's voice needs it to read the sentence aloud. The page keeps it hidden until the
+    # player has answered or asks to see it
     text: str
 
 

@@ -568,7 +568,8 @@ Oyuncu Linden Street'teki karakterlerin kısa cümlelerini dinler ve duyduğunu 
 
 - Bir tur 8 cümledir. Seviye oyuncunun kendi seviyesiyle başlar, A1–B2 arasından değiştirilebilir. Her
   seviyede 26 cümle vardır (`app/content/dictation.json`).
-- Cümle istendiği kadar **Listen** ya da **Listen slowly** ile dinlenir. Yazısı cevaptan önce sayfada görünmez.
+- Cümle istendiği kadar **Listen** ya da **Listen slowly** ile dinlenir. Yazısı baştan gizlidir; anlayamayan
+  oyuncu **Show the text** ile açabilir.
 - Sonuç kelime kelime gösterilir: doğru, eksik, fazla ya da farklı. Büyük harf, noktalama ve kısa ya da uzun
   biçim (`doesn't`, `does not`) hata sayılmaz.
 - XP, beceri puanı, rozetler, seri, güven ve hikâye değişmez. Yazılan cevap sunucuda kontrol edilir, saklanmaz

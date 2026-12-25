@@ -366,7 +366,8 @@ burada ölçülen yalnızca ne duyulduğudur.
 seri, güven ve hikâye de değişmez. Neden: duyamayan ya da sesi olmayan bir oyuncu bu yüzden geride kalmamalıdır.
 
 **Cümle neden sayfada:** tarayıcının sesi metni okuyabilmek için ona ihtiyaç duyar, bu yüzden cümle turla birlikte
-gelir. Sayfa onu cevaptan önce göstermez. Puan olmadığı için saklamanın başka bir anlamı da yoktur.
+gelir. Sayfa onu baştan göstermez; anlayamayan oyuncu cevaptan önce **Show the text** ile açabilir. Puan olmadığı
+için saklamanın başka bir anlamı da yoktur.
 
 **İçerik kuralları** (`app/content/dictation.py`): her seviyede en az 25 cümle; en fazla 8, 11, 14 ve 17 kelime
 (A1, A2, B1, B2); rakam ve tire yok; yalnızca motorun bildiği kısa biçimler; aynı duyulan iki cümle yok. Dosya

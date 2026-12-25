@@ -58,7 +58,9 @@
           <div class="d-flex flex-wrap gap-2 mb-2">
             <button id="dictation-listen" type="button" class="btn btn-primary">Listen</button>
             <button id="dictation-slow" type="button" class="btn btn-outline-primary">Listen slowly</button>
+            <button id="dictation-show" type="button" class="btn btn-link" aria-expanded="false" aria-controls="dictation-text">Show the text</button>
           </div>
+          <p id="dictation-text" class="fw-bold mb-2" hidden></p>
           <p id="dictation-voice-status" class="small text-secondary sq-dictation-status mb-3" role="status"></p>
 
           <form id="dictation-form" novalidate>

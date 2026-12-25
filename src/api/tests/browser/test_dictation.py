@@ -100,6 +100,33 @@ def test_a_sentence_can_be_heard_again_slowly_and_stopped(open_page, console):
     assert console.errors == []
 
 
+def test_the_text_is_hidden_until_the_player_asks_for_it(open_page, console):
+    page = open_page()
+    page.get_by_role("button", name="Listen", exact=True).click()
+    sentence = spoken(page, 1)
+    text = page.locator("#dictation-text")
+    expect(text).to_be_hidden()
+
+    page.get_by_role("button", name="Show the text").click()
+    expect(text).to_have_text(sentence)
+    expect(page.get_by_role("button", name="Hide the text")).to_have_attribute("aria-expanded", "true")
+    page.get_by_role("button", name="Hide the text").click()
+    expect(text).to_be_hidden()
+
+    # After the answer the result shows the sentence
+    page.get_by_role("button", name="Show the text").click()
+    answer(page, sentence)
+    expect(page.locator("#dictation-result")).to_be_visible()
+    expect(text).to_be_hidden()
+    expect(page.get_by_role("button", name="Show the text")).to_be_hidden()
+
+    # The next sentence starts without its text
+    page.get_by_role("button", name="Next sentence").click()
+    expect(page.get_by_role("button", name="Show the text")).to_be_visible()
+    expect(text).to_be_hidden()
+    assert console.errors == []
+
+
 def test_extra_and_different_words_are_marked(open_page, console):
     page = open_page()
     page.get_by_role("button", name="Listen", exact=True).click()
